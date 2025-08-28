@@ -1,0 +1,54 @@
+.create-game-page {
+    font-family: Papyrus;
+    color: white;
+}
+
+.title {
+    margin-bottom: 0;
+    font-size: 5vh;
+}
+
+.button:hover {
+    background: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 240, 167, 0.9) 25%, rgba(255, 236, 140, 0.9) 75%, rgba(0, 0, 0, 0));
+    border-radius: 0.3rem;
+    color: black;
+    cursor: pointer;
+}
+
+
+.button-group {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 75%;
+    height: auto;
+    margin: 1rem auto 0;
+}
+
+.button {
+    font-size: 2rem;
+    display: inline-block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding-top: 0.2rem; 
+    padding-left: 4rem;
+    padding-right: 4rem;
+}
+
+.line-separator {
+    border: none;
+    height: 0.1rem;
+    background-color: #ccc;
+    width: 23.5rem;
+    margin-left: 0;
+    margin-top: 0;
+    margin-right: auto;
+    margin-bottom: 3rem;
+}
+
+app-character-creator {
+    width: 80%;
+    height: 70%;
+}

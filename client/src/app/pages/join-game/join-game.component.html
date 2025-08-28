@@ -1,0 +1,36 @@
+<div class="background-image">
+    <div class="title">Joindre une partie</div>
+    <hr class="line-separator" />
+    <div class="page-container">
+        <div class="submit-container">
+            <p>Entrez le code de la partie</p>
+            <input
+                class="input-box"
+                type="text"
+                placeholder="XXXX"
+                [(ngModel)]="accessCode"
+                maxlength="4"
+                (keyup.enter)="joinGame(accessCode)"
+                autofocus
+            />
+
+            <div class="invalid-code">
+                @if(submitForm && errorMessage){
+                {{ errorMessage }}
+                } @else {
+                <div class="empty">.</div>
+                }
+            </div>
+            <button class="join-game" (click)="joinGame(accessCode)">Joindre</button>
+        </div>
+        <button class="button" routerLink="/home">Retour</button>
+    </div>
+    @if (isCharacterFormVisible) {
+    <app-character-creator
+        [availableAvatars]="availableAvatars"
+        (confirmCharacterSelection)="joinLobby($event)"
+        (closeCharacterCreator)="leaveGame(accessCode)"
+        (selectCharacter)="selectedAvatar($event)"
+    ></app-character-creator>
+    }
+</div>

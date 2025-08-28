@@ -1,0 +1,105 @@
+.page-container {
+    display: grid;
+    justify-content: center;
+    justify-items: center;
+}
+
+.empty {
+    visibility: hidden;
+}
+
+.submit-container {
+    display: grid;
+    height: 40vh;
+    width: 60vh;
+    justify-content: center;
+    align-content: center;
+    justify-items: center;
+    align-items: center;
+    margin-top: 20%;
+    background: linear-gradient(to left, rgba(49, 45, 34, 1), rgba(79, 73, 62, 1));
+    font-family: 'Papyrus';
+    font-weight: bold;
+    color: white;
+    overflow: hidden;
+}
+
+.submit-container p {
+    font-size: 130%;
+}
+
+.title {
+    margin-bottom: 0;
+    font-size: 5vh;
+    font-family: Papyrus;
+    color: white;
+}
+
+.line-separator {
+    border: none;
+    height: 0.1rem;
+    background-color: #ccc;
+    width: 23.5rem;
+    margin-left: 0;
+    margin-top: 0;
+    margin-right: auto;
+    margin-bottom: 3rem;
+}
+
+.invalid-code {
+    margin-top: 5%;
+    color: red;
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+.join-game {
+    border: none;
+    margin: 0;
+    margin-top: 2%;
+    width: 50%;
+    font-family: 'Papyrus';
+    font-size: 1.2rem;
+    border-radius: 2rem;
+    transition: ease 0.2s;
+    background-image: linear-gradient(to right, rgb(186, 186, 186), rgb(235, 235, 235), rgb(224, 224, 224), rgb(168, 168, 168));
+}
+
+.join-game:hover {
+    transform: scale(1.1);
+    background: linear-gradient(to right, rgb(110, 105, 45), rgb(221, 201, 104) 35%, rgba(222, 207, 129, 1) 65%, rgb(107, 102, 43) 100%);
+}
+
+.input-box {
+    background: none;
+    color: white;
+    border: 0.05rem solid rgb(135, 125, 79);
+    border-radius: 0.75rem;
+    padding: 0.5rem;
+    margin: 0;
+    font-family: Papyrus;
+    font-weight: bold;
+    font-size: 2rem;
+    width: 55%;
+    letter-spacing: 1.5rem;
+}
+
+.input-box:hover {
+    background: linear-gradient(to right, rgba(111, 109, 56, 0.4), rgba(177, 168, 131, 0.1));
+}
+
+.button {
+    font-size: 2rem;
+    display: inline-block;
+    background-color: transparent;
+    color: white;
+    font-family: 'Papyrus';
+    border: none;
+    margin-top: 10%;
+}
+
+.button:hover {
+    background: linear-gradient(to right, rgba(222, 207, 129, 0.9), rgba(0, 0, 0, 0));
+    border-radius: 0.3rem;
+    cursor: pointer;
+}

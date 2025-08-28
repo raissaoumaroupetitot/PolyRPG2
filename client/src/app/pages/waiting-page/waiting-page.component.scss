@@ -1,0 +1,433 @@
+#waiting-page {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background-image: linear-gradient(to top, rgb(19, 19, 18), rgb(54, 48, 48) 60%, #514c3e);
+    color: white;
+}
+
+header {
+    flex: 0 0 10%;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 10%;
+    margin: 0;
+    padding: 0;
+    font-size: 1.5rem;
+    font-family: papyrus;
+    font-weight: 900;
+}
+
+header > * {
+    margin: 0;
+}
+
+main {
+    display: flex;
+    flex: 0 0 75%;
+}
+
+footer {
+    flex: 0 0 15%;
+}
+
+#players-container {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0% 3%;
+    gap: 1.5%;
+    margin: 0;
+}
+
+app-lobby-player {
+    max-width: 17.5%;
+    margin: 0;
+}
+
+#footer-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+}
+
+#start-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 18%;
+}
+
+.big-button {
+    padding: 8% 10% 6% 10%;
+    margin-bottom: 2%;
+    border-radius: 3rem;
+    border: 1px solid gray;
+    color: black;
+    background: linear-gradient(to right, rgb(110, 105, 45), rgba(163, 147, 71, 1) 35%, rgba(222, 207, 129, 1) 65%, rgb(107, 102, 43) 100%);
+    font-family: papyrus;
+    font-size: 1.2rem;
+    font-weight: 900;
+}
+
+.big-button:not(:disabled):hover {
+    color: white;
+    border: 1px solid gray;
+    background: linear-gradient(to right, rgb(36, 36, 36), rgb(67, 67, 67) 35%, rgb(96, 96, 96) 65%, rgb(45, 45, 45));
+}
+
+.disabled {
+    display: none;
+    cursor: not-allowed;
+}
+
+.invisible {
+    display: none;
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+}
+
+#lock {
+    width: 20%;
+}
+
+.add-bot-text {
+    font-size: 1.25rem;
+}
+
+.add-bot-button {
+    margin-top: -55%;
+    height: 10%;
+    width: 25%;
+    border-radius: 50%;
+}
+
+#quit-button:not(.big-button) {
+    color: rgba(222, 207, 129, 1);
+    font-size: 0.8rem;
+    background: none;
+    padding: 1.5% 10%;
+    border: 2px solid rgba(222, 207, 129, 1);
+    border-radius: 1.8rem;
+    margin-top: 0;
+}
+
+#quit-button:not(.big-button):hover {
+    background: linear-gradient(to right, rgba(187, 187, 187, 0.9), rgba(223, 223, 223, 0.9) 33%, rgba(162, 162, 162, 0.9) 67%, rgb(116, 116, 116));
+    color: black;
+    border: 2px solid black;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 6rem;
+    height: 2.5rem;
+    margin-top: -7%;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.4s;
+    border-radius: 2rem;
+}
+
+.slider:before {
+    position: absolute;
+    content: '';
+    height: 2rem;
+    width: 2rem;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+    background-image: url('../../../assets/images/icones/unlocked.png');
+    background-size: 110%;
+    background-position: center;
+}
+
+input:checked + .slider {
+    background: linear-gradient(to right, rgb(110, 105, 45), rgba(163, 147, 71, 1) 35%, rgba(222, 207, 129, 1) 65%, rgb(107, 102, 43) 100%);
+}
+
+input:checked + .slider:before {
+    transform: translateX(3.5rem);
+    background-image: url('../../../assets/images/icones/locked.png');
+    background-size: cover;
+    background-position: center;
+}
+
+.slider {
+    box-shadow: 0 0 1px #000;
+}
+
+input[type='checkbox']:disabled + .slider {
+    cursor: default;
+}
+
+.lock-text {
+    margin-top: 0;
+}
+
+#lock-container {
+    width: 17.5%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: papyrus;
+    font-weight: 900;
+}
+
+.chat-icon {
+    width: 2rem;
+    height: auto;
+    margin-right: 1rem;
+}
+
+.chat {
+    transform: scale(0.9);
+}
+
+app-lobby-player {
+    height: 27.5rem;
+    flex: 0 0 15.5%;
+}
+
+.switch .tooltiptext {
+    visibility: hidden;
+    width: 300%;
+    background-image: linear-gradient(to left, rgb(85, 88, 44), rgb(255, 249, 144) 30%, rgb(255, 252, 186));
+    color: black;
+    text-align: center;
+    border-radius: 5px;
+    padding: 5px;
+    position: absolute;
+    z-index: 1;
+    bottom: 100%;
+    transform: translateX(-50%);
+}
+
+.switch:hover .tooltiptext {
+    visibility: visible;
+    opacity: 1;
+}
+
+.add-bot {
+    color: white;
+    background: linear-gradient(to right, rgb(15, 49, 71), rgb(36, 115, 152) 50%, rgb(75, 152, 185));
+    font-size: 1rem;
+    border-radius: 2rem;
+    width: 15rem;
+    height: 3rem;
+    line-height: 2rem;
+    align-self: center;
+    border-bottom: 0.4rem solid black;
+    border-right: 0.4rem solid black;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: papyrus;
+    font-weight: 900;
+}
+
+.add-bot:hover {
+    color: white;
+    border: none;
+    margin-right: 0.4rem;
+    background: linear-gradient(to right, rgb(36, 36, 36), rgb(67, 67, 67) 50%, rgb(96, 96, 96));
+}
+
+.disabled-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 999;
+    pointer-events: none;
+    display: none;
+}
+
+#waiting-page.disabled .disabled-overlay {
+    display: block;
+}
+
+.add-virtual-player-container {
+    position: fixed;
+    width: 60%;
+    height: 80%;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 10rem;
+    font-family: papyrus;
+}
+
+.bot-title {
+    flex: 0 0 7%;
+    width: 100%;
+    color: rgb(255, 239, 160);
+    font-size: 1.8rem;
+    font-family: 'Franklin Gothic Medium';
+    font-weight: bold;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    flex-direction: row;
+}
+
+.bot-options {
+    flex: 0 0 75%;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 10%;
+}
+
+.bot-options > * {
+    flex: 1;
+    height: 100%;
+    width: 50%;
+    border-radius: 3rem;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+}
+
+.aggressive {
+    background-image: linear-gradient(to top, rgb(83, 42, 42), rgb(57, 30, 30) 33%, rgb(45, 19, 19) 67%, rgb(33, 18, 18));
+}
+
+.defensive {
+    background-image: linear-gradient(to top, rgb(42, 51, 83), rgb(30, 34, 57) 33%, rgb(19, 22, 45) 67%, rgb(18, 23, 33));
+}
+
+.aggressive:hover {
+    background-image: linear-gradient(to top, rgb(80, 18, 18), rgb(91, 18, 18) 33%, rgb(107, 21, 21) 67%, rgb(54, 7, 7));
+}
+
+.defensive:hover {
+    background-image: linear-gradient(to top, rgb(21, 35, 83), rgb(20, 29, 80) 33%, rgb(30, 40, 120) 67%, rgb(10, 26, 57));
+}
+
+.bot-options > *:hover {
+    box-shadow: 0 0 15px rgba(255, 249, 144, 0.8);
+}
+
+.profile-title {
+    color: white;
+    margin-top: 2rem;
+    margin-bottom: 0;
+    text-align: center;
+    font-size: 1.5rem;
+}
+
+.bot-cancel {
+    background-color: darkred;
+    width: 10%;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+}
+
+.bot-profile-img {
+    height: auto;
+    width: 70%;
+    margin-left: 15%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-description {
+    color: white;
+    font-size: 0.9rem;
+    width: 80%;
+    margin-left: 10%;
+    text-align: center;
+}
+
+.close-button {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-size: 5rem;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    z-index: 1010;
+    transition: ease 0.2s;
+}
+
+.close-button:hover {
+    color: rgb(255, 60, 60);
+    transform: scale(1.1);
+}
+
+.elem-content {
+    display: flex;
+    flex-direction: row;
+    margin: 0;
+    font-family: 'Franklin Gothic Medium';
+    font-size: 2.5rem;
+    letter-spacing: 0.2rem;
+    text-align: center;
+    justify-content: center;
+    align-self: center;
+    align-items: center;
+}
+
+.elem-container {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    margin-top: 0.5rem;
+    width: 18rem;
+}
+
+.elem-title {
+    font-size: 1rem;
+    font-family: Papyrus;
+    text-align: center;
+    margin: 0;
+}
+
+.condensed-txt {
+    font-size: 2rem;
+    letter-spacing: 0rem;
+}
