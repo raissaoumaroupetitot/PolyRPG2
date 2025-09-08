@@ -1,35 +1,37 @@
 .game-list {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
     flex-direction: column;
     align-items: center;
     height: 67vh;
     width: 100%;
     overflow-y: auto;
     scrollbar-width: none;
-    box-sizing: border-box;
+    place-items: center;
 }
 
 .game {
     display: flex;
     flex-direction: row;
     border: 1px solid black;
-    height: 25vh;
-    width: 50rem;
+    height: 18vh;
+    width: 45vw;
     margin: 0 0 2% 0;
     position: relative;
-    background-image: linear-gradient(to right, rgb(255, 255, 255)50%, rgb(229, 229, 229));
+    background-image: linear-gradient(to right, rgb(255, 255, 255) 50%, rgb(229, 229, 229));
     color: black;
-    box-shadow: 1rem 1rem 0 black;
-    transform: skewX(-5deg);
+    border-radius: 1rem;
+    overflow: hidden;
 }
 
 .selected {
-    box-shadow: 1rem 1rem 0 rgba(222, 207, 129, 0.9);
+    transition: 0.3s;
+    background-image: linear-gradient(to right, rgba(255, 237, 149, 0.9), rgba(255, 238, 154, 1));
 }
 
 .game:hover {
     transition: 0.3s;
-    box-shadow: 1rem 1rem 0 rgba(222, 207, 129, 0.9);
+    background-image: linear-gradient(to right, rgba(217, 217, 217, 0.9), rgb(215, 215, 215));
 }
 
 .game-name {
@@ -43,20 +45,28 @@
 }
 
 .game-image {
-    width: 25vh;
-    height: 25vh; 
-    margin: 0;
-    flex-shrink: 0; 
-    display: block; 
+    width: 18vh;
+    height: 18vh;
+    min-width: 18vh;
+    min-height: 18vh;
+    flex-shrink: 0;
+    display: block;
+    border-radius: 1rem;
+    object-fit: cover;
 }
 
-
+.tooltip {
+    flex-shrink: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+}
 
 .info-container {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     margin-left: 2rem;
+    flex: 1;
 }
 
 .game-info {
@@ -67,14 +77,16 @@
 }
 
 .properties-icons {
-    width: 5%;
+    width: auto;
     height: 100%;
     position: absolute;
+    gap: 0.5rem;
     right: 2%;
     top: 5%;
     display: flex;
     flex-direction: column;
 }
+
 .properties-icons img {
     max-width: 90%;
     max-height: 15%;
@@ -83,9 +95,8 @@
 }
 
 .properties-icons img:hover {
-    border-style: solid;
-    border-width: 1px;
-    border-color: black;
+    transform: scale(1.2);
+    transition: ease-in-out 0.2s;
     cursor: pointer;
 }
 
@@ -106,4 +117,32 @@
 .tooltip:hover .tooltiptext {
     visibility: visible;
     opacity: 1;
+}
+
+/* Add subtle animation on load */
+.game {
+    animation: slideInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Loading state shimmer effect (optional) */
+@keyframes shimmer {
+    0% { background-position: -200px 0; }
+    100% { background-position: calc(200px + 100%) 0; }
+}
+
+.game.loading {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200px 100%;
+    animation: shimmer 2s infinite;
 }
