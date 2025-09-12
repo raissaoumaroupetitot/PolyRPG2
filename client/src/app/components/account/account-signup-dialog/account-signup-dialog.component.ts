@@ -1,0 +1,89 @@
+import { Component } from "@angular/core";
+import { MatDialog, MatDialogRef } from "@angular/material/dialog";
+import { FormBuilder, Validators, ReactiveFormsModule } from "@angular/forms";
+import { CommonModule } from "@angular/common";
+//import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
+import { MatButtonModule } from "@angular/material/button";
+import { AccountSigninDialogComponent } from "@app/components/account/account-signin-dialog/account-signin-dialog.component";
+
+@Component({
+  selector: "app-account-signup-dialog",
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+  ],
+  templateUrl: "./account-signup-dialog.component.html",
+  styleUrl: "./account-signup-dialog.component.scss",
+})
+export class AccountSignupDialogComponent {
+  //private userAccountService = inject(UserAccountService);
+  constructor(
+    private dialogRef: MatDialogRef<AccountSignupDialogComponent>,
+    private dialog: MatDialog,
+    private fb: FormBuilder
+  ) {}
+
+  loading = false;
+  error = "";
+  avatars: string[] = [
+    "./assets/images/characters/Aphrodite.webp",
+    "./assets/images/characters/Apollo.webp",
+    "./assets/images/characters/Ares.webp",
+    "./assets/images/characters/Artemis.webp",
+    "./assets/images/characters/Athena.webp",
+    "./assets/images/characters/Demeter.webp",
+    "./assets/images/characters/Hephaestus.webp",
+    "./assets/images/characters/Hera.webp",
+    "./assets/images/characters/Hermes.webp",
+    "./assets/images/characters/Hestia.webp",
+    "./assets/images/characters/Poseidon.webp",
+    "./assets/images/characters/Zeus.webp",
+  ];
+  form = this.fb.group({
+    email: ["", [Validators.required, Validators.email]],
+    password: ["", Validators.required],
+    username: [
+      "",
+      Validators.required,
+      Validators.minLength(3),
+      Validators.maxLength(20),
+    ],
+    avatarURL: ["", Validators.required],
+  });
+
+  signIn() {
+    this.dialogRef.close();
+    this.dialog.open(AccountSigninDialogComponent);
+  }
+
+  async onSubmit() {
+    this.error = "";
+    this.loading = true;
+
+    const { username, avatarURL } = this.form.value;
+
+    try {
+      if (!username || !avatarURL) {
+        throw new Error("Pseudonyme et avatar requis");
+      }
+      // await this.userAccountService.signUp(
+      //   email!,
+      //    password!,
+      //   username!,
+      //   avatarURL!
+      //  );
+
+      this.dialogRef.close(true);
+    } catch (err: any) {
+      this.error = err?.message || "Erreur lors de l'authentification";
+    } finally {
+      this.loading = false;
+    }
+  }
+}

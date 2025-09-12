@@ -1,0 +1,116 @@
+::ng-deep .mat-dialog-container.themed-dialog {
+  padding: 0;
+  border: 4px solid #a3753c;
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(220, 202, 202, 0.7);
+  color: #f0e6d2;
+  text-shadow: 1px 1px 2px #000;
+}
+
+.title {
+  margin: 0;
+  padding: 1rem 1.5rem;
+  background: rgba(150, 106, 70, 0.3);
+  font-family: "papyrus", serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #50391d;
+  border-bottom: 2px solid #a3753c;
+}
+.signup {
+  max-width: 600px;
+  margin: auto;
+}
+.content {
+  padding: 1.5rem;
+  background: rgba(255, 219, 190, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.field {
+  width: 100%;
+  .mat-form-field-outline {
+    color: #a3753c;
+  }
+
+  .mat-form-field-label {
+    color: #e3c16f;
+  }
+
+  input {
+    color: #50391d;
+  }
+}
+
+.avatar-section {
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+
+  .avatar-label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #50391d;
+  }
+
+  .avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .avatar-option {
+    border: 2px solid transparent;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      transform 0.2s;
+
+    img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    &:hover {
+      transform: scale(1.05);
+      border-color: #e3c16f;
+    }
+
+    &.selected {
+      border-color: #a3753c;
+      box-shadow: 0 0 8px rgba(163, 117, 60, 0.8);
+    }
+  }
+}
+
+.error {
+  color: #ff6b6b;
+  text-align: center;
+  font-style: italic;
+}
+
+.actions {
+  padding: 1rem;
+  background: rgba(150, 106, 70, 0.3);
+  border-top: 2px solid #a3753c;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+
+  button[color="primary"] {
+    background: #50391d;
+    color: #f0e6d2;
+    font-weight: 600;
+    width: 100%;
+    cursor: pointer;
+  }
+
+  button.mat-button {
+    color: #e3c16f;
+  }
+}

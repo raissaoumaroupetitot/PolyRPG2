@@ -1,0 +1,80 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px 10px;
+  background: none;
+  font-family: "papyrus";
+  .left-section {
+    display: flex;
+    align-items: center;
+
+    .logo {
+      height: 60px;
+      margin-right: 15px;
+      cursor: pointer;
+    }
+
+    .title {
+      font-size: 2rem;
+      font-weight: bold;
+      text-shadow: 1px 1px 2px #000;
+      color: #e0c97f;
+    }
+  }
+
+  .right-section {
+    display: flex;
+    gap: 12px;
+    #username {
+      color: white;
+      padding: 10px 20px;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+    .btn {
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+      transition:
+        background-color 0.3s ease,
+        box-shadow 0.3s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      font-family: "papyrus";
+      text-align: left;
+      color: white;
+
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+      transition: all 0.3s ease;
+      cursor: pointer;
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        transition: background-color 0.1s ease;
+        z-index: -1;
+      }
+
+      &:hover::after {
+        background: linear-gradient(
+          to right,
+          rgba(255, 242, 176, 0.9),
+          rgba(255, 242, 176, 0.7),
+          rgba(0, 0, 0, 0)
+        );
+        border-radius: 5px;
+      }
+
+      &:hover {
+        color: black;
+      }
+    }
+  }
+}

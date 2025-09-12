@@ -1,0 +1,76 @@
+<div class="signup">
+  <h2 mat-dialog-title class="title">Créer un compte</h2>
+
+  <div mat-dialog-content class="content">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="avatar-section">
+        <p class="avatar-label">Choisissez votre avatar</p>
+        <div class="avatar-grid">
+          @for(avatar of avatars; track avatar) {
+          <div
+            class="avatar-option"
+            [class.selected]="form.get('avatarURL')?.value === avatar"
+            (click)="form.get('avatarURL')?.setValue(avatar)"
+          >
+            <img [src]="avatar" alt="Avatar" />
+          </div>
+          }
+        </div>
+      </div>
+      <mat-form-field appearance="outline" class="field">
+        <mat-label>Adresse courriel</mat-label>
+        <input
+          title="Adresse courriel"
+          matInput
+          type="email"
+          formControlName="email"
+          required
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="field">
+        <mat-label>Pseudonyme</mat-label>
+        <input
+          title="3 caractères minimum"
+          matInput
+          formControlName="username"
+          minlength="3"
+          maxlength="10"
+          required
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="field">
+        <mat-label>Mot de passe</mat-label>
+        <input
+          title="8 caractères minimum"
+          matInput
+          type="password"
+          formControlName="password"
+          minlength="8"
+          maxlength="20"
+          required
+        />
+      </mat-form-field>
+
+      @if(error){
+      <div class="error">
+        {{ error }}
+      </div>
+      }
+    </form>
+  </div>
+
+  <div mat-dialog-actions class="actions">
+    <button
+      mat-flat-button
+      color="primary"
+      (click)="onSubmit()"
+      [disabled]="form.invalid || loading"
+    >
+      Créer le compte
+    </button>
+
+    <button mat-button (click)="signIn()">Déjà un compte ? Connexion</button>
+  </div>
+</div>
