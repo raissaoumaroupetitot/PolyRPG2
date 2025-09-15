@@ -47,7 +47,12 @@ export class AccountSignupDialogComponent {
   ];
   form = this.fb.group({
     email: ["", [Validators.required, Validators.email]],
-    password: ["", Validators.required],
+    password: [
+      "",
+      Validators.required,
+      Validators.minLength(8),
+      Validators.maxLength(20),
+    ],
     username: [
       "",
       Validators.required,
@@ -57,12 +62,13 @@ export class AccountSignupDialogComponent {
     avatarURL: ["", Validators.required],
   });
 
-  signIn() {
+  goToSignIn() {
     this.dialogRef.close();
     this.dialog.open(AccountSigninDialogComponent);
   }
 
   async onSubmit() {
+    if (this.form.invalid) return;
     this.error = "";
     this.loading = true;
 

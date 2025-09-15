@@ -1,76 +1,71 @@
-<div class="signup">
+<div class="dialog-container">
   <h2 mat-dialog-title class="title">Créer un compte</h2>
 
-  <div mat-dialog-content class="content">
+  <div mat-dialog-content class="dialog-content">
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <div class="avatar-section">
         <p class="avatar-label">Choisissez votre avatar</p>
         <div class="avatar-grid">
-          @for(avatar of avatars; track avatar) {
-          <div
-            class="avatar-option"
-            [class.selected]="form.get('avatarURL')?.value === avatar"
-            (click)="form.get('avatarURL')?.setValue(avatar)"
-          >
-            <img [src]="avatar" alt="Avatar" />
-          </div>
-          }
+          <ng-container *ngFor="let avatar of avatars">
+            <div
+              class="avatar-option"
+              [class.selected]="form.get('avatarURL')?.value === avatar"
+              (click)="form.get('avatarURL')?.setValue(avatar)"
+            >
+              <img [src]="avatar" alt="Avatar" />
+            </div>
+          </ng-container>
         </div>
       </div>
-      <mat-form-field appearance="outline" class="field">
-        <mat-label>Adresse courriel</mat-label>
+
+      <div class="field">
+        <label for="email">Adresse courriel*</label>
         <input
-          title="Adresse courriel"
-          matInput
+          id="email"
           type="email"
           formControlName="email"
+          placeholder="Adresse courriel"
           required
         />
-      </mat-form-field>
+      </div>
 
-      <mat-form-field appearance="outline" class="field">
-        <mat-label>Pseudonyme</mat-label>
+      <div class="field">
+        <label for="usernamame">Pseudonyme*</label>
         <input
-          title="3 caractères minimum"
-          matInput
+          id="username"
+          type="text"
           formControlName="username"
-          minlength="3"
-          maxlength="10"
+          placeholder="3 caractères minimum"
           required
         />
-      </mat-form-field>
+      </div>
 
-      <mat-form-field appearance="outline" class="field">
-        <mat-label>Mot de passe</mat-label>
+      <div class="field">
+        <label for="password">Mot de passe*</label>
         <input
-          title="8 caractères minimum"
-          matInput
+          id="password"
           type="password"
           formControlName="password"
-          minlength="8"
-          maxlength="20"
+          placeholder="8 caractères minimum"
           required
         />
-      </mat-form-field>
-
-      @if(error){
-      <div class="error">
-        {{ error }}
       </div>
+      @if(error){
+      <div class="error">{{ error }}</div>
       }
+
+      <div class="actions">
+        <button
+          class="select"
+          type="submit"
+          [disabled]="form.invalid || loading"
+        >
+          Créer le compte
+        </button>
+        <button class="link" type="button" (click)="goToSignIn()">
+          Déjà un compte ? Connexion
+        </button>
+      </div>
     </form>
-  </div>
-
-  <div mat-dialog-actions class="actions">
-    <button
-      mat-flat-button
-      color="primary"
-      (click)="onSubmit()"
-      [disabled]="form.invalid || loading"
-    >
-      Créer le compte
-    </button>
-
-    <button mat-button (click)="signIn()">Déjà un compte ? Connexion</button>
   </div>
 </div>

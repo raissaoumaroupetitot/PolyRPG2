@@ -1,12 +1,12 @@
 <header class="header">
   <div class="left-section">
-    <img
+    @if(title) {    <img
       class="logo"
       src="./assets/images/logo/Age_Of_Mythology.png"
       alt="Logo Projet"
       routerLink="/home"
     />
-    <h1 class="title">{{ title }}</h1>
+    <h1 class="title">{{ title }}</h1>}
   </div>
 
   <div class="right-section">

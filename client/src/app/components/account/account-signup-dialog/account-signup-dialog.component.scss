@@ -1,56 +1,50 @@
-::ng-deep .mat-dialog-container.themed-dialog {
+::ng-deep .mat-dialog-container {
+  background: linear-gradient(to left, rgba(49, 45, 34, 1), rgba(79, 73, 62, 1));
+  font-family: 'Papyrus', serif;
+  font-weight: bold;
+  color: white;
+  text-align: center;
+  border: 2px solid #a3753c;
+  border-radius: 12px;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
   padding: 0;
-  border: 4px solid #a3753c;
-  border-radius: 10px;
-  box-shadow: 0 0 20px rgba(220, 202, 202, 0.7);
-  color: #f0e6d2;
-  text-shadow: 1px 1px 2px #000;
+  max-width: 600px;
+}
+
+
+.dialog-container {
+  background: linear-gradient(to left, rgb(51, 48, 39), rgb(39, 39, 39));
+  font-family: "Papyrus", serif;
+  font-weight: bold;
+  color: white;
+  text-align: center;
+  overflow: hidden;
+  width: 100%;
+  max-width: 600px;
+  margin: auto;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
 }
 
 .title {
   margin: 0;
-  padding: 1rem 1.5rem;
-  background: rgba(150, 106, 70, 0.3);
-  font-family: "papyrus", serif;
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: #50391d;
+  padding: 1rem;
+  font-size: 1.8rem;
   border-bottom: 2px solid #a3753c;
 }
-.signup {
-  max-width: 600px;
-  margin: auto;
-}
-.content {
-  padding: 1.5rem;
-  background: rgba(255, 219, 190, 0.5);
+
+.dialog-content {
   display: flex;
   flex-direction: column;
-}
-
-.field {
-  width: 100%;
-  .mat-form-field-outline {
-    color: #a3753c;
-  }
-
-  .mat-form-field-label {
-    color: #e3c16f;
-  }
-
-  input {
-    color: #50391d;
-  }
+  align-items: center;
+  padding: 1.5rem;
 }
 
 .avatar-section {
-  margin-top: 1rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 
   .avatar-label {
-    font-weight: 600;
+    font-size: 1.1rem;
     margin-bottom: 0.5rem;
-    color: #50391d;
   }
 
   .avatar-grid {
@@ -62,12 +56,11 @@
 
   .avatar-option {
     border: 2px solid transparent;
-    border-radius: 6px;
-    overflow: hidden;
+    border-radius: 8px;
     cursor: pointer;
     transition:
-      border-color 0.2s,
-      transform 0.2s;
+      transform 0.2s,
+      border-color 0.2s;
 
     img {
       width: 100%;
@@ -77,40 +70,82 @@
 
     &:hover {
       transform: scale(1.05);
-      border-color: #e3c16f;
+      border-color: #f5e698;
     }
 
     &.selected {
-      border-color: #a3753c;
-      box-shadow: 0 0 8px rgba(163, 117, 60, 0.8);
+      border-color: black;
+      background: linear-gradient(
+        to right,
+        rgb(245, 230, 152),
+        rgb(255, 244, 122)
+      );
+      box-shadow: 0 0 10px rgba(255, 244, 122, 0.6);
     }
+  }
+}
+
+.field {
+  width: 100%;
+  margin-bottom: 1rem;
+  text-align: left;
+
+  label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: #fdf6e3;
+  }
+
+  input {
+    width: 97%;
+    padding: 0.5rem;
+    border: 1px solid #a3753c;
+    background-color: rgba(255, 255, 255, 0.05);
+    color: white !important;
+    font-family: "Papyrus";
   }
 }
 
 .error {
-  color: #ff6b6b;
-  text-align: center;
+  color: #e74c3c;
   font-style: italic;
+  margin-bottom: 1rem;
 }
 
-.actions {
-  padding: 1rem;
-  background: rgba(150, 106, 70, 0.3);
-  border-top: 2px solid #a3753c;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  align-items: center;
+button {
+  font-family: "Papyrus";
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: white;
+  border: 1px solid black;
+  height: 2.5rem;
+  width: 100%;
+  cursor: pointer;
+  margin-top: 1rem;
+  background: linear-gradient(to right, rgb(122, 119, 107), rgb(85, 84, 76));
 
-  button[color="primary"] {
-    background: #50391d;
-    color: #f0e6d2;
-    font-weight: 600;
-    width: 100%;
-    cursor: pointer;
+  &:hover {
+    background: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0),
+      rgba(255, 239, 159, 0.9) 25%,
+      rgba(252, 211, 135, 0.9) 75%,
+      rgba(0, 0, 0, 0)
+    );
+    color: black;
   }
 
-  button.mat-button {
-    color: #e3c16f;
+  &.select {
+    background: linear-gradient(to right, rgb(255, 237, 191), #a3753c);
+    color: black;
+    border: none;
+  }
+
+  &.link {
+    background: none;
+    border: none;
+    color: #fdf6e3;
+    text-decoration: underline;
+    margin-top: 0.5rem;
   }
 }

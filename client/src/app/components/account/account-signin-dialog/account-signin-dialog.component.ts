@@ -35,7 +35,7 @@ export class AccountSigninDialogComponent {
     password: ["", Validators.required],
   });
 
-  signUp() {
+  goToSignUp() {
     this.dialogRef.close();
     this.dialog.open(AccountSignupDialogComponent);
   }
