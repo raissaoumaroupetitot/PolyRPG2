@@ -1,3 +1,5 @@
+@use "@angular/material" as mat;
+
 .header {
   display: flex;
   justify-content: space-between;
@@ -26,12 +28,9 @@
   .right-section {
     display: flex;
     gap: 12px;
-    #username {
-      color: white;
-      padding: 10px 20px;
-      font-weight: bold;
-      font-size: 1rem;
-    }
+    border-radius: 50%;
+    border-width: 10px;
+    border-color: white;
     .btn {
       padding: 10px 20px;
       border-radius: 4px;
@@ -75,6 +74,34 @@
       &:hover {
         color: black;
       }
+    }
+    &:hover {
+      border-color: gold;
+      cursor: pointer;
+    }
+    .avatar {
+      width: 4rem;
+      height: 4rem;
+      border-radius: 50%;
+      padding: 10px 20px;
+      font-weight: bold;
+    }
+    // Customize the entire app. Change :root to your selector if you want to scope the styles.
+    .menu {
+      @include mat.menu-overrides(
+        (
+          container-shape: 12px,
+          divider-color: red,
+          container-color:
+            linear-gradient(
+              to right,
+              rgba(255, 242, 176, 0.9),
+              rgba(255, 242, 176, 0.7),
+              rgba(0, 0, 0, 0)
+            ),
+          item-label-text-color: white,
+        )
+      );
     }
   }
 }

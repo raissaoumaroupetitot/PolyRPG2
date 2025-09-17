@@ -14,13 +14,14 @@ import { WaitingPageComponent } from "@app/pages/waiting-page/waiting-page.compo
 import { PostGamePageComponent } from "@app/pages/post-game-page/post-game-page.component";
 import { provideFirebaseApp, initializeApp } from "@angular/fire/app";
 import { provideAuth, getAuth } from "@angular/fire/auth";
-import { provideFirestore, getFirestore } from "@angular/fire/firestore";
 import { environment } from "./environments/environment";
+import { AuthentificationPageComponent } from "@app/pages/authentification-page/authentification-page.component";
 if (environment.production) {
   enableProdMode();
 }
 const routes: Routes = [
-  { path: "", redirectTo: "/home", pathMatch: "full" },
+  { path: "", redirectTo: "/authentification", pathMatch: "full" },
+  { path: "authentification", component: AuthentificationPageComponent },
   { path: "game-creation", component: CreateGamePageComponent },
   { path: "home", component: MainPageComponent },
   { path: "administration", component: AdministrationPageComponent },
@@ -29,7 +30,7 @@ const routes: Routes = [
   { path: "join-game", component: JoinGameComponent },
   { path: "game-page", component: GamePageComponent },
   { path: "post-game-lobby", component: PostGamePageComponent },
-  { path: "**", redirectTo: "/home" },
+  { path: "**", redirectTo: "/authentification" },
 ];
 bootstrapApplication(AppComponent, {
   providers: [
@@ -38,6 +39,5 @@ bootstrapApplication(AppComponent, {
     provideRouter(routes, withHashLocation()),
     provideAnimations(),
     provideAuth(() => getAuth()),
-    provideFirestore(() => getFirestore()),
   ],
 });

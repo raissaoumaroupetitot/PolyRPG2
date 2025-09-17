@@ -1,6 +1,10 @@
 ::ng-deep .mat-dialog-container {
-  background: linear-gradient(to left, rgba(49, 45, 34, 1), rgba(79, 73, 62, 1));
-  font-family: 'Papyrus', serif;
+  background: linear-gradient(
+    to left,
+    rgba(49, 45, 34, 1),
+    rgba(79, 73, 62, 1)
+  );
+  font-family: "Papyrus", serif;
   font-weight: bold;
   color: white;
   text-align: center;
@@ -10,7 +14,6 @@
   padding: 0;
   max-width: 600px;
 }
-
 
 .dialog-container {
   background: linear-gradient(to left, rgb(51, 48, 39), rgb(39, 39, 39));
@@ -98,11 +101,15 @@
 
   input {
     width: 97%;
+    background: none;
+    color: white;
+    border: 0.05rem solid rgb(135, 125, 79);
+    border-radius: 0.75rem;
     padding: 0.5rem;
-    border: 1px solid #a3753c;
-    background-color: rgba(255, 255, 255, 0.05);
-    color: white !important;
-    font-family: "Papyrus";
+    margin: 0;
+    font-family: Papyrus;
+    font-weight: bold;
+    font-size: 16px;
   }
 }
 

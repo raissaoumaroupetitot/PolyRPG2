@@ -6,15 +6,15 @@
       <div class="avatar-section">
         <p class="avatar-label">Choisissez votre avatar</p>
         <div class="avatar-grid">
-          <ng-container *ngFor="let avatar of avatars">
-            <div
-              class="avatar-option"
-              [class.selected]="form.get('avatarURL')?.value === avatar"
-              (click)="form.get('avatarURL')?.setValue(avatar)"
-            >
-              <img [src]="avatar" alt="Avatar" />
-            </div>
-          </ng-container>
+          @for (avatar of avatars; track avatar) {
+          <div
+            class="avatar-option"
+            [class.selected]="form.get('avatarURL')?.value === avatar"
+            (click)="form.get('avatarURL')?.setValue(avatar)"
+          >
+            <img [src]="avatar" alt="Avatar" />
+          </div>
+          }
         </div>
       </div>
 

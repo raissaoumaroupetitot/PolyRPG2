@@ -1,64 +1,56 @@
-import { Injectable } from "@angular/core";
+import { Injectable,signal } from "@angular/core";
 import {
   Auth,
-  createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signInWithCustomToken,
   signOut,
   onAuthStateChanged,
   User,
+  getIdToken,
+  GoogleAuthProvider,
+  signInWithPopup,
 } from "@angular/fire/auth";
-
-import {
-  Firestore,
-  doc,
-  getDoc,
-  runTransaction,
-} from "@angular/fire/firestore";
 
 @Injectable({ providedIn: "root" })
 export class FireAuthService {
-  currentUser: User | null = null;
+  currentUserSignal = signal<User | null>(null);
 
-  constructor(
-    private auth: Auth,
-    private firestore: Firestore
-  ) {
-    onAuthStateChanged(this.auth, (user) => (this.currentUser = user));
-  }
-
-  async isUsernameAvailable(username: string): Promise<boolean> {
-    const docSnap = await getDoc(doc(this.firestore, "usernames", username));
-    return !docSnap.exists();
-  }
-
-  async signUp(
-    email: string,
-    password: string,
-    username: string,
-    avatarURL: string
-  ): Promise<any> {
-    const usernameLower = username.toLowerCase();
-    const available = await this.isUsernameAvailable(usernameLower);
-    if (!available) throw new Error("Pseudonyme déjà utilisé");
-
-    await runTransaction(this.firestore, async (transaction) => {
-      const usernameRef = doc(this.firestore, "usernames", usernameLower);
-      const usernameDoc = await transaction.get(usernameRef);
-      if (usernameDoc.exists()) throw new Error("Pseudonyme déjà utilisé");
-      const userCredential = await createUserWithEmailAndPassword(
-        this.auth,
-        email,
-        password
-      );
-      transaction.set(usernameRef, { uid: userCredential.user.uid, email });
-      return userCredential.user.uid;
+  constructor(private auth: Auth) {
+    onAuthStateChanged(this.auth, (user) => {
+      this.currentUserSignal.set(user);
     });
+  }
+
+  async isUserConnected() {
+    return this.currentUserSignal() !== null;
+  }
+  async getToken() {
+    const user = this.currentUserSignal();
+    if (user) {
+      const token = await getIdToken(user, true);
+      return token;
+    }
+    throw new Error("Utilisateur non authentifier");
   }
 
   async signInWithEmailAndPassword(email: string, password: string) {
     return await signInWithEmailAndPassword(this.auth, email, password);
   }
 
+  async signInWithCustomToken(token: string) {
+    return await signInWithCustomToken(this.auth, token);
+  }
+  async signInWithGoogle() {
+    const provider = new GoogleAuthProvider();
+    try {
+      const result = await signInWithPopup(this.auth, provider);
+      this.currentUserSignal.set(result.user);
+      return result.user;
+    } catch (error) {
+      console.error("❌ Google Sign-In failed:", error);
+      throw error;
+    }
+  }
   async signOut(): Promise<void> {
     await signOut(this.auth);
   }

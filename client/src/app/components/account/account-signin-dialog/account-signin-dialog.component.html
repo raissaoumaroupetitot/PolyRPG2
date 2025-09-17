@@ -35,8 +35,16 @@
         >
           Se connecter
         </button>
+        <button
+          type="button"
+          class="select"
+          [disabled]="form.invalid || loading"
+          (click)="signInWithGoogle()"
+        >
+          Se connecter avec Google
+        </button>
         <button class="link" type="button" (click)="goToSignUp()">
-        Pas de compte? S'inscrire
+          Pas de compte? S'inscrire
         </button>
       </div>
     </form>

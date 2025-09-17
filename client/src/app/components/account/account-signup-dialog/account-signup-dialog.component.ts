@@ -2,7 +2,7 @@ import { Component } from "@angular/core";
 import { MatDialog, MatDialogRef } from "@angular/material/dialog";
 import { FormBuilder, Validators, ReactiveFormsModule } from "@angular/forms";
 import { CommonModule } from "@angular/common";
-//import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { MatButtonModule } from "@angular/material/button";
@@ -22,11 +22,11 @@ import { AccountSigninDialogComponent } from "@app/components/account/account-si
   styleUrl: "./account-signup-dialog.component.scss",
 })
 export class AccountSignupDialogComponent {
-  //private userAccountService = inject(UserAccountService);
   constructor(
     private dialogRef: MatDialogRef<AccountSignupDialogComponent>,
     private dialog: MatDialog,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private userAccountService: UserAccountService
   ) {}
 
   loading = false;
@@ -72,20 +72,20 @@ export class AccountSignupDialogComponent {
     this.error = "";
     this.loading = true;
 
-    const { username, avatarURL } = this.form.value;
+    const { email, password, username, avatarURL } = this.form.value;
 
     try {
       if (!username || !avatarURL) {
         throw new Error("Pseudonyme et avatar requis");
       }
-      // await this.userAccountService.signUp(
-      //   email!,
-      //    password!,
-      //   username!,
-      //   avatarURL!
-      //  );
-
-      this.dialogRef.close(true);
+      await this.userAccountService
+        .signUp(email!, password!, username!, avatarURL!)
+        .then(() => {
+          this.dialogRef.close(true);
+        })
+        .catch((error) => {
+          throw new Error(error.message);
+        });
     } catch (err: any) {
       this.error = err?.message || "Erreur lors de l'authentification";
     } finally {

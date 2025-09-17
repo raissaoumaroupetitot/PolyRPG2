@@ -1,21 +1,30 @@
 <header class="header">
   <div class="left-section">
-    @if(title) {    <img
+    @if(title) {
+    <img
       class="logo"
       src="./assets/images/logo/Age_Of_Mythology.png"
       alt="Logo Projet"
       routerLink="/home"
     />
-    <h1 class="title">{{ title }}</h1>}
-  </div>
-
-  <div class="right-section">
-    @if(isLoggedIn){
-    <p id="username">Hi, {{ username }}!</p>
-    <p class="btn" (click)="signOut()">Se déconnecter</p>
-    } @else{
-    <p class="btn" (click)="signIn()">Se connecter</p>
-    <p class="btn" (click)="signUp()">S'inscrire</p>
+    <h1 class="title">{{ title }}</h1>
     }
   </div>
+  @if(accountDetails) {
+  <div class="right-section">
+    <div [matMenuTriggerFor]="menu">
+      <img [src]="photoURL()" alt="User Avatar" class="avatar" />
+    </div>
+    <mat-menu #menu="matMenu" class="menu">
+      <button mat-menu-item  (click)="deleteUserAccount()">
+        <mat-icon>delete</mat-icon>
+        <span>Supprimer le compte</span>
+      </button>
+      <button mat-menu-item (click)="signOut()">
+        <mat-icon>logout</mat-icon>
+        <span>Se deconnecter</span>
+      </button>
+    </mat-menu>
+  </div>
+  }
 </header>
