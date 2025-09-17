@@ -1,22 +1,28 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { Document } from "mongoose";
+import { ApiProperty } from "@nestjs/swagger";
 
 @Schema()
-export class User extends Document {
-  @Prop({ type: String, required: true, index: true, unique: true })
+export class User {
+  @ApiProperty({ type: String, required: false })
   uid: string;
 
-  @Prop({ type: String, required: true, unique: true })
+  @ApiProperty({ type: String, required: true })
   username: string;
 
   @Prop({ type: String, required: true })
-  avatarUrl: string;
+  avatarURL: string;
 
-//   @Prop({ type: String, required: false })
-//   friends: string[];
+  @Prop({ type: String, required: true })
+  email: string;
 
-//   @Prop({ type: String, required: false })
-//   blockedUsers: string[];
+  @Prop({ type: String, required: true })
+  password: string;
+
+  @ApiProperty({ type: String, required: false })
+  friends: string[];
+
+  @ApiProperty({ type: String, required: false })
+  blockedUsers: string[];
 }
 
 export const userSchema = SchemaFactory.createForClass(User);

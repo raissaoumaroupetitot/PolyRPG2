@@ -196,16 +196,6 @@ export class SocketGateway
     this.server.to(room.roomId).emit(ServerToClientEvent.ObtainRoomInfo, room);
   }
 
-  @SubscribeMessage(ClientToServerEvent.SignIn)
-  handleSignIn(client: Socket, uid: string,callback: any) {
-    this.userService.signUserIn(client,uid, callback);
-  }
-
-  @SubscribeMessage(ClientToServerEvent.SignIn)
-  handleSignOut(client: Socket, uid: string) {
-    this.userService.signUserOut(uid);
-  }
-
   onModuleInit() {
     this.roomService.setServer(this.server);
   }
