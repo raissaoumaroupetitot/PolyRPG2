@@ -32,7 +32,7 @@
 
   .field {
     width: 100%;
-    margin-bottom: 1rem;
+    margin-bottom: 0.5rem;
     text-align: left;
     input {
       width: 97%;
@@ -63,10 +63,10 @@
     cursor: pointer;
     margin-top: 1rem;
     background: linear-gradient(to right, rgb(122, 119, 107), rgb(85, 84, 76));
-    border-radius: 0.75rem;
+    border-radius: 2rem;
   }
   button:hover {
-    background: linear-gradient(to right, rgb(255, 237, 191), #a3753c);
+    background: linear-gradient(to right, rgb(255, 237, 191), #a3893c);
     color: black;
   }
 
@@ -92,7 +92,7 @@
       color: rgba(252, 211, 135, 0.9);
     }
     padding-bottom: 1rem;
-    padding-top: 0;
+    padding-top: 1rem;
   }
 }
 
