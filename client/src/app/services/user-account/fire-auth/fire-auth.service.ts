@@ -47,7 +47,6 @@ export class FireAuthService {
       this.currentUserSignal.set(result.user);
       return result.user;
     } catch (error) {
-      console.error("❌ Google Sign-In failed:", error);
       throw error;
     }
   }

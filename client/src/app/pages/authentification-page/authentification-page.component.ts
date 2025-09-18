@@ -28,13 +28,17 @@ export class AuthentificationPageComponent {
   }
 
   async signIn() {
-    const dialogRef = this.dialog.open(AccountSigninDialogComponent);
+    const dialogRef = this.dialog.open(AccountSigninDialogComponent, {
+  panelClass: 'custom-dialog'
+});
     dialogRef.afterClosed().subscribe({next:(success) => {
       if (success) this.router.navigate([PathRoute.Home]);
     }});}
 
   async signUp() {
-    const dialogRef = this.dialog.open(AccountSignupDialogComponent);
+    const dialogRef = this.dialog.open(AccountSignupDialogComponent, {
+      panelClass: "custom-dialog",
+    });
     dialogRef.afterClosed().subscribe({next:(success) => {
       if (success) this.router.navigate([PathRoute.Home]);
     }});

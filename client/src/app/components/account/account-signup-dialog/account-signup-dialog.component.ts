@@ -7,6 +7,7 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { MatButtonModule } from "@angular/material/button";
 import { AccountSigninDialogComponent } from "@app/components/account/account-signin-dialog/account-signin-dialog.component";
+import { MatIconModule } from "@angular/material/icon";
 
 @Component({
   selector: "app-account-signup-dialog",
@@ -17,9 +18,10 @@ import { AccountSigninDialogComponent } from "@app/components/account/account-si
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    MatIconModule,
   ],
   templateUrl: "./account-signup-dialog.component.html",
-  styleUrl: "./account-signup-dialog.component.scss",
+  styleUrl: "../../../../common/css/account-signup-signin-dialog.scss",
 })
 export class AccountSignupDialogComponent {
   constructor(
@@ -64,7 +66,9 @@ export class AccountSignupDialogComponent {
 
   goToSignIn() {
     this.dialogRef.close();
-    this.dialog.open(AccountSigninDialogComponent);
+    this.dialog.open(AccountSigninDialogComponent, {
+      panelClass: "custom-dialog",
+    });
   }
 
   async onSubmit() {
@@ -73,19 +77,22 @@ export class AccountSignupDialogComponent {
     this.loading = true;
 
     const { email, password, username, avatarURL } = this.form.value;
-
     try {
-      if (!username || !avatarURL) {
-        throw new Error("Pseudonyme et avatar requis");
+      if (!(username || avatarURL)) {
+        throw new Error("Pseudonyme et Avatar requis");
+      } else if (!username) {
+        throw new Error("Pseudonyme requis");
+      } else if (!avatarURL) {
+        throw new Error("Avatar requis");
       }
-      await this.userAccountService
-        .signUp(email!, password!, username!, avatarURL!)
-        .then(() => {
-          this.dialogRef.close(true);
-        })
-        .catch((error) => {
-          throw new Error(error.message);
-        });
+
+      await this.userAccountService.signUp(
+        email!,
+        password!,
+        username!,
+        avatarURL!
+      );
+      this.dialogRef.close(true);
     } catch (err: any) {
       this.error = err?.message || "Erreur lors de l'authentification";
     } finally {

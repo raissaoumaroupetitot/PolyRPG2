@@ -18,7 +18,7 @@ import { AccountSignupDialogComponent } from "@app/components/account/account-si
     MatButtonModule,
   ],
   templateUrl: "./account-signin-dialog.component.html",
-  styleUrl: "./account-signin-dialog.component.scss",
+  styleUrl: "../../../../common/css/account-signup-signin-dialog.scss",
 })
 export class AccountSigninDialogComponent {
   constructor(
@@ -29,7 +29,6 @@ export class AccountSigninDialogComponent {
   ) {}
   loading = false;
   error = "";
-
   form = this.fb.group({
     email: ["", [Validators.required, Validators.email]],
     password: ["", Validators.required],
@@ -37,7 +36,9 @@ export class AccountSigninDialogComponent {
 
   goToSignUp() {
     this.dialogRef.close();
-    this.dialog.open(AccountSignupDialogComponent);
+    this.dialog.open(AccountSignupDialogComponent, {
+      panelClass: "custom-dialog",
+    });
   }
 
   async onSubmit() {
