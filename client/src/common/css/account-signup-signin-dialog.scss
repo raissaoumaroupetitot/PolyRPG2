@@ -27,7 +27,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 1.5rem;
+    padding: 1rem;
   }
 
   .field {
@@ -130,8 +130,9 @@
   width: 100%;
   box-sizing: border-box;
 }
+
 .avatar-section {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 
   .avatar-label {
     font-size: 1.1rem;
@@ -186,4 +187,8 @@
   max-width: 600px;
   margin: auto;
   box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+}
+
+.title {
+  margin-bottom: 0;
 }
