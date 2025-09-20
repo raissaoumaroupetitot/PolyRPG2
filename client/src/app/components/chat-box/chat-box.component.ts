@@ -7,6 +7,7 @@ import { ChatMessage } from '@app/interfaces/chat-message';
 import { LogMessage } from '@app/interfaces/log-message';
 import { ChatService } from '@app/services/sockets/chat/chat.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
+import { MessageType } from '@common/interfaces/message-type';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -68,8 +69,10 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
             this.roomCode = params['roomCode'];
             this.loadMessages();
         });
-        this.chatService.onMessageReceived((message: ChatMessage) => {
-            this.messages.push(message);
+        this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
+            if (type === MessageType.ROOM) {
+                this.messages.push(message);
+            }
         });
 
         this.chatService.onLogReceived((message: LogMessage) => {
@@ -89,7 +92,7 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
 
     sendMessage() {
         if (this.newMessage.trim() && !this.areLogsVisible) {
-            this.chatService.sendMessage(this.newMessage);
+            this.chatService.sendMessage(this.newMessage, MessageType.ROOM, this.roomCode);
             this.newMessage = '';
         }
     }

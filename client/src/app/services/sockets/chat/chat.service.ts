@@ -7,6 +7,7 @@ import { ChatMessage } from '@app/interfaces/chat-message';
 import { LogMessage } from '@app/interfaces/log-message';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+import { MessageType } from '@common/interfaces/message-type';
 import { map, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
@@ -20,18 +21,20 @@ export class ChatService {
         private http: HttpClient,
     ) {}
 
-    sendMessage(content: string) {
+    sendMessage(content: string, type: MessageType = MessageType.ROOM, roomId?: string) {
         const username = 'Player';
         const message: IMessage = {
             username,
             message: content,
             timestamp: new Date(),
+            type,
+            ...(type === MessageType.ROOM && roomId && { roomId })
         };
 
         this.socketCommunication.send(ClientToServerEvent.SendMessage, message);
     }
 
-    onMessageReceived(callback: (message: ChatMessage) => void) {
+    onMessageReceived(callback: (message: ChatMessage, type: MessageType) => void) {
         this.socketCommunication.on<IMessage>(ServerToClientEvent.MessageReceived, (backendMessage) => {
             const formattedMessage: ChatMessage = {
                 id: this.generateUniqueId(),
@@ -39,7 +42,7 @@ export class ChatService {
                 message: backendMessage.message,
                 timestamp: backendMessage.timestamp,
             };
-            callback(formattedMessage);
+            callback(formattedMessage, backendMessage.type);
         });
     }
 
@@ -59,8 +62,12 @@ export class ChatService {
         return Math.floor(Math.random() * MAX_GENERATION_VALUE);
     }
 
-    getMessagesByRoom(roomCode: string): Observable<ChatMessage[]> {
-        const params = new HttpParams().set('roomCode', roomCode);
+    getMessagesByType(type: MessageType, roomCode?: string): Observable<ChatMessage[]> {
+        let params = new HttpParams().set('type', type);
+        if (roomCode && type === MessageType.ROOM) {
+            params = params.set('roomCode', roomCode);
+        }
+        
         return this.http.get<ChatMessage[]>(this.chatsUrl, { params }).pipe(
             map((messages: ChatMessage[]) =>
                 messages.map((backendMessage) => ({
@@ -71,5 +78,14 @@ export class ChatService {
                 })),
             ),
         );
+    }
+
+    // Méthodes de convenance pour maintenir la compatibilité
+    getMessagesByRoom(roomCode: string): Observable<ChatMessage[]> {
+        return this.getMessagesByType(MessageType.ROOM, roomCode);
+    }
+
+    getGlobalMessages(): Observable<ChatMessage[]> {
+        return this.getMessagesByType(MessageType.GLOBAL);
     }
 }
