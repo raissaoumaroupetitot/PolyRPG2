@@ -1,0 +1,24 @@
+@if(userListType === 'friends'){
+<div class="friends-list">
+ @for(friend of friends; track friend.id){
+ <div class="friend">
+  <img [src]="friend.profilePicture" alt="{{ friend.username }}" />
+  <span>{{ friend.username }}</span>
+ </div>
+ }
+</div>
+} @else if(userListType === 'searchResults'){
+<div class="search-results">
+ <div class="search-results-grid">
+  @for(user of friends; track user.id){
+  <div class="search-result-item">
+   <img [src]="user.profilePicture" alt="{{ user.username }}" />
+   <span class="username">{{ user.username }}</span>
+   <lucide-icon [img]="UserRoundPlus" stroke="white"></lucide-icon>
+  </div>
+  }
+ </div>
+</div>
+} @else if(userListType === 'incomingRequests'){
+<h2>Incoming Friend Requests</h2>
+}
