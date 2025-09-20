@@ -80,8 +80,7 @@ export class ChatService {
         );
     }
 
-    // Méthodes de convenance pour maintenir la compatibilité
-    getMessagesByRoom(roomCode: string): Observable<ChatMessage[]> {
+   getMessagesByRoom(roomCode: string): Observable<ChatMessage[]> {
         return this.getMessagesByType(MessageType.ROOM, roomCode);
     }
 
