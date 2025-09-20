@@ -1,6 +1,7 @@
 import { IMessage } from '@app/interfaces/message.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { RoomService } from '@app/services/room/room.service';
+import { PrivateRoomService } from '@app/services/private-room/private-room.service';
 import { ServerToClientEvent } from '@common/socket.events';
 import { MessageType } from '@common/interfaces/message-type';
 import { Injectable } from '@nestjs/common';
@@ -11,6 +12,7 @@ export class MessageService {
     constructor(
         private chatService: ChatService,
         private roomService: RoomService,
+        private privateRoomService: PrivateRoomService,
     ) {}
 
     async onMessageReceived(client: Socket, server: Server, message: IMessage) {
@@ -34,13 +36,19 @@ export class MessageService {
                 };
                 break;
 
-            /*case MessageType.PRIVATE:
-                // Pour les messages privés, on garde le roomId tel quel (sera l'ID du destinataire)
+            case MessageType.PRIVATE:
+                const hasAccess = await this.privateRoomService.hasAccess(message.roomId!, client.data.userId);
+                if (!hasAccess) {
+                    throw new Error('Accès refusé à cette salle privée');
+                }
+                
                 processedMessage = {
                     ...message,
                     username: client.data.username || 'Joueur',
                 };
-                break;*/
+                
+                await this.privateRoomService.updateLastActivity(message.roomId!);
+                break;
 
             default:
                 throw new Error(`Type de message non supporté: ${message.type}`);
@@ -65,11 +73,9 @@ export class MessageService {
                     server.emit(ServerToClientEvent.MessageReceived, savedMessage);
                     break;
 
-                /*case MessageType.PRIVATE:
-                    // Envoyer au destinataire et à l'expéditeur
-                    server.to(message.roomId).emit(ServerToClientEvent.MessageReceived, savedMessage);
-                    client.emit(ServerToClientEvent.MessageReceived, savedMessage);
-                    break;*/
+                case MessageType.PRIVATE:
+                    server.to(`private:${message.roomId}`).emit(ServerToClientEvent.MessageReceived, savedMessage);
+                    break;
             }
         } catch (error) {
             client.emit(ServerToClientEvent.ErrorMessage, `Failed to send ${message.type} message.`);

@@ -2,7 +2,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { MessageType } from '@common/interfaces/message-type';
 import { Document } from 'mongoose';
 
-@Schema()
+@Schema({ timestamps: true })
 export class Message extends Document {
     @Prop({ type: String, required: false })
     roomId?: string;

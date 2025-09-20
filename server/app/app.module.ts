@@ -1,5 +1,6 @@
 import { LoggerModule } from '@app/modules/logger/logger.module';
 import { RoomModule } from '@app/modules/room/room.module';
+import { PrivateRoomModule } from '@app/modules/private-room/private-room.module';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -28,6 +29,7 @@ import { RoomService } from './services/room/room.service';
         MapModule,
         ChatModule,
         RoomModule,
+        PrivateRoomModule,
         LoggerModule,
     ],
     providers: [
