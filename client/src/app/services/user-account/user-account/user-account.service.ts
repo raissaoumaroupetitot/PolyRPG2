@@ -41,7 +41,6 @@ export class UserAccountService {
       .subscribe({
         next: (response) => {
           console.log("signin successful!");
-          console.log(response);
           const details = (response as any).user;
           this.accountDetails.set(details);
         },
@@ -59,15 +58,10 @@ export class UserAccountService {
       .subscribe({
         next: async (response) => {
           console.log("signout successful!");
-          console.log(response);
           await this.authService.signOut();
           this.accountDetails.set(null);
         },
       });
-  }
-  async signInWithGoogle() {
-    await this.authService.signInWithGoogle();
-    await this.fetchAccountDetails();
   }
 
   async signIn(email: string, password: string): Promise<void> {
@@ -91,7 +85,6 @@ export class UserAccountService {
       .subscribe({
         next: (response) => {
           console.log("signup successful!");
-          console.log(response);
           this.authService.signInWithCustomToken((response as any).token);
           const details = (response as any).user;
           this.accountDetails.set(details);
@@ -115,7 +108,6 @@ export class UserAccountService {
       .subscribe({
         next: async (response) => {
           console.log("delete successful!");
-          console.log(response);
           await this.authService.signOut();
           this.accountDetails.set(null);
         },

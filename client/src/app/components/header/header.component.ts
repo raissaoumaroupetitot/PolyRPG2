@@ -1,11 +1,12 @@
 import { CommonModule } from "@angular/common";
 import { Component, Input, effect, signal } from "@angular/core";
 import { Router } from "@angular/router";
-// import { MatDialog } from "@angular/material/dialog";
+import { MatDialog } from "@angular/material/dialog";
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 import { PathRoute } from "@common/interfaces/route";
 import { MatMenuModule } from "@angular/material/menu";
 import { MatIconModule } from "@angular/material/icon";
+import { ConfirmationDialogComponent } from "@app/components/confirmation-dialog/confirmation-dialog.component";
 @Component({
   selector: "app-header",
   standalone: true,
@@ -20,7 +21,7 @@ export class HeaderComponent {
   menuOpen = signal(false);
 
   constructor(
-    //  private dialog: MatDialog
+    private dialog: MatDialog,
     private userAccountService: UserAccountService,
     private router: Router
   ) {
@@ -42,7 +43,13 @@ export class HeaderComponent {
   }
 
   async deleteUserAccount() {
-    await this.userAccountService.deleteUserAccount();
+    this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        title: "Supprimer compte",
+        message: "Voulez-vous vraiment supprimer ce compte?",
+        onAgreed: await this.userAccountService.deleteUserAccount.bind(this.userAccountService),
+      },
+    });
   }
 
   toggleMenu() {

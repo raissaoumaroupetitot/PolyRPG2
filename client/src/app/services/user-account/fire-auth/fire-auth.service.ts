@@ -1,4 +1,4 @@
-import { Injectable,signal } from "@angular/core";
+import { Injectable, signal } from "@angular/core";
 import {
   Auth,
   signInWithEmailAndPassword,
@@ -7,8 +7,6 @@ import {
   onAuthStateChanged,
   User,
   getIdToken,
-  GoogleAuthProvider,
-  signInWithPopup,
 } from "@angular/fire/auth";
 
 @Injectable({ providedIn: "root" })
@@ -30,7 +28,7 @@ export class FireAuthService {
       const token = await getIdToken(user, true);
       return token;
     }
-    throw new Error("Utilisateur non authentifier");
+    throw new Error("Utilisateur non authentifié");
   }
 
   async signInWithEmailAndPassword(email: string, password: string) {
@@ -40,16 +38,7 @@ export class FireAuthService {
   async signInWithCustomToken(token: string) {
     return await signInWithCustomToken(this.auth, token);
   }
-  async signInWithGoogle() {
-    const provider = new GoogleAuthProvider();
-    try {
-      const result = await signInWithPopup(this.auth, provider);
-      this.currentUserSignal.set(result.user);
-      return result.user;
-    } catch (error) {
-      throw error;
-    }
-  }
+
   async signOut(): Promise<void> {
     await signOut(this.auth);
   }

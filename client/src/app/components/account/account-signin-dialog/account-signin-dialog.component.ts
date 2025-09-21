@@ -55,18 +55,4 @@ export class AccountSigninDialogComponent {
       });
     this.loading = false;
   }
-
-  async signInWithGoogle() {
-    this.error = "";
-    this.loading = true;
-    await this.userAccountService
-      .signInWithGoogle()
-      .then(() => {
-        this.dialogRef.close(true);
-      })
-      .catch((error) => {
-        this.error = "Impossible de se connecter avec Google";
-      });
-    this.loading = false;
-  }
 }

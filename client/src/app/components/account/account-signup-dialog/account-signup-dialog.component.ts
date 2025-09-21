@@ -8,6 +8,7 @@ import { MatInputModule } from "@angular/material/input";
 import { MatButtonModule } from "@angular/material/button";
 import { AccountSigninDialogComponent } from "@app/components/account/account-signin-dialog/account-signin-dialog.component";
 import { MatIconModule } from "@angular/material/icon";
+import { TemporaryDialogComponent } from "@app/components/temporary-dialog/temporary-dialog.component";
 
 @Component({
   selector: "app-account-signup-dialog",
@@ -93,8 +94,15 @@ export class AccountSignupDialogComponent {
         avatarURL!
       );
       this.dialogRef.close(true);
+      this.dialog.open(TemporaryDialogComponent, {
+        data: {
+          title: "Compte créé",
+          message: "Compte créé avec succès",
+          duration: 3000,
+        },
+      });
     } catch (err: any) {
-      this.error = err?.message || "Erreur lors de l'authentification";
+      this.error = err?.message || "Erreur lors de la création du compte";
     } finally {
       this.loading = false;
     }
