@@ -1,6 +1,6 @@
 <!-- Toggle button -->
 <button class="toggle-btn" (click)="toggle()">
-    @if (isOpen) {
+  @if (isOpen) {
     <lucide-icon [img]="X" class="search-icon"></lucide-icon>
   } @else {
     <lucide-icon [img]="UsersRound" class="search-icon"></lucide-icon>
@@ -9,37 +9,60 @@
 
 <!-- Sidebar -->
 <div class="friends-bar" [class.open]="isOpen">
-  <div class="friend-requests" (click)="openFriendRequestsDialog()">
-    <div>Demandes d'amis</div>
-    <div class="friend-request-length">{{friendRequests.length}}</div>
+  <!-- Tabs -->
+  <div class="tabs-container">
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'friends'"
+      (click)="setActiveTab('friends')">
+      Amis
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'chatRooms'"
+      (click)="setActiveTab('chatRooms')">
+      Canals
+    </button>
   </div>
-  <div class="search-user" (click)="openSearchDialog()">
-    <div>Recherche d'usagers</div>
-    <lucide-icon [img]="Search" class="search-icon"></lucide-icon>
-  </div>
-  <app-user-list [users]="friends" [userListType]="UserListType.Friends" />
-  <!-- <div class="chat">
-    <app-chat-box [isToggleable]="false" [areLogsVisible]="false"></app-chat-box>
-  </div> -->
+
+  <!-- Friends View -->
+  @if (activeTab === 'friends') {
+    <div class="friend-requests" (click)="openFriendRequestsDialog()">
+      <div>Demandes d'amis</div>
+      <div class="friend-request-length">{{friendRequests.length}}</div>
+    </div>
+    <div class="search-user" (click)="openSearchDialog()">
+      <div>Recherche d'usagers</div>
+      <lucide-icon [img]="Search" class="search-icon"></lucide-icon>
+    </div>
+    <app-user-list [users]="friends" [userListType]="UserListType.Friends" />
+  }
+
+  <!-- Chat Rooms View -->
+  @if (activeTab === 'chatRooms') {
+    <div class="chat-rooms-content">
+        <app-channel-list/>
+    </div>
+  }
 </div>
 
 <!-- Search Dialog Popup -->
 @if(isSearchDialogOpen) {
-<div class="dialog-overlay" (click)="closeSearchDialog()">
-  <div class="dialog-container" (click)="$event.stopPropagation()">
-    <div class="dialog-header">
-      <h3 class="dark-text">
-        {{ openDialogType === UserListType.IncomingRequests ? 'Demandes d\'amis' : 'Recherche d\'utilisateurs' }}
-      </h3>
-      <button class="close-btn" (click)="closeSearchDialog()">
-        <lucide-icon [img]="X"></lucide-icon>
-      </button>
+  <div class="dialog-overlay" (click)="closeSearchDialog()">
+    <div class="dialog-container" (click)="$event.stopPropagation()">
+      <div class="dialog-header">
+        <h3 class="title">
+          {{ openDialogType === UserListType.IncomingRequests ? 'Demandes d\'amis' : 'Recherche d\'utilisateurs' }}
+        </h3>
+        <button class="close-btn" (click)="closeSearchDialog()">
+          <lucide-icon [img]="X"></lucide-icon>
+        </button>
+      </div>
+      <app-user-search-dialog
+        (close)="closeSearchDialog()"
+        [userListType]="openDialogType"
+        [displayedUsers]="openDialogType === UserListType.IncomingRequests ? friendRequests : []">
+      </app-user-search-dialog>
     </div>
-    <app-user-search-dialog
-      (close)="closeSearchDialog()"
-      [userListType]="openDialogType"
-      [displayedUsers]="openDialogType === UserListType.IncomingRequests ? friendRequests : []">
-    </app-user-search-dialog>
   </div>
-</div>
 }

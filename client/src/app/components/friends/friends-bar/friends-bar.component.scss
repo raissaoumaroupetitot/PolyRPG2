@@ -97,7 +97,7 @@
 }
 
 
-.dark-text {
+.title {
   display: flex;
   text-align: center;
   align-items: center;
@@ -187,4 +187,48 @@
   padding: 0.2rem 0.6rem;
   border-radius: 0.5rem;
   background-color: rgb(190, 35, 35);
+}
+
+.tabs-container {
+  display: flex;
+  margin-bottom: 16px;
+  gap: 0.5rem;
+
+}
+
+.tab-btn {
+  width: 5rem;
+  padding: 0.5rem 1rem 0.2rem 1rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: 'Papyrus';
+  font-weight: 900;
+  color: #aaaaaa;
+  transition: all 0.2s ease;
+  border-radius: 0.7rem;
+  border-bottom: 2px solid transparent;
+
+  &:hover {
+    background-color: #b4b4b4;
+    color: #333;
+  }
+
+  &.active {
+    color: black;
+    background-color: #fff567;
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+  }
+}
+
+.chat-rooms-content {
+  padding: 16px;
+  text-align: center;
+  color: #666;
+  font-style: italic;
 }

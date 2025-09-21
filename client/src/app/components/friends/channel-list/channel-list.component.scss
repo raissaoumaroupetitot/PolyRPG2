@@ -1,0 +1,102 @@
+.icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+  height: 1.5rem;
+    width: 1.5rem;
+    padding: 0.2rem;
+}
+
+.clickable-icon{
+    border-radius: 0.5rem;
+    color: white;
+}
+.clickable-icon:hover {
+    background: rgb(67, 67, 67);
+}
+
+.channels-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0.5rem 0.2rem;
+    font-weight: 700;
+    color: white;
+    height: 2.5rem;
+    gap: 1rem;
+}
+
+.search-channel {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    color: white;
+    height: 2rem;
+    justify-content: center;
+    align-items: center;
+    border-radius: 2rem;
+}
+
+.search-channel:hover {
+    background-color: rgb(67, 67, 67);
+    cursor: pointer;
+}
+
+.search-channel-text {
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+}
+
+.channels-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    height: 30rem;
+    overflow-y: auto;
+}
+
+.channel-item:not(:last-child) {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 2rem;
+    border-radius: 1rem;
+    background-color: rgb(65, 65, 62);
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    height: 2rem;
+}
+
+.channel-item:hover:not(:last-child) {
+    background-color: rgb(89, 89, 75);
+}
+
+.create-channel-actions {
+    display: flex;
+}
+
+.new-channel{
+ display: flex;
+ gap: 0.3rem;
+ align-items: center;
+ justify-content: center;
+margin-top: 0.5rem;
+ input {
+    padding: 0.3rem 0.5rem;
+    background: none;
+    border: 1px solid rgb(240, 227, 151);
+    border-radius: 3rem;
+    font-family: 'Papyrus';
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: white;
+    width: 60%;
+ }
+}

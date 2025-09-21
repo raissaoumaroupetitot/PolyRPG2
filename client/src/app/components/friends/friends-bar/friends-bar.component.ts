@@ -1,10 +1,9 @@
-
 import { CommonModule } from "@angular/common";
 import { Component } from "@angular/core";
 import { UserListComponent } from "../user-list/user-list.component";
 import { UserSearchDialogComponent } from "../user-search-dialog/user-search-dialog.component";
 import { LucideAngularModule, Search, X, UsersRound } from "lucide-angular";
-import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
+import { ChannelListComponent } from "../channel-list/channel-list.component";
 
 export interface TempUser {
   id: number;
@@ -22,43 +21,45 @@ export enum UserListType {
 @Component({
   selector: "app-friends-bar",
   standalone: true,
-  imports: [CommonModule, UserListComponent, UserSearchDialogComponent, LucideAngularModule, ChatBoxComponent],
+  imports: [CommonModule, UserListComponent, UserSearchDialogComponent, LucideAngularModule, ChannelListComponent ],
   templateUrl: "./friends-bar.component.html",
   styleUrls: ["./friends-bar.component.scss"],
 })
 export class FriendsBarComponent {
   isOpen = false;
   isSearchDialogOpen = false;
-
-  
+  activeTab: 'friends' | 'chatRooms' = 'friends';
+      
   readonly Search = Search;
   readonly X = X;
   readonly UserListType = UserListType;
   readonly UsersRound = UsersRound;
-
+  
   toggle() {
     this.isOpen = !this.isOpen;
   }
 
-openDialogType: UserListType  = UserListType.None;
+  setActiveTab(tab: 'friends' | 'chatRooms') {
+    this.activeTab = tab;
+  }
 
-openSearchDialog() {
-  this.openDialogType = UserListType.SearchResults;
-  this.isSearchDialogOpen = true;
-}
+  openDialogType: UserListType = UserListType.None;
 
-openFriendRequestsDialog() {
-  this.openDialogType = UserListType.IncomingRequests;
-  this.isSearchDialogOpen = true;
-}
+  openSearchDialog() {
+    this.openDialogType = UserListType.SearchResults;
+    this.isSearchDialogOpen = true;
+  }
 
-closeSearchDialog() {
-  this.isSearchDialogOpen = false;
-  this.openDialogType = UserListType.None;
-}
+  openFriendRequestsDialog() {
+    this.openDialogType = UserListType.IncomingRequests;
+    this.isSearchDialogOpen = true;
+  }
 
-
-
+  closeSearchDialog() {
+    this.isSearchDialogOpen = false;
+    this.openDialogType = UserListType.None;
+  }
+    
   friends: TempUser[] = [
     {
       id: 1,
@@ -91,8 +92,8 @@ closeSearchDialog() {
       profilePicture: "./assets/images/characters/Hermes.webp",
     },
   ];
-
-    friendRequests: TempUser[] = [
+    
+  friendRequests: TempUser[] = [
     {
       id: 0,
       username: "Anthony",
