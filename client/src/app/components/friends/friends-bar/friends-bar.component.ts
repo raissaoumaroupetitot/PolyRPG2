@@ -16,6 +16,7 @@ export enum UserListType {
   Friends = 'friends',
   SearchResults = 'searchResults',
   IncomingRequests = 'incomingRequests',
+  None = 'None',
 }
 
 @Component({
@@ -38,13 +39,24 @@ export class FriendsBarComponent {
     this.isOpen = !this.isOpen;
   }
 
-  openSearchDialog() {
-    this.isSearchDialogOpen = true;
-  }
+openDialogType: UserListType  = UserListType.None;
 
-  closeSearchDialog() {
-    this.isSearchDialogOpen = false;
-  }
+openSearchDialog() {
+  this.openDialogType = UserListType.SearchResults;
+  this.isSearchDialogOpen = true;
+}
+
+openFriendRequestsDialog() {
+  this.openDialogType = UserListType.IncomingRequests;
+  this.isSearchDialogOpen = true;
+}
+
+closeSearchDialog() {
+  this.isSearchDialogOpen = false;
+  this.openDialogType = UserListType.None;
+}
+
+
 
   friends: TempUser[] = [
     {
@@ -62,6 +74,21 @@ export class FriendsBarComponent {
       username: "Neymar",
       profilePicture: "./assets/images/characters/Aphrodite.webp",
     },
+    {
+      id: 4,
+      username: "Pele",
+      profilePicture: "./assets/images/characters/Demeter.webp",
+    },
+    {
+      id: 5,
+      username: "Maradona",
+      profilePicture: "./assets/images/characters/Apollo.webp",
+    },
+    {
+      id: 6,
+      username: "Zidane",
+      profilePicture: "./assets/images/characters/Hermes.webp",
+    },
   ];
 
     friendRequests: TempUser[] = [
@@ -69,6 +96,16 @@ export class FriendsBarComponent {
       id: 0,
       username: "Anthony",
       profilePicture: "./assets/images/characters/Zeus.webp",
+    },
+    {
+      id: 100,
+      username: "Lukaku",
+      profilePicture: "./assets/images/characters/Athena.webp",
+    },
+    {
+      id: 101,
+      username: "Onana",
+      profilePicture: "./assets/images/characters/Poseidon.webp",
     }
   ];
 }

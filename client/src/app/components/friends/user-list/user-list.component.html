@@ -1,28 +1,38 @@
 @if(userListType === 'friends'){
 <div class="friends-list">
- @for(friend of friends; track friend.id){
- <div class="friend">
-  <img [src]="friend.profilePicture" alt="{{ friend.username }}" />
-  <span class="username">{{ friend.username }}</span>
-  <img class="chat-icon" src="./assets/images/icones/chat-message.png" alt="chat-icon"/>
-  <lucide-icon class="chat-icon" [img]="UserRoundMinus" stroke="white"></lucide-icon>
-  <lucide-icon class="chat-icon" [img]="Ban" stroke="white"></lucide-icon>
- </div>
- }
+    @for(friend of users; track friend.id){
+    <div class="friend">
+        <img [src]="friend.profilePicture" alt="{{ friend.username }}" />
+        <span class="username">{{ friend.username }}</span>
+        <img class="chat-icon" src="./assets/images/icones/chat-message.png" alt="chat-icon" />
+        <lucide-icon class="chat-icon" [img]="UserRoundMinus" stroke="white"></lucide-icon>
+        <lucide-icon class="chat-icon" [img]="Ban" stroke="white"></lucide-icon>
+    </div>
+    }
 </div>
 } @else if(userListType === 'searchResults'){
 <div class="search-results">
- <div class="search-results-grid">
-  @for(user of friends; track user.id){
-  <div class="search-result-item">
-   <img [src]="user.profilePicture" alt="{{ user.username }}" />
-   <span class="username">{{ user.username }}</span>
-   <lucide-icon class="chat-icon" [img]="UserRoundPlus" stroke="white"></lucide-icon>
-   <lucide-icon class="chat-icon" [img]="Ban" stroke="white"></lucide-icon>
-  </div>
-  }
- </div>
+    <div class="search-results-grid">
+        @for(user of users; track user.id){
+        <div class="search-result-item">
+            <img [src]="user.profilePicture" alt="{{ user.username }}" />
+            <span class="username">{{ user.username }}</span>
+            <lucide-icon class="chat-icon" [img]="UserRoundPlus" stroke="white"></lucide-icon>
+            <lucide-icon class="chat-icon" [img]="Ban" stroke="white"></lucide-icon>
+        </div>
+        }
+    </div>
 </div>
 } @else if(userListType === 'incomingRequests'){
-<h2>Incoming Friend Requests</h2>
+<div class="friend-requests">
+    @for(friendRequest of users; track friendRequest.id){
+    <div class="friend-request">
+        <img [src]="friendRequest.profilePicture" alt="{{ friendRequest.username }}" />
+        <span class="username">{{ friendRequest.username }}</span>
+        <img class="chat-icon" src="./assets/images/icones/chat-message.png" alt="chat-icon" />
+        <lucide-icon class="chat-icon" [img]="Check" stroke="white"></lucide-icon>
+        <lucide-icon class="chat-icon" [img]="X" stroke="white"></lucide-icon>
+    </div>
+    }
+</div>
 }

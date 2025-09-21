@@ -122,9 +122,9 @@
         background: #374151;
         border-color: #4b5563;
         
-        .username {
-            color: #d1d5db;
-        }
+        // .username {
+        //     color: #d1d5db;
+        // }
         
         img {
             border-color: #4b5563;
@@ -138,10 +138,32 @@
 
 .username {
     width: 10rem;
+    color: black;
 }
 
 .chat-icon {
     border-radius: 0 !important;
     height: 1.5rem !important;
     width: 1.5rem !important;
+}
+
+.friend-request img {
+    height: 3rem;
+    width: 3rem;
+    border-radius: 3rem;
+}
+
+.friend-request {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 5rem;
+    gap: 1rem;
+}
+
+.friend-requests {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }

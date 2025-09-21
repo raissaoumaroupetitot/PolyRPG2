@@ -5,22 +5,15 @@
 
 <!-- Sidebar -->
 <div class="friends-bar" [class.open]="isOpen">
-  <div class="friend-requests" (click)="openSearchDialog()">
-    <div>
-      Demandes d'amis
-    </div>
-    <div class="friend-request-length">
-      {{friendRequests.length}}
-    </div>
+  <div class="friend-requests" (click)="openFriendRequestsDialog()">
+    <div>Demandes d'amis</div>
+    <div class="friend-request-length">{{friendRequests.length}}</div>
   </div>
   <div class="search-user" (click)="openSearchDialog()">
-    <div>
-      Recherche d'usagers
-    </div>
-    <lucide-icon [img]="Search" class="search-icon">
-    </lucide-icon>
+    <div>Recherche d'usagers</div>
+    <lucide-icon [img]="Search" class="search-icon"></lucide-icon>
   </div>
-  <app-user-list [friends]="friends" [userListType]="UserListType.Friends" />
+  <app-user-list [users]="friends" [userListType]="UserListType.Friends" />
   <div class="chat">
     <app-chat-box [isToggleable]="false" [areLogsVisible]="false"></app-chat-box>
   </div>
@@ -31,12 +24,18 @@
 <div class="dialog-overlay" (click)="closeSearchDialog()">
   <div class="dialog-container" (click)="$event.stopPropagation()">
     <div class="dialog-header">
-      <h3 class="dark-text">Search Users</h3>
+      <h3 class="dark-text">
+        {{ openDialogType === UserListType.IncomingRequests ? 'Demandes d\'amis' : 'Recherche d\'utilisateurs' }}
+      </h3>
       <button class="close-btn" (click)="closeSearchDialog()">
         <lucide-icon [img]="X"></lucide-icon>
       </button>
     </div>
-    <app-user-search-dialog (close)="closeSearchDialog()"></app-user-search-dialog>
+    <app-user-search-dialog
+      (close)="closeSearchDialog()"
+      [userListType]="openDialogType"
+      [displayedUsers]="openDialogType === UserListType.IncomingRequests ? friendRequests : []">
+    </app-user-search-dialog>
   </div>
 </div>
 }

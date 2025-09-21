@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { TempUser, UserListType } from '../friends-bar/friends-bar.component';
-import { LucideAngularModule, UserRoundPlus, UserRoundMinus, Ban } from "lucide-angular";
+import { LucideAngularModule, UserRoundPlus, UserRoundMinus, Ban, Check, X } from "lucide-angular";
 @Component({
   selector: 'app-user-list',
   standalone: true,
@@ -9,9 +9,11 @@ import { LucideAngularModule, UserRoundPlus, UserRoundMinus, Ban } from "lucide-
   styleUrl: './user-list.component.scss'
 })
 export class UserListComponent {
-  @Input() friends: TempUser[];
+  @Input() users: TempUser[];
   @Input() userListType: UserListType;
   readonly UserRoundPlus = UserRoundPlus;
   readonly UserRoundMinus = UserRoundMinus;
   readonly Ban = Ban;
+  readonly Check = Check;
+  readonly X = X;
 }
