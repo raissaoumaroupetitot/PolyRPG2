@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Plus, Search, X, Check, LogOut } from "lucide-angular";
+import { LucideAngularModule, Plus, Search, X, Check, LogOut, Trash2 } from "lucide-angular";
 import { MatDialog } from '@angular/material/dialog';
 import { SimpleDialogComponent } from '@app/components/simple-dialog/simple-dialog.component';
 import { ChannelSearchDialogComponent } from '../channel-search-dialog/channel-search-dialog.component';
@@ -28,6 +28,7 @@ export class ChannelListComponent {
   readonly X = X;
   readonly Check = Check;
   readonly LogOut = LogOut;
+  readonly Trash2 = Trash2;
 
   channels: Channel[] = [
     { id: 1, name: "General", isRemovable: false },

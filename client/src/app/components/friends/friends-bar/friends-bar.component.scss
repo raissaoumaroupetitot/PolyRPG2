@@ -10,6 +10,7 @@
  color: #fff;
  overflow-y: auto;
  transition: right 0.3s ease; // smooth animation
+ z-index: 999;
 }
 
 .friends-bar.open {
@@ -177,7 +178,7 @@
 .chat {
  width: 56.5%; 
 //  margin-left: 1.2rem;
- margin-top: 86.5vh;
+ margin-top: 84vh;
 }
 
 .friend-requests {
@@ -250,7 +251,7 @@
   background: #1e1e1e;
   border-left: 1px solid #e0e0e0;
   box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
-  z-index: 999;
+  z-index: 998;
   display: flex;
   flex-direction: column;
   transition: right 0.3s ease; /* smooth slide */
@@ -276,7 +277,7 @@
    background: none;
    border: none;
    cursor: pointer;
-   padding: 5px;
+   padding: 0.5rem;
    border-radius: 4px;
    display: flex;
    align-items: center;
@@ -286,11 +287,11 @@
     background: #e9ecef;
    }
 
-   lucide-icon {
-    width: 16px;
-    height: 16px;
-    color: #666;
-   }
+//    lucide-icon {
+//     width: 16px;
+//     height: 16px;
+//     color: #666;
+//    }
   }
  }
 }
@@ -303,6 +304,7 @@
     height: 2.2rem;
     width: 2.2rem;
     border-radius: 3rem;
+    border: 1px solid black;
 }
 
 .chat-header-left {

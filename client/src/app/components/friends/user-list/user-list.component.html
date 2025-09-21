@@ -1,24 +1,24 @@
 @if(userListType === 'friends'){
 <div class="friends-list">
     @for(friend of users; track friend.id){
-    <div class="friend">
+    <div class="friend" (click)="openFriendChat(friend, $event)">
         <img [src]="friend.profilePicture" alt="{{ friend.username }}" />
         <span class="username">{{ friend.username }}</span>
-        <img 
+        <!-- <img 
             class="action-icon clickable" 
             src="./assets/images/icones/chat-message.png" 
             alt="chat-icon" 
-            (click)="openFriendChat(friend, $event)"
-            title="Chat with {{ friend.username }}" />
+            
+            title="Chat with {{ friend.username }}" /> -->
         <lucide-icon 
-            (click)="unfriendPlayer(friend.username)" 
+            (click)="unfriendPlayer(friend.username); $event.stopPropagation()" 
             class="action-icon" 
             [img]="UserRoundMinus" 
             stroke="white"
             title="Remove friend">
         </lucide-icon>
         <lucide-icon 
-            (click)="blockPlayer(true, friend.username)" 
+            (click)="blockPlayer(true, friend.username); $event.stopPropagation()" 
             class="action-icon" 
             [img]="Ban" 
             stroke="white"
