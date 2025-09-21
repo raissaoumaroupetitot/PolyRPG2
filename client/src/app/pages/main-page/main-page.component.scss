@@ -92,3 +92,10 @@
     width: 20%;
     min-width: min-content;
 }
+
+app-global-chat-box {
+    position: fixed;
+    bottom: 50px;
+    right: 180px;
+    z-index: 9999;
+}
