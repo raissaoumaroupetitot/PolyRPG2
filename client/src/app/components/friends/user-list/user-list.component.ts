@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
-import { TempUser, UserListType } from "../friends-bar/friends-bar.component";
+import { UserListType } from "../friends-bar/friends-bar.component";
 import {
     LucideAngularModule,
     UserRoundPlus,
@@ -10,6 +10,7 @@ import {
 } from "lucide-angular";
 import { MatDialog } from "@angular/material/dialog";
 import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
+import { TempUser } from "@app/temp-friends-and-channels-constants";
 
 @Component({
     selector: "app-user-list",
