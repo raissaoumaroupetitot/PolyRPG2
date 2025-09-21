@@ -3,6 +3,7 @@ import { CombatService } from '@app/services/combat/combat.service';
 import { GameService } from '@app/services/game/game.service';
 import { MessageService } from '@app/services/message/message.service';
 import { RoomService } from '@app/services/room/room.service';
+import { PrivateRoomService, CreatePrivateRoomDto, InviteMemberDto } from '@app/services/private-room/private-room.service';
 import { Game } from '@common/interfaces/game';
 import { Avatar, Behavior, Player, Position } from '@common/interfaces/player';
 import { ActionData } from '@common/interfaces/socket-data.interface';
@@ -23,6 +24,7 @@ export class SocketGateway implements OnGatewayConnection, OnGatewayDisconnect, 
         private messageService: MessageService,
         private combatService: CombatService,
         private gameService: GameService,
+        private privateRoomService: PrivateRoomService,
     ) {}
 
     @SubscribeMessage(ClientToServerEvent.CreateRoom)
@@ -166,6 +168,104 @@ export class SocketGateway implements OnGatewayConnection, OnGatewayDisconnect, 
     handleGetRoom(client: Socket) {
         const room = this.roomService.getRoom(client);
         this.server.to(room.roomId).emit(ServerToClientEvent.ObtainRoomInfo, room);
+    }
+
+    @SubscribeMessage(ClientToServerEvent.CreatePrivateRoom)
+    async handleCreatePrivateRoom(client: Socket, createRoomDto: CreatePrivateRoomDto) {
+        try {
+            const room = await this.privateRoomService.createPrivateRoom(createRoomDto);
+            
+            client.join(`private:${room.roomId}`);
+            
+            client.emit(ServerToClientEvent.PrivateRoomCreated, room);
+            
+            this.logger.log(`Private room ${room.roomId} created by ${createRoomDto.ownerId}`);
+        } catch (error) {
+            client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la création: ${error.message}`);
+        }
+    }
+
+    @SubscribeMessage(ClientToServerEvent.JoinPrivateRoom)
+    async handleJoinPrivateRoom(client: Socket, { roomId, userId }: { roomId: string, userId: string }) {
+        try {
+            const hasAccess = await this.privateRoomService.hasAccess(roomId, userId);
+            
+            if (!hasAccess) {
+                client.emit(ServerToClientEvent.ErrorMessage, 'Accès refusé à cette salle privée');
+                return;
+            }
+
+            client.join(`private:${roomId}`);
+            
+            if (!client.data.privateRooms) {
+                client.data.privateRooms = [];
+            }
+            if (!client.data.privateRooms.includes(roomId)) {
+                client.data.privateRooms.push(roomId);
+            }
+            client.data.userId = userId;
+
+            this.logger.log(`User ${userId} joined private room ${roomId}`);
+        } catch (error) {
+            client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la connexion: ${error.message}`);
+        }
+    }
+
+    @SubscribeMessage(ClientToServerEvent.InviteToPrivateRoom)
+    async handleInviteToPrivateRoom(client: Socket, inviteDto: InviteMemberDto) {
+        try {
+            const room = await this.privateRoomService.inviteMember(inviteDto);
+            
+            await this.privateRoomService.notifyRoomMembers(
+                this.server,
+                inviteDto.roomId,
+                ServerToClientEvent.PrivateRoomInvitation,
+                { room, newMember: { userId: inviteDto.userId, username: inviteDto.username } }
+            );
+
+            this.server.emit(`user:${inviteDto.userId}:${ServerToClientEvent.PrivateRoomInvitation}`, room);
+            
+            this.logger.log(`User ${inviteDto.userId} invited to private room ${inviteDto.roomId}`);
+        } catch (error) {
+            client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de l'invitation: ${error.message}`);
+        }
+    }
+
+    @SubscribeMessage(ClientToServerEvent.RemoveFromPrivateRoom)
+    async handleRemoveFromPrivateRoom(client: Socket, { roomId, userId, removedBy }: { roomId: string, userId: string, removedBy: string }) {
+        try {
+            const room = await this.privateRoomService.removeMember(roomId, userId, removedBy);
+            
+            const socketsInRoom = await this.server.in(`private:${roomId}`).fetchSockets();
+            socketsInRoom.forEach(socket => {
+                if (socket.data.userId === userId) {
+                    socket.leave(`private:${roomId}`);
+                    if (socket.data.privateRooms) {
+                        socket.data.privateRooms = socket.data.privateRooms.filter((id: string) => id !== roomId);
+                    }
+                }
+            });
+            await this.privateRoomService.notifyRoomMembers(
+                this.server,
+                roomId,
+                ServerToClientEvent.PrivateRoomMemberRemoved,
+                { room, removedUserId: userId }
+            );
+
+            this.logger.log(`User ${userId} removed from private room ${roomId} by ${removedBy}`);
+        } catch (error) {
+            client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la suppression: ${error.message}`);
+        }
+    }
+
+    @SubscribeMessage(ClientToServerEvent.GetUserPrivateRooms)
+    async handleGetUserPrivateRooms(client: Socket, userId: string) {
+        try {
+            const rooms = await this.privateRoomService.getUserRooms(userId);
+            client.emit(ServerToClientEvent.UserPrivateRooms, rooms);
+        } catch (error) {
+            client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la récupération: ${error.message}`);
+        }
     }
 
     onModuleInit() {
