@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Plus, Search, X, Check } from "lucide-angular";
+import { LucideAngularModule, Plus, Search, X, Check, LogOut } from "lucide-angular";
 import { MatDialog } from '@angular/material/dialog';
 import { SimpleDialogComponent } from '@app/components/simple-dialog/simple-dialog.component';
 import { ChannelSearchDialogComponent } from '../channel-search-dialog/channel-search-dialog.component';
@@ -9,6 +9,7 @@ export interface Channel {
   id: number;
   name: string;
   isRemovable?: boolean;
+  photo?: string;
 }
 
 @Component({
@@ -19,11 +20,14 @@ export interface Channel {
   styleUrl: './channel-list.component.scss'
 })
 export class ChannelListComponent {
+  @Output() channelSelected = new EventEmitter<Channel>();
+
   constructor(private dialog: MatDialog) {}
   readonly Plus = Plus;
   readonly Search = Search;
   readonly X = X;
   readonly Check = Check;
+  readonly LogOut = LogOut;
 
   channels: Channel[] = [
     { id: 1, name: "General", isRemovable: false },
@@ -33,8 +37,14 @@ export class ChannelListComponent {
     { id: 5, name: "Canal 4", isRemovable: true },
   ];
 
+  selectedChannelId: number | null = null;
   creatingChannel = false;
   newChannelName = "";
+
+  selectChannel(channel: Channel) {
+    this.selectedChannelId = channel.id;
+    this.channelSelected.emit(channel);
+  }
 
   startCreating() {
     this.creatingChannel = true;
@@ -57,27 +67,46 @@ export class ChannelListComponent {
     this.cancelCreating();
   }
 
-   deleteChannel(channelName: string) {
+  deleteChannel(channelName: string, event: Event) {
+    event.stopPropagation(); // Prevent channel selection when clicking delete
     const dialogRef = this.dialog.open(SimpleDialogComponent, {
-     disableClose: true,
-     data: {
-      title: "Supprimer un canal",
-      messages: ["Voulez-vous supprimer le canal " + channelName + "?"],
-      options: ["Annuler", "Supprimer le canal"],
-      confirm: true,
-     },
+      disableClose: true,
+      data: {
+        title: "Supprimer un canal",
+        messages: ["Voulez-vous supprimer le canal " + channelName + "?"],
+        options: ["Annuler", "Supprimer le canal"],
+        confirm: true,
+      },
     });
     dialogRef.afterClosed().subscribe((result) => {
-     if (result.action === "right") {
-      console.log("channel deleted");
-     }
+      if (result.action === "right") {
+        console.log("channel deleted")
+      }
     });
-   }
+  }
 
-   openChannelSearchDialog() {
-  this.dialog.open(ChannelSearchDialogComponent, {
-    disableClose: true,
-    panelClass: 'custom-dialog-container'
-  });
-}
+  leaveChannel(channelName: string, event: Event) {
+    event.stopPropagation(); // Prevent channel selection when clicking delete
+    const dialogRef = this.dialog.open(SimpleDialogComponent, {
+      disableClose: true,
+      data: {
+        title: "Quitter un canal",
+        messages: ["Voulez-vous quitter le canal " + channelName + "?"],
+        options: ["Annuler", "Quitter le canal"],
+        confirm: true,
+      },
+    });
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result.action === "right") {
+        console.log("channel quitted")
+      }
+    });
+  }
+
+  openChannelSearchDialog() {
+    this.dialog.open(ChannelSearchDialogComponent, {
+      disableClose: true,
+      panelClass: 'custom-dialog-container'
+    });
+  }
 }

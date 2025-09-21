@@ -21,6 +21,7 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     @ViewChild('logContainer') logContainer: ElementRef<HTMLDivElement>;
     @Input() isToggleable: boolean;
     @Input() areLogsVisible: boolean = false;
+    @Input() isSidebarChannel?: boolean = false;
     @Output() chatFocusChange = new EventEmitter<boolean>();
 
     messages: ChatMessage[] = [];
@@ -43,6 +44,13 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
 
     get toggleIconClass() {
         return this.areLogsVisible ? 'icon-logs' : 'icon-chat';
+    }
+
+    get messagesContainerClass() {
+        return {
+            'past-messages': true,
+            'sidebar-channel': this.isSidebarChannel
+        };
     }
 
     onFocus() {

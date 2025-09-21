@@ -1,4 +1,4 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { TempUser, UserListType } from "../friends-bar/friends-bar.component";
 import {
  LucideAngularModule,
@@ -19,15 +19,23 @@ import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dial
  styleUrl: "./user-list.component.scss",
 })
 export class UserListComponent {
- @Input() users: TempUser[];
- @Input() userListType: UserListType;
- constructor(private dialog: MatDialog) {}
+  @Input() users: TempUser[];
+  @Input() userListType: UserListType;
+  @Output() friendChatSelected = new EventEmitter<TempUser>();
 
- readonly UserRoundPlus = UserRoundPlus;
- readonly UserRoundMinus = UserRoundMinus;
- readonly Ban = Ban;
- readonly Check = Check;
- readonly X = X;
+  constructor(private dialog: MatDialog) {}
+
+  readonly UserRoundPlus = UserRoundPlus;
+  readonly UserRoundMinus = UserRoundMinus;
+  readonly Ban = Ban;
+  readonly Check = Check;
+  readonly X = X;
+
+  openFriendChat(friend: TempUser, event: Event) {
+    console.log("friend chat opened")
+    event.stopPropagation(); // Prevent any parent click handlers
+    this.friendChatSelected.emit(friend);
+  }
 
  unfriendPlayer(username: string) {
   const dialogRef = this.dialog.open(SimpleDialogComponent, {
