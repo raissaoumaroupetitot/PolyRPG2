@@ -1,37 +1,48 @@
-import { CommonModule } from '@angular/common';
-import { AfterViewChecked, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
-import { ChatMessageComponent } from '@app/components/chat-message/chat-message.component';
-import { ChatMessage } from '@app/interfaces/chat-message';
-import { LogMessage } from '@app/interfaces/log-message';
-import { ChatService } from '@app/services/sockets/chat/chat.service';
-import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
+import { CommonModule } from "@angular/common";
+import {
+    AfterViewChecked,
+    Component,
+    ElementRef,
+    EventEmitter,
+    Input,
+    OnDestroy,
+    OnInit,
+    Output,
+    ViewChild,
+} from "@angular/core";
+import { FormsModule } from "@angular/forms";
+import { ActivatedRoute } from "@angular/router";
+import { ChatMessageComponent } from "@app/components/chat-message/chat-message.component";
+import { ChatMessage } from "@app/interfaces/chat-message";
+import { LogMessage } from "@app/interfaces/log-message";
+import { ChatService } from "@app/services/sockets/chat/chat.service";
+import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
 import { MessageType } from '@common/interfaces/message-type';
-import { Subscription } from 'rxjs';
+import { Subscription } from "rxjs";
 
 @Component({
-    selector: 'app-chat-box',
+    selector: "app-chat-box",
     standalone: true,
     imports: [ChatMessageComponent, CommonModule, FormsModule],
-    templateUrl: './chat-box.component.html',
-    styleUrl: './chat-box.component.scss',
+    templateUrl: "./chat-box.component.html",
+    styleUrl: "./chat-box.component.scss",
 })
 export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
-    @ViewChild('messageContainer') messageContainer: ElementRef<HTMLDivElement>;
-    @ViewChild('logContainer') logContainer: ElementRef<HTMLDivElement>;
+    @ViewChild("messageContainer") messageContainer: ElementRef<HTMLDivElement>;
+    @ViewChild("logContainer") logContainer: ElementRef<HTMLDivElement>;
     @Input() isToggleable: boolean;
     @Input() areLogsVisible: boolean = false;
+    @Input() isSidebarChannel?: boolean = false;
     @Output() chatFocusChange = new EventEmitter<boolean>();
 
     messages: ChatMessage[] = [];
     logs: LogMessage[] = [];
     filteredLogs: LogMessage[] = [];
-    newMessage: string = '';
-    newLog: string = '';
+    newMessage: string = "";
+    newLog: string = "";
     areLogsFiltered: boolean = false;
-    chatType: string = 'Messagerie';
-    toggleIconImage: string = './assets/images/icones/chat-message.png';
+    chatType: string = "Messagerie";
+    toggleIconImage: string = "./assets/images/icones/chat-message.png";
     roomCode: string;
     private routeSub: Subscription;
     private isAtBottom = true;
@@ -39,11 +50,18 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     constructor(
         private chatService: ChatService,
         private route: ActivatedRoute,
-        private socketCommunicationService: SocketCommunicationService,
+        private socketCommunicationService: SocketCommunicationService
     ) {}
 
     get toggleIconClass() {
-        return this.areLogsVisible ? 'icon-logs' : 'icon-chat';
+        return this.areLogsVisible ? "icon-logs" : "icon-chat";
+    }
+
+    get messagesContainerClass() {
+        return {
+            "past-messages": true,
+            "sidebar-channel": this.isSidebarChannel,
+        };
     }
 
     onFocus() {
@@ -61,12 +79,14 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     onScroll() {
         const container = this.getActiveContainer();
         const element = container.nativeElement;
-        this.isAtBottom = element.scrollHeight - element.scrollTop - element.clientHeight <= 1;
+        this.isAtBottom =
+            element.scrollHeight - element.scrollTop - element.clientHeight <=
+            1;
     }
 
     ngOnInit() {
         this.routeSub = this.route.queryParams.subscribe((params) => {
-            this.roomCode = params['roomCode'];
+            this.roomCode = params["roomCode"];
             this.loadMessages();
         });
         this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
@@ -83,7 +103,9 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
                 this.logs.push(message);
             }
         });
-        this.chatType = this.areLogsVisible ? 'Journal de jeu non filtré' : 'Messagerie';
+        this.chatType = this.areLogsVisible
+            ? "Journal de jeu non filtré"
+            : "Messagerie";
     }
 
     ngAfterViewChecked() {
@@ -106,31 +128,40 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     toggleChatLogs() {
         if (this.isToggleable) {
             this.areLogsVisible = !this.areLogsVisible;
-            this.chatType = this.areLogsVisible ? 'Journal de jeu non filtré' : 'Messagerie';
+            this.chatType = this.areLogsVisible
+                ? "Journal de jeu non filtré"
+                : "Messagerie";
         }
     }
 
     toggleLogsFilter() {
         this.areLogsFiltered = !this.areLogsFiltered;
-        this.chatType = this.areLogsFiltered ? 'Journal de jeu filtré' : 'Journal de jeu non filtré';
+        this.chatType = this.areLogsFiltered
+            ? "Journal de jeu filtré"
+            : "Journal de jeu non filtré";
     }
 
     private isPlayerInLog(message: LogMessage) {
-        return message.players.some((player) => player.id === this.socketCommunicationService.socket.id);
+        return message.players.some(
+            (player) => player.id === this.socketCommunicationService.socket.id
+        );
     }
 
     private loadMessages() {
-        this.chatService.getMessagesByRoom(this.roomCode).subscribe((messages) => {
-            if (messages.length !== 0) {
-                this.messages = messages;
-            }
-        });
+        this.chatService
+            .getMessagesByRoom(this.roomCode)
+            .subscribe((messages) => {
+                if (messages.length !== 0) {
+                    this.messages = messages;
+                }
+            });
     }
 
     private scrollToBottom() {
         const container = this.getActiveContainer();
         if (container && this.isAtBottom) {
-            container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
+            container.nativeElement.scrollTop =
+                container.nativeElement.scrollHeight;
         }
     }
 }
