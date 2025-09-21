@@ -3,7 +3,10 @@
  @for(friend of friends; track friend.id){
  <div class="friend">
   <img [src]="friend.profilePicture" alt="{{ friend.username }}" />
-  <span>{{ friend.username }}</span>
+  <span class="username">{{ friend.username }}</span>
+  <img class="chat-icon" src="./assets/images/icones/chat-message.png" alt="chat-icon"/>
+  <lucide-icon class="chat-icon" [img]="UserRoundMinus" stroke="white"></lucide-icon>
+  <lucide-icon class="chat-icon" [img]="Ban" stroke="white"></lucide-icon>
  </div>
  }
 </div>
@@ -14,7 +17,8 @@
   <div class="search-result-item">
    <img [src]="user.profilePicture" alt="{{ user.username }}" />
    <span class="username">{{ user.username }}</span>
-   <lucide-icon [img]="UserRoundPlus" stroke="white"></lucide-icon>
+   <lucide-icon class="chat-icon" [img]="UserRoundPlus" stroke="white"></lucide-icon>
+   <lucide-icon class="chat-icon" [img]="Ban" stroke="white"></lucide-icon>
   </div>
   }
  </div>

@@ -1,14 +1,3 @@
-<!-- 
-<button class="toggle-btn" (click)="toggle()">
-  {{ isOpen ? 'Close Friends' : 'Open Friends' }}
-</button>
-
-<div class="friends-bar" [class.open]="isOpen">
-  <lucide-icon [img]="UserRoundPlus"></lucide-icon>
-  <lucide-icon [img]="Search"></lucide-icon>
-  <app-user-list [friends]="friends"/>
-</div> -->
-
 <!-- Toggle button -->
 <button class="toggle-btn" (click)="toggle()">
   {{ isOpen ? 'Close Friends' : 'Open Friends' }}
@@ -16,25 +5,38 @@
 
 <!-- Sidebar -->
 <div class="friends-bar" [class.open]="isOpen">
-  <lucide-icon 
-    [img]="Search" 
-    (click)="openSearchDialog()" 
-    class="search-icon">
-  </lucide-icon>
-  <app-user-list [friends]="friends" [userListType]="UserListType.Friends"/>
+  <div class="friend-requests" (click)="openSearchDialog()">
+    <div>
+      Demandes d'amis
+    </div>
+    <div class="friend-request-length">
+      {{friendRequests.length}}
+    </div>
+  </div>
+  <div class="search-user" (click)="openSearchDialog()">
+    <div>
+      Recherche d'usagers
+    </div>
+    <lucide-icon [img]="Search" class="search-icon">
+    </lucide-icon>
+  </div>
+  <app-user-list [friends]="friends" [userListType]="UserListType.Friends" />
+  <div class="chat">
+    <app-chat-box [isToggleable]="false" [areLogsVisible]="false"></app-chat-box>
+  </div>
 </div>
 
 <!-- Search Dialog Popup -->
- @if(isSearchDialogOpen) {
-    <div class="dialog-overlay" (click)="closeSearchDialog()">
-    <div class="dialog-container" (click)="$event.stopPropagation()">
-        <div class="dialog-header">
-        <h3 class="dark-text">Search Users</h3>
-        <button class="close-btn" (click)="closeSearchDialog()">
-            <lucide-icon [img]="X"></lucide-icon>
-        </button>
-        </div>
-        <app-user-search-dialog (close)="closeSearchDialog()"></app-user-search-dialog>
+@if(isSearchDialogOpen) {
+<div class="dialog-overlay" (click)="closeSearchDialog()">
+  <div class="dialog-container" (click)="$event.stopPropagation()">
+    <div class="dialog-header">
+      <h3 class="dark-text">Search Users</h3>
+      <button class="close-btn" (click)="closeSearchDialog()">
+        <lucide-icon [img]="X"></lucide-icon>
+      </button>
     </div>
-    </div>
- }
+    <app-user-search-dialog (close)="closeSearchDialog()"></app-user-search-dialog>
+  </div>
+</div>
+}

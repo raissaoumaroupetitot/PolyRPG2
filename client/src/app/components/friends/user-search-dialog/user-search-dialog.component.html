@@ -1,2 +1,7 @@
-<p>user-search-dialog works!</p>
-<app-user-list [friends]="users" [userListType]="UserListType.SearchResults"></app-user-list>
+<div>
+    <div class="search-input">
+        <input type="text" placeholder="Chercher un usager" maxlength="20" minlength="1" />
+        <lucide-icon [img]="Search" class="search-icon"></lucide-icon>
+    </div>
+    <app-user-list [friends]="users" [userListType]="UserListType.SearchResults"></app-user-list>
+</div>
