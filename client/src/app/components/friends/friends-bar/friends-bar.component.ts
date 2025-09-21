@@ -3,7 +3,7 @@ import { CommonModule } from "@angular/common";
 import { Component } from "@angular/core";
 import { UserListComponent } from "../user-list/user-list.component";
 import { UserSearchDialogComponent } from "../user-search-dialog/user-search-dialog.component";
-import { LucideAngularModule, Search, X } from "lucide-angular";
+import { LucideAngularModule, Search, X, UsersRound } from "lucide-angular";
 import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 
 export interface TempUser {
@@ -34,6 +34,7 @@ export class FriendsBarComponent {
   readonly Search = Search;
   readonly X = X;
   readonly UserListType = UserListType;
+  readonly UsersRound = UsersRound;
 
   toggle() {
     this.isOpen = !this.isOpen;

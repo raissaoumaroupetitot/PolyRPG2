@@ -5,8 +5,8 @@
         <img [src]="friend.profilePicture" alt="{{ friend.username }}" />
         <span class="username">{{ friend.username }}</span>
         <img class="chat-icon" src="./assets/images/icones/chat-message.png" alt="chat-icon" />
-        <lucide-icon class="chat-icon" [img]="UserRoundMinus" stroke="white"></lucide-icon>
-        <lucide-icon class="chat-icon" [img]="Ban" stroke="white"></lucide-icon>
+        <lucide-icon (click)="unfriendPlayer(friend.username)" class="chat-icon" [img]="UserRoundMinus" stroke="white"></lucide-icon>
+        <lucide-icon (click)="blockPlayer(true, friend.username)" class="chat-icon" [img]="Ban" stroke="white"></lucide-icon>
     </div>
     }
 </div>
@@ -17,8 +17,8 @@
         <div class="search-result-item">
             <img [src]="user.profilePicture" alt="{{ user.username }}" />
             <span class="username">{{ user.username }}</span>
-            <lucide-icon class="chat-icon" [img]="UserRoundPlus" stroke="white"></lucide-icon>
-            <lucide-icon class="chat-icon" [img]="Ban" stroke="white"></lucide-icon>
+            <lucide-icon (click)="openFeedbackDialog('Demande envoyée', 'Vous avez envoyé une demande d\'amis à ' + user.username)" class="chat-icon" [img]="UserRoundPlus" stroke="white"></lucide-icon>
+            <lucide-icon (click)="blockPlayer(false, user.username)" class="chat-icon" [img]="Ban" stroke="white"></lucide-icon>
         </div>
         }
     </div>
@@ -29,9 +29,18 @@
     <div class="friend-request">
         <img [src]="friendRequest.profilePicture" alt="{{ friendRequest.username }}" />
         <span class="username">{{ friendRequest.username }}</span>
-        <img class="chat-icon" src="./assets/images/icones/chat-message.png" alt="chat-icon" />
-        <lucide-icon class="chat-icon" [img]="Check" stroke="white"></lucide-icon>
-        <lucide-icon class="chat-icon" [img]="X" stroke="white"></lucide-icon>
+        <lucide-icon 
+            (click)="openFeedbackDialog('Demande acceptée', friendRequest.username + ' est maintenant votre ami')" 
+            class="chat-icon" 
+            [img]="Check" 
+            stroke="white">
+        </lucide-icon>
+        <lucide-icon 
+            (click)="openFeedbackDialog('Demande refusée', 'Vous avez refusé la demande de ' + friendRequest.username)" 
+            class="chat-icon" 
+            [img]="X" 
+            stroke="white">
+        </lucide-icon>
     </div>
     }
 </div>

@@ -1,6 +1,10 @@
 <!-- Toggle button -->
 <button class="toggle-btn" (click)="toggle()">
-  {{ isOpen ? 'Close Friends' : 'Open Friends' }}
+    @if (isOpen) {
+    <lucide-icon [img]="X" class="search-icon"></lucide-icon>
+  } @else {
+    <lucide-icon [img]="UsersRound" class="search-icon"></lucide-icon>
+  }
 </button>
 
 <!-- Sidebar -->
@@ -14,9 +18,9 @@
     <lucide-icon [img]="Search" class="search-icon"></lucide-icon>
   </div>
   <app-user-list [users]="friends" [userListType]="UserListType.Friends" />
-  <div class="chat">
+  <!-- <div class="chat">
     <app-chat-box [isToggleable]="false" [areLogsVisible]="false"></app-chat-box>
-  </div>
+  </div> -->
 </div>
 
 <!-- Search Dialog Popup -->
