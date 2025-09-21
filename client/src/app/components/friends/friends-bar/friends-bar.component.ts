@@ -6,8 +6,8 @@ import { LucideAngularModule, Search, X, UsersRound } from "lucide-angular";
 import {
     ChannelListComponent,
 } from "../channel-list/channel-list.component";
-import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 import { TempUser, Channel, FRIEND_REQUESTS, FRIENDS } from "@app/temp-friends-and-channels-constants";
+import { GlobalChatBoxComponent } from "@app/components/global-chat-box/global-chat-box.component";
 
 
 export enum UserListType {
@@ -26,7 +26,7 @@ export enum UserListType {
         UserSearchDialogComponent,
         LucideAngularModule,
         ChannelListComponent,
-        ChatBoxComponent,
+        GlobalChatBoxComponent
     ],
     templateUrl: "./friends-bar.component.html",
     styleUrls: ["./friends-bar.component.scss"],
