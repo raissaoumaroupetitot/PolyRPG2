@@ -1,40 +1,45 @@
 .friends-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem; /* space between friends */
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem; /* space between friends */
 }
 
 .friend {
-  display: flex;
-  
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.25rem;
-  border-radius: 6px;
-  transition: background-color 0.2s ease;
+    display: flex;
 
-  &:hover {
-    background-color: rgba(255, 255, 255, 0.1); // nice hover effect for dark sidebar
-    cursor: pointer;
-  }
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
 
-  img {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%; /* circular picture */
-    object-fit: cover;
-  }
+    &:hover {
+        background-color: rgba(
+            255,
+            255,
+            255,
+            0.1
+        ); // nice hover effect for dark sidebar
+        cursor: pointer;
+    }
 
-  span {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #fff; // assuming dark sidebar
-  }
+    img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    span {
+        font-size: 1rem;
+        font-weight: 500;
+        color: #fff;
+    }
 }
 
 .search-results {
     padding: 1rem;
-    
+
     h2 {
         margin-bottom: 1rem;
         font-size: 1.25rem;
@@ -47,11 +52,11 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
-    
+
     @media (max-width: 768px) {
         grid-template-columns: repeat(2, 1fr);
     }
-    
+
     @media (max-width: 480px) {
         grid-template-columns: 1fr;
     }
@@ -67,47 +72,47 @@
     border-radius: 0.5rem;
     background: white;
     transition: all 0.2s ease;
-    
+
     &:hover {
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         transform: translateY(-2px);
     }
-    
-  img {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      object-fit: cover;
-      margin-bottom: 0.5rem;
-      border: 2px solid #f3f4f6;
-  }
-  
-  .username {
-      font-weight: 500;
-      text-align: center;
-      margin-bottom: 0.75rem;
-      color: #374151;
-  }
-  
-  .add-friend-btn {
-      background: #3b82f6;
-      color: white;
-      border: none;
-      padding: 0.5rem 1rem;
-      border-radius: 0.375rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.2s ease;
-      
-      &:hover {
-          background: #2563eb;
-      }
-      
-      &:active {
-          background: #1d4ed8;
-      }
-  }
+
+    img {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 0.5rem;
+        border: 2px solid #f3f4f6;
+    }
+
+    .username {
+        font-weight: 500;
+        text-align: center;
+        margin-bottom: 0.75rem;
+        color: #374151;
+    }
+
+    .add-friend-btn {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+
+        &:hover {
+            background: #2563eb;
+        }
+
+        &:active {
+            background: #1d4ed8;
+        }
+    }
 }
 
 .search-results {
@@ -123,12 +128,11 @@
     img {
         border-color: #443d2f;
     }
-    
+
     &:hover {
         background: rgb(128, 122, 89);
     }
 }
-
 
 .username {
     width: 10rem;

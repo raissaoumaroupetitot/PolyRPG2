@@ -29,10 +29,7 @@
     </div>
   </div>
 
-
-<!-- Sidebar -->
 <div class="friends-bar" [class.open]="isOpen" [class.with-chat]="selectedChannel">
-  <!-- Tabs -->
   <div class="tabs-container">
     <button 
        class="tab-btn"
@@ -48,7 +45,6 @@
     </button>
   </div>
 
-  <!-- Friends View -->
   @if (activeTab === 'friends') {
     <div class="friend-requests" (click)="openFriendRequestsDialog()">
       <div>Demandes d'amis</div>
@@ -65,7 +61,6 @@
     />
   }
 
-  <!-- Chat Rooms View -->
   @if (activeTab === 'chatRooms') {
     <div class="chat-rooms-content">
       <app-channel-list (channelSelected)="onChannelSelected($event)"/>
@@ -73,7 +68,6 @@
   }
 </div>
 
-<!-- Search Dialog Popup -->
 @if(isSearchDialogOpen) {
   <div class="dialog-overlay" (click)="closeSearchDialog()">
     <div class="dialog-container" (click)="$event.stopPropagation()">

@@ -4,25 +4,23 @@
     <div class="friend" (click)="openFriendChat(friend, $event)">
         <img [src]="friend.profilePicture" alt="{{ friend.username }}" />
         <span class="username">{{ friend.username }}</span>
-        <!-- <img 
-            class="action-icon clickable" 
-            src="./assets/images/icones/chat-message.png" 
-            alt="chat-icon" 
-            
-            title="Chat with {{ friend.username }}" /> -->
-        <lucide-icon 
-            (click)="unfriendPlayer(friend.username); $event.stopPropagation()" 
-            class="action-icon" 
-            [img]="UserRoundMinus" 
+        <lucide-icon
+            (click)="unfriendPlayer(friend.username); $event.stopPropagation()"
+            class="action-icon"
+            [img]="UserRoundMinus"
             stroke="white"
-            title="Remove friend">
+            title="Remove friend"
+        >
         </lucide-icon>
-        <lucide-icon 
-            (click)="blockPlayer(true, friend.username); $event.stopPropagation()" 
-            class="action-icon" 
-            [img]="Ban" 
+        <lucide-icon
+            (click)="
+                blockPlayer(true, friend.username); $event.stopPropagation()
+            "
+            class="action-icon"
+            [img]="Ban"
             stroke="white"
-            title="Block user">
+            title="Block user"
+        >
         </lucide-icon>
     </div>
     }
@@ -34,8 +32,24 @@
         <div class="search-result-item">
             <img [src]="user.profilePicture" alt="{{ user.username }}" />
             <span class="username">{{ user.username }}</span>
-            <lucide-icon (click)="openFeedbackDialog('Demande envoyée', 'Vous avez envoyé une demande d\'amis à ' + user.username)" class="action-icon" [img]="UserRoundPlus" stroke="white"></lucide-icon>
-            <lucide-icon (click)="blockPlayer(false, user.username)" class="action-icon" [img]="Ban" stroke="white"></lucide-icon>
+            <lucide-icon
+                (click)="
+                    openFeedbackDialog(
+                        'Demande envoyée',
+                        'Vous avez envoyé une demande d\'amis à ' +
+                            user.username
+                    )
+                "
+                class="action-icon"
+                [img]="UserRoundPlus"
+                stroke="white"
+            ></lucide-icon>
+            <lucide-icon
+                (click)="blockPlayer(false, user.username)"
+                class="action-icon"
+                [img]="Ban"
+                stroke="white"
+            ></lucide-icon>
         </div>
         }
     </div>
@@ -44,19 +58,34 @@
 <div class="friend-requests">
     @for(friendRequest of users; track friendRequest.id){
     <div class="friend-request">
-        <img [src]="friendRequest.profilePicture" alt="{{ friendRequest.username }}" />
+        <img
+            [src]="friendRequest.profilePicture"
+            alt="{{ friendRequest.username }}"
+        />
         <span class="username">{{ friendRequest.username }}</span>
-        <lucide-icon 
-            (click)="openFeedbackDialog('Demande acceptée', friendRequest.username + ' est maintenant votre ami')" 
-            class="action-icon" 
-            [img]="Check" 
-            stroke="white">
+        <lucide-icon
+            (click)="
+                openFeedbackDialog(
+                    'Demande acceptée',
+                    friendRequest.username + ' est maintenant votre ami'
+                )
+            "
+            class="action-icon"
+            [img]="Check"
+            stroke="white"
+        >
         </lucide-icon>
-        <lucide-icon 
-            (click)="openFeedbackDialog('Demande refusée', 'Vous avez refusé la demande de ' + friendRequest.username)" 
-            class="action-icon" 
-            [img]="X" 
-            stroke="white">
+        <lucide-icon
+            (click)="
+                openFeedbackDialog(
+                    'Demande refusée',
+                    'Vous avez refusé la demande de ' + friendRequest.username
+                )
+            "
+            class="action-icon"
+            [img]="X"
+            stroke="white"
+        >
         </lucide-icon>
     </div>
     }

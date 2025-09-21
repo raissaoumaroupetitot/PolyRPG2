@@ -1,15 +1,15 @@
 .icon {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-  height: 1.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    height: 1.5rem;
     width: 1.5rem;
     padding: 0.2rem;
 }
 
-.clickable-icon{
+.clickable-icon {
     border-radius: 0.5rem;
     color: white;
 
@@ -20,8 +20,8 @@
 
 .channel-item.selected .clickable-icon:hover,
 .clickable-icon:hover {
-  background: rgb(67, 67, 67);
-  color: white;
+    background: rgb(67, 67, 67);
+    color: white;
 }
 
 .channels-header {
@@ -89,56 +89,55 @@
     display: flex;
 }
 
-.new-channel{
- display: flex;
- gap: 0.3rem;
- align-items: center;
- justify-content: center;
-margin-top: 0.5rem;
- input {
-    padding: 0.3rem 0.5rem;
-    background: none;
-    border: 1px solid rgb(240, 227, 151);
-    border-radius: 3rem;
-    font-family: 'Papyrus';
-    font-weight: bold;
-    font-size: 1.1rem;
-    color: white;
-    width: 60%;
- }
+.new-channel {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.5rem;
+    input {
+        padding: 0.3rem 0.5rem;
+        background: none;
+        border: 1px solid rgb(240, 227, 151);
+        border-radius: 3rem;
+        font-family: "Papyrus";
+        font-weight: bold;
+        font-size: 1.1rem;
+        color: white;
+        width: 60%;
+    }
 }
 
-
 .channels-container {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  border: none;
-  .channels-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: 10px 0;
-    
-    .channel-item {
-      &.selected {
-        background: #fff567;
-        .channel-name {
-          color: #000000;
-          font-weight: 600;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border: none;
+    .channels-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 0;
+
+        .channel-item {
+            &.selected {
+                background: #fff567;
+                .channel-name {
+                    color: #000000;
+                    font-weight: 600;
+                }
+
+                &::before {
+                    content: "";
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    bottom: 0;
+                    width: 3px;
+                    border-radius: 0 2px 2px 0;
+                }
+            }
         }
-        
-        &::before {
-          content: '';
-          position: absolute;
-          left: 0;
-          top: 0;
-          bottom: 0;
-          width: 3px;
-          border-radius: 0 2px 2px 0;
-        }
-      }
     }
-  }
 }
 
 .channel-actions {

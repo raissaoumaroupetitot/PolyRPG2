@@ -1,4 +1,4 @@
-.search-input{
+.search-input {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -7,7 +7,7 @@
 }
 
 input {
-        background: none;
+    background: none;
     color: white;
     border: 0.08rem solid rgb(186, 173, 111);
     border-radius: 10rem;
@@ -21,10 +21,10 @@ input {
 }
 
 .search-icon {
-     display: flex;
+    display: flex;
     align-items: center;
     justify-content: center;
     height: 3rem;
     width: 3rem;
-    color: white;   
+    color: white;
 }

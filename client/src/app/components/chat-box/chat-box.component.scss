@@ -14,7 +14,13 @@
 .past-messages {
     position: absolute;
     bottom: 100%;
-    background: linear-gradient(to bottom, rgba(35, 33, 33, 1), rgba(44, 39, 39, 0.93) 33%, rgba(62, 55, 55, 0.86) 67%, rgba(105, 96, 96, 0.79));
+    background: linear-gradient(
+        to bottom,
+        rgba(35, 33, 33, 1),
+        rgba(44, 39, 39, 0.93) 33%,
+        rgba(62, 55, 55, 0.86) 67%,
+        rgba(105, 96, 96, 0.79)
+    );
     display: block;
     z-index: 10;
     width: 222%;
@@ -28,7 +34,7 @@
     &.sidebar-channel {
         height: 84vh;
         max-height: 84vh;
-        //background: none; // ***
+        //background: none; //  *** A voir si je garde ca
     }
 }
 
@@ -42,11 +48,15 @@
 .input-container {
     display: flex;
     align-items: center;
-    background-color: #333
+    background-color: #333;
 }
 
-#chat-input:hover{
-    background: linear-gradient(to right, rgba(111, 109, 56, 0.4), rgba(177, 168, 131, 0.1));
+#chat-input:hover {
+    background: linear-gradient(
+        to right,
+        rgba(111, 109, 56, 0.4),
+        rgba(177, 168, 131, 0.1)
+    );
 }
 
 .input-container.logs-active {
@@ -76,7 +86,7 @@
 }
 
 .icon-chat {
-    background-image: url('../../../assets/images/icones/chat-message.png');
+    background-image: url("../../../assets/images/icones/chat-message.png");
 }
 
 .icon-chat:hover {
@@ -84,7 +94,7 @@
 }
 
 .icon-logs {
-    background-image: url('../../../assets/images/icones/logs.png');
+    background-image: url("../../../assets/images/icones/logs.png");
 }
 
 .icon-logs:hover {

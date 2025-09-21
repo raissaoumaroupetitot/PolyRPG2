@@ -5,6 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { SimpleDialogComponent } from '@app/components/simple-dialog/simple-dialog.component';
 import { ChannelSearchDialogComponent } from '../channel-search-dialog/channel-search-dialog.component';
 
+// Temporary, we'll use the real Channel object later
 export interface Channel {
   id: number;
   name: string;
@@ -64,12 +65,12 @@ export class ChannelListComponent {
       name: this.newChannelName.trim(),
       isRemovable: true,
     };
-    this.channels.splice(1, 0, newChannel); // insert right after "General"
+    this.channels.splice(1, 0, newChannel);
     this.cancelCreating();
   }
 
   deleteChannel(channelName: string, event: Event) {
-    event.stopPropagation(); // Prevent channel selection when clicking delete
+    event.stopPropagation();
     const dialogRef = this.dialog.open(SimpleDialogComponent, {
       disableClose: true,
       data: {
@@ -81,13 +82,14 @@ export class ChannelListComponent {
     });
     dialogRef.afterClosed().subscribe((result) => {
       if (result.action === "right") {
+        // TODO: place delete channel logic here
         console.log("channel deleted")
       }
     });
   }
 
   leaveChannel(channelName: string, event: Event) {
-    event.stopPropagation(); // Prevent channel selection when clicking delete
+    event.stopPropagation();
     const dialogRef = this.dialog.open(SimpleDialogComponent, {
       disableClose: true,
       data: {
@@ -99,6 +101,7 @@ export class ChannelListComponent {
     });
     dialogRef.afterClosed().subscribe((result) => {
       if (result.action === "right") {
+        // TODO: place leaving channel logic here
         console.log("channel quitted")
       }
     });
