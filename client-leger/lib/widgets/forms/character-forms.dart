@@ -1,4 +1,3 @@
-import 'package:client_leger/screens/waiting/waiting.dart';
 import 'package:client_leger/services/feedback/feedback_service.dart';
 import 'package:client_leger/services/forms/form-validators.dart';
 import 'package:client_leger/utils/constants/assets/assets.dart';
@@ -34,13 +33,13 @@ class _CharacterFormsState extends State<CharacterForms> {
 
   Map<String, int> _currentStats(PlayerCreationStatisticState s) {
     // Map attack/defense to simple ints based on chosen die, fallback 4
-    final attackDie = s.attackValue.contains('(1-6)') ? 6 : 4;
-    final defenseDie = s.defenseValue.contains('(1-6)') ? 6 : 4;
+    final attack = s.attackValue.contains('(1-6)') ? 6 : 4;
+    final defense = s.defenseValue.contains('(1-6)') ? 6 : 4;
     return {
       'life': s.lifeValue,
       'speed': s.speedValue,
-      'attackDie': attackDie,
-      'defenseDie': defenseDie,
+      'attack': attack,
+      'defense': defense,
     };
   }
 
@@ -195,14 +194,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                               text: "Confirmer",
                               fontSize: 25,
                               onPressed: () {
-                                // validateAll(context);
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        WaitingPage(roomCode: "123456"),
-                                  ),
-                                );
+                                validateAll(context);
                               },
                             ),
                           ),
