@@ -12,7 +12,7 @@ import {
   ClientToServerEvent,
   ServerToClientEvent,
 } from "@common/socket.events";
-import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
+import { Injectable, Logger, OnModuleInit, Inject } from "@nestjs/common";
 import {
   OnGatewayConnection,
   OnGatewayDisconnect,
@@ -21,6 +21,7 @@ import {
   WebSocketServer,
 } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
+import * as admin from "firebase-admin";
 
 @WebSocketGateway({ cors: { origin: "*" } })
 @Injectable()
@@ -37,7 +38,8 @@ export class SocketGateway
     private combatService: CombatService,
     private gameService: GameService,
     private privateRoomService: PrivateRoomService,
-    private userService: UserService
+    private userService: UserService,
+    @Inject('FIREBASE_ADMIN') private readonly firebaseAdmin: typeof admin
   ) {}
 
   @SubscribeMessage(ClientToServerEvent.CreateRoom)
@@ -299,8 +301,19 @@ export class SocketGateway
     this.roomService.setServer(this.server);
   }
 
-  handleConnection(client: Socket) {
+  async handleConnection(client: Socket) {
     this.logger.log(`Client connected: ${client.id}`);
+    
+    // Authentifier le client avec Firebase
+    const isAuthenticated = await this.authenticateSocket(client);
+    if (!isAuthenticated) {
+      this.logger.warn(`Client ${client.id} failed authentication`);
+      client.emit(ServerToClientEvent.ErrorMessage, 'Authentification échouée');
+      client.disconnect();
+      return;
+    }
+    
+    this.logger.log(`Client ${client.id} authenticated as ${client.data.username}`);
   }
 
   handleDisconnect(client: Socket) {
@@ -313,5 +326,56 @@ export class SocketGateway
     }
     this.combatService.handleDisconnectedPlayer(client, room);
     this.logger.log(`Client disconnected: ${client.id}`);
+  }
+
+  // Méthode pour authentifier une connexion socket avec Firebase
+  private async authenticateSocket(socket: Socket): Promise<boolean> {
+    try {
+      // Récupérer le token depuis les headers ou query params
+      const token = socket.handshake.auth?.token || socket.handshake.query?.token;
+      
+      if (!token) {
+        this.logger.warn(`Socket ${socket.id}: Token manquant`);
+        return false;
+      }
+
+      // Vérifier le token Firebase
+      const decodedToken = await this.firebaseAdmin.auth().verifyIdToken(token as string);
+      
+      // Récupérer les infos utilisateur depuis Firestore
+      const userAccount = await this.userService.getUserAccount(decodedToken.uid);
+      
+      if (!userAccount) {
+        this.logger.warn(`Socket ${socket.id}: Utilisateur introuvable pour UID ${decodedToken.uid}`);
+        return false;
+      }
+
+      // Stocker les infos dans socket.data pour usage ultérieur
+      socket.data.userId = decodedToken.uid;
+      socket.data.username = userAccount.username;
+      socket.data.email = userAccount.email;
+      socket.data.avatarURL = userAccount.avatarURL;
+      socket.data.isAuthenticated = true;
+
+      return true;
+    } catch (error) {
+      this.logger.error(`Socket ${socket.id}: Authentification échouée - ${error.message}`);
+      return false;
+    }
+  }
+
+  // Helper pour vérifier si un socket est authentifié
+  private isAuthenticated(socket: Socket): boolean {
+    return socket.data?.isAuthenticated === true;
+  }
+
+  // Helper pour récupérer l'UID utilisateur
+  private getUserId(socket: Socket): string | null {
+    return socket.data?.userId || null;
+  }
+
+  // Helper pour récupérer le nom d'utilisateur
+  private getUsername(socket: Socket): string | null {
+    return socket.data?.username || null;
   }
 }

@@ -16,6 +16,19 @@ export class MessageService {
     ) {}
 
     async onMessageReceived(client: Socket, server: Server, message: IMessage) {
+        if (!client.data?.isAuthenticated) {
+            client.emit(ServerToClientEvent.ErrorMessage, 'Non authentifié - connexion requise');
+            return;
+        }
+
+        const authenticatedUsername = client.data.username;
+        const authenticatedUserId = client.data.userId;
+
+        if (!authenticatedUsername || !authenticatedUserId) {
+            client.emit(ServerToClientEvent.ErrorMessage, 'Informations utilisateur manquantes');
+            return;
+        }
+
         let processedMessage: IMessage;
 
         switch (message.type) {
@@ -24,7 +37,7 @@ export class MessageService {
                 processedMessage = {
                     ...message,
                     roomId,
-                    username: client.data.username || 'Joueur',
+                    username: authenticatedUsername,
                 };
                 break;
 
@@ -32,19 +45,19 @@ export class MessageService {
                 processedMessage = {
                     ...message,
                     roomId: 'global',
-                    username: client.data.username || 'Joueur Anonyme',
+                    username: authenticatedUsername,
                 };
                 break;
 
             case MessageType.PRIVATE:
-                const hasAccess = await this.privateRoomService.hasAccess(message.roomId!, client.data.userId);
+                const hasAccess = await this.privateRoomService.hasAccess(message.roomId!, authenticatedUserId);
                 if (!hasAccess) {
                     throw new Error('Accès refusé à cette salle privée');
                 }
                 
                 processedMessage = {
                     ...message,
-                    username: client.data.username || 'Joueur',
+                    username: authenticatedUsername, // Nom authentifié depuis Firebase
                 };
                 
                 await this.privateRoomService.updateLastActivity(message.roomId!);
