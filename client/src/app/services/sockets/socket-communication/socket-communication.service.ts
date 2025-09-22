@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
 import { Socket, io } from "socket.io-client";
 import { environment } from "src/environments/environment";
+import { FireAuthService } from "@app/services/user-account/fire-auth/fire-auth.service";
 
 @Injectable({
   providedIn: "root",
@@ -8,15 +9,29 @@ import { environment } from "src/environments/environment";
 export class SocketCommunicationService {
   socket: Socket;
 
+  constructor(private fireAuthService: FireAuthService) {}
+
   isSocketAlive() {
     return this.socket && this.socket.connected;
   }
 
-  connect() {
+  async connect() {
     if (this.isSocketAlive()) {
       return;
     }
-    this.socket = io(environment.socketUrl);
+
+    try {
+      const token = await this.fireAuthService.getToken();
+      
+      this.socket = io(environment.socketUrl, {
+        auth: {
+          token: token
+        }
+      });
+    } catch (error) {
+      console.warn('Utilisateur non authentifié, connexion socket sans token:', error);
+      this.socket = io(environment.socketUrl);
+    }
   }
 
   disconnect() {

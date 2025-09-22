@@ -26,8 +26,8 @@ export class JoinGameService {
         private gameService: GameService,
     ) {}
 
-    connect() {
-        this.socketCommunicationService.connect();
+    async connect() {
+        await this.socketCommunicationService.connect();
     }
 
     getErrorMessage(errorType?: string) {
