@@ -32,8 +32,11 @@ class _WaitingChatState extends State<WaitingChat> {
     // Real-time incoming messages via service
     ChatService.I.ensureListening();
     _subscription = ChatService.I.stream.listen((msg) {
-      // If server doesn't include roomId, message still belongs to our room (socket room)
-      if (msg.roomId.isEmpty || msg.roomId == widget.roomCode) {
+      final isGlobal =
+          msg.type.toLowerCase() == 'global' || msg.roomId == 'global';
+      final isSameRoom = msg.roomId.isEmpty || msg.roomId == widget.roomCode;
+
+      if (isGlobal || isSameRoom) {
         setState(() => _messages.add(msg));
         WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
       }
@@ -51,7 +54,9 @@ class _WaitingChatState extends State<WaitingChat> {
   Future<void> _loadHistory() async {
     setState(() => _error = null);
     try {
-      final list = await ChatService.I.fetchHistory(widget.roomCode);
+      final list = await ChatService.I.fetchHistory(
+        widget.roomCode,
+      ); // voir si enleve le parametre
       setState(() {
         _messages
           ..clear()
@@ -72,7 +77,7 @@ class _WaitingChatState extends State<WaitingChat> {
   void _send() {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
-    ChatService.I.send(username: widget.username, message: text);
+    ChatService.I.send(message: text, type: 'global');
     _controller.clear();
   }
 

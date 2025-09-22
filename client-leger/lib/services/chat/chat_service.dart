@@ -15,8 +15,10 @@ class ChatService {
 
   bool _listening = false;
 
-  void ensureListening() {
+  Future<void> ensureListening() async {
+    await SocketService.I.connect();
     if (_listening) return;
+
     SocketService.I.on('messageReceived', (data) {
       try {
         if (data is Map) {
@@ -24,16 +26,22 @@ class ChatService {
           final msg = ChatMessage(
             id: (m['_id'] ?? DateTime.now().microsecondsSinceEpoch).toString(),
             roomId: (m['roomId'] ?? '').toString(),
-            username: (m['username'] ?? '').toString(),
+            username: (m['username'] ?? 'Inconnu').toString(),
             message: (m['message'] ?? '').toString(),
+            type: (m['type'] ?? 'global').toString(),
             timestamp:
                 DateTime.tryParse((m['timestamp'] ?? '').toString()) ??
                 DateTime.now().toUtc(),
           );
           _controller.add(msg);
+        } else {
+          print("Donnée inattendue reçue: $data");
         }
-      } catch (_) {}
+      } catch (e) {
+        print("Erreur parsing message: $e");
+      }
     });
+
     _listening = true;
   }
 
@@ -42,11 +50,9 @@ class ChatService {
     final base = raw.endsWith('/') ? raw.substring(0, raw.length - 1) : raw;
     final uri = Uri.parse(
       '$base/api/chat',
-    ).replace(queryParameters: {'roomCode': roomCode});
+    ).replace(queryParameters: {'type': 'global'});
     final res = await http.get(uri);
-    if (res.statusCode != 200) {
-      throw Exception('HTTP ${res.statusCode}');
-    }
+    if (res.statusCode != 200) throw Exception('HTTP ${res.statusCode}');
     final data = json.decode(res.body) as List;
     final list =
         data
@@ -56,10 +62,10 @@ class ChatService {
     return list;
   }
 
-  void send({required String username, required String message}) {
+  void send({required String message, required String type}) {
     final payload = {
-      'username': username,
       'message': message,
+      'type': type,
       'timestamp': DateTime.now().toIso8601String(),
     };
     SocketService.I.emit('sendMessages', payload);
