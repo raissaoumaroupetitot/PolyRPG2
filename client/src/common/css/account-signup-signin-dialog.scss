@@ -1,0 +1,194 @@
+/* styles.scss */
+
+.custom-dialog-container {
+  background: linear-gradient(to left, rgb(51, 48, 39), rgb(39, 39, 39));
+  font-family: "Papyrus", serif;
+  font-weight: bold;
+  color: white;
+  text-align: center;
+  overflow: hidden;
+  width: 100%;
+  max-width: 600px;
+  margin: auto;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+   > * {
+  padding: 0 1rem;
+}
+  .mat-dialog-title {
+    margin: 0;
+    padding: 1rem;
+    font-size: 1.8rem;
+    border-bottom: 2px solid #a3753c;
+  }
+
+  .mat-dialog-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
+  }
+
+  .field {
+    width: 100%;
+    margin-bottom: 0.5rem;
+    text-align: left;
+    input {
+      width: 97%;
+      background: none;
+      color: white;
+      border: 0.05rem solid rgb(135, 125, 79);
+      border-radius: 0.75rem;
+      padding: 0.5rem;
+      font-family: Papyrus;
+      font-weight: bold;
+      font-size: 16px;
+    }
+  }
+  .error {
+    color: #e74c3c;
+    font-style: italic;
+    margin-bottom: 1rem;
+  }
+
+  button {
+    font-family: "Papyrus";
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: white;
+    border: 1px solid black;
+    height: 2.5rem;
+    width: 100%;
+    cursor: pointer;
+    margin-top: 1rem;
+    background: linear-gradient(to right, rgb(122, 119, 107), rgb(85, 84, 76));
+    border-radius: 2rem;
+  }
+  button:hover {
+    background: linear-gradient(to right, rgb(255, 237, 191), #a3893c);
+    color: black;
+  }
+
+  button.select {
+    background: linear-gradient(to right, rgb(255, 237, 191), #a3753c);
+    color: black;
+    border: none;
+  }
+
+  button.link {
+    background: none;
+    border: none;
+    color: #fdf6e3;
+    text-decoration: underline;
+    margin-top: 0.5rem;
+  }
+  .goto-btn {
+    display: inline-block;
+    width: auto;
+    text-decoration: underline;
+    cursor: pointer;
+    &:hover {
+      color: rgba(252, 211, 135, 0.9);
+    }
+    padding-bottom: 1rem;
+    padding-top: 1rem;
+  }
+}
+
+:host ::ng-deep .mat-dialog {
+  border-radius: 24px;
+}
+:host ::ng-deep .mat-dialog-container {
+  background: linear-gradient(
+    to left,
+    rgba(49, 45, 34, 1),
+    rgba(79, 73, 62, 1)
+  );
+  font-family: "Papyrus", serif;
+  font-weight: bold;
+  color: white;
+  text-align: center;
+  border: 10px solid #a3753c;
+  border-radius: 24px;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+  padding: 0;
+  max-width: 600px;
+  margin: auto;
+  .mat-dialog-title {
+    margin: 0;
+    padding: 1rem;
+    font-size: 1.8rem;
+    border-bottom: 2px solid #a3753c;
+  }
+}
+:host ::ng-deep .mat-form-field {
+  width: 100%;
+}
+:host ::ng-deep .mat-form-field-infix,
+.mat-input-element {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.avatar-section {
+  margin-bottom: 1rem;
+
+  .avatar-label {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .avatar-option {
+    border: 3px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+      transform 0.2s,
+      border-color 0.2s;
+
+    img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 15px;
+    }
+
+    &:hover {
+      transform: scale(1.05);
+      border-color: #f5e698;
+    }
+
+    &.selected {
+      border-color: black;
+      background: linear-gradient(
+        to right,
+        rgb(245, 230, 152),
+        rgb(255, 244, 122)
+      );
+      box-shadow: 0 0 10px rgba(255, 244, 122, 0.6);
+    }
+  }
+}
+.signup {
+  font-family: "Papyrus", serif;
+  font-weight: bold;
+  color: white;
+  text-align: center;
+  overflow: hidden;
+  width: 100%;
+  max-width: 600px;
+  margin: auto;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+}
+
+.title {
+  margin-bottom: 0;
+}

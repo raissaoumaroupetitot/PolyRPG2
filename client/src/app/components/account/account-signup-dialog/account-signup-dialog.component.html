@@ -1,0 +1,94 @@
+<div class="custom-dialog-container signup">
+  <h2 mat-dialog-title class="title">Créer un compte</h2>
+
+  <div mat-dialog-content class="content">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="avatar-section">
+        <p class="avatar-label">Choisissez votre avatar</p>
+        <div class="avatar-grid">
+          @for(avatar of avatars; track avatar) {
+          <div
+            class="avatar-option"
+            [class.selected]="form.get('avatarURL')?.value === avatar"
+            (click)="form.get('avatarURL')?.setValue(avatar)"
+          >
+            <img [src]="avatar" alt="Avatar" />
+          </div>
+          }
+        </div>
+      </div>
+      <mat-form-field appearance="outline" class="field">
+        <mat-label>Adresse courriel</mat-label>
+        <input
+          placeholder="Adresse courriel"
+          matInput
+          type="email"
+          formControlName="email"
+          required
+        />
+        @if(form.get('email')?.hasError('required')){
+        <mat-error> L’email est requis </mat-error>}
+        @if(form.get('email')?.hasError('email')){
+        <mat-error> Format invalide </mat-error>}
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="field">
+        <mat-label>Pseudonyme</mat-label>
+        <input
+          placeholder="3-20 caractères"
+          matInput
+          formControlName="username"
+          minlength="3"
+          maxlength="20"
+          required
+        />
+        @if(form.get('username')?.hasError('required')){
+        <mat-error> Pseudonyme est requis </mat-error>}
+        @if(form.get('username')?.hasError('minlength')){
+        <mat-error> Minimum 3 caractères </mat-error>}
+        @if(form.get('username')?.hasError('maxlength')){
+        <mat-error> Maximum 20 caractères </mat-error>}
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="field">
+        <mat-label>Mot de passe</mat-label>
+        <input
+          placeholder="8-20 caractères"
+          matInput
+          type="password"
+          formControlName="password"
+          minlength="8"
+          maxlength="20"
+          required
+        />
+        
+        @if(form.get('password')?.hasError('required')){
+        <mat-error> Le mot de passe est requis </mat-error>}
+        @if(form.get('password')?.hasError('minlength')){
+        <mat-error> Minimum 8 caractères </mat-error>}
+        @if(form.get('password')?.hasError('maxlength')){
+        <mat-error> Maximum 20 caractères </mat-error>}
+      </mat-form-field>
+
+      @if(error){
+      <div class="error">
+        {{ error }}
+      </div>
+      }
+    </form>
+  </div>
+
+  <div mat-dialog-actions class="actions">
+    <button
+      mat-flat-button
+      color="primary"
+      (click)="onSubmit()"
+      [disabled]="form.invalid || loading"
+    >
+      Créer le compte
+    </button>
+ <div class="goto-btn"  (click)="goToSignIn()">
+      Déjà un compte ? Connexion
+    </div>
+  </div>
+</div>

@@ -1,0 +1,293 @@
+import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:flutter/material.dart';
+import 'package:client_leger/widgets/buttons/menu-action-button.dart';
+import 'package:client_leger/screens/create-game/create-game.dart';
+import 'package:client_leger/screens/join-session/join-session.dart';
+import 'package:client_leger/services/authentification/auth.dart';
+import 'package:client_leger/screens/authenticate/authenticate.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:client_leger/models/user_profile.dart';
+
+class MenuPage extends StatelessWidget {
+  final List<String> teamMembers = const [
+    'Aziz Hidri',
+    'Joey Hasrouny',
+    'Éloic Côté',
+    'Raissa Oumarou Petitot',
+    'William Wang',
+    'Gabriel Mejia',
+  ];
+
+  const MenuPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/backgrounds/title_page_bgd13.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: 16.0,
+                    right: 16.0,
+                    left: 16.0,
+                  ),
+                  child: Row(
+                    children: [
+                      const Spacer(),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          const _UserProfileSummary(),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              final navigator = Navigator.of(context);
+                              final messenger = ScaffoldMessenger.of(context);
+                              try {
+                                await AuthService().signOut();
+                                if (!context.mounted) return;
+                                await showDialog<void>(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (ctx) => AlertDialog(
+                                    backgroundColor: Colors.black87,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    content: const Text(
+                                      'Déconnecté de manière correcte.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontFamily: FontFamily.PAPYRUS,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                    actionsAlignment: MainAxisAlignment.center,
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.of(ctx).pop(),
+                                        child: const Text(
+                                          'OK',
+                                          style: TextStyle(
+                                            fontFamily: FontFamily.PAPYRUS,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                                if (!context.mounted) return;
+                                navigator.pushAndRemoveUntil(
+                                  MaterialPageRoute(
+                                    builder: (context) => Authenticate(),
+                                  ),
+                                  (route) => false,
+                                );
+                              } catch (e) {
+                                if (!context.mounted) return;
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Échec de la déconnexion: $e',
+                                      style: const TextStyle(
+                                        fontFamily: FontFamily.PAPYRUS,
+                                      ),
+                                    ),
+                                    backgroundColor: Colors.redAccent,
+                                  ),
+                                );
+                              }
+                            },
+                            icon: const Icon(Icons.logout, color: Colors.white),
+                            label: const Text(
+                              'Se déconnecter',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontFamily: FontFamily.PAPYRUS,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(
+                                color: Colors.white70,
+                                width: 1.5,
+                              ),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                // Logo above buttons
+                Container(
+                  alignment: Alignment.centerLeft,
+                  margin: EdgeInsets.only(
+                    left: MediaQuery.of(context).size.width * 0.12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Image.asset(
+                        'assets/images/logo/Age_Of_Mythology.png',
+                        width: 320,
+                        fit: BoxFit.contain,
+                      ),
+                      const SizedBox(height: 32),
+                      MenuActionButton(
+                        text: 'Créer une partie',
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CreateGame(),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      MenuActionButton(
+                        text: 'Joindre une partie',
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => JoinSession(),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                  ),
+                ),
+                // Footer
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16.0),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'Équipe 104',
+                        style: TextStyle(
+                          fontFamily: FontFamily.PAPYRUS,
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4.0),
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          children: [
+                            for (int i = 0; i < teamMembers.length; i++) ...[
+                              Text(
+                                teamMembers[i] +
+                                    (i < teamMembers.length - 1 ? ', ' : ''),
+                                style: const TextStyle(
+                                  fontFamily: FontFamily.PAPYRUS,
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UserProfileSummary extends StatelessWidget {
+  const _UserProfileSummary();
+
+  @override
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return const SizedBox.shrink();
+    return StreamBuilder<UserProfile?>(
+      stream: AuthService().currentUserProfileStream(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const SizedBox(
+            height: 160,
+            width: 160,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.white,
+            ),
+          );
+        }
+        final profile = snapshot.data;
+        final username = profile?.username ?? user.email ?? 'Utilisateur';
+        final avatarPath = profile?.avatarURL ?? '';
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(80),
+              child: avatarPath.isNotEmpty
+                  ? Image.asset(
+                      avatarPath,
+                      width: 160,
+                      height: 160,
+                      fit: BoxFit.cover,
+                    )
+                  : Container(
+                      width: 40,
+                      height: 40,
+                      color: Colors.white24,
+                      child: const Icon(Icons.person, color: Colors.white),
+                    ),
+            ),
+            const SizedBox(height: 6),
+            SizedBox(
+              width: 160,
+              child: Text(
+                username,
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontFamily: FontFamily.PAPYRUS,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 24,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

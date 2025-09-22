@@ -3,18 +3,24 @@
     color: white;
     border: 0.075rem solid rgb(135, 125, 79);
     border-radius: 0.75rem;
-    padding: 0.5rem;
-    margin: 0;
+    padding: 0.1rem 0.5rem;
+    margin: 1rem 0.5rem;
     font-family: Papyrus;
     font-weight: bold;
     font-size: 1rem;
-    width: 100%;
+    width: 80%;
 }
 
 .past-messages {
     position: absolute;
     bottom: 100%;
-    background: linear-gradient(to bottom, rgba(35, 33, 33, 1), rgba(44, 39, 39, 0.93) 33%, rgba(62, 55, 55, 0.86) 67%, rgba(105, 96, 96, 0.79));
+    background: linear-gradient(
+        to bottom,
+        rgba(35, 33, 33, 1),
+        rgba(44, 39, 39, 0.93) 33%,
+        rgba(62, 55, 55, 0.86) 67%,
+        rgba(105, 96, 96, 0.79)
+    );
     display: block;
     z-index: 10;
     width: 222%;
@@ -24,6 +30,12 @@
     overflow-x: hidden;
     white-space: normal;
     word-break: break-word;
+
+    &.sidebar-channel {
+        height: 84vh;
+        max-height: 84vh;
+        //background: none; //  *** A voir si je garde ca
+    }
 }
 
 .chat-box {
@@ -36,10 +48,15 @@
 .input-container {
     display: flex;
     align-items: center;
+    background-color: #333;
 }
 
-#chat-input:hover{
-    background: linear-gradient(to right, rgba(111, 109, 56, 0.4), rgba(177, 168, 131, 0.1));
+#chat-input:hover {
+    background: linear-gradient(
+        to right,
+        rgba(111, 109, 56, 0.4),
+        rgba(177, 168, 131, 0.1)
+    );
 }
 
 .input-container.logs-active {
@@ -58,7 +75,7 @@
 
 .toggle-icon {
     cursor: pointer;
-    margin-right: 0.5rem;
+    margin-left: 0.4rem;
     font-size: 20px;
     color: white;
     width: 2rem;
@@ -69,7 +86,7 @@
 }
 
 .icon-chat {
-    background-image: url('../../../assets/images/icones/chat-message.png');
+    background-image: url("../../../assets/images/icones/chat-message.png");
 }
 
 .icon-chat:hover {
@@ -77,7 +94,7 @@
 }
 
 .icon-logs {
-    background-image: url('../../../assets/images/icones/logs.png');
+    background-image: url("../../../assets/images/icones/logs.png");
 }
 
 .icon-logs:hover {

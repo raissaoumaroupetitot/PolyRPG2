@@ -1,0 +1,182 @@
+import 'package:client_leger/services/feedback/feedback_service.dart';
+import 'package:client_leger/services/join_game/join_game_service.dart';
+import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:client_leger/widgets/buttons/game-code-button.dart';
+import 'package:client_leger/widgets/forms/character-forms.dart';
+import 'package:flutter/material.dart';
+import 'package:client_leger/screens/waiting/waiting.dart';
+
+class JoinSession extends StatefulWidget {
+  @override
+  State<JoinSession> createState() => _JoinSessionState();
+}
+
+class _JoinSessionState extends State<JoinSession> {
+  final String joinSessionTitle = 'Joindre une partie';
+  final String buttonText = 'Joindre';
+  final String enterCodeText = 'Entrez le code de la partie';
+  final double titleFontSize = 35.0;
+  final double textFontSize = 25.0;
+  final double centerHeight = 320;
+  final TextEditingController codeController = TextEditingController();
+  final JoinGameService _joinService = JoinGameService();
+  String? _selectedAvatar;
+  String? _playerName;
+  Map<String, int> _playerStats = {
+    'speed': 4,
+    'life': 4,
+    'attack': 4,
+    'defense': 4,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _joinService.connect();
+  }
+
+  Future<bool> _openCharacterForm() async {
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => CharacterForms(
+        onSelectAvatar: (avatarPath) {
+          _selectedAvatar = avatarPath;
+          _joinService.selectCharacter(avatarPath);
+        },
+        onConfirm:
+            ({
+              required String name,
+              required String avatarPath,
+              required Map<String, int> stats,
+            }) {
+              _playerName = name;
+              _selectedAvatar = avatarPath;
+              _playerStats = stats;
+            },
+      ),
+    );
+    if (result == null) return false; // user cancelled
+    _playerName = result['name'] as String? ?? _playerName;
+    _selectedAvatar = result['avatarPath'] as String? ?? _selectedAvatar;
+    _playerStats = Map<String, int>.from(
+      result['stats'] as Map? ?? _playerStats,
+    );
+    return true;
+  }
+
+  void _onJoinPressed() {
+    if (!SocketService.I.isConnected) {
+      FeedbackService.show(
+        context,
+        "Connexion au serveur en cours... Réessayez dans un instant.",
+      );
+      return;
+    }
+    final code = codeController.text.trim();
+    _joinService.handleJoinGame(context, code, (room, message) async {
+      if (room != null) {
+        final confirmed = await _openCharacterForm();
+        if (!confirmed) {
+          // User closed the form without choosing; leave the room and stop here
+          _joinService.leaveRoom(room.roomId);
+          return;
+        }
+
+        final player = Player(
+          name: _playerName!,
+          avatar: _selectedAvatar!,
+          stats: _playerStats,
+        );
+
+        _joinService.joinLobby(
+          context,
+          roomId: room.roomId,
+          player: player,
+          onNavigateToLobby: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => WaitingPage(roomCode: room.roomId),
+              ),
+            );
+          },
+        );
+      } else if (message.isNotEmpty) {
+        FeedbackService.show(context, message);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/backgrounds/title_page_bgd13.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                AppBar(
+                  backgroundColor: Colors.grey.withOpacity(0.7),
+                  title: Text(
+                    joinSessionTitle,
+                    style: TextStyle(
+                      fontFamily: FontFamily.PAPYRUS,
+                      color: Colors.white,
+                      fontSize: titleFontSize,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                  elevation: 0,
+                ),
+                Expanded(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(60.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            enterCodeText,
+                            style: TextStyle(
+                              fontSize: textFontSize,
+                              fontFamily: FontFamily.PAPYRUS,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(height: 20),
+                          GameCodeButton(controller: codeController),
+                          SizedBox(height: 27.0),
+                          ElevatedButton(
+                            child: Text(
+                              buttonText,
+                              style: TextStyle(
+                                fontFamily: FontFamily.PAPYRUS,
+                                color: Colors.black,
+                                fontWeight: FontWeight.bold,
+                                fontSize: textFontSize,
+                              ),
+                            ),
+                            onPressed: _onJoinPressed,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
