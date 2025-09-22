@@ -1,0 +1,93 @@
+@if(userListType === 'friends'){
+<div class="friends-list">
+    @for(friend of users; track friend.id){
+    <div class="friend" (click)="openFriendChat(friend, $event)">
+        <img [src]="friend.profilePicture" alt="{{ friend.username }}" />
+        <span class="username">{{ friend.username }}</span>
+        <lucide-icon
+            (click)="unfriendPlayer(friend.username); $event.stopPropagation()"
+            class="action-icon"
+            [img]="UserRoundMinus"
+            stroke="white"
+            title="Remove friend"
+        >
+        </lucide-icon>
+        <lucide-icon
+            (click)="
+                blockPlayer(true, friend.username); $event.stopPropagation()
+            "
+            class="action-icon"
+            [img]="Ban"
+            stroke="white"
+            title="Block user"
+        >
+        </lucide-icon>
+    </div>
+    }
+</div>
+} @else if(userListType === 'searchResults'){
+<div class="search-results">
+    <div class="search-results-grid">
+        @for(user of users; track user.id){
+        <div class="search-result-item">
+            <img [src]="user.profilePicture" alt="{{ user.username }}" />
+            <span class="username">{{ user.username }}</span>
+            <lucide-icon
+                (click)="
+                    openFeedbackDialog(
+                        'Demande envoyée',
+                        'Vous avez envoyé une demande d\'amis à ' +
+                            user.username
+                    )
+                "
+                class="action-icon"
+                [img]="UserRoundPlus"
+                stroke="white"
+            ></lucide-icon>
+            <lucide-icon
+                (click)="blockPlayer(false, user.username)"
+                class="action-icon"
+                [img]="Ban"
+                stroke="white"
+            ></lucide-icon>
+        </div>
+        }
+    </div>
+</div>
+} @else if(userListType === 'incomingRequests'){
+<div class="friend-requests">
+    @for(friendRequest of users; track friendRequest.id){
+    <div class="friend-request">
+        <img
+            [src]="friendRequest.profilePicture"
+            alt="{{ friendRequest.username }}"
+        />
+        <span class="username">{{ friendRequest.username }}</span>
+        <lucide-icon
+            (click)="
+                openFeedbackDialog(
+                    'Demande acceptée',
+                    friendRequest.username + ' est maintenant votre ami'
+                )
+            "
+            class="action-icon"
+            [img]="Check"
+            stroke="white"
+        >
+        </lucide-icon>
+        <lucide-icon
+            (click)="
+                openFeedbackDialog(
+                    'Demande refusée',
+                    'Vous avez refusé la demande de ' + friendRequest.username
+                )
+            "
+            class="action-icon"
+            [img]="X"
+            stroke="white"
+        >
+        </lucide-icon>
+    </div>
+    }
+</div>
+}
