@@ -1,5 +1,6 @@
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:client_leger/widgets/buttons/menu-action-button.dart';
 import 'package:client_leger/screens/create-game/create-game.dart';
 import 'package:client_leger/screens/join-session/join-session.dart';
@@ -8,6 +9,7 @@ import 'package:client_leger/screens/authenticate/authenticate.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/models/user_profile.dart';
 import 'package:client_leger/widgets/waiting/waiting_chat.dart';
+import 'package:client_leger/screens/chat/menu_chat_fullscreen.dart';
 
 class MenuPage extends StatelessWidget {
   final List<String> teamMembers = const [
@@ -192,7 +194,38 @@ class MenuPage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 16),
-                        SizedBox(width: 420, child: const _MenuChat()),
+                        AnimatedPadding(
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeOut,
+                          padding: EdgeInsets.only(
+                            bottom: MediaQuery.of(context).viewInsets.bottom,
+                          ),
+                          child: SizedBox(
+                            width: 420,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const MenuChatFullScreen(),
+                                  ),
+                                ).then((_) async {
+                                  if (!context.mounted) return;
+                                  FocusScope.of(context).unfocus();
+                                  try {
+                                    await SystemChannels.textInput.invokeMethod(
+                                      'TextInput.hide',
+                                    );
+                                  } catch (_) {}
+                                });
+                              },
+                              child: const _MenuChat(
+                                openFullScreenOnFocus: true,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -309,7 +342,9 @@ class _UserProfileSummary extends StatelessWidget {
 }
 
 class _MenuChat extends StatelessWidget {
-  const _MenuChat();
+  const _MenuChat({this.openFullScreenOnFocus = false});
+
+  final bool openFullScreenOnFocus;
 
   @override
   Widget build(BuildContext context) {
@@ -329,7 +364,30 @@ class _MenuChat extends StatelessWidget {
         final username = profile?.username ?? user?.email ?? 'Utilisateur';
         return SizedBox(
           height: double.infinity,
-          child: WaitingChat(roomCode: 'global', username: username),
+          child: WaitingChat(
+            roomCode: 'global',
+            username: username,
+            readOnly: openFullScreenOnFocus, // prevent focus in mini chat
+            onInputTap: openFullScreenOnFocus
+                ? () {
+                    FocusScope.of(context).unfocus();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MenuChatFullScreen(),
+                      ),
+                    ).then((_) async {
+                      if (!context.mounted) return;
+                      FocusScope.of(context).unfocus();
+                      try {
+                        await SystemChannels.textInput.invokeMethod(
+                          'TextInput.hide',
+                        );
+                      } catch (_) {}
+                    });
+                  }
+                : null,
+          ),
         );
       },
     );
