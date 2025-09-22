@@ -4,6 +4,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { CharacterCreatorComponent } from '@app/components/character-creator/character-creator.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
+import { HeaderComponent } from '@app/components/header/header.component';
 import { MESSAGE_DURATION_CHARACTER_FORM } from '@app/constants';
 import { GameListService } from '@app/services/game-list/game-list.service';
 import { GameService } from '@app/services/sockets/game/game.service';
@@ -19,7 +20,7 @@ import { Subscription } from 'rxjs';
 @Component({
     selector: 'app-create-game-page',
     standalone: true,
-    imports: [GameListComponent, RouterLink, CharacterCreatorComponent, CommonModule],
+    imports: [GameListComponent, RouterLink, CharacterCreatorComponent, CommonModule,HeaderComponent],
     templateUrl: './create-game-page.component.html',
     styleUrl: '../../../common/css/game-list-page.scss',
 })

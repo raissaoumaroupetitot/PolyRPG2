@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { CreationDialogComponent } from '@app/components/creation-dialog/creation-dialog.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
+import { HeaderComponent } from '@app/components/header/header.component';
 import { SimpleDialogComponent } from '@app/components/simple-dialog/simple-dialog.component';
 import { ErrorMessages, HEIGHT_DIALOG, MAX_FILE_SIZE_BYTES, WIDTH_DIALOG } from '@app/constants';
 import { SaveGameService } from '@app/services/save-game/save-game.service';
@@ -14,7 +15,7 @@ import { Game } from '@common/interfaces/game';
     standalone: true,
     templateUrl: './administration-page.component.html',
     styleUrls: ['./administration-page.component.scss', '../../../common/css/game-list-page.scss'],
-    imports: [CommonModule, RouterLink, GameListComponent],
+    imports: [CommonModule, RouterLink, GameListComponent,HeaderComponent],
 })
 export class AdministrationPageComponent {
     @ViewChild('fileInput') fileInput!: ElementRef;
