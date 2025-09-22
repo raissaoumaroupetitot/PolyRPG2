@@ -1,0 +1,198 @@
+import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:flutter/material.dart';
+
+class Room {
+  final String roomId;
+  final List<dynamic> availableAvatars;
+  Room({required this.roomId, required this.availableAvatars});
+  factory Room.fromJson(Map<String, dynamic> j) => Room(
+    roomId: j['roomId']?.toString() ?? '',
+    availableAvatars: (j['availableAvatars'] as List?) ?? const [],
+  );
+}
+
+class Player {
+  final String name;
+  final String avatar;
+  final Map<String, int> stats;
+  Player({required this.name, required this.avatar, required this.stats});
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'avatar': avatar,
+    'stats': stats,
+  };
+}
+
+class JoinGameService {
+  final _errors = <String, String>{
+    'invalidFormat': 'Le code doit être composé de 4 chiffres',
+    'roomNotFound': 'La partie est inexistante',
+    'roomLocked': 'La partie est verrouillée',
+  };
+
+  // Cache avatars from server to build valid payloads
+  List<Map<String, dynamic>> _availableAvatars = const [];
+
+  void connect() => SocketService.I.connect();
+
+  String? validateCode(String code) {
+    final trimmed = code.trim();
+    return RegExp(r'^\d{4}$').hasMatch(trimmed)
+        ? null
+        : _errors['invalidFormat'];
+  }
+
+  void handleJoinGame(
+    BuildContext context,
+    String accessCode,
+    void Function(Room? room, String message) callback,
+  ) {
+    final err = validateCode(accessCode.trim());
+    if (err != null) {
+      callback(null, err);
+      return;
+    }
+
+    SocketService.I.emit('joinRoom', accessCode);
+    SocketService.I.off('joinedRoom');
+    SocketService.I.off('joinError');
+
+    SocketService.I.once('joinedRoom', (data) {
+      final room = Room.fromJson(Map<String, dynamic>.from(data as Map));
+      _availableAvatars = List<Map<String, dynamic>>.from(
+        room.availableAvatars.map((e) => Map<String, dynamic>.from(e as Map)),
+      );
+      callback(room, '');
+    });
+
+    SocketService.I.once('joinError', (res) {
+      final key = (res is String) ? res : res.toString();
+      callback(null, _errors[key] ?? '');
+    });
+  }
+
+  void selectCharacter(String avatar) {
+    final avatarObj = _buildAvatarObject(avatar);
+    SocketService.I.emit('selectCharacter', avatarObj);
+  }
+
+  void joinLobby(
+    BuildContext context, {
+    required String roomId,
+    required Player player,
+    required VoidCallback onNavigateToLobby,
+  }) {
+    SocketService.I.emit('isLocked', roomId);
+    SocketService.I.off('isRoomLocked');
+    SocketService.I.once('isRoomLocked', (locked) {
+      final isLocked = locked == true;
+      if (isLocked) {
+        _handleLockedRoom(context, roomId);
+      } else {
+        final payload = _buildCreatePlayerPayload(player);
+        SocketService.I.emit('createPlayer', payload);
+        onNavigateToLobby();
+      }
+    });
+  }
+
+  void leaveRoom(String roomId) {
+    SocketService.I.emit('leaveRoom', roomId);
+  }
+
+  void _handleLockedRoom(BuildContext context, String roomId) async {
+    final action = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        title: const Text('Partie verrouillée'),
+        content: const Text(
+          'Veuillez réessayer plus tard ou retourner au menu principal ',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, 'stay'),
+            child: const Text('Rester'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, 'leave'),
+            child: const Text('Quitter'),
+          ),
+        ],
+      ),
+    );
+
+    if (action == 'leave') {
+      leaveRoom(roomId);
+      Navigator.of(context).popUntil((r) => r.isFirst);
+    }
+  }
+
+  Map<String, dynamic> _buildCreatePlayerPayload(Player p) {
+    final name = p.name;
+    final stats = p.stats;
+    final life = stats['life'] ?? 4;
+    final speed = stats['speed'] ?? 4;
+    final attack = stats['attack'] ?? 4;
+    final defense = stats['defense'] ?? 4;
+
+    return {
+      // id will be assigned by server
+      'attributes': {
+        'initialHp': life,
+        'initialSpeed': speed,
+        'initialAttack': attack,
+        'initialDefense': defense,
+        'totalHp': life,
+        'currentHp': life,
+        'speed': speed,
+        'movementPointsLeft': speed,
+        'maxActionPoints': 1,
+        'actionPoints': 1,
+        'attack': attack,
+        'atkDiceMax': attack,
+        'defense': defense,
+        'defDiceMax': defense,
+        'evasion': 0,
+      },
+      'avatar': _buildAvatarObject(p.avatar),
+      'isActive': false,
+      'name': name,
+      'status': 'regular-player',
+      'postGameStats': {
+        'combats': 0,
+        'victories': 0,
+        'evasions': 0,
+        'defeats': 0,
+        'damageDealt': 0,
+        'damageTaken': 0,
+        'itemsObtained': 0,
+        'tilesVisited': 0,
+      },
+      'inventory': <dynamic>[],
+      'position': {'x': -1, 'y': -1},
+      'positionHistory': <dynamic>[],
+      'spawnPosition': {'x': -1, 'y': -1},
+      'behavior': 'sentient',
+    };
+  }
+
+  Map<String, dynamic> _buildAvatarObject(String avatarPathOrName) {
+    final name = _avatarNameFromPath(avatarPathOrName);
+    final found = _availableAvatars.firstWhere(
+      (a) => (a['name'] ?? '').toString().toLowerCase() == name.toLowerCase(),
+      orElse: () => const {},
+    );
+    if (found.isNotEmpty) return found;
+    return {'name': name};
+  }
+
+  String _avatarNameFromPath(String pathOrName) {
+    if (!pathOrName.contains('/')) {
+      final regex = RegExp(r'\.(png|jpg|jpeg|webp)$', caseSensitive: false);
+      return pathOrName.replaceAll(regex, '');
+    }
+    final last = pathOrName.split('/').last;
+    return last.split('.').first;
+  }
+}
