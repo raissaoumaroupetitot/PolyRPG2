@@ -50,8 +50,10 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     _subscription = ChatService.I.stream.listen((msg) {
       final isGlobal =
           msg.type.toLowerCase() == 'global' || msg.roomId == 'global';
-      final isSameRoom = msg.roomId.isEmpty || msg.roomId == widget.roomCode;
-      if (isGlobal || isSameRoom) {
+      final isForThisRoom = widget.roomCode.toLowerCase() == 'global'
+          ? isGlobal
+          : msg.roomId == widget.roomCode;
+      if (isForThisRoom) {
         setState(() => _messages.add(msg));
         WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
       }
@@ -120,7 +122,11 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   void _send() {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
-    ChatService.I.send(message: text, type: 'global');
+    if (widget.roomCode.toLowerCase() == 'global') {
+      ChatService.I.sendGlobal(message: text);
+    } else {
+      ChatService.I.sendToRoom(roomId: widget.roomCode, message: text);
+    }
     _controller.clear();
   }
 

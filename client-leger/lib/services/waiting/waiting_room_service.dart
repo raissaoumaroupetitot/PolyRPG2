@@ -43,9 +43,19 @@ class WaitingRoomService {
   static const _evKickPlayer = 'kickPlayer';
   static const _evRoomDeleted = 'roomDeleted';
 
-  void initialize() {
-    // Ensure connection
-    SocketService.I.connect();
+  void initialize() async {
+    // Ensure connection and wait for it to complete to avoid racing emits
+    await SocketService.I.connect();
+
+    // Ensure this socket is joined to the room to receive room-scoped events
+    // (ex: ServerToClientEvent.MessageReceived sent with server.to(roomId)).
+    // Re-joining an already joined room is harmless on the server side.
+    SocketService.I.emit('joinRoom', roomCode);
+
+    // On reconnects, sockets lose room membership; re-join the room automatically
+    SocketService.I.on('connect', (_) {
+      SocketService.I.emit('joinRoom', roomCode);
+    });
 
     SocketService.I.off(_evUpdatedPlayer);
     SocketService.I.off(_evIsPlayerAdmin);
@@ -143,6 +153,9 @@ class WaitingRoomService {
   }
 
   void dispose() {
+    // Clean reconnect handler if any
+    SocketService.I.off('connect');
+
     SocketService.I.off(_evUpdatedPlayer);
     SocketService.I.off(_evIsPlayerAdmin);
     SocketService.I.off(_evIsRoomLocked);
