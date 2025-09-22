@@ -15,6 +15,7 @@
     <div [matMenuTriggerFor]="menu">
       <img [src]="photoURL()" alt="User Avatar" class="avatar" />
     </div>
+    <app-friends-bar/>
     <mat-menu #menu="matMenu" class="menu">
       <button mat-menu-item  (click)="deleteUserAccount()">
         <mat-icon>delete</mat-icon>
@@ -26,5 +27,6 @@
       </button>
     </mat-menu>
   </div>
+  
   }
 </header>

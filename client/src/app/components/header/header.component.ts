@@ -7,10 +7,11 @@ import { PathRoute } from "@common/interfaces/route";
 import { MatMenuModule } from "@angular/material/menu";
 import { MatIconModule } from "@angular/material/icon";
 import { ConfirmationDialogComponent } from "@app/components/confirmation-dialog/confirmation-dialog.component";
+import { FriendsBarComponent } from "../friends/friends-bar/friends-bar.component";
 @Component({
   selector: "app-header",
   standalone: true,
-  imports: [CommonModule, MatMenuModule, MatIconModule],
+  imports: [CommonModule, MatMenuModule, MatIconModule, FriendsBarComponent],
   templateUrl: "./header.component.html",
   styleUrls: ["./header.component.scss"],
 })

@@ -192,12 +192,6 @@ export class SocketGateway
     this.combatService.startFight(room, combatActionData);
   }
 
-    @SubscribeMessage(ClientToServerEvent.GetRoom)
-    handleGetRoom(client: Socket) {
-        const room = this.roomService.getRoom(client);
-        this.server.to(room.roomId).emit(ServerToClientEvent.ObtainRoomInfo, room);
-    }
-
     @SubscribeMessage(ClientToServerEvent.CreatePrivateRoom)
     async handleCreatePrivateRoom(client: Socket, createRoomDto: CreatePrivateRoomDto) {
         try {
