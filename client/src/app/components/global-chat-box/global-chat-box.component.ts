@@ -28,8 +28,8 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
         private socketService: SocketCommunicationService
     ) {}
 
-    ngOnInit() {
-        this.socketService.connect();
+    async ngOnInit() {
+        await this.socketService.connect();
         this.loadGlobalMessages();
         this.messageSubscription = new Subscription();
         

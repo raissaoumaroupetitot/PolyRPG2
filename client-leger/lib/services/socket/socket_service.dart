@@ -1,6 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'dart:async';
 
 class SocketService {
   SocketService._();
@@ -8,8 +10,9 @@ class SocketService {
 
   IO.Socket? _socket;
 
-  void connect() {
+  Future<void> connect() async {
     if (_socket != null && _socket!.connected) return;
+
     final raw = dotenv.env['SERVER_URL'] ?? 'http://localhost:3000';
     final uri = Uri.parse(raw);
     final origin =
@@ -18,19 +21,41 @@ class SocketService {
         ? '/socket.io'
         : uri.path;
 
+    String? token;
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        token = await user.getIdToken();
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print("[SocketService] Impossible de récupérer le token: $e");
+      }
+    }
+
     final opts = IO.OptionBuilder()
         .setTransports(['websocket', 'polling'])
         .setPath(path)
         .enableAutoConnect()
+        .setAuth({'token': token})
         .build();
 
     _socket = IO.io(origin, opts);
     _socket!.connect();
 
-    _socket!.on('connect', (_) => _log('Socket connected'));
-    _socket!.on('connect_error', (err) => _log('connect_error: $err'));
-    _socket!.on('error', (err) => _log('error: $err'));
-    _socket!.on('disconnect', (reason) => _log('disconnected: $reason'));
+    final c = Completer<void>();
+
+    _socket!.on('connect', (_) {
+      _log('Socket connected');
+      if (!c.isCompleted) c.complete();
+    });
+
+    _socket!.on('connect_error', (err) {
+      _log('connect_error: $err');
+      if (!c.isCompleted) c.completeError(err);
+    });
+
+    return c.future;
   }
 
   bool get isConnected => _socket?.connected ?? false;

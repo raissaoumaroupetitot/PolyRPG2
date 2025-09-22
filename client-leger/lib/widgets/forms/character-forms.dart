@@ -1,3 +1,4 @@
+import 'package:client_leger/screens/waiting/waiting.dart';
 import 'package:client_leger/services/feedback/feedback_service.dart';
 import 'package:client_leger/services/forms/form-validators.dart';
 import 'package:client_leger/utils/constants/assets/assets.dart';
@@ -194,7 +195,14 @@ class _CharacterFormsState extends State<CharacterForms> {
                               text: "Confirmer",
                               fontSize: 25,
                               onPressed: () {
-                                validateAll(context);
+                                // validateAll(context);
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        WaitingPage(roomCode: "123456"),
+                                  ),
+                                );
                               },
                             ),
                           ),
