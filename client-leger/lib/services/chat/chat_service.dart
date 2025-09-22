@@ -66,7 +66,7 @@ class ChatService {
     final payload = {
       'message': message,
       'type': type,
-      'timestamp': DateTime.now().toIso8601String(),
+      'timestamp': DateTime.now().add(Duration(hours: 4)).toIso8601String(),
     };
     SocketService.I.emit('sendMessages', payload);
   }
