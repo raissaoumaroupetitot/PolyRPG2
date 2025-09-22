@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CharacterCreatorComponent } from '@app/components/character-creator/character-creator.component';
+import { HeaderComponent } from '@app/components/header/header.component';
 import { JoinGameService } from '@app/services/sockets/join-game/join-game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { Avatar, Player } from '@common/interfaces/player';
@@ -10,7 +11,7 @@ import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events'
 @Component({
     selector: 'app-join-game',
     standalone: true,
-    imports: [FormsModule, CharacterCreatorComponent, RouterLink],
+    imports: [FormsModule, CharacterCreatorComponent, RouterLink, HeaderComponent],
     templateUrl: './join-game.component.html',
     styleUrl: './join-game.component.scss',
 })
