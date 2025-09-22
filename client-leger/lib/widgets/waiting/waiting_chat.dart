@@ -134,7 +134,9 @@ class _WaitingChatState extends State<WaitingChat> {
                             itemBuilder: (context, index) {
                               final m = _messages[index];
                               final t = TimeOfDay.fromDateTime(
-                                m.timestamp.toLocal(),
+                                m.timestamp.toLocal().add(
+                                  const Duration(hours: 4),
+                                ),
                               );
                               final time =
                                   '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
