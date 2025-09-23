@@ -64,10 +64,8 @@ export class HeaderComponent {
 
   toggleFriends() {
     if (this.friendsBarOpen && this.friendsBarActiveTab === 'friends') {
-      // Close if friends is already open
       this.friendsBarOpen = false;
     } else {
-      // Open friends tab
       this.friendsBarOpen = true;
       this.friendsBarActiveTab = 'friends';
     }
@@ -75,12 +73,11 @@ export class HeaderComponent {
 
   toggleChat() {
     if (this.friendsBarOpen && this.friendsBarActiveTab === 'chatRooms') {
-      // Close if chat is already open
       this.friendsBarOpen = false;
     } else {
-      // Open chat tab
       this.friendsBarOpen = true;
       this.friendsBarActiveTab = 'chatRooms';
+      this.friendsBar.selectedChannel = { id: 1, name: "General", isRemovable: false };
     }
   }
 

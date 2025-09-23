@@ -66,8 +66,8 @@ export class FriendsBarComponent {
     }
 
     closeSidebar(){
-        // TODO: Close sidebar
-        //this.isOpen = !this.isOpen;
+        this.barClosed.emit();
+        this.selectedChannel = null;
     }
 
     openDialogType: UserListType = UserListType.None;
