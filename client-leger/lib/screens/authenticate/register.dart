@@ -1,6 +1,7 @@
 import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/services/authentification/auth.dart';
-import 'package:client_leger/services/forms/text-form-fields.dart';
+import 'package:client_leger/services/forms/text_form_validtor.dart';
+import 'package:client_leger/widgets/forms/text-form-fields.dart';
 import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
@@ -131,9 +132,12 @@ class _RegisterState extends State<Register> {
                         width: inputWidth,
                         child: CustomTextField(
                           hintText: 'Mot de passe*',
-                          validator: (val) => val!.length < 8
-                              ? 'Le mot de passe doit contenir au moins 8 caractères'
-                              : null,
+                          validator: (val) => TextFormValidator.validateInput(
+                            val,
+                            8,
+                            20,
+                            'mot de passe',
+                          ),
                           onChanged: (value) {
                             setState(() => password = value);
                           },
@@ -148,9 +152,13 @@ class _RegisterState extends State<Register> {
                           children: [
                             CustomTextField(
                               hintText: 'Pseudonyme*',
-                              validator: (val) => val!.isEmpty
-                                  ? 'Veuillez entrer un pseudonyme'
-                                  : null,
+                              validator: (val) =>
+                                  TextFormValidator.validateInput(
+                                    val,
+                                    3,
+                                    20,
+                                    "pseudonyme",
+                                  ),
                               onChanged: (value) async {
                                 setState(() => pseudonym = value);
 
