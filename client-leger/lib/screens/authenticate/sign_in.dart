@@ -1,6 +1,6 @@
 import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/services/authentification/auth.dart';
-import 'package:client_leger/services/forms/text-form-fields.dart';
+import 'package:client_leger/widgets/forms/text-form-fields.dart';
 import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:flutter/material.dart';
