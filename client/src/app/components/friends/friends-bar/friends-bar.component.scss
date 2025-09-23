@@ -70,9 +70,9 @@
 }
 
 .dialog-header {
-    position: relative; /* permet de placer le X en absolu */
+    position: relative;
     display: flex;
-    justify-content: center; /* garde le titre centré */
+    justify-content: center;
     align-items: center;
     border-bottom: 1px solid #e5e7eb;
 
@@ -237,12 +237,11 @@
     font-style: italic;
 }
 
-/* Chat Container - positioned to the left of the sidebar */
 .chat-container {
     position: fixed;
     top: 0;
-    right: -20rem; /* hidden by default, same width as container */
-    width: 20rem;
+    right: -25rem;
+    width: 25rem;
     height: 100vh;
     background: #1e1e1e;
     border-left: 1px solid #e0e0e0;
@@ -250,7 +249,7 @@
     z-index: 998;
     display: flex;
     flex-direction: column;
-    transition: right 0.3s ease; /* smooth slide */
+    transition: right 0.3s ease;
 
     .chat-header {
         padding: 0.5rem 1rem;
@@ -303,5 +302,5 @@
     gap: 0.5rem;
     align-items: center;
     margin-right: 2rem;
-    width: 15rem;
+    width: 20rem;
 }

@@ -1,4 +1,4 @@
-<button class="toggle-btn" (click)="toggle()">
+<button #toggleBtn class="toggle-btn" (click)="toggle($event)">
   @if (isOpen) {
   <lucide-icon [img]="X" class="search-icon"></lucide-icon>
   } @else {
