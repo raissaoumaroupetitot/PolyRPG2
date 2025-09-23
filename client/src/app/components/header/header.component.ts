@@ -8,10 +8,11 @@ import { MatMenuModule } from "@angular/material/menu";
 import { MatIconModule } from "@angular/material/icon";
 import { ConfirmationDialogComponent } from "@app/components/confirmation-dialog/confirmation-dialog.component";
 import { FriendsBarComponent } from "../friends/friends-bar/friends-bar.component";
+import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component";
 @Component({
   selector: "app-header",
   standalone: true,
-  imports: [CommonModule, MatMenuModule, MatIconModule, FriendsBarComponent],
+  imports: [CommonModule, MatMenuModule, MatIconModule, FriendsBarComponent, SimpleDialogComponent],
   templateUrl: "./header.component.html",
   styleUrls: ["./header.component.scss"],
 })
@@ -19,6 +20,10 @@ export class HeaderComponent {
   @Input() title: string = "";
   photoURL = () =>
     this.accountDetails?.avatarURL || "assets/default-avatar.png";
+
+  username = () => 
+    this.accountDetails?.username || "John Smith";
+
   menuOpen = signal(false);
 
   constructor(
@@ -38,11 +43,6 @@ export class HeaderComponent {
     return this.userAccountService.accountDetails();
   }
 
-  async signOut() {
-    await this.userAccountService.signOut();
-    this.menuOpen.set(false);
-  }
-
   async deleteUserAccount() {
     this.dialog.open(ConfirmationDialogComponent, {
       data: {
@@ -55,5 +55,26 @@ export class HeaderComponent {
 
   toggleMenu() {
     this.menuOpen.set(!this.menuOpen());
+  }
+
+  
+  async signOut() {
+      const dialogRef = this.dialog.open(SimpleDialogComponent, {
+          disableClose: true,
+          data: {
+              title: "Deconnexion",
+              messages: [
+                  "Voulez-vous vraiement vous deconnecter?"
+              ],
+              options: ["Annuler", "Se deconnecter"],
+              confirm: true,
+          },
+      });
+      dialogRef.afterClosed().subscribe(async (result) => {
+          if (result.action === "right") {
+              await this.userAccountService.signOut();
+              this.menuOpen.set(false);
+          }
+      });
   }
 }

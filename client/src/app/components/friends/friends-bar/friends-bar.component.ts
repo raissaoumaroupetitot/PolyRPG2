@@ -6,7 +6,7 @@ import { LucideAngularModule, Search, X, UsersRound } from "lucide-angular";
 import {
     ChannelListComponent,
 } from "../channel-list/channel-list.component";
-import { TempUser, Channel, FRIEND_REQUESTS, FRIENDS } from "@app/temp-friends-and-channels-constants";
+import { Channel, FRIEND_REQUESTS, FRIENDS } from "@app/temp-friends-and-channels-constants";
 import { GlobalChatBoxComponent } from "@app/components/global-chat-box/global-chat-box.component";
 
 
@@ -35,7 +35,7 @@ export class FriendsBarComponent {
     isOpen = false;
     isSearchDialogOpen = false;
     activeTab: "friends" | "chatRooms" = "friends";
-    selectedChannel: Channel | null = null;
+    selectedChannel: Channel | null = { id: 1, name: "General", isRemovable: false };
 
     readonly Search = Search;
     readonly X = X;
@@ -73,13 +73,5 @@ export class FriendsBarComponent {
 
     onChannelSelected(channel: Channel) {
         this.selectedChannel = channel;
-    }
-
-    onFriendChatSelected(friend: TempUser) {
-        this.selectedChannel = {
-            id: friend.id,
-            name: friend.username,
-            photo: friend.profilePicture,
-        } as Channel;
     }
 }
