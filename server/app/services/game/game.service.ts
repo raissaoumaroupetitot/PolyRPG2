@@ -66,7 +66,7 @@ export class GameService {
             player.id = socket.id;
             player.status = isAdmin ? Status.Admin : player.status;
         }
-        this.setUniquePlayerName(player, socket, !isBot);
+        this.setUniquePlayerName(player, socket);
         room.listPlayers.push(player);
         const takenAvatar = this.getAvatarByName(room, player.avatar);
         takenAvatar.isTaken = true;
@@ -345,12 +345,9 @@ export class GameService {
         });
     }
 
-    private setUniquePlayerName(player: Player, socket: Socket, updateSocketData: boolean) {
+    private setUniquePlayerName(player: Player, socket: Socket) {
         const playerName = this.generateUniquePlayerName(player.name, socket);
         player.name = playerName;
-        if (updateSocketData) {
-            socket.data.username = player.name;
-        }
     }
 
     private addUniqueTileToHistory(positionList: Position[], tile: Position) {
