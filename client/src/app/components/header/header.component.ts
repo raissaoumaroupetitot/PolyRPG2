@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, Input, effect, signal } from "@angular/core";
+import { Component, Input, effect, signal, ViewChild } from "@angular/core";
 import { Router } from "@angular/router";
 import { MatDialog } from "@angular/material/dialog";
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
@@ -9,6 +9,7 @@ import { MatIconModule } from "@angular/material/icon";
 import { ConfirmationDialogComponent } from "@app/components/confirmation-dialog/confirmation-dialog.component";
 import { FriendsBarComponent } from "../friends/friends-bar/friends-bar.component";
 import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component";
+
 @Component({
   selector: "app-header",
   standalone: true,
@@ -18,13 +19,17 @@ import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component"
 })
 export class HeaderComponent {
   @Input() title: string = "";
+  @ViewChild('friendsBar') friendsBar!: FriendsBarComponent;
+  
   photoURL = () =>
     this.accountDetails?.avatarURL || "assets/default-avatar.png";
-
-  username = () => 
+  
+  username = () =>
     this.accountDetails?.username || "John Smith";
-
+  
   menuOpen = signal(false);
+  friendsBarOpen = false;
+  friendsBarActiveTab: 'friends' | 'chatRooms' = 'friends';
 
   constructor(
     private dialog: MatDialog,
@@ -57,24 +62,53 @@ export class HeaderComponent {
     this.menuOpen.set(!this.menuOpen());
   }
 
-  
+  toggleFriends() {
+    if (this.friendsBarOpen && this.friendsBarActiveTab === 'friends') {
+      // Close if friends is already open
+      this.friendsBarOpen = false;
+    } else {
+      // Open friends tab
+      this.friendsBarOpen = true;
+      this.friendsBarActiveTab = 'friends';
+    }
+  }
+
+  toggleChat() {
+    if (this.friendsBarOpen && this.friendsBarActiveTab === 'chatRooms') {
+      // Close if chat is already open
+      this.friendsBarOpen = false;
+    } else {
+      // Open chat tab
+      this.friendsBarOpen = true;
+      this.friendsBarActiveTab = 'chatRooms';
+    }
+  }
+
+  onTabChanged(tab: 'friends' | 'chatRooms') {
+    this.friendsBarActiveTab = tab;
+  }
+
+  onBarClosed() {
+    this.friendsBarOpen = false;
+  }
+
   async signOut() {
-      const dialogRef = this.dialog.open(SimpleDialogComponent, {
-          disableClose: true,
-          data: {
-              title: "Deconnexion",
-              messages: [
-                  "Voulez-vous vraiement vous deconnecter?"
-              ],
-              options: ["Annuler", "Se deconnecter"],
-              confirm: true,
-          },
-      });
-      dialogRef.afterClosed().subscribe(async (result) => {
-          if (result.action === "right") {
-              await this.userAccountService.signOut();
-              this.menuOpen.set(false);
-          }
-      });
+    const dialogRef = this.dialog.open(SimpleDialogComponent, {
+      disableClose: true,
+      data: {
+        title: "Deconnexion",
+        messages: [
+          "Voulez-vous vraiement vous deconnecter?"
+        ],
+        options: ["Annuler", "Se deconnecter"],
+        confirm: true,
+      },
+    });
+    dialogRef.afterClosed().subscribe(async (result) => {
+      if (result.action === "right") {
+        await this.userAccountService.signOut();
+        this.menuOpen.set(false);
+      }
+    });
   }
 }

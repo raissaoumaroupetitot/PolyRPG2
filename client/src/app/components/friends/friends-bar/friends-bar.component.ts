@@ -1,8 +1,8 @@
 import { CommonModule } from "@angular/common";
-import { Component, ElementRef, HostListener, ViewChild } from "@angular/core";
+import { Component, ElementRef, HostListener, ViewChild, Input, Output, EventEmitter } from "@angular/core";
 import { UserListComponent } from "../user-list/user-list.component";
 import { UserSearchDialogComponent } from "../user-search-dialog/user-search-dialog.component";
-import { LucideAngularModule, Search, X, UsersRound } from "lucide-angular";
+import { LucideAngularModule, Search, X } from "lucide-angular";
 import { ChannelListComponent } from "../channel-list/channel-list.component";
 import {
     Channel,
@@ -33,18 +33,19 @@ export enum UserListType {
     styleUrls: ["./friends-bar.component.scss"],
 })
 export class FriendsBarComponent {
-    @ViewChild("toggleBtn", { static: true }) toggleBtn!: ElementRef;
-    @ViewChild('dialogContainer', { static: false }) dialogContainer!: ElementRef;
+    @Input() isOpen = false;
+    @Input() activeTab: "friends" | "chatRooms" = "friends";
+    @Output() tabChanged = new EventEmitter<"friends" | "chatRooms">();
+    @Output() barClosed = new EventEmitter<void>();
     
-    isOpen = false;
+    @ViewChild('dialogContainer', { static: false }) dialogContainer!: ElementRef;
+        
     isSearchDialogOpen = false;
-    activeTab: "friends" | "chatRooms" = "friends";
     selectedChannel: Channel | null = null;
 
     readonly Search = Search;
     readonly X = X;
     readonly UserListType = UserListType;
-    readonly UsersRound = UsersRound;
 
     // TODO: Replace with real values
     friends = FRIENDS;
@@ -52,17 +53,21 @@ export class FriendsBarComponent {
 
     constructor(private elRef: ElementRef) {}
 
-    toggle(event: MouseEvent) {
-        event.stopPropagation();
-        this.isOpen = !this.isOpen;
-        // TODO: TEMP
-        this.selectedChannel = this.isOpen
-            ? { id: 1, name: "General", isRemovable: false }
-            : null;
-    }
-
     setActiveTab(tab: "friends" | "chatRooms") {
         this.activeTab = tab;
+        this.tabChanged.emit(tab);
+        
+        if (tab === 'friends') {
+            this.selectedChannel = null;
+        } else if (tab === 'chatRooms') {
+            // TODO: TEMP - Auto-select General channel when switching to channels tab
+            this.selectedChannel = { id: 1, name: "General", isRemovable: false };
+        }
+    }
+
+    closeSidebar(){
+        // TODO: Close sidebar
+        //this.isOpen = !this.isOpen;
     }
 
     openDialogType: UserListType = UserListType.None;
@@ -85,18 +90,19 @@ export class FriendsBarComponent {
     onChannelSelected(channel: Channel) {
         this.selectedChannel = channel;
     }
-@HostListener("document:click", ["$event"])
-onClickOutside(event: MouseEvent) {
-  const target = event.target as HTMLElement;
 
-  const clickedInside = this.elRef.nativeElement.contains(target);
-  const clickedToggle = this.toggleBtn?.nativeElement.contains(target);
-
-  if (!clickedInside && !clickedToggle) {
-    if (this.isOpen || this.selectedChannel) {
-      this.isOpen = false;
-      this.selectedChannel = null;
+    @HostListener("document:click", ["$event"])
+    onClickOutside(event: MouseEvent) {
+        const target = event.target as HTMLElement;
+        
+        const clickedInside = this.elRef.nativeElement.contains(target);
+        const clickedHeaderButton = target.closest('.friends-button') || target.closest('.chat-button');
+        
+        if (!clickedInside && !clickedHeaderButton) {
+            if (this.isOpen || this.selectedChannel) {
+                this.barClosed.emit();
+                this.selectedChannel = null;
+            }
+        }
     }
-  }
-}
 }

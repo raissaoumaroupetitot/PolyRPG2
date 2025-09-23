@@ -14,20 +14,35 @@
         <span>Supprimer le compte</span>
       </button>
     </mat-menu>
-
   </div>
+  
   @if(title) {
   <!-- <img class="logo" src="./assets/images/logo/Age_Of_Mythology.png" alt="Logo Projet" routerLink="/home" /> -->
   <h1 class="title">{{ title }}</h1>
   }
+  
   @if(accountDetails) {
   <div class="right-section">
+    <button class="sidebar-button friends-button" (click)="toggleFriends()" [class.active]="friendsBarOpen && friendsBarActiveTab === 'friends'">
+      <mat-icon>people</mat-icon>
+    </button>
+    
+    <button class="sidebar-button chat-button" (click)="toggleChat()" [class.active]="friendsBarOpen && friendsBarActiveTab === 'chatRooms'">
+      <mat-icon>chat</mat-icon>
+    </button>
+    
     <button class="logout-button" mat-menu-item (click)="signOut()">
       <mat-icon>logout</mat-icon>
       <span>Se deconnecter</span>
     </button>
-    <app-friends-bar />
-
+    
+    <app-friends-bar 
+      #friendsBar
+      [isOpen]="friendsBarOpen"
+      [activeTab]="friendsBarActiveTab"
+      (tabChanged)="onTabChanged($event)"
+      (barClosed)="onBarClosed()"
+    />
   </div>
   }
 </header>
