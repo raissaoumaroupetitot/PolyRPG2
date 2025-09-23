@@ -1,5 +1,6 @@
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:client_leger/widgets/buttons/menu-action-button.dart';
 import 'package:client_leger/screens/create-game/create-game.dart';
 import 'package:client_leger/screens/join-session/join-session.dart';
@@ -7,6 +8,8 @@ import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/screens/authenticate/authenticate.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/models/user_profile.dart';
+import 'package:client_leger/widgets/waiting/waiting_chat.dart';
+import 'package:client_leger/screens/chat/menu_chat_fullscreen.dart';
 
 class MenuPage extends StatelessWidget {
   final List<String> teamMembers = const [
@@ -139,46 +142,92 @@ class MenuPage extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Logo above buttons
-                Container(
-                  alignment: Alignment.centerLeft,
-                  margin: EdgeInsets.only(
-                    left: MediaQuery.of(context).size.width * 0.12,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Image.asset(
-                        'assets/images/logo/Age_Of_Mythology.png',
-                        width: 320,
-                        fit: BoxFit.contain,
-                      ),
-                      const SizedBox(height: 32),
-                      MenuActionButton(
-                        text: 'Créer une partie',
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => CreateGame(),
+                // Main content row: left (logo/buttons) + right (chat)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 6,
+                          child: Container(
+                            alignment: Alignment.topLeft,
+                            margin: EdgeInsets.only(
+                              left: MediaQuery.of(context).size.width * 0.12,
                             ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      MenuActionButton(
-                        text: 'Joindre une partie',
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => JoinSession(),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Image.asset(
+                                  'assets/images/logo/Age_Of_Mythology.png',
+                                  width: 320,
+                                  fit: BoxFit.contain,
+                                ),
+                                const SizedBox(height: 32),
+                                MenuActionButton(
+                                  text: 'Créer une partie',
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => CreateGame(),
+                                      ),
+                                    );
+                                  },
+                                ),
+                                const SizedBox(height: 16),
+                                MenuActionButton(
+                                  text: 'Joindre une partie',
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => JoinSession(),
+                                      ),
+                                    );
+                                  },
+                                ),
+                                const SizedBox(height: 16),
+                              ],
                             ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                    ],
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        AnimatedPadding(
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeOut,
+                          padding: EdgeInsets.only(
+                            bottom: MediaQuery.of(context).viewInsets.bottom,
+                          ),
+                          child: SizedBox(
+                            width: 420,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const MenuChatFullScreen(),
+                                  ),
+                                ).then((_) async {
+                                  if (!context.mounted) return;
+                                  FocusScope.of(context).unfocus();
+                                  try {
+                                    await SystemChannels.textInput.invokeMethod(
+                                      'TextInput.hide',
+                                    );
+                                  } catch (_) {}
+                                });
+                              },
+                              child: const _MenuChat(
+                                openFullScreenOnFocus: true,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 // Footer
@@ -286,6 +335,59 @@ class _UserProfileSummary extends StatelessWidget {
               ),
             ),
           ],
+        );
+      },
+    );
+  }
+}
+
+class _MenuChat extends StatelessWidget {
+  const _MenuChat({this.openFullScreenOnFocus = false});
+
+  final bool openFullScreenOnFocus;
+
+  @override
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+    return FutureBuilder<UserProfile?>(
+      future: AuthService().getCurrentUserProfile(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.white,
+            ),
+          );
+        }
+        final profile = snapshot.data;
+        final username = profile?.username ?? user?.email ?? 'Utilisateur';
+        return SizedBox(
+          height: double.infinity,
+          child: WaitingChat(
+            roomCode: 'global',
+            username: username,
+            readOnly: openFullScreenOnFocus, // prevent focus in mini chat
+            onInputTap: openFullScreenOnFocus
+                ? () {
+                    FocusScope.of(context).unfocus();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MenuChatFullScreen(),
+                      ),
+                    ).then((_) async {
+                      if (!context.mounted) return;
+                      FocusScope.of(context).unfocus();
+                      try {
+                        await SystemChannels.textInput.invokeMethod(
+                          'TextInput.hide',
+                        );
+                      } catch (_) {}
+                    });
+                  }
+                : null,
+          ),
         );
       },
     );
