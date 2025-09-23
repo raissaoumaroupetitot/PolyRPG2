@@ -25,7 +25,7 @@ class ChatService {
           final m = Map<String, dynamic>.from(data);
           final msg = ChatMessage(
             id: (m['_id'] ?? DateTime.now().microsecondsSinceEpoch).toString(),
-            roomId: (m['roomId'] ?? '').toString(),
+            roomId: (m['roomId'] ?? m['roomCode'] ?? '').toString(),
             username: (m['username'] ?? 'Inconnu').toString(),
             message: (m['message'] ?? '').toString(),
             type: (m['type'] ?? 'global').toString(),
@@ -48,9 +48,12 @@ class ChatService {
   Future<List<ChatMessage>> fetchHistory(String roomCode) async {
     final raw = dotenv.dotenv.env['SERVER_URL'] ?? 'http://localhost:3000';
     final base = raw.endsWith('/') ? raw.substring(0, raw.length - 1) : raw;
-    final uri = Uri.parse(
-      '$base/api/chat',
-    ).replace(queryParameters: {'type': 'global'});
+    final isGlobal = roomCode.toLowerCase() == 'global';
+    final qp = <String, String>{
+      'type': isGlobal ? 'global' : 'room',
+      if (!isGlobal) 'roomCode': roomCode,
+    };
+    final uri = Uri.parse('$base/api/chat').replace(queryParameters: qp);
     final res = await http.get(uri);
     if (res.statusCode != 200) throw Exception('HTTP ${res.statusCode}');
     final data = json.decode(res.body) as List;
@@ -62,14 +65,22 @@ class ChatService {
     return list;
   }
 
-  void send({required String message, required String type}) {
+  void _send({required String message, required String type, String? roomId}) {
     final payload = {
       'message': message,
       'type': type,
-      'timestamp': DateTime.now().add(Duration(hours: 4)).toIso8601String(),
+      if (roomId != null && roomId.isNotEmpty) 'roomId': roomId,
+      if (roomId != null && roomId.isNotEmpty) 'roomCode': roomId,
+      'timestamp': DateTime.now().toUtc().toIso8601String(),
     };
     SocketService.I.emit('sendMessages', payload);
   }
+
+  void sendGlobal({required String message}) =>
+      _send(message: message, type: 'global');
+
+  void sendToRoom({required String roomId, required String message}) =>
+      _send(message: message, type: 'room', roomId: roomId);
 
   void dispose() {
     _controller.close();

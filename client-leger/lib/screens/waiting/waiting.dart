@@ -8,6 +8,8 @@ import 'package:client_leger/widgets/waiting/lobby_players_row.dart';
 import 'package:client_leger/widgets/waiting/admin_controls.dart';
 import 'package:client_leger/widgets/waiting/waiting_chat.dart';
 import 'package:client_leger/services/waiting/waiting_room_service.dart';
+import 'package:client_leger/services/authentification/auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class WaitingPage extends StatefulWidget {
   const WaitingPage({super.key, required this.roomCode});
@@ -24,6 +26,7 @@ class _WaitingPageState extends State<WaitingPage> {
   bool _hasLeftRoom = false;
   String _mapName = '';
   late final WaitingRoomService _service;
+  String _username = 'Player';
   StreamSubscription? _kickSub;
   StreamSubscription? _deletedSub;
   StreamSubscription? _playersSub;
@@ -121,8 +124,16 @@ class _WaitingPageState extends State<WaitingPage> {
   void initState() {
     super.initState();
     _service = WaitingRoomService(widget.roomCode);
+    _initializeUsername();
     _service.initialize();
     _bindToService();
+  }
+
+  Future<void> _initializeUsername() async {
+    final profile = await AuthService().getCurrentUserProfile();
+    final user = FirebaseAuth.instance.currentUser;
+    final name = profile?.username ?? user?.email ?? 'Player';
+    if (mounted) setState(() => _username = name);
   }
 
   @override
@@ -204,7 +215,7 @@ class _WaitingPageState extends State<WaitingPage> {
                               height: double.infinity,
                               child: WaitingChat(
                                 roomCode: widget.roomCode,
-                                username: _deriveUsername(),
+                                username: _username,
                               ),
                             ),
                           ),
@@ -245,23 +256,5 @@ class _WaitingPageState extends State<WaitingPage> {
     );
   }
 
-  String _deriveUsername() {
-    // Try to find a player matching our socket id; fallback to first human name; else 'Player'
-    final myId = SocketService.I.id;
-    final me = _players.firstWhere(
-      (p) => p.id == myId && !p.isBot,
-      orElse: () => _players.firstWhere(
-        (p) => !p.isBot && p.name.isNotEmpty,
-        orElse: () => const LobbyPlayer(
-          id: '',
-          name: 'Player',
-          avatarPath: '',
-          isBot: false,
-          status: 'regular-player',
-          behavior: 'sentient',
-        ),
-      ),
-    );
-    return me.name.isEmpty ? 'Player' : me.name;
-  }
+  // Username now comes from Firebase profile; derivation removed.
 }

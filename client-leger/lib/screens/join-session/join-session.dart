@@ -6,6 +6,8 @@ import 'package:client_leger/widgets/buttons/game-code-button.dart';
 import 'package:client_leger/widgets/forms/character-forms.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/screens/waiting/waiting.dart';
+import 'package:client_leger/services/authentification/auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class JoinSession extends StatefulWidget {
   @override
@@ -22,7 +24,6 @@ class _JoinSessionState extends State<JoinSession> {
   final TextEditingController codeController = TextEditingController();
   final JoinGameService _joinService = JoinGameService();
   String? _selectedAvatar;
-  String? _playerName;
   Map<String, int> _playerStats = {
     'speed': 4,
     'life': 4,
@@ -51,14 +52,13 @@ class _JoinSessionState extends State<JoinSession> {
               required String avatarPath,
               required Map<String, int> stats,
             }) {
-              _playerName = name;
+              // Ignore form name; we'll use Firebase profile username instead
               _selectedAvatar = avatarPath;
               _playerStats = stats;
             },
       ),
     );
     if (result == null) return false; // user cancelled
-    _playerName = result['name'] as String? ?? _playerName;
     _selectedAvatar = result['avatarPath'] as String? ?? _selectedAvatar;
     _playerStats = Map<String, int>.from(
       result['stats'] as Map? ?? _playerStats,
@@ -84,8 +84,13 @@ class _JoinSessionState extends State<JoinSession> {
           return;
         }
 
+        // Fetch username from Firebase profile (fallback to email or 'Player')
+        final profile = await AuthService().getCurrentUserProfile();
+        final firebaseUser = FirebaseAuth.instance.currentUser;
+        final username = profile?.username ?? firebaseUser?.email ?? 'Player';
+
         final player = Player(
-          name: _playerName!,
+          name: username,
           avatar: _selectedAvatar!,
           stats: _playerStats,
         );
