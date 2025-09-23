@@ -67,12 +67,12 @@
     overflow-y: auto;
 }
 
-.channel-item:not(:last-child) {
+.channel-item {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 0.5rem 2rem;
+    padding: 0.5rem 1rem;
     border-radius: 1rem;
     background-color: rgb(65, 65, 62);
     color: white;
@@ -81,7 +81,7 @@
     height: 2rem;
 }
 
-.channel-item:hover:not(:last-child) {
+.channel-item:hover {
     background-color: rgb(89, 89, 75);
 }
 
@@ -95,17 +95,18 @@
     align-items: center;
     justify-content: center;
     margin-top: 0.5rem;
-    input {
-        padding: 0.3rem 0.5rem;
-        background: none;
-        border: 1px solid rgb(240, 227, 151);
-        border-radius: 3rem;
-        font-family: "Papyrus";
-        font-weight: bold;
-        font-size: 1.1rem;
-        color: white;
-        width: 60%;
-    }
+}
+
+input {
+    padding: 0.1rem 1rem;
+    background: none;
+    border: 1px solid rgb(240, 227, 151);
+    border-radius: 3rem;
+    font-family: "Papyrus";
+    font-weight: bold;
+    font-size: 1rem;
+    color: white;
+    width: 60%;
 }
 
 .channels-container {
