@@ -49,7 +49,7 @@
         </div>
     }
     <mat-dialog-actions class="dialog-actions">
-        <button class="button" mat-button (click)="onClose()">{{ data.confirm ? options[0] : 'Fermer' }}</button>
-        <button *ngIf="data.confirm" class="button" mat-button (click)="onCancel()">{{ options[1] }}</button>
+        <button class="button" mat-button (click)="onClose(); $event.stopPropagation()">{{ data.confirm ? options[0] : 'Fermer' }}</button>
+        <button *ngIf="data.confirm" class="button" mat-button (click)="onCancel(); $event.stopPropagation()">{{ options[1] }}</button>
     </mat-dialog-actions>
 </div>

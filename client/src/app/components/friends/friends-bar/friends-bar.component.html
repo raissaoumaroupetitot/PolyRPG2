@@ -52,16 +52,18 @@
 
 @if(isSearchDialogOpen) {
 <div class="dialog-overlay" (click)="closeSearchDialog()">
-  <div class="dialog-container" (click)="$event.stopPropagation()">
+  <div #dialogContainer class="dialog-container" (click)="$event.stopPropagation()">
     <div class="dialog-header">
       <h3 class="title">
         {{ openDialogType === UserListType.IncomingRequests ? 'Demandes d\'amis' : 'Recherche d\'utilisateurs' }}
       </h3>
-      <button class="close-btn" (click)="closeSearchDialog()">
+      <button class="close-btn" (click)="closeSearchDialog(); $event.stopPropagation()">
         <lucide-icon [img]="X"></lucide-icon>
       </button>
     </div>
-    <app-user-search-dialog (close)="closeSearchDialog()" [userListType]="openDialogType"
+    <app-user-search-dialog
+      (close)="closeSearchDialog()"
+      [userListType]="openDialogType"
       [displayedUsers]="openDialogType === UserListType.IncomingRequests ? friendRequests : []">
     </app-user-search-dialog>
   </div>
