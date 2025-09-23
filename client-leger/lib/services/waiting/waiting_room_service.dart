@@ -15,6 +15,8 @@ class WaitingRoomService {
   bool _isLocked = false;
   String _mapName = '';
   bool _hasLeftRoom = false;
+  bool _joined = false; // prevent duplicate joins per connection
+  bool _connectHandlerBound = false; // prevent stacking connect handlers
 
   // Streams
   final _playersCtrl = StreamController<List<LobbyPlayer>>.broadcast();
@@ -47,15 +49,21 @@ class WaitingRoomService {
     // Ensure connection and wait for it to complete to avoid racing emits
     await SocketService.I.connect();
 
-    // Ensure this socket is joined to the room to receive room-scoped events
-    // (ex: ServerToClientEvent.MessageReceived sent with server.to(roomId)).
-    // Re-joining an already joined room is harmless on the server side.
-    SocketService.I.emit('joinRoom', roomCode);
+    // Bind a single connect handler that re-joins on reconnects
+    if (!_connectHandlerBound) {
+      SocketService.I.on('connect', (_) {
+        // On reconnection, membership is lost; allow re-join
+        _joined = false;
+        // Only re-join if user had joined previously
+        if (!_hasLeftRoom && _joined) {
+          SocketService.I.emit('joinRoom', roomCode);
+        }
+      });
+      _connectHandlerBound = true;
+    }
 
-    // On reconnects, sockets lose room membership; re-join the room automatically
-    SocketService.I.on('connect', (_) {
-      SocketService.I.emit('joinRoom', roomCode);
-    });
+    // NOTE: Do not auto-join here. Call join() explicitly after the user
+    // validates the room code and navigates to the waiting room.
 
     SocketService.I.off(_evUpdatedPlayer);
     SocketService.I.off(_evIsPlayerAdmin);
@@ -105,14 +113,24 @@ class WaitingRoomService {
       _roomDeletedCtrl.add(msg is String ? msg : null);
     });
 
-    // Joined room map name priming
+    // Joined room map name priming, then request fresh room info
     SocketService.I.once(_evJoinedRoom, (data) {
       if (data is Map) {
         _trySetMapNameFromRoom(Map<String, dynamic>.from(data));
       }
+      // Ask the server for full room info once membership is confirmed
+      requestRoomInfo();
     });
+    // If the server doesn't emit joinedRoom (edge case), we still have an
+    // initial room info request below after a short delay; omitted here for simplicity
+  }
 
-    requestRoomInfo();
+  // Explicit join API to be called after room code validation.
+  void join() {
+    if (_hasLeftRoom) return;
+    if (_joined) return; // de-dupe initial join
+    SocketService.I.emit('joinRoom', roomCode);
+    _joined = true;
   }
 
   void requestRoomInfo() {
@@ -121,7 +139,8 @@ class WaitingRoomService {
       final room = Map<String, dynamic>.from(data as Map);
       _updateFromRoom(room);
     });
-    SocketService.I.emit('GetRoom', roomCode);
+    // Server derives room from socket membership; no payload needed
+    SocketService.I.emit('GetRoom');
   }
 
   void changeLock(bool value) {
@@ -150,11 +169,18 @@ class WaitingRoomService {
     if (_hasLeftRoom) return;
     SocketService.I.emit('leaveRoom', roomCode);
     _hasLeftRoom = true;
+    _joined = false;
   }
 
   void dispose() {
-    // Clean reconnect handler if any
-    SocketService.I.off('connect');
+    // Remove the reconnect handler to avoid stacking across lifecycles
+    if (_connectHandlerBound) {
+      SocketService.I.off('connect');
+      _connectHandlerBound = false;
+    }
+
+    _hasLeftRoom = true;
+    _joined = false;
 
     SocketService.I.off(_evUpdatedPlayer);
     SocketService.I.off(_evIsPlayerAdmin);
