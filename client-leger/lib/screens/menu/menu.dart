@@ -207,7 +207,7 @@ class MenuPage extends StatelessWidget {
                                 style: const TextStyle(
                                   fontFamily: FontFamily.PAPYRUS,
                                   color: Colors.white,
-                                  fontSize: 17,
+                                  fontSize: 17.02,
                                 ),
                               ),
                             ],
