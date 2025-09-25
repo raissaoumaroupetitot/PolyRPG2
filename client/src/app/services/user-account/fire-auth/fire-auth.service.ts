@@ -7,6 +7,8 @@ import {
   onAuthStateChanged,
   User,
   getIdToken,
+  browserSessionPersistence,
+  setPersistence,
 } from "@angular/fire/auth";
 
 @Injectable({ providedIn: "root" })
@@ -32,11 +34,15 @@ export class FireAuthService {
   }
 
   async signInWithEmailAndPassword(email: string, password: string) {
-    return await signInWithEmailAndPassword(this.auth, email, password);
+    return setPersistence(this.auth, browserSessionPersistence).then(() =>
+      signInWithEmailAndPassword(this.auth, email, password)
+    );
   }
 
   async signInWithCustomToken(token: string) {
-    return await signInWithCustomToken(this.auth, token);
+    return setPersistence(this.auth, browserSessionPersistence).then(() =>
+      signInWithCustomToken(this.auth, token)
+    );
   }
 
   async signOut(): Promise<void> {

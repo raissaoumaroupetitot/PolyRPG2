@@ -1,15 +1,26 @@
 import { Injectable, Inject } from "@nestjs/common";
-import { Socket } from "socket.io";
 import * as admin from "firebase-admin";
 import { UserAccount } from "@common/interfaces/user-account";
 
 @Injectable()
 export class UserService {
-  private activeUsers: Map<String, Socket> = new Map();
+  activeUsers: Set<string> = new Set();
 
   constructor(
     @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin
   ) {}
+
+  addActiveUser(uid:string){
+    return this.activeUsers.add(uid);
+  }
+
+   removeActiveUser(uid:string){
+    return this.activeUsers.delete(uid);
+  }
+  
+  hasUserSignedIn(uid: string) {
+    return this.activeUsers.has(uid);
+  }
 
   async deleteUserAccount(uid: string): Promise<boolean> {
     let userData = null;
@@ -40,7 +51,6 @@ export class UserService {
 
   async signUserOut(uid: string) {
     await this.firebaseAdmin.auth().revokeRefreshTokens(uid);
-    this.activeUsers.delete(uid);
   }
   async verifyUser(token: string) {
     return await this.firebaseAdmin.auth().verifyIdToken(token);

@@ -62,16 +62,17 @@ export class UserController {
 
     try {
       const decodedToken = await this.userService.verifyUser(idToken);
+      if (this.userService.hasUserSignedIn(decodedToken.uid)) {
+        throw new Error("User already signed in");
+      }
       const user = await this.userService.getUserAccount(decodedToken.uid);
-
+      this.userService.addActiveUser(decodedToken.uid);
       response.status(HttpStatus.OK).json({
         message: "User signed in",
         user,
       });
     } catch (error) {
-      response
-        .status(HttpStatus.UNAUTHORIZED)
-        .send("Token verification failed");
+      response.status(HttpStatus.BAD_REQUEST).json({ error: error.message });
     }
   }
 
@@ -92,6 +93,7 @@ export class UserController {
       const decodedToken = await this.userService.verifyUser(idToken);
 
       await this.userService.signUserOut(decodedToken.uid);
+      this.userService.removeActiveUser(decodedToken.uid);
       response.status(HttpStatus.NO_CONTENT).send();
     } catch (error) {
       response.status(HttpStatus.UNAUTHORIZED).send("Sign-out failed");
@@ -119,6 +121,7 @@ export class UserController {
       );
 
       if (deleted) {
+      this.userService.removeActiveUser(decodedToken.uid);
         response.status(HttpStatus.NO_CONTENT).send();
       } else {
         response.status(HttpStatus.NOT_FOUND).send("User not found");

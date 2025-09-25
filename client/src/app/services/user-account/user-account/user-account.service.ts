@@ -1,8 +1,8 @@
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Injectable, signal, effect } from "@angular/core";
 import { FireAuthService } from "@app/services/user-account/fire-auth/fire-auth.service";
+import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
 import { environment } from "src/environments/environment";
-
 @Injectable({
   providedIn: "root",
 })
@@ -12,7 +12,8 @@ export class UserAccountService {
 
   constructor(
     private authService: FireAuthService,
-    private http: HttpClient
+    private http: HttpClient,
+    private socketService: SocketCommunicationService
   ) {
     effect(() => {
       const user = this.authService.currentUserSignal();
@@ -59,6 +60,7 @@ export class UserAccountService {
         next: async (response) => {
           console.log("signout successful!");
           await this.authService.signOut();
+          this.socketService.disconnect();
           this.accountDetails.set(null);
         },
       });
@@ -90,6 +92,9 @@ export class UserAccountService {
           this.accountDetails.set(details);
         },
         error: (error) => {
+          console.log(
+            `Érreur lors de la création du compte : ${error.message}`
+          );
           throw new Error(
             `Érreur lors de la création du compte : ${error.message}`
           );
@@ -109,6 +114,7 @@ export class UserAccountService {
         next: async (response) => {
           console.log("delete successful!");
           await this.authService.signOut();
+          this.socketService.disconnect();
           this.accountDetails.set(null);
         },
       });
