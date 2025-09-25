@@ -9,6 +9,9 @@
     </div>
     } @else if(userListType === UserListType.IncomingRequests) {
     <div class="user-list-container">
+        @if(displayedUsers.length === 0){
+            <div class="no-friend-requests-text">Aucune demande d'amis</div>
+        }
         <app-user-list [users]="displayedUsers" [userListType]="UserListType.IncomingRequests"></app-user-list>
     </div>
     }
