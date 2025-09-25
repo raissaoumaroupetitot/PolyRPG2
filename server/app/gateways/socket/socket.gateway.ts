@@ -4,7 +4,7 @@ import { GameService } from "@app/services/game/game.service";
 import { MessageService } from "@app/services/message/message.service";
 import { RoomService } from "@app/services/room/room.service";
 import { UserService } from "@app/services/user/user.service";
-import { PrivateRoomService, CreatePrivateRoomDto, InviteMemberDto } from '@app/services/private-room/private-room.service';
+import { PrivateRoomService, CreatePrivateRoomDto, JoinPrivateRoomDto } from '@app/services/private-room/private-room.service';
 import { Game } from "@common/interfaces/game";
 import { Avatar, Behavior, Player, Position } from "@common/interfaces/player";
 import { ActionData } from "@common/interfaces/socket-data.interface";
@@ -195,30 +195,63 @@ export class SocketGateway
   }
 
     @SubscribeMessage(ClientToServerEvent.CreatePrivateRoom)
-    async handleCreatePrivateRoom(client: Socket, createRoomDto: CreatePrivateRoomDto) {
+    async handleCreatePrivateRoom(client: Socket, { name }: { name: string }) {
         try {
+            if (!this.isAuthenticated(client)) {
+                client.emit(ServerToClientEvent.ErrorMessage, 'Authentification requise');
+                return;
+            }
+
+            const userId = this.getUserId(client);
+            const username = this.getUsername(client);
+
+            if (!userId || !username) {
+                client.emit(ServerToClientEvent.ErrorMessage, 'Informations utilisateur manquantes');
+                return;
+            }
+
+            const createRoomDto: CreatePrivateRoomDto = {
+                name,
+                ownerId: userId,
+                ownerUsername: username
+            };
+
             const room = await this.privateRoomService.createPrivateRoom(createRoomDto);
             
             client.join(`private:${room.roomId}`);
             
             client.emit(ServerToClientEvent.PrivateRoomCreated, room);
             
-            this.logger.log(`Private room ${room.roomId} created by ${createRoomDto.ownerId}`);
+            this.logger.log(`Private room ${room.roomId} created by ${userId}`);
         } catch (error) {
             client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la création: ${error.message}`);
         }
     }
 
     @SubscribeMessage(ClientToServerEvent.JoinPrivateRoom)
-    async handleJoinPrivateRoom(client: Socket, { roomId, userId }: { roomId: string, userId: string }) {
+    async handleJoinPrivateRoom(client: Socket, { roomId }: { roomId: string }) {
         try {
-            const hasAccess = await this.privateRoomService.hasAccess(roomId, userId);
-            
-            if (!hasAccess) {
-                client.emit(ServerToClientEvent.ErrorMessage, 'Accès refusé à cette salle privée');
+            if (!this.isAuthenticated(client)) {
+                client.emit(ServerToClientEvent.ErrorMessage, 'Authentification requise');
                 return;
             }
 
+            const userId = this.getUserId(client);
+            const username = this.getUsername(client);
+
+            if (!userId || !username) {
+                client.emit(ServerToClientEvent.ErrorMessage, 'Informations utilisateur manquantes');
+                return;
+            }
+
+            const joinDto: JoinPrivateRoomDto = {
+                roomId,
+                userId,
+                username
+            };
+
+            const room = await this.privateRoomService.joinRoom(joinDto);
+            
             client.join(`private:${roomId}`);
             
             if (!client.data.privateRooms) {
@@ -227,7 +260,16 @@ export class SocketGateway
             if (!client.data.privateRooms.includes(roomId)) {
                 client.data.privateRooms.push(roomId);
             }
-            client.data.userId = userId;
+
+            await this.privateRoomService.notifyRoomMembers(
+                this.server,
+                roomId,
+                ServerToClientEvent.PrivateRoomUpdated,
+                { room, newMember: { userId, username } },
+                userId
+            );
+
+            client.emit(ServerToClientEvent.PrivateRoomUpdated, room);
 
             this.logger.log(`User ${userId} joined private room ${roomId}`);
         } catch (error) {
@@ -235,60 +277,140 @@ export class SocketGateway
         }
     }
 
-    @SubscribeMessage(ClientToServerEvent.InviteToPrivateRoom)
-    async handleInviteToPrivateRoom(client: Socket, inviteDto: InviteMemberDto) {
-        try {
-            const room = await this.privateRoomService.inviteMember(inviteDto);
-            
-            await this.privateRoomService.notifyRoomMembers(
-                this.server,
-                inviteDto.roomId,
-                ServerToClientEvent.PrivateRoomInvitation,
-                { room, newMember: { userId: inviteDto.userId, username: inviteDto.username } }
-            );
-
-            this.server.emit(`user:${inviteDto.userId}:${ServerToClientEvent.PrivateRoomInvitation}`, room);
-            
-            this.logger.log(`User ${inviteDto.userId} invited to private room ${inviteDto.roomId}`);
-        } catch (error) {
-            client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de l'invitation: ${error.message}`);
-        }
-    }
-
-    @SubscribeMessage(ClientToServerEvent.RemoveFromPrivateRoom)
-    async handleRemoveFromPrivateRoom(client: Socket, { roomId, userId, removedBy }: { roomId: string, userId: string, removedBy: string }) {
-        try {
-            const room = await this.privateRoomService.removeMember(roomId, userId, removedBy);
-            
-            const socketsInRoom = await this.server.in(`private:${roomId}`).fetchSockets();
-            socketsInRoom.forEach(socket => {
-                if (socket.data.userId === userId) {
-                    socket.leave(`private:${roomId}`);
-                    if (socket.data.privateRooms) {
-                        socket.data.privateRooms = socket.data.privateRooms.filter((id: string) => id !== roomId);
-                    }
-                }
-            });
-            await this.privateRoomService.notifyRoomMembers(
-                this.server,
-                roomId,
-                ServerToClientEvent.PrivateRoomMemberRemoved,
-                { room, removedUserId: userId }
-            );
-
-            this.logger.log(`User ${userId} removed from private room ${roomId} by ${removedBy}`);
-        } catch (error) {
-            client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la suppression: ${error.message}`);
-        }
-    }
 
     @SubscribeMessage(ClientToServerEvent.GetUserPrivateRooms)
-    async handleGetUserPrivateRooms(client: Socket, userId: string) {
+    async handleGetUserPrivateRooms(client: Socket) {
         try {
+            if (!this.isAuthenticated(client)) {
+                client.emit(ServerToClientEvent.ErrorMessage, 'Authentification requise');
+                return;
+            }
+
+            const userId = this.getUserId(client);
+            if (!userId) {
+                client.emit(ServerToClientEvent.ErrorMessage, 'Informations utilisateur manquantes');
+                return;
+            }
+
             const rooms = await this.privateRoomService.getUserRooms(userId);
             client.emit(ServerToClientEvent.UserPrivateRooms, rooms);
         } catch (error) {
             client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la récupération: ${error.message}`);
+        }
+    }
+
+    @SubscribeMessage(ClientToServerEvent.GetAllPrivateRooms)
+    async handleGetAllPrivateRooms(client: Socket) {
+        try {
+            if (!this.isAuthenticated(client)) {
+                client.emit(ServerToClientEvent.ErrorMessage, 'Authentification requise');
+                return;
+            }
+
+            const userId = this.getUserId(client);
+            if (!userId) {
+                client.emit(ServerToClientEvent.ErrorMessage, 'Informations utilisateur manquantes');
+                return;
+            }
+
+            const rooms = await this.privateRoomService.getAllAvailableRooms(userId);
+            client.emit(ServerToClientEvent.AllPrivateRooms, rooms);
+        } catch (error) {
+            client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la récupération: ${error.message}`);
+        }
+    }
+
+    @SubscribeMessage(ClientToServerEvent.LeavePrivateRoom)
+    async handleLeavePrivateRoom(client: Socket, { roomId }: { roomId: string }) {
+        try {
+            if (!this.isAuthenticated(client)) {
+                client.emit(ServerToClientEvent.ErrorMessage, 'Authentification requise');
+                return;
+            }
+
+            const userId = this.getUserId(client);
+            if (!userId) {
+                client.emit(ServerToClientEvent.ErrorMessage, 'Informations utilisateur manquantes');
+                return;
+            }
+
+            const room = await this.privateRoomService.leaveRoom(roomId, userId);
+            
+            client.leave(`private:${roomId}`);
+            
+            if (client.data.privateRooms) {
+                client.data.privateRooms = client.data.privateRooms.filter((id: string) => id !== roomId);
+            }
+
+            if (!room.isActive) {
+                await this.privateRoomService.notifyRoomMembers(
+                    this.server,
+                    roomId,
+                    ServerToClientEvent.PrivateRoomDeleted,
+                    { roomId }
+                );
+                
+                const socketsInRoom = await this.server.in(`private:${roomId}`).fetchSockets();
+                socketsInRoom.forEach(socket => {
+                    socket.leave(`private:${roomId}`);
+                    if (socket.data.privateRooms) {
+                        socket.data.privateRooms = socket.data.privateRooms.filter((id: string) => id !== roomId);
+                    }
+                });
+            } else {
+                await this.privateRoomService.notifyRoomMembers(
+                    this.server,
+                    roomId,
+                    ServerToClientEvent.PrivateRoomUpdated,
+                    { room, leftUserId: userId }
+                );
+            }
+
+            client.emit(ServerToClientEvent.PrivateRoomLeft, { roomId, deleted: !room.isActive });
+
+            this.logger.log(`User ${userId} left private room ${roomId}`);
+        } catch (error) {
+            client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la sortie: ${error.message}`);
+        }
+    }
+
+    @SubscribeMessage(ClientToServerEvent.DeletePrivateRoom)
+    async handleDeletePrivateRoom(client: Socket, { roomId }: { roomId: string }) {
+        try {
+            if (!this.isAuthenticated(client)) {
+                client.emit(ServerToClientEvent.ErrorMessage, 'Authentification requise');
+                return;
+            }
+
+            const userId = this.getUserId(client);
+            if (!userId) {
+                client.emit(ServerToClientEvent.ErrorMessage, 'Informations utilisateur manquantes');
+                return;
+            }
+
+            const success = await this.privateRoomService.deleteRoom(roomId, userId);
+            
+            if (success) {
+                await this.privateRoomService.notifyRoomMembers(
+                    this.server,
+                    roomId,
+                    ServerToClientEvent.PrivateRoomDeleted,
+                    { roomId }
+                );
+                
+                const socketsInRoom = await this.server.in(`private:${roomId}`).fetchSockets();
+                socketsInRoom.forEach(socket => {
+                    socket.leave(`private:${roomId}`);
+                    if (socket.data.privateRooms) {
+                        socket.data.privateRooms = socket.data.privateRooms.filter((id: string) => id !== roomId);
+                    }
+                });
+
+                client.emit(ServerToClientEvent.PrivateRoomDeleted, { roomId });
+                this.logger.log(`Private room ${roomId} deleted by ${userId}`);
+            }
+        } catch (error) {
+            client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la suppression: ${error.message}`);
         }
     }
   @SubscribeMessage(ClientToServerEvent.GetRoom)
@@ -304,7 +426,6 @@ export class SocketGateway
   async handleConnection(client: Socket) {
     this.logger.log(`Client connected: ${client.id}`);
     
-    // Authentifier le client avec Firebase
     const isAuthenticated = await this.authenticateSocket(client);
     if (!isAuthenticated) {
       this.logger.warn(`Client ${client.id} failed authentication`);
@@ -328,10 +449,8 @@ export class SocketGateway
     this.logger.log(`Client disconnected: ${client.id}`);
   }
 
-  // Méthode pour authentifier une connexion socket avec Firebase
   private async authenticateSocket(socket: Socket): Promise<boolean> {
     try {
-      // Récupérer le token depuis les headers ou query params
       const token = socket.handshake.auth?.token || socket.handshake.query?.token;
       
       if (!token) {
@@ -339,10 +458,8 @@ export class SocketGateway
         return false;
       }
 
-      // Vérifier le token Firebase
       const decodedToken = await this.firebaseAdmin.auth().verifyIdToken(token as string);
       
-      // Récupérer les infos utilisateur depuis Firestore
       const userAccount = await this.userService.getUserAccount(decodedToken.uid);
       
       if (!userAccount) {
@@ -350,7 +467,6 @@ export class SocketGateway
         return false;
       }
 
-      // Stocker les infos dans socket.data pour usage ultérieur
       socket.data.userId = decodedToken.uid;
       socket.data.username = userAccount.username;
       socket.data.email = userAccount.email;
