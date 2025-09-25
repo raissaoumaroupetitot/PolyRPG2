@@ -2,6 +2,7 @@ import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Injectable, signal, effect } from "@angular/core";
 import { FireAuthService } from "@app/services/user-account/fire-auth/fire-auth.service";
 import { environment } from "src/environments/environment";
+import { UserAccount } from "../../../../../../common/interfaces/user-account"
 
 @Injectable({
   providedIn: "root",
@@ -113,4 +114,14 @@ export class UserAccountService {
         },
       });
   }
+
+  async getAllUsers(): Promise<{ message: string; users: UserAccount[] } | undefined> {
+    const token = await this.authService.getToken();
+    return this.http
+      .get<{ message: string; users: UserAccount[] }>(`${this.userURL}/all`, {
+        headers: new HttpHeaders({ Authorization: `Bearer ${token}` }),
+      })
+      .toPromise();
+  }
+
 }

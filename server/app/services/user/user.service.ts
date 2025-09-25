@@ -102,4 +102,26 @@ export class UserService {
       throw new Error("User creation failed. Auth user reverted.");
     }
   }
+
+  async getAllUsers(): Promise<UserAccount[]> {
+    try {
+      const snapshot = await this.firebaseAdmin
+        .firestore()
+        .collection("users")
+        .get();
+
+      if (snapshot.empty) {
+        return [];
+      }
+
+      return snapshot.docs.map((doc) => ({
+        uid: doc.id,
+        ...(doc.data() as UserAccount),
+      }));
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      throw new Error("Failed to fetch users from Firestore");
+    }
+  }
+
 }

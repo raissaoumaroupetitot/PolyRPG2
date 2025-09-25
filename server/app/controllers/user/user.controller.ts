@@ -127,4 +127,17 @@ export class UserController {
       response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(error.message);
     }
   }
+
+  @Get("/all")
+  async getAllUsers(@Res() response: Response) {
+    try {
+      const users = await this.userService.getAllUsers();
+      response.status(HttpStatus.OK).json({
+        message: "Users retrieved successfully",
+        users,
+      });
+    } catch (error) {
+      response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(error.message);
+    }
+  }
 }

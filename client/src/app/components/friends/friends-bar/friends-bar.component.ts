@@ -4,10 +4,14 @@ import { UserListComponent } from "../user-list/user-list.component";
 import { UserSearchDialogComponent } from "../user-search-dialog/user-search-dialog.component";
 import { LucideAngularModule, Search, X } from "lucide-angular";
 import { ChannelListComponent } from "../channel-list/channel-list.component";
+// import {
+//     Channel,
+//     FRIEND_REQUESTS,
+//     FRIENDS,
+// } from "@app/temp-friends-and-channels-constants";
+
 import {
     Channel,
-    FRIEND_REQUESTS,
-    FRIENDS,
 } from "@app/temp-friends-and-channels-constants";
 import { GlobalChatBoxComponent } from "@app/components/global-chat-box/global-chat-box.component";
 
@@ -48,8 +52,11 @@ export class FriendsBarComponent {
     readonly UserListType = UserListType;
 
     // TODO: Replace with real values
-    friends = FRIENDS;
-    friendRequests = FRIEND_REQUESTS;
+    // friends = FRIENDS;
+    // friendRequests = FRIEND_REQUESTS;
+
+    friends = [];
+    friendRequests = [];
 
     constructor(private elRef: ElementRef) {}
 

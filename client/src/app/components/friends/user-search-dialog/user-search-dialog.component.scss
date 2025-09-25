@@ -28,3 +28,31 @@ input {
     width: 3rem;
     color: white;
 }
+
+.user-list-container {
+    max-height: 50%;
+    overflow-y: auto !important;
+    margin-top: 1rem;
+    padding-right: 0.5rem;
+}
+
+.user-list-container {
+    max-height: 70vh;
+    overflow-y: auto;
+    margin-top: 1rem;
+    padding-right: 0.5rem;
+}
+
+/* optional: hide horizontal scroll */
+.user-list-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.user-list-container::-webkit-scrollbar-thumb {
+    background-color: rgba(186, 173, 111, 0.8);
+    border-radius: 4px;
+}
+
+.user-list-container::-webkit-scrollbar-track {
+    background: transparent;
+}

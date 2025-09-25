@@ -1,9 +1,9 @@
 @if(userListType === 'friends'){
 <div class="friends-list">
-    @for(friend of users; track friend.id){
+    @for(friend of users; track friend.uid){
     <div class="friend">
-        <img [src]="friend.profilePicture" alt="{{ friend.username }}" />
-        <span class="username">{{ friend.username }}</span>
+        <img [src]="friend?.avatarURL" alt="{{ friend.username }}" />
+        <span class="username">{{ friend?.username }}</span>
         <lucide-icon
             (click)="unfriendPlayer(friend.username); $event.stopPropagation()"
             class="action-icon"
@@ -28,16 +28,16 @@
 } @else if(userListType === 'searchResults'){
 <div class="search-results">
     <div class="search-results-grid">
-        @for(user of users; track user.id){
+        @for(user of users; track user.uid){
         <div class="search-result-item">
-            <img [src]="user.profilePicture" alt="{{ user.username }}" />
-            <span class="username">{{ user.username }}</span>
+            <img [src]="user?.avatarURL" alt="{{ user?.username }}" />
+            <span class="username">{{ user?.username }}</span>
             <lucide-icon
                 (click)="
                     openFeedbackDialog(
                         'Demande envoyée',
                         'Vous avez envoyé une demande d\'amis à ' +
-                            user.username
+                            user?.username
                     )
                 "
                 class="action-icon"
@@ -45,7 +45,7 @@
                 stroke="white"
             ></lucide-icon>
             <lucide-icon
-                (click)="blockPlayer(false, user.username)"
+                (click)="blockPlayer(false, user?.username)"
                 class="action-icon"
                 [img]="Ban"
                 stroke="white"
@@ -56,18 +56,18 @@
 </div>
 } @else if(userListType === 'incomingRequests'){
 <div class="friend-requests">
-    @for(friendRequest of users; track friendRequest.id){
+    @for(friendRequest of users; track friendRequest.uid){
     <div class="friend-request">
         <img
-            [src]="friendRequest.profilePicture"
-            alt="{{ friendRequest.username }}"
+            [src]="friendRequest?.avatarURL"
+            alt="{{ friendRequest?.username }}"
         />
-        <span class="username">{{ friendRequest.username }}</span>
+        <span class="username">{{ friendRequest?.username }}</span>
         <lucide-icon
             (click)="
                 openFeedbackDialog(
                     'Demande acceptée',
-                    friendRequest.username + ' est maintenant votre ami'
+                    friendRequest?.username + ' est maintenant votre ami'
                 )
             "
             class="action-icon"
@@ -79,7 +79,7 @@
             (click)="
                 openFeedbackDialog(
                     'Demande refusée',
-                    'Vous avez refusé la demande de ' + friendRequest.username
+                    'Vous avez refusé la demande de ' + friendRequest?.username
                 )
             "
             class="action-icon"

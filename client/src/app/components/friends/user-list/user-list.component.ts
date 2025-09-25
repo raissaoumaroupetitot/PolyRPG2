@@ -10,7 +10,8 @@ import {
 } from "lucide-angular";
 import { MatDialog } from "@angular/material/dialog";
 import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
-import { TempUser } from "@app/temp-friends-and-channels-constants";
+// import { TempUser } from "@app/temp-friends-and-channels-constants";
+import { UserAccount } from "../../../../../../common/interfaces/user-account"
 
 @Component({
     selector: "app-user-list",
@@ -20,7 +21,7 @@ import { TempUser } from "@app/temp-friends-and-channels-constants";
     styleUrl: "./user-list.component.scss",
 })
 export class UserListComponent {
-    @Input() users: TempUser[];
+    @Input() users: UserAccount[];
     @Input() userListType: UserListType;
 
     constructor(private dialog: MatDialog) {}
@@ -31,7 +32,7 @@ export class UserListComponent {
     readonly Check = Check;
     readonly X = X;
 
-    unfriendPlayer(username: string) {
+    unfriendPlayer(username?: string) {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
@@ -52,7 +53,7 @@ export class UserListComponent {
         });
     }
 
-    blockPlayer(isFriend: boolean, username: string) {
+    blockPlayer(isFriend: boolean, username?: string) {
         const messages = isFriend
             ? [
                   "Bloquer " +
