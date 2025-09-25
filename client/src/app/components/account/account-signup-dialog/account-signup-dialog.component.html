@@ -2,7 +2,7 @@
   <h2 mat-dialog-title class="title">Créer un compte</h2>
 
   <div mat-dialog-content class="content">
-    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
       <div class="avatar-section">
         <p class="avatar-label">Choisissez votre avatar</p>
         <div class="avatar-grid">
@@ -24,6 +24,7 @@
           matInput
           type="email"
           formControlName="email"
+          maxlength="100"
           required
         />
         @if(form.get('email')?.hasError('required')){

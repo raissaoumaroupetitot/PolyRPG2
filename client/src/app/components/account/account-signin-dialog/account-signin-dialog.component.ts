@@ -7,6 +7,8 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { MatButtonModule } from "@angular/material/button";
 import { AccountSignupDialogComponent } from "@app/components/account/account-signup-dialog/account-signup-dialog.component";
+import { FirebaseError } from "firebase/app";
+import { HttpErrorResponse } from "@angular/common/http";
 @Component({
   selector: "app-account-signin-dialog",
   standalone: true,
@@ -31,7 +33,7 @@ export class AccountSigninDialogComponent {
   error = "";
   form = this.fb.group({
     email: ["", [Validators.required, Validators.email]],
-    password: ["", Validators.required],
+    password: ["", [Validators.required]],
   });
 
   goToSignUp() {
@@ -45,13 +47,17 @@ export class AccountSigninDialogComponent {
     this.error = "";
     this.loading = true;
     const { email, password } = this.form.value;
+    console.log("userAccountService : signIn");
     await this.userAccountService
       .signIn(email!, password!)
       .then(() => {
         this.dialogRef.close(true);
       })
-      .catch((error) => {
-        this.error = "Email ou mot de passe incorrect";
+      .catch((errorResponse: HttpErrorResponse) => {
+        this.error = errorResponse.error
+      })
+      .catch((_: FirebaseError) => {
+        this.error = "Email ou mot de passe invalide ou incorrect";
       });
     this.loading = false;
   }

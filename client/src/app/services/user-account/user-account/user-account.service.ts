@@ -3,6 +3,8 @@ import { Injectable, signal, effect } from "@angular/core";
 import { FireAuthService } from "@app/services/user-account/fire-auth/fire-auth.service";
 import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
 import { environment } from "src/environments/environment";
+import { firstValueFrom } from "rxjs";
+
 @Injectable({
   providedIn: "root",
 })
@@ -32,43 +34,41 @@ export class UserAccountService {
   }
 
   async fetchAccountDetails() {
-    const token = await this.authService.getToken();
-    await this.http
-      .get(`${this.userURL}/infos`, {
-        headers: new HttpHeaders({
-          Authorization: `Bearer ${token}`,
-        }),
-      })
-      .subscribe({
-        next: (response) => {
-          console.log("signin successful!");
-          const details = (response as any).user;
-          this.accountDetails.set(details);
-        },
-      });
+      const token = await this.authService.getToken();
+      const response: any = await firstValueFrom(
+        this.http.get(`${this.userURL}/infos`, {
+          headers: new HttpHeaders({
+            Authorization: `Bearer ${token}`,
+          }),
+        })
+      );
+      console.log("signin successful!");
+      this.accountDetails.set(response.user);
   }
 
   async signOut(): Promise<void> {
-    const token = await this.authService.getToken();
-    this.http
-      .post(`${this.userURL}/signout`, null, {
-        headers: new HttpHeaders({
-          Authorization: `Bearer ${token}`,
-        }),
-      })
-      .subscribe({
-        next: async (response) => {
-          console.log("signout successful!");
-          await this.authService.signOut();
-          this.socketService.disconnect();
-          this.accountDetails.set(null);
-        },
-      });
+    try {
+      const token = await this.authService.getToken();
+      await firstValueFrom(
+        this.http.post(`${this.userURL}/signout`, null, {
+          headers: new HttpHeaders({
+            Authorization: `Bearer ${token}`,
+          }),
+        })
+      );
+      console.log("signout successful!");
+      await this.authService.signOut();
+      this.socketService.disconnect();
+      this.accountDetails.set(null);
+    } catch (error) {
+      console.error("Sign-out failed:", error);
+      throw error;
+    }
   }
 
   async signIn(email: string, password: string): Promise<void> {
-    await this.authService.signInWithEmailAndPassword(email, password);
-    await this.fetchAccountDetails();
+      await this.authService.signInWithEmailAndPassword(email, password);
+      await this.fetchAccountDetails();
   }
 
   async signUp(
@@ -76,47 +76,32 @@ export class UserAccountService {
     password: string,
     username: string,
     avatarURL: string
-  ) {
-    return this.http
-      .post(`${this.userURL}/signup`, {
-        email,
-        password,
-        username,
-        avatarURL,
-      })
-      .subscribe({
-        next: (response) => {
-          console.log("signup successful!");
-          this.authService.signInWithCustomToken((response as any).token);
-          const details = (response as any).user;
-          this.accountDetails.set(details);
-        },
-        error: (error) => {
-          console.log(
-            `Érreur lors de la création du compte : ${error.message}`
-          );
-          throw new Error(
-            `Érreur lors de la création du compte : ${error.message}`
-          );
-        },
-      });
-  }
+  ): Promise<void> {
+      const response: any = await firstValueFrom(
+        this.http.post(`${this.userURL}/signup`, {
+          email,
+          password,
+          username,
+          avatarURL,
+        })
+      );
+      console.log("signup successful!");
+      await this.authService.signInWithCustomToken(response.token);
+      this.accountDetails.set(response.user);
+    }
 
-  async deleteUserAccount() {
-    const token = await this.authService.getToken();
-    return this.http
-      .delete(`${this.userURL}/deleteAccount`, {
-        headers: new HttpHeaders({
-          Authorization: `Bearer ${token}`,
-        }),
-      })
-      .subscribe({
-        next: async (response) => {
-          console.log("delete successful!");
-          await this.authService.signOut();
-          this.socketService.disconnect();
-          this.accountDetails.set(null);
-        },
-      });
+  async deleteUserAccount(): Promise<void> {
+      const token = await this.authService.getToken();
+      await firstValueFrom(
+        this.http.delete(`${this.userURL}/deleteAccount`, {
+          headers: new HttpHeaders({
+            Authorization: `Bearer ${token}`,
+          }),
+        })
+      );
+      console.log("delete successful!");
+      await this.authService.signOut();
+      this.socketService.disconnect();
+      this.accountDetails.set(null);
   }
 }

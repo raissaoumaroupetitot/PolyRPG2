@@ -1,15 +1,15 @@
 import { Injectable, signal } from "@angular/core";
 import {
   Auth,
-  signInWithEmailAndPassword,
-  signInWithCustomToken,
-  signOut,
+  signInWithEmailAndPassword as firebaseSignInWithEmailAndPassword,
+  signInWithCustomToken as firebaseSignInWithCustomToken,
+  signOut as firebaseSignOut,
   onAuthStateChanged,
   User,
   getIdToken,
-  browserSessionPersistence,
-  setPersistence,
 } from "@angular/fire/auth";
+import { browserSessionPersistence,setPersistence } from "@firebase/auth";
+
 
 @Injectable({ providedIn: "root" })
 export class FireAuthService {
@@ -34,18 +34,19 @@ export class FireAuthService {
   }
 
   async signInWithEmailAndPassword(email: string, password: string) {
-    return setPersistence(this.auth, browserSessionPersistence).then(() =>
-      signInWithEmailAndPassword(this.auth, email, password)
-    );
+    if( this.currentUserSignal()){
+      this.signOut();
+    }
+    await setPersistence(this.auth, browserSessionPersistence);
+    return firebaseSignInWithEmailAndPassword(this.auth, email, password);
   }
-
+  
   async signInWithCustomToken(token: string) {
-    return setPersistence(this.auth, browserSessionPersistence).then(() =>
-      signInWithCustomToken(this.auth, token)
-    );
+    await setPersistence(this.auth, browserSessionPersistence);
+    return firebaseSignInWithCustomToken(this.auth, token);
   }
 
   async signOut(): Promise<void> {
-    await signOut(this.auth);
+    await firebaseSignOut(this.auth);
   }
 }

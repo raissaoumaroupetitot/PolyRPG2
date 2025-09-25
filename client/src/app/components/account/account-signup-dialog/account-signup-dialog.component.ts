@@ -9,6 +9,7 @@ import { MatButtonModule } from "@angular/material/button";
 import { AccountSigninDialogComponent } from "@app/components/account/account-signin-dialog/account-signin-dialog.component";
 import { MatIconModule } from "@angular/material/icon";
 import { TemporaryDialogComponent } from "@app/components/temporary-dialog/temporary-dialog.component";
+import { HttpErrorResponse } from "@angular/common/http";
 
 @Component({
   selector: "app-account-signup-dialog",
@@ -50,21 +51,11 @@ export class AccountSignupDialogComponent {
   ];
   form = this.fb.group({
     email: ["", [Validators.required, Validators.email]],
-    password: [
-      "",
-      Validators.required,
-      Validators.minLength(8),
-      Validators.maxLength(20),
-    ],
-    username: [
-      "",
-      Validators.required,
-      Validators.minLength(3),
-      Validators.maxLength(20),
-    ],
-    avatarURL: ["", Validators.required],
+    password: ["", [Validators.required, Validators.minLength(8), Validators.maxLength(20)]],
+    username: ["", [Validators.required, Validators.minLength(3), Validators.maxLength(20)]],
+    avatarURL: ["", [Validators.required]],
   });
-
+  
   goToSignIn() {
     this.dialogRef.close();
     this.dialog.open(AccountSigninDialogComponent, {
@@ -86,20 +77,25 @@ export class AccountSignupDialogComponent {
       } else if (!avatarURL) {
         throw new Error("Avatar requis");
       }
-
+      console.log("userAccountService : signUp");
       await this.userAccountService.signUp(
         email!,
         password!,
         username!,
         avatarURL!
-      );
-      this.dialogRef.close(true);
+      ).then(() => {
+        this.dialogRef.close(true);
       this.dialog.open(TemporaryDialogComponent, {
         data: {
           title: "Compte créé",
           message: "Compte créé avec succès",
           duration: 3000,
         },
+      });
+      })
+      .catch((errorResponse: HttpErrorResponse) => {
+      this.error = errorResponse.error;
+        
       });
     } catch (err: any) {
       this.error = err?.message || "Erreur lors de la création du compte";
