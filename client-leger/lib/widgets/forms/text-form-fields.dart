@@ -34,23 +34,23 @@ class CustomTextField extends StatelessWidget {
         fontWeight: FontWeight.bold,
       ),
 
-      // inputFormatters: [
-      //   TextInputFormatter.withFunction((oldValue, newValue) {
-      //     if (newValue.text.contains(' ') && onSpaceTyped != null) {
-      //       WidgetsBinding.instance.addPostFrameCallback((_) {
-      //         onSpaceTyped!();
-      //       });
-      //     }
-      //     String cleanText = newValue.text.replaceAll(' ', '');
-      //     if (cleanText.length > nMaxCharacter) {
-      //       cleanText = cleanText.substring(0, nMaxCharacter);
-      //     }
-      //     return TextEditingValue(
-      //       text: cleanText,
-      //       selection: TextSelection.collapsed(offset: cleanText.length),
-      //     );
-      //   }),
-      // ],
+      inputFormatters: [
+        TextInputFormatter.withFunction((oldValue, newValue) {
+          if (newValue.text.contains(' ') && onSpaceTyped != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              onSpaceTyped!();
+            });
+          }
+          String cleanText = newValue.text.replaceAll(' ', '');
+          if (cleanText.length > nMaxCharacter) {
+            cleanText = cleanText.substring(0, nMaxCharacter);
+          }
+          return TextEditingValue(
+            text: cleanText,
+            selection: TextSelection.collapsed(offset: cleanText.length),
+          );
+        }),
+      ],
       cursorColor: Colors.white,
       obscureText: obscureText,
       decoration: textInputDecoration.copyWith(
