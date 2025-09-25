@@ -28,8 +28,9 @@ class _RegisterState extends State<Register> {
   String password = '';
   String pseudonym = '';
   String error = '';
-  String lengthError = '';
   int selectedIndex = 0;
+  int maxEmailLength = 100;
+  int maxPLength = 20;
   final double inputWidth = 500;
   final double heightBetweenInputs = 30;
   @override
@@ -132,18 +133,15 @@ class _RegisterState extends State<Register> {
                                 }
                                 return null;
                               },
-                              nMaxCharacter: 100,
+                              nMaxCharacter: maxEmailLength,
                               onChanged: (value) {
                                 setState(() {
                                   _errors.spaceEmailError = '';
-                                  if (value.length >= 100) {
-                                    _errors.lengthEmailError =
-                                        TextFormValidator.validateLengthInput(
-                                          100,
-                                        );
-                                  } else {
-                                    _errors.lengthEmailError = '';
-                                  }
+                                  TextFormValidator.handleMaxLengthInput(
+                                    value,
+                                    (err) => _errors.lengthEmailError = err,
+                                    maxEmailLength,
+                                  );
                                   email = value;
                                 });
                               },
@@ -178,23 +176,20 @@ class _RegisterState extends State<Register> {
                                   TextFormValidator.validateInput(
                                     val,
                                     8,
-                                    20,
+                                    maxPLength,
                                     'mot de passe',
                                   ),
 
-                              nMaxCharacter: 20,
+                              nMaxCharacter: maxPLength,
                               onChanged: (value) {
                                 setState(() {
                                   _errors.spacePasswordError = '';
 
-                                  if (value.length >= 20) {
-                                    _errors.lengthPasswordError =
-                                        TextFormValidator.validateLengthInput(
-                                          20,
-                                        );
-                                  } else {
-                                    _errors.lengthPasswordError = '';
-                                  }
+                                  TextFormValidator.handleMaxLengthInput(
+                                    value,
+                                    (err) => _errors.lengthPasswordError = err,
+                                    maxPLength,
+                                  );
 
                                   password = value;
                                 });
@@ -226,26 +221,23 @@ class _RegisterState extends State<Register> {
                               autovalidateMode:
                                   AutovalidateMode.onUserInteraction,
                               hintText: 'Pseudonyme*',
-                              nMaxCharacter: 20,
+                              nMaxCharacter: maxPLength,
                               validator: (val) =>
                                   TextFormValidator.validateInput(
                                     val,
                                     3,
-                                    20,
+                                    maxPLength,
                                     "pseudonyme",
                                   ),
                               onChanged: (value) async {
                                 setState(() {
                                   _errors.spacePseudoError = '';
 
-                                  if (value.length >= 20) {
-                                    _errors.lengthPseudoError =
-                                        TextFormValidator.validateLengthInput(
-                                          20,
-                                        );
-                                  } else {
-                                    _errors.lengthPseudoError = '';
-                                  }
+                                  TextFormValidator.handleMaxLengthInput(
+                                    value,
+                                    (err) => _errors.lengthPseudoError = err,
+                                    maxPLength,
+                                  );
 
                                   pseudonym = value;
                                 });

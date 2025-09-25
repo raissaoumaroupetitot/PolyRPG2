@@ -24,6 +24,8 @@ class _SignInState extends State<SignIn> {
 
   String email = '';
   String password = '';
+  int maxEmailLength = 100;
+  int maxPasswordLength = 20;
   final FocusNode _emailFocusNode = FocusNode();
   final FocusNode _passwordFocusNode = FocusNode();
 
@@ -84,7 +86,7 @@ class _SignInState extends State<SignIn> {
                           CustomTextField(
                             autovalidateMode:
                                 AutovalidateMode.onUserInteraction,
-                            nMaxCharacter: 100,
+                            nMaxCharacter: maxEmailLength,
                             hintText: 'Courriel*',
                             validator: (val) {
                               if (val == null || val.isEmpty) {
@@ -103,14 +105,12 @@ class _SignInState extends State<SignIn> {
 
                               setState(() {
                                 _errors.spaceEmailError = '';
-                                if (value.length >= 100) {
-                                  _errors.lengthEmailError =
-                                      TextFormValidator.validateLengthInput(
-                                        100,
-                                      );
-                                } else {
-                                  _errors.lengthEmailError = '';
-                                }
+                                TextFormValidator.handleMaxLengthInput(
+                                  value,
+                                  (err) => _errors.lengthEmailError = err,
+                                  maxEmailLength,
+                                );
+
                                 email = value;
                               });
                             },
@@ -120,12 +120,6 @@ class _SignInState extends State<SignIn> {
                                     "Espace détecté. Ce champ n'accepte pas les espaces.";
                               });
                             },
-                            // onMaxLength: () {
-                            //   setState(() {
-                            //     _errors.lengthEmailError =
-                            //         TextFormValidator.validateLengthInput(100);
-                            //   });
-                            // },
                             focusNode: _emailFocusNode,
                           ),
                           if (_errors.spaceEmailError.isNotEmpty)
@@ -145,23 +139,22 @@ class _SignInState extends State<SignIn> {
                             autovalidateMode:
                                 AutovalidateMode.onUserInteraction,
                             hintText: 'Mot de passe*',
-                            nMaxCharacter: 20,
+                            nMaxCharacter: maxPasswordLength,
                             validator: (val) => TextFormValidator.validateInput(
                               val,
                               8,
-                              20,
+                              maxPasswordLength,
                               'mot de passe',
                             ),
                             onChanged: (value) {
                               setState(() {
                                 _errors.spacePasswordError = '';
 
-                                if (value.length >= 20) {
-                                  _errors.lengthPasswordError =
-                                      TextFormValidator.validateLengthInput(20);
-                                } else {
-                                  _errors.lengthPasswordError = '';
-                                }
+                                TextFormValidator.handleMaxLengthInput(
+                                  value,
+                                  (err) => _errors.lengthPasswordError = err,
+                                  maxPasswordLength,
+                                );
 
                                 password = value;
                               });
@@ -172,12 +165,6 @@ class _SignInState extends State<SignIn> {
                                     "Espace détecté. Ce champ n'accepte pas les espaces.";
                               });
                             },
-                            // onMaxLength: () {
-                            //   setState(() {
-                            //     _errors.lengthPasswordError =
-                            //         TextFormValidator.validateLengthInput(20);
-                            //   });
-                            // },
                             obscureText: true,
                             focusNode: _passwordFocusNode,
                           ),

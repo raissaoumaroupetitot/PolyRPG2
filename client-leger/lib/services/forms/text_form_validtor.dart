@@ -1,3 +1,5 @@
+import 'package:client_leger/utils/constants/error/error_messages.dart';
+
 class TextFormValidator {
   static String? validateInput(
     String? value,
@@ -24,5 +26,17 @@ class TextFormValidator {
 
   static String validateLengthInput(int maxLength) {
     return 'Limite de $maxLength caractères atteinte';
+  }
+
+  static void handleMaxLengthInput(
+    String inputValue,
+    void Function(String) setError,
+    int maxLength,
+  ) {
+    if (inputValue.length >= maxLength) {
+      setError(validateLengthInput(maxLength));
+    } else {
+      setError('');
+    }
   }
 }

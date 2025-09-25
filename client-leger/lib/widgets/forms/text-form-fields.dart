@@ -27,54 +27,43 @@ class CustomTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return KeyboardListener(
-      focusNode: focusNode,
-      onKeyEvent: (event) {
-        if (event is KeyDownEvent &&
-            event.logicalKey == LogicalKeyboardKey.space) {
-          if (onSpaceTyped != null) {
-            onSpaceTyped!();
-          }
-        }
-      },
-      child: TextFormField(
-        style: const TextStyle(
-          color: Colors.white,
+    return TextFormField(
+      style: const TextStyle(
+        color: Colors.white,
+        fontFamily: FontFamily.PAPYRUS,
+        fontWeight: FontWeight.bold,
+      ),
+
+      // inputFormatters: [
+      //   TextInputFormatter.withFunction((oldValue, newValue) {
+      //     if (newValue.text.contains(' ') && onSpaceTyped != null) {
+      //       WidgetsBinding.instance.addPostFrameCallback((_) {
+      //         onSpaceTyped!();
+      //       });
+      //     }
+      //     String cleanText = newValue.text.replaceAll(' ', '');
+      //     if (cleanText.length > nMaxCharacter) {
+      //       cleanText = cleanText.substring(0, nMaxCharacter);
+      //     }
+      //     return TextEditingValue(
+      //       text: cleanText,
+      //       selection: TextSelection.collapsed(offset: cleanText.length),
+      //     );
+      //   }),
+      // ],
+      cursorColor: Colors.white,
+      obscureText: obscureText,
+      decoration: textInputDecoration.copyWith(
+        hintText: hintText,
+        hintStyle: const TextStyle(
           fontFamily: FontFamily.PAPYRUS,
           fontWeight: FontWeight.bold,
+          color: Color.fromARGB(255, 165, 165, 165),
         ),
-
-        inputFormatters: [
-          TextInputFormatter.withFunction((oldValue, newValue) {
-            if (newValue.text.contains(' ') && onSpaceTyped != null) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                onSpaceTyped!();
-              });
-            }
-            String cleanText = newValue.text.replaceAll(' ', '');
-            if (cleanText.length > nMaxCharacter) {
-              cleanText = cleanText.substring(0, nMaxCharacter);
-            }
-            return TextEditingValue(
-              text: cleanText,
-              selection: TextSelection.collapsed(offset: cleanText.length),
-            );
-          }),
-        ],
-        cursorColor: Colors.white,
-        obscureText: obscureText,
-        decoration: textInputDecoration.copyWith(
-          hintText: hintText,
-          hintStyle: const TextStyle(
-            fontFamily: FontFamily.PAPYRUS,
-            fontWeight: FontWeight.bold,
-            color: Color.fromARGB(255, 165, 165, 165),
-          ),
-        ),
-        autovalidateMode: autovalidateMode,
-        validator: validator,
-        onChanged: onChanged,
       ),
+      autovalidateMode: autovalidateMode,
+      validator: validator,
+      onChanged: onChanged,
     );
   }
 }
