@@ -14,10 +14,15 @@ class TextFormValidator {
     if (value.length < nMinCharacter) {
       return 'Le $typeOfInput doit contenir au moins $nMinCharacter caractères';
     }
+
     if (value.length > nMaxCharacter) {
       return 'Le $typeOfInput ne doit pas dépasser $nMaxCharacter caractères';
     }
 
     return null;
+  }
+
+  static String validateLengthInput(int maxLength) {
+    return 'Limite de $maxLength caractères atteinte';
   }
 }
