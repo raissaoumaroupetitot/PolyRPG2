@@ -9,11 +9,12 @@ import { ChannelListComponent } from "../channel-list/channel-list.component";
 //     FRIEND_REQUESTS,
 //     FRIENDS,
 // } from "@app/temp-friends-and-channels-constants";
-
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 import {
     Channel,
 } from "@app/temp-friends-and-channels-constants";
 import { GlobalChatBoxComponent } from "@app/components/global-chat-box/global-chat-box.component";
+import { UserAccount } from "@common/interfaces/user-account";
 
 export enum UserListType {
     Friends = "friends",
@@ -55,10 +56,35 @@ export class FriendsBarComponent {
     // friends = FRIENDS;
     // friendRequests = FRIEND_REQUESTS;
 
-    friends = [];
-    friendRequests = [];
+    users: UserAccount[] = [];
+    friends: UserAccount[] = [];
+    friendRequests: UserAccount[] = [];
 
-    constructor(private elRef: ElementRef) {}
+    constructor(private elRef: ElementRef, private userAccountService: UserAccountService) {}
+
+    async ngOnInit() {
+        try {
+            const friendRequestsResponse = await this.userAccountService.getFriendRequests();
+            if (friendRequestsResponse) { // ensure it's not undefined
+                this.friendRequests = friendRequestsResponse.friendRequests;
+                //console.log(this.friendRequests);
+            }
+
+            const usersResponse = await this.userAccountService.getAllUsers();
+            if (usersResponse) { // ensure it's not undefined
+                this.users = usersResponse.users;
+                //console.log(this.users);
+            }
+
+            const friendsResponse = await this.userAccountService.getFriends();
+            if (friendsResponse ) { // ensure it's not undefined
+                this.friends = friendsResponse.friends;
+                console.log("friends: "+this.friends);
+            }
+        } catch (err) {
+            console.error("Failed to fetch users:", err);
+        }
+    }
 
     setActiveTab(tab: "friends" | "chatRooms") {
         this.activeTab = tab;

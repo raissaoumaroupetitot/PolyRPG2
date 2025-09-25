@@ -3,6 +3,7 @@ import { Injectable, signal, effect } from "@angular/core";
 import { FireAuthService } from "@app/services/user-account/fire-auth/fire-auth.service";
 import { environment } from "src/environments/environment";
 import { UserAccount } from "../../../../../../common/interfaces/user-account"
+import { Observable } from "rxjs";
 
 @Injectable({
   providedIn: "root",
@@ -124,4 +125,196 @@ export class UserAccountService {
       .toPromise();
   }
 
+    /**
+   * Send a friend request to another user
+   */
+  async sendFriendRequest(receiverUid: string): Promise<Observable<any>> {
+    const token = await this.authService.getToken();
+    return this.http.post(
+      `${this.userURL}/friend-request/send`,
+      { receiverUid },
+      {
+        headers: new HttpHeaders({
+          Authorization: `Bearer ${token}`,
+        }),
+      }
+    );
+  }
+
+  /**
+   * Accept a friend request from another user
+   */
+  async acceptFriendRequest(requesterUid: string): Promise<Observable<any>> {
+    const token = await this.authService.getToken();
+    return this.http.post(
+      `${this.userURL}/friend-request/accept`,
+      { requesterUid },
+      {
+        headers: new HttpHeaders({
+          Authorization: `Bearer ${token}`,
+        }),
+      }
+    );
+  }
+
+  /**
+   * Reject a friend request from another user
+   */
+  async rejectFriendRequest(requesterUid: string): Promise<Observable<any>> {
+    const token = await this.authService.getToken();
+    return this.http.post(
+      `${this.userURL}/friend-request/reject`,
+      { requesterUid },
+      {
+        headers: new HttpHeaders({
+          Authorization: `Bearer ${token}`,
+        }),
+      }
+    );
+  }
+
+  /**
+   * Get all friend requests for the current user
+   */
+  async getFriendRequests(): Promise<{ message: string; friendRequests: any[] } | undefined> {
+    const token = await this.authService.getToken();
+    return this.http
+      .get<{ message: string; friendRequests: any[] }>(`${this.userURL}/friend-requests`, {
+        headers: new HttpHeaders({
+          Authorization: `Bearer ${token}`,
+        }),
+      })
+      .toPromise();
+  }
+
+  /**
+   * Get all friends for the current user
+   */
+  async getFriends(): Promise<{ message: string; friends: UserAccount[] } | undefined> {
+    const token = await this.authService.getToken();
+    return this.http
+      .get<{ message: string; friends: UserAccount[] }>(`${this.userURL}/friends`, {
+        headers: new HttpHeaders({
+          Authorization: `Bearer ${token}`,
+        }),
+      })
+      .toPromise();
+  }
+
+  /**
+   * Remove a friend
+   */
+  async removeFriend(friendUid: string): Promise<Observable<any>> {
+    const token = await this.authService.getToken();
+    return this.http.delete(`${this.userURL}/friends/${friendUid}`, {
+      headers: new HttpHeaders({
+        Authorization: `Bearer ${token}`,
+      }),
+    });
+  }
+
+  /**
+   * Search users by username
+   */
+  async searchUsersByUsername(username: string): Promise<{ message: string; users: UserAccount[] } | undefined> {
+    const token = await this.authService.getToken();
+    return this.http
+      .get<{ message: string; users: UserAccount[] }>(`${this.userURL}/search?username=${encodeURIComponent(username)}`, {
+        headers: new HttpHeaders({
+          Authorization: `Bearer ${token}`,
+        }),
+      })
+      .toPromise();
+  }
+
+  // Helper methods for easier usage in components
+
+  /**
+   * Send friend request with subscription handling
+   */
+  sendFriendRequestWithCallback(
+    receiverUid: string,
+    onSuccess?: (response: any) => void,
+    onError?: (error: any) => void
+  ) {
+    this.sendFriendRequest(receiverUid).then(observable => {
+      observable.subscribe({
+        next: (response) => {
+          console.log("Friend request sent successfully!");
+          if (onSuccess) onSuccess(response);
+        },
+        error: (error) => {
+          console.error("Error sending friend request:", error);
+          if (onError) onError(error);
+        }
+      });
+    });
+  }
+
+  /**
+   * Accept friend request with subscription handling
+   */
+  acceptFriendRequestWithCallback(
+    requesterUid: string,
+    onSuccess?: (response: any) => void,
+    onError?: (error: any) => void
+  ) {
+    this.acceptFriendRequest(requesterUid).then(observable => {
+      observable.subscribe({
+        next: (response) => {
+          console.log("Friend request accepted successfully!");
+          if (onSuccess) onSuccess(response);
+        },
+        error: (error) => {
+          console.error("Error accepting friend request:", error);
+          if (onError) onError(error);
+        }
+      });
+    });
+  }
+
+  /**
+   * Reject friend request with subscription handling
+   */
+  rejectFriendRequestWithCallback(
+    requesterUid: string,
+    onSuccess?: (response: any) => void,
+    onError?: (error: any) => void
+  ) {
+    this.rejectFriendRequest(requesterUid).then(observable => {
+      observable.subscribe({
+        next: (response) => {
+          console.log("Friend request rejected successfully!");
+          if (onSuccess) onSuccess(response);
+        },
+        error: (error) => {
+          console.error("Error rejecting friend request:", error);
+          if (onError) onError(error);
+        }
+      });
+    });
+  }
+
+  /**
+   * Remove friend with subscription handling
+   */
+  removeFriendWithCallback(
+    friendUid: string,
+    onSuccess?: (response: any) => void,
+    onError?: (error: any) => void
+  ) {
+    this.removeFriend(friendUid).then(observable => {
+      observable.subscribe({
+        next: (response) => {
+          console.log("Friend removed successfully!");
+          if (onSuccess) onSuccess(response);
+        },
+        error: (error) => {
+          console.error("Error removing friend:", error);
+          if (onError) onError(error);
+        }
+      });
+    });
+  }
 }
+

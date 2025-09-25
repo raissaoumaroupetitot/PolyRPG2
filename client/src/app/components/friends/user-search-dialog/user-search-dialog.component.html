@@ -5,11 +5,11 @@
         <lucide-icon [img]="Search" class="search-icon"></lucide-icon>
     </div>
     <div class="user-list-container">
-        <app-user-list [users]="users" [userListType]="UserListType.SearchResults"></app-user-list>
+        <app-user-list [users]="displayedUsers" [userListType]="UserListType.SearchResults"></app-user-list>
     </div>
     } @else if(userListType === UserListType.IncomingRequests) {
     <div class="user-list-container">
-        <app-user-list [users]="users" [userListType]="UserListType.SearchResults"></app-user-list>
+        <app-user-list [users]="displayedUsers" [userListType]="UserListType.IncomingRequests"></app-user-list>
     </div>
     }
 </div>

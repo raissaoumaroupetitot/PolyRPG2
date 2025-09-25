@@ -124,7 +124,7 @@ export class UserService {
     }
   }
 
-    async sendFriendRequest(senderUid: string, receiverUid: string): Promise<void> {
+  async sendFriendRequest(senderUid: string, receiverUid: string): Promise<void> {
     if (senderUid === receiverUid) {
       throw new Error("Cannot send friend request to yourself");
     }
