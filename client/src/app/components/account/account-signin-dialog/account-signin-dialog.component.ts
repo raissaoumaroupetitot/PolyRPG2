@@ -7,8 +7,8 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { MatButtonModule } from "@angular/material/button";
 import { AccountSignupDialogComponent } from "@app/components/account/account-signup-dialog/account-signup-dialog.component";
-import { FirebaseError } from "firebase/app";
 import { HttpErrorResponse } from "@angular/common/http";
+import { MatSlideToggleModule } from "@angular/material/slide-toggle";
 @Component({
   selector: "app-account-signin-dialog",
   standalone: true,
@@ -18,11 +18,14 @@ import { HttpErrorResponse } from "@angular/common/http";
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    MatSlideToggleModule
   ],
   templateUrl: "./account-signin-dialog.component.html",
   styleUrl: "../../../../common/css/account-signup-signin-dialog.scss",
 })
 export class AccountSigninDialogComponent {
+  showPassword = false
+
   constructor(
     private dialogRef: MatDialogRef<AccountSigninDialogComponent>,
     private dialog: MatDialog,
@@ -56,7 +59,7 @@ export class AccountSigninDialogComponent {
       .catch((errorResponse: HttpErrorResponse) => {
         this.error = errorResponse.error
       })
-      .catch((_: FirebaseError) => {
+      .catch((_: any) => {
         this.error = "Email ou mot de passe invalide ou incorrect";
       });
     this.loading = false;

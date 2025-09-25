@@ -56,7 +56,7 @@
         <input
           placeholder="8-20 caractères"
           matInput
-          type="password"
+          [type]="showPassword ? 'text' : 'password'"
           formControlName="password"
           minlength="8"
           maxlength="20"
@@ -70,7 +70,14 @@
         @if(form.get('password')?.hasError('maxlength')){
         <mat-error> Maximum 20 caractères </mat-error>}
       </mat-form-field>
-
+      <div class="toggle-password">
+        <mat-slide-toggle
+          class="toggle-control"
+          [checked]="showPassword"
+          (change)="$event && (showPassword = $event.checked)">
+        </mat-slide-toggle>
+        Afficher le mot de passe
+      </div>
       @if(error){
       <div class="error">
         {{ error }}

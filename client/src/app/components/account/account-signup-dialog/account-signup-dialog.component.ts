@@ -10,6 +10,7 @@ import { AccountSigninDialogComponent } from "@app/components/account/account-si
 import { MatIconModule } from "@angular/material/icon";
 import { TemporaryDialogComponent } from "@app/components/temporary-dialog/temporary-dialog.component";
 import { HttpErrorResponse } from "@angular/common/http";
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 @Component({
   selector: "app-account-signup-dialog",
@@ -21,11 +22,14 @@ import { HttpErrorResponse } from "@angular/common/http";
     MatInputModule,
     MatButtonModule,
     MatIconModule,
+    MatSlideToggleModule
   ],
   templateUrl: "./account-signup-dialog.component.html",
   styleUrl: "../../../../common/css/account-signup-signin-dialog.scss",
 })
 export class AccountSignupDialogComponent {
+  showPassword = false
+
   constructor(
     private dialogRef: MatDialogRef<AccountSignupDialogComponent>,
     private dialog: MatDialog,
