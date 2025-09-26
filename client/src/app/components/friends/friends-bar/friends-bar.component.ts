@@ -64,6 +64,7 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         const requestIds = this.friendRequests.map((r) => r.uid);
         const selfId = this.userAccountService.accountDetails().uid;
 
+        // TODO: Exclude Blocked users later
         console.log(selfId);
         return this.userAccountService.allUsers.filter(
             (user) =>
