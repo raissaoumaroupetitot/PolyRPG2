@@ -50,9 +50,9 @@ export class UserAccountService {
         return this.friendRequestsSource.value;
     }
 
-    get searchResults(): UserAccount[] {
-        return this.searchResultsSource.value;
-    }
+    // get searchResults(): UserAccount[] {
+    //     return this.searchResultsSource.value;
+    // }
 
     get onlineFriends(): UserAccount[] {
         return this.onlineFriendsSource.value;
@@ -81,6 +81,21 @@ export class UserAccountService {
         // Replace this with the actual method from your socket service
         return this.socketCommunicationService.isSocketAlive?.() || false;
     }
+
+
+    private _searchResults: UserAccount[] = [];
+
+    setSearchResults(results: UserAccount[]): void {
+        this._searchResults = results;
+    }
+
+    clearSearchResults(): void {
+        this._searchResults = [];
+    }
+
+    get searchResults(): UserAccount[] {
+      return this._searchResults;
+  }
 
     // Initialize socket listeners (call this when socket connection is established)
     initSocketListeners() {
@@ -402,6 +417,8 @@ export class UserAccountService {
                 },
             });
     }
+
+    
 
     // Clear all socket state
     private clearSocketState() {

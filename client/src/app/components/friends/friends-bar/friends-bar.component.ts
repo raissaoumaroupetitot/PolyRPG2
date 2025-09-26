@@ -20,6 +20,7 @@ import { Channel } from "@app/temp-friends-and-channels-constants";
 import { GlobalChatBoxComponent } from "@app/components/global-chat-box/global-chat-box.component";
 import { UserAccount } from "@common/interfaces/user-account";
 import { Subscription } from "rxjs";
+import { FormsModule } from "@angular/forms";
 
 export enum UserListType {
     Friends = "friends",
@@ -32,6 +33,7 @@ export enum UserListType {
     selector: "app-friends-bar",
     standalone: true,
     imports: [
+        FormsModule,
         CommonModule,
         UserListComponent,
         UserSearchDialogComponent,
@@ -59,6 +61,12 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     readonly X = X;
     readonly UserListType = UserListType;
 
+    // Search debouncing
+    private searchTimeout: any;
+
+    // Search term for filtering
+    private currentSearchTerm = '';
+
     get users(): UserAccount[] {
         const friendIds = this.friends.map((f) => f.uid);
         const requestIds = this.friendRequests.map((r) => r.uid);
@@ -66,12 +74,22 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
 
         // TODO: Exclude Blocked users later
         console.log(selfId);
-        return this.userAccountService.allUsers.filter(
+
+        let filteredUsers = this.userAccountService.allUsers.filter(
             (user) =>
                 !friendIds.includes(user.uid) 
             && !requestIds.includes(user.uid)
             && !selfId.includes(user.uid)
         );
+
+        if (this.currentSearchTerm.trim()) {
+            const term = this.currentSearchTerm.toLowerCase();
+            filteredUsers = filteredUsers.filter(user => 
+                (user.username && user.username.toLowerCase().includes(term))
+            );
+        }
+
+        return filteredUsers;
     }
 
     get friends(): UserAccount[] {
@@ -83,7 +101,7 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     get searchResults(): UserAccount[] {
-        return this.userAccountService.searchResults;
+        return this.users;
     }
 
     get onlineFriends(): UserAccount[] {
@@ -122,7 +140,6 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         this.setupNotificationListeners();
     }
 
-    // Watch for changes to isOpen
     ngOnChanges() {
         if (this.isOpen && !this.socketInitialized) {
             console.log("Sidebar opened - initializing socket connection...");
@@ -141,6 +158,11 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         // Clean up socket listeners when component is destroyed
         this.userAccountService.removeSocketListeners();
         this.socketInitialized = false;
+        
+        // Clean up search timeout
+        if (this.searchTimeout) {
+            clearTimeout(this.searchTimeout);
+        }
     }
 
     private setupNotificationListeners() {
@@ -180,7 +202,6 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
                             data.isOnline ? "online" : "offline"
                         }`
                     );
-                    // You can add visual indicators here
                 }
             })
         );
@@ -193,6 +214,19 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         if (Notification.permission === "granted") {
             new Notification("DiscoRD", { body: message });
         }
+    }
+
+    searchUsers(searchTerm: string) {
+        // Clear previous timeout
+        if (this.searchTimeout) {
+            clearTimeout(this.searchTimeout);
+        }
+
+        // Debounce search requests by 300ms
+        this.searchTimeout = setTimeout(() => {
+            this.currentSearchTerm = searchTerm.trim();
+            console.log('Searching for:', this.currentSearchTerm);
+        }, 300);
     }
 
     setActiveTab(tab: "friends" | "chatRooms") {
@@ -228,18 +262,18 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     closeSearchDialog() {
         this.isSearchDialogOpen = false;
         this.openDialogType = UserListType.None;
-        // Clear search results when closing
-        this.userAccountService.searchUsers(""); // This will clear results
+        
+        // Clear search timeout
+        if (this.searchTimeout) {
+            clearTimeout(this.searchTimeout);
+        }
+        
+        // Clear search term
+        this.currentSearchTerm = '';
     }
 
     onChannelSelected(channel: Channel) {
         this.selectedChannel = channel;
-    }
-
-    searchUsers(searchTerm: string) {
-        if (searchTerm.trim()) {
-            this.userAccountService.searchUsers(searchTerm.trim());
-        }
     }
 
     // Method to check if user has friend requests

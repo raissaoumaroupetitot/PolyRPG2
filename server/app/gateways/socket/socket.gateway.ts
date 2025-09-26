@@ -448,15 +448,15 @@ export class SocketGateway
     }
   }
 
-  // @SubscribeMessage(ClientToServerEvent.SearchUsers)
-  // async handleSearchUsers(client: Socket, { username }: { username: string }) {
-  //     try {
-  //         const searchResults = await this.userService.searchUsersByUsername(username);
-  //         client.emit(ServerToClientEvent.UserSearchResults, searchResults);
-  //     } catch (error) {
-  //         client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la recherche d'utilisateurs: ${error.message}`);
-  //     }
-  // }
+  @SubscribeMessage(ClientToServerEvent.SearchUsers)
+  async handleSearchUsers(client: Socket, { username }: { username: string }) {
+      try {
+          const searchResults = await this.userService.searchUsersByUsername(username);
+          client.emit(ServerToClientEvent.UserSearchResults, searchResults);
+      } catch (error) {
+          client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la recherche d'utilisateurs: ${error.message}`);
+      }
+  }
 
   onModuleInit() {
     this.roomService.setServer(this.server);

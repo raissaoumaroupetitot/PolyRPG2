@@ -363,7 +363,7 @@ export class UserService {
     await batch.commit();
   }
 
-  async searchUsersByUsername(query: string, currentUserUid: string): Promise<UserAccount[]> {
+  async searchUsersByUsername(query: string): Promise<UserAccount[]> {
     try {
       // Search for users with username containing the query (case-insensitive)
       const snapshot = await this.firebaseAdmin
@@ -371,7 +371,6 @@ export class UserService {
         .collection("users")
         .where("username", ">=", query.toLowerCase())
         .where("username", "<=", query.toLowerCase() + "\uf8ff")
-        .limit(10)
         .get();
 
       if (snapshot.empty) {
@@ -383,7 +382,6 @@ export class UserService {
           uid: doc.id,
           ...doc.data()
         } as UserAccount))
-        .filter(user => user.uid !== currentUserUid); // Exclude current user
 
       return users;
     } catch (error) {

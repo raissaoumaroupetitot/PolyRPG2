@@ -368,7 +368,6 @@ export class UserController {
       const decodedToken = await this.userService.verifyUser(idToken);
       const users = await this.userService.searchUsersByUsername(
         username.trim(),
-        decodedToken.uid
       );
 
       response.status(HttpStatus.OK).json({
