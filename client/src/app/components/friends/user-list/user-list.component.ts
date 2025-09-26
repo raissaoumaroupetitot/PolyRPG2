@@ -20,14 +20,14 @@ import { UserAccountService } from "@app/services/user-account/user-account/user
     templateUrl: "./user-list.component.html",
     styleUrl: "./user-list.component.scss",
 })
-export class UserListComponent implements OnInit{
+export class UserListComponent implements OnInit {
     @Input() users: UserAccount[] = [];
     @Input() userListType: UserListType;
 
     constructor(
-        private dialog: MatDialog, 
+        private dialog: MatDialog,
         private userAccountService: UserAccountService
-    ) {}
+    ) { }
 
     readonly UserRoundPlus = UserRoundPlus;
     readonly UserRoundMinus = UserRoundMinus;
@@ -36,11 +36,11 @@ export class UserListComponent implements OnInit{
     readonly X = X;
 
     ngOnInit() {
-  // After socket connection is established
-  this.userAccountService.initSocketListeners();
-  this.userAccountService.loadInitialData();
-//console.log("lol")
-}
+        // After socket connection is established
+        this.userAccountService.initSocketListeners();
+        this.userAccountService.loadInitialData();
+        //console.log("lol")
+    }
 
     unfriendPlayer(user: UserAccount) {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
@@ -54,7 +54,7 @@ export class UserListComponent implements OnInit{
                 confirm: true,
             },
         });
-        
+
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === "right") {
                 this.userAccountService.removeFriend(user.uid);
@@ -118,7 +118,7 @@ export class UserListComponent implements OnInit{
                 confirm: false,
             },
         });
-        
+
         dialogRef.afterClosed().subscribe(async (result) => {
             await this.sendFriendRequest(user);
             console.log("The dialog was closed");
@@ -135,7 +135,7 @@ export class UserListComponent implements OnInit{
                 confirm: false,
             },
         });
-        
+
         dialogRef.afterClosed().subscribe((result) => {
             console.log("The dialog was closed");
         });
