@@ -5,7 +5,7 @@
         <img [src]="friend?.avatarURL" alt="{{ friend?.username || 'User' }}" />
         <span class="username">{{ friend?.username || 'Unknown User' }}</span>
         <lucide-icon
-            (click)="unfriendPlayer(friend?.username); $event.stopPropagation()"
+            (click)="unfriendPlayer(friend); $event.stopPropagation()"
             class="action-icon"
             [img]="UserRoundMinus"
             stroke="white"
@@ -13,7 +13,7 @@
         >
         </lucide-icon>
         <lucide-icon
-            (click)="blockPlayer(true, friend?.username); $event.stopPropagation()"
+            (click)="blockPlayer(true, friend); $event.stopPropagation()"
             class="action-icon"
             [img]="Ban"
             stroke="white"
@@ -39,7 +39,7 @@
                 title="Send friend request"
             ></lucide-icon>
             <lucide-icon
-                (click)="blockPlayer(false, user?.username); $event.stopPropagation()"
+                (click)="blockPlayer(false, user); $event.stopPropagation()"
                 class="action-icon"
                 [img]="Ban"
                 stroke="white"
@@ -60,7 +60,7 @@
         />
         <span class="username">{{ friendRequest?.username || 'Unknown User' }}</span>
         <lucide-icon
-            (click)="acceptFriendRequest(friendRequest.uid, friendRequest?.username); $event.stopPropagation()"
+            (click)="acceptFriendRequest(friendRequest); $event.stopPropagation()"
             class="action-icon"
             [img]="Check"
             stroke="white"
@@ -68,7 +68,7 @@
         >
         </lucide-icon>
         <lucide-icon
-            (click)="rejectFriendRequest(friendRequest.uid, friendRequest?.username); $event.stopPropagation()"
+            (click)="rejectFriendRequest(friendRequest); $event.stopPropagation()"
             class="action-icon"
             [img]="X"
             stroke="white"

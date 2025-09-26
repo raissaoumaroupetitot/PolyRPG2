@@ -297,6 +297,168 @@ export class SocketGateway
     this.server.to(room.roomId).emit(ServerToClientEvent.ObtainRoomInfo, room);
   }
 
+
+  ///////////////// !!!!!!!!!!! //////////////////
+
+  @SubscribeMessage(ClientToServerEvent.GetAllUsers)
+async handleGetAllUsers(client: Socket) {
+    try {
+        const users = await this.userService.getAllUsers();
+        client.emit(ServerToClientEvent.AllUsers, users);
+    } catch (error) {
+        client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la récupération des utilisateurs: ${error.message}`);
+    }
+}
+
+@SubscribeMessage(ClientToServerEvent.SendFriendRequest)
+async handleSendFriendRequest(client: Socket, { receiverUid }: { receiverUid: string }) {
+    try {
+        const senderUid = client.data.userId;
+        const result = await this.userService.sendFriendRequest(senderUid, receiverUid);
+        
+        // Notify sender of success
+        client.emit(ServerToClientEvent.FriendRequestSent, { receiverUid, result });
+        
+        // Notify receiver in real-time if they're online
+        const receiverSockets = await this.server.fetchSockets();
+        const receiverSocket = receiverSockets.find(socket => socket.data.userId === receiverUid);
+        if (receiverSocket) {
+            receiverSocket.emit(ServerToClientEvent.FriendRequestReceived, {
+                senderUid,
+                senderInfo: await this.userService.getUserAccount(senderUid)
+            });
+        }
+        
+        this.logger.log(`Friend request sent from ${senderUid} to ${receiverUid}`);
+    } catch (error) {
+        client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de l'envoi de la demande d'ami: ${error.message}`);
+    }
+}
+
+@SubscribeMessage(ClientToServerEvent.AcceptFriendRequest)
+async handleAcceptFriendRequest(client: Socket, { requesterUid }: { requesterUid: string }) {
+    try {
+        const accepterUid = client.data.userId;
+        const result = await this.userService.acceptFriendRequest(accepterUid, requesterUid);
+        
+        // Notify accepter of success
+        client.emit(ServerToClientEvent.FriendRequestAccepted, { requesterUid, result });
+        
+        // Notify requester in real-time if they're online
+        const requesterSockets = await this.server.fetchSockets();
+        const requesterSocket = requesterSockets.find(socket => socket.data.userId === requesterUid);
+        if (requesterSocket) {
+            requesterSocket.emit(ServerToClientEvent.FriendRequestAcceptedByUser, {
+                accepterUid,
+                accepterInfo: await this.userService.getUserAccount(accepterUid)
+            });
+        }
+        
+        // Emit updated friend lists to both users
+        const updatedFriends = await this.userService.getFriends(accepterUid);
+        client.emit(ServerToClientEvent.FriendsUpdated, updatedFriends);
+        
+        if (requesterSocket) {
+            const requesterFriends = await this.userService.getFriends(requesterUid);
+            requesterSocket.emit(ServerToClientEvent.FriendsUpdated, requesterFriends);
+        }
+        
+        this.logger.log(`Friend request accepted: ${requesterUid} and ${accepterUid} are now friends`);
+    } catch (error) {
+        client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de l'acceptation de la demande d'ami: ${error.message}`);
+    }
+}
+
+@SubscribeMessage(ClientToServerEvent.RejectFriendRequest)
+async handleRejectFriendRequest(client: Socket, { requesterUid }: { requesterUid: string }) {
+    try {
+        const rejecterUid = client.data.userId;
+        const result = await this.userService.rejectFriendRequest(rejecterUid, requesterUid);
+        
+        // Notify rejecter of success
+        client.emit(ServerToClientEvent.FriendRequestRejected, { requesterUid, result });
+        
+        // Optionally notify requester in real-time if they're online
+        const requesterSockets = await this.server.fetchSockets();
+        const requesterSocket = requesterSockets.find(socket => socket.data.userId === requesterUid);
+        if (requesterSocket) {
+            requesterSocket.emit(ServerToClientEvent.FriendRequestRejectedByUser, {
+                rejecterUid
+            });
+        }
+        
+        this.logger.log(`Friend request rejected: ${requesterUid} by ${rejecterUid}`);
+    } catch (error) {
+        client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors du rejet de la demande d'ami: ${error.message}`);
+    }
+}
+
+@SubscribeMessage(ClientToServerEvent.GetFriendRequests)
+async handleGetFriendRequests(client: Socket) {
+    try {
+        const userId = client.data.userId;
+        const friendRequests = await this.userService.getFriendRequests(userId);
+        client.emit(ServerToClientEvent.FriendRequests, friendRequests);
+    } catch (error) {
+        client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la récupération des demandes d'ami: ${error.message}`);
+    }
+}
+
+@SubscribeMessage(ClientToServerEvent.GetFriends)
+async handleGetFriends(client: Socket) {
+    try {
+        const userId = client.data.userId;
+        const friends = await this.userService.getFriends(userId);
+        client.emit(ServerToClientEvent.Friends, friends);
+    } catch (error) {
+        client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la récupération des amis: ${error.message}`);
+    }
+}
+
+@SubscribeMessage(ClientToServerEvent.RemoveFriend)
+async handleRemoveFriend(client: Socket, { friendUid }: { friendUid: string }) {
+    try {
+        const userId = client.data.userId;
+        const result = await this.userService.removeFriend(userId, friendUid);
+        
+        // Notify user of success
+        client.emit(ServerToClientEvent.FriendRemoved, { friendUid, result });
+        
+        // Notify the removed friend in real-time if they're online
+        const friendSockets = await this.server.fetchSockets();
+        const friendSocket = friendSockets.find(socket => socket.data.userId === friendUid);
+        if (friendSocket) {
+            friendSocket.emit(ServerToClientEvent.RemovedAsFriend, {
+                removedByUid: userId,
+                removedByInfo: await this.userService.getUserAccount(userId)
+            });
+        }
+        
+        // Emit updated friend lists to both users
+        const updatedFriends = await this.userService.getFriends(userId);
+        client.emit(ServerToClientEvent.FriendsUpdated, updatedFriends);
+        
+        if (friendSocket) {
+            const friendUpdatedFriends = await this.userService.getFriends(friendUid);
+            friendSocket.emit(ServerToClientEvent.FriendsUpdated, friendUpdatedFriends);
+        }
+        
+        this.logger.log(`Friend removed: ${userId} removed ${friendUid}`);
+    } catch (error) {
+        client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la suppression de l'ami: ${error.message}`);
+    }
+}
+
+// @SubscribeMessage(ClientToServerEvent.SearchUsers)
+// async handleSearchUsers(client: Socket, { username }: { username: string }) {
+//     try {
+//         const searchResults = await this.userService.searchUsersByUsername(username);
+//         client.emit(ServerToClientEvent.UserSearchResults, searchResults);
+//     } catch (error) {
+//         client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la recherche d'utilisateurs: ${error.message}`);
+//     }
+// }
+
   onModuleInit() {
     this.roomService.setServer(this.server);
   }
