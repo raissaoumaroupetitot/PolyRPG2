@@ -1,5 +1,16 @@
 import { CommonModule } from "@angular/common";
-import { Component, ElementRef, HostListener, ViewChild, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges } from "@angular/core";
+import {
+    Component,
+    ElementRef,
+    HostListener,
+    ViewChild,
+    Input,
+    Output,
+    EventEmitter,
+    OnInit,
+    OnDestroy,
+    OnChanges,
+} from "@angular/core";
 import { UserListComponent } from "../user-list/user-list.component";
 import { UserSearchDialogComponent } from "../user-search-dialog/user-search-dialog.component";
 import { LucideAngularModule, Search, X } from "lucide-angular";
@@ -36,9 +47,10 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     @Input() activeTab: "friends" | "chatRooms" = "friends";
     @Output() tabChanged = new EventEmitter<"friends" | "chatRooms">();
     @Output() barClosed = new EventEmitter<void>();
-    
-    @ViewChild('dialogContainer', { static: false }) dialogContainer!: ElementRef;
-        
+
+    @ViewChild("dialogContainer", { static: false })
+    dialogContainer!: ElementRef;
+
     isSearchDialogOpen = false;
     selectedChannel: Channel | null = null;
     openDialogType: UserListType = UserListType.None;
@@ -47,9 +59,18 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     readonly X = X;
     readonly UserListType = UserListType;
 
-    // Data properties - directly accessing service properties
     get users(): UserAccount[] {
-        return this.userAccountService.allUsers;
+        const friendIds = this.friends.map((f) => f.uid);
+        const requestIds = this.friendRequests.map((r) => r.uid);
+        const selfId = this.userAccountService.accountDetails().uid;
+
+        console.log(selfId);
+        return this.userAccountService.allUsers.filter(
+            (user) =>
+                !friendIds.includes(user.uid) 
+            && !requestIds.includes(user.uid)
+            && !selfId.includes(user.uid)
+        );
     }
 
     get friends(): UserAccount[] {
@@ -85,37 +106,37 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     private socketInitialized = false;
 
     constructor(
-        private elRef: ElementRef, 
-        private userAccountService: UserAccountService,
+        private elRef: ElementRef,
+        private userAccountService: UserAccountService
     ) {}
 
     ngOnInit() {
-        console.log('FriendsBarComponent initializing...');
-        
+        console.log("FriendsBarComponent initializing...");
+
         // Only initialize when the sidebar is actually open
         if (this.isOpen && !this.socketInitialized) {
             this.initializeSocketConnection();
         }
-        
+
         this.setupNotificationListeners();
     }
-    
+
     // Watch for changes to isOpen
     ngOnChanges() {
         if (this.isOpen && !this.socketInitialized) {
-            console.log('Sidebar opened - initializing socket connection...');
+            console.log("Sidebar opened - initializing socket connection...");
             this.initializeSocketConnection();
         }
     }
-    
+
     private initializeSocketConnection() {
-        console.log('Initializing socket connection...');
+        console.log("Initializing socket connection...");
         this.userAccountService.initializeAndLoadData();
         this.socketInitialized = true;
     }
 
     ngOnDestroy() {
-        this.subscriptions.forEach(sub => sub.unsubscribe());
+        this.subscriptions.forEach((sub) => sub.unsubscribe());
         // Clean up socket listeners when component is destroyed
         this.userAccountService.removeSocketListeners();
         this.socketInitialized = false;
@@ -124,28 +145,40 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     private setupNotificationListeners() {
         // Subscribe to real-time notifications
         this.subscriptions.push(
-            this.userAccountService.friendRequestReceived$.subscribe(data => {
-                this.showNotification(`${data.senderInfo.username} vous a envoyé une demande d'ami`);
+            this.userAccountService.friendRequestReceived$.subscribe((data) => {
+                this.showNotification(
+                    `${data.senderInfo.username} vous a envoyé une demande d'ami`
+                );
             })
         );
 
         this.subscriptions.push(
-            this.userAccountService.friendRequestAccepted$.subscribe(data => {
-                this.showNotification(`${data.accepterInfo.username} a accepté votre demande d'ami`);
+            this.userAccountService.friendRequestAccepted$.subscribe((data) => {
+                this.showNotification(
+                    `${data.accepterInfo.username} a accepté votre demande d'ami`
+                );
             })
         );
 
         this.subscriptions.push(
-            this.userAccountService.friendRemoved$.subscribe(data => {
-                this.showNotification(`${data.removedByInfo.username} vous a retiré de ses amis`);
+            this.userAccountService.friendRemoved$.subscribe((data) => {
+                this.showNotification(
+                    `${data.removedByInfo.username} vous a retiré de ses amis`
+                );
             })
         );
 
         this.subscriptions.push(
-            this.userAccountService.friendStatusChanged$.subscribe(data => {
-                const friend = this.friends.find(f => f.uid === data.friendUid);
+            this.userAccountService.friendStatusChanged$.subscribe((data) => {
+                const friend = this.friends.find(
+                    (f) => f.uid === data.friendUid
+                );
                 if (friend) {
-                    console.log(`Friend ${friend.username} is now ${data.isOnline ? 'online' : 'offline'}`);
+                    console.log(
+                        `Friend ${friend.username} is now ${
+                            data.isOnline ? "online" : "offline"
+                        }`
+                    );
                     // You can add visual indicators here
                 }
             })
@@ -154,21 +187,25 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
 
     private showNotification(message: string) {
         console.log("Notification:", message);
-        
+
         // Browser notification if permission granted
-        if (Notification.permission === 'granted') {
-            new Notification('DiscoRD', { body: message });
+        if (Notification.permission === "granted") {
+            new Notification("DiscoRD", { body: message });
         }
     }
 
     setActiveTab(tab: "friends" | "chatRooms") {
         this.activeTab = tab;
         this.tabChanged.emit(tab);
-        
-        if (tab === 'friends') {
+
+        if (tab === "friends") {
             this.selectedChannel = null;
-        } else if (tab === 'chatRooms') {
-            this.selectedChannel = { id: 1, name: "General", isRemovable: false };
+        } else if (tab === "chatRooms") {
+            this.selectedChannel = {
+                id: 1,
+                name: "General",
+                isRemovable: false,
+            };
         }
     }
 
@@ -191,7 +228,7 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         this.isSearchDialogOpen = false;
         this.openDialogType = UserListType.None;
         // Clear search results when closing
-        this.userAccountService.searchUsers(''); // This will clear results
+        this.userAccountService.searchUsers(""); // This will clear results
     }
 
     onChannelSelected(channel: Channel) {
@@ -222,10 +259,11 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     @HostListener("document:click", ["$event"])
     onClickOutside(event: MouseEvent) {
         const target = event.target as HTMLElement;
-        
+
         const clickedInside = this.elRef.nativeElement.contains(target);
-        const clickedHeaderButton = target.closest('.friends-button') || target.closest('.chat-button');
-        
+        const clickedHeaderButton =
+            target.closest(".friends-button") || target.closest(".chat-button");
+
         if (!clickedInside && !clickedHeaderButton) {
             if (this.isOpen || this.selectedChannel) {
                 this.barClosed.emit();
