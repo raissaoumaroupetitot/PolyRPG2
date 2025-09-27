@@ -1,3 +1,4 @@
+import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
@@ -7,9 +8,10 @@ import 'package:client_leger/models/user_profile.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class MenuChatFullScreen extends StatelessWidget {
-  const MenuChatFullScreen({super.key, this.autofocus = false});
+  const MenuChatFullScreen({super.key, this.autofocus = false, this.onClose});
 
   final bool autofocus;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -35,11 +37,14 @@ class MenuChatFullScreen extends StatelessWidget {
                 await SystemChannels.textInput.invokeMethod('TextInput.hide');
               } catch (_) {}
               await Future.delayed(const Duration(milliseconds: 80));
-              if (context.mounted) Navigator.of(context).pop();
+              if (onClose != null) {
+                onClose!();
+              } else if (context.mounted)
+                Navigator.of(context).pop();
             },
           ),
           title: const Text(
-            'Chat',
+            'Général',
             style: TextStyle(
               color: Colors.white,
               fontFamily: FontFamily.PAPYRUS,
@@ -50,14 +55,7 @@ class MenuChatFullScreen extends StatelessWidget {
           elevation: 0,
         ),
         body: Container(
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(
-                'assets/images/backgrounds/title_page_bgd13.jpg',
-              ),
-              fit: BoxFit.cover,
-            ),
-          ),
+          decoration: kChatBackgroundGradient,
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(12.0),

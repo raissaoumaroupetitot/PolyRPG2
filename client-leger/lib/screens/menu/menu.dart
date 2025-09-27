@@ -1,4 +1,5 @@
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:client_leger/widgets/waiting/waiting_chat.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:client_leger/widgets/buttons/menu-action-button.dart';
@@ -8,10 +9,17 @@ import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/screens/authenticate/authenticate.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/models/user_profile.dart';
-import 'package:client_leger/widgets/waiting/waiting_chat.dart';
+// import 'package:client_leger/widgets/waiting/waiting_chat.dart';
 import 'package:client_leger/screens/chat/menu_chat_fullscreen.dart';
 
-class MenuPage extends StatelessWidget {
+class MenuPage extends StatefulWidget {
+  const MenuPage({super.key});
+
+  @override
+  State<MenuPage> createState() => _MenuPageState();
+}
+
+class _MenuPageState extends State<MenuPage> {
   final List<String> teamMembers = const [
     'Aziz Hidri',
     'Joey Hasrouny',
@@ -21,7 +29,13 @@ class MenuPage extends StatelessWidget {
     'Gabriel Mejia',
   ];
 
-  const MenuPage({super.key});
+  bool _showChat = false;
+
+  @override
+  void dispose() {
+    _showChat = false;
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,16 +52,13 @@ class MenuPage extends StatelessWidget {
             bottom: 50,
             right: 20,
             child: FloatingActionButton(
-              backgroundColor: Colors.black, // couleur fond
+              backgroundColor: Colors.black,
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const MenuChatFullScreen()),
-                );
+                setState(() => _showChat = !_showChat);
               },
-              child: const Icon(
-                Icons.chat,
-                color: Colors.white, // icône blanche
+              child: Icon(
+                _showChat ? Icons.close : Icons.chat,
+                color: Colors.white,
               ),
             ),
           ),
@@ -213,35 +224,36 @@ class MenuPage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 16),
-                        AnimatedPadding(
-                          duration: const Duration(milliseconds: 200),
-                          curve: Curves.easeOut,
-                          padding: EdgeInsets.only(
-                            bottom: MediaQuery.of(context).viewInsets.bottom,
-                          ),
-                          child: SizedBox(
-                            width: 420,
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const MenuChatFullScreen(),
-                                  ),
-                                ).then((_) async {
-                                  if (!context.mounted) return;
-                                  FocusScope.of(context).unfocus();
-                                  try {
-                                    await SystemChannels.textInput.invokeMethod(
-                                      'TextInput.hide',
-                                    );
-                                  } catch (_) {}
-                                });
-                              },
-                            ),
-                          ),
-                        ),
+                        // if (!_showChat)
+                        //   AnimatedPadding(
+                        //     duration: const Duration(milliseconds: 200),
+                        //     curve: Curves.easeOut,
+                        //     padding: EdgeInsets.only(
+                        //       bottom: MediaQuery.of(context).viewInsets.bottom,
+                        //     ),
+                        //     child: SizedBox(
+                        //       width: 420,
+                        //       child: GestureDetector(
+                        //         behavior: HitTestBehavior.opaque,
+                        //         onTap: () {
+                        //           Navigator.push(
+                        //             context,
+                        //             MaterialPageRoute(
+                        //               builder: (_) =>
+                        //                   const MenuChatFullScreen(),
+                        //             ),
+                        //           ).then((_) async {
+                        //             if (!context.mounted) return;
+                        //             FocusScope.of(context).unfocus();
+                        //             try {
+                        //               await SystemChannels.textInput
+                        //                   .invokeMethod('TextInput.hide');
+                        //             } catch (_) {}
+                        //           });
+                        //         },
+                        //       ),
+                        //     ),
+                        //   ),
                       ],
                     ),
                   ),
@@ -285,6 +297,29 @@ class MenuPage extends StatelessWidget {
               ],
             ),
           ),
+          if (_showChat)
+            Positioned(
+              top: 0,
+              bottom: 0,
+              right: 0,
+              width: MediaQuery.of(context).size.width * 0.3,
+              child: WillPopScope(
+                onWillPop: () async {
+                  setState(() {
+                    _showChat = false;
+                  });
+                  return false;
+                },
+                child: Container(
+                  color: Colors.black.withOpacity(0.8),
+                  child: MenuChatFullScreen(
+                    onClose: () {
+                      setState(() => _showChat = false);
+                    },
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -357,55 +392,55 @@ class _UserProfileSummary extends StatelessWidget {
   }
 }
 
-class _MenuChat extends StatelessWidget {
-  const _MenuChat({this.openFullScreenOnFocus = false});
+// class _MenuChat extends StatelessWidget {
+//   const _MenuChat({this.openFullScreenOnFocus = false});
 
-  final bool openFullScreenOnFocus;
+//   final bool openFullScreenOnFocus;
 
-  @override
-  Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
-    return FutureBuilder<UserProfile?>(
-      future: AuthService().getCurrentUserProfile(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: Colors.white,
-            ),
-          );
-        }
-        final profile = snapshot.data;
-        final username = profile?.username ?? user?.email ?? 'Utilisateur';
-        return SizedBox(
-          height: double.infinity,
-          child: WaitingChat(
-            roomCode: 'global',
-            username: username,
-            readOnly: openFullScreenOnFocus, // prevent focus in mini chat
-            onInputTap: openFullScreenOnFocus
-                ? () {
-                    FocusScope.of(context).unfocus();
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const MenuChatFullScreen(),
-                      ),
-                    ).then((_) async {
-                      if (!context.mounted) return;
-                      FocusScope.of(context).unfocus();
-                      try {
-                        await SystemChannels.textInput.invokeMethod(
-                          'TextInput.hide',
-                        );
-                      } catch (_) {}
-                    });
-                  }
-                : null,
-          ),
-        );
-      },
-    );
-  }
-}
+//   @override
+//   Widget build(BuildContext context) {
+//     final user = FirebaseAuth.instance.currentUser;
+//     return FutureBuilder<UserProfile?>(
+//       future: AuthService().getCurrentUserProfile(),
+//       builder: (context, snapshot) {
+//         if (snapshot.connectionState == ConnectionState.waiting) {
+//           return const Center(
+//             child: CircularProgressIndicator(
+//               strokeWidth: 2,
+//               color: Colors.white,
+//             ),
+//           );
+//         }
+//         final profile = snapshot.data;
+//         final username = profile?.username ?? user?.email ?? 'Utilisateur';
+//         return SizedBox(
+//           height: double.infinity,
+//           child: WaitingChat(
+//             roomCode: 'global',
+//             username: username,
+//             readOnly: openFullScreenOnFocus, // prevent focus in mini chat
+//             onInputTap: openFullScreenOnFocus
+//                 ? () {
+//                     FocusScope.of(context).unfocus();
+//                     Navigator.push(
+//                       context,
+//                       MaterialPageRoute(
+//                         builder: (_) => const MenuChatFullScreen(),
+//                       ),
+//                     ).then((_) async {
+//                       if (!context.mounted) return;
+//                       FocusScope.of(context).unfocus();
+//                       try {
+//                         await SystemChannels.textInput.invokeMethod(
+//                           'TextInput.hide',
+//                         );
+//                       } catch (_) {}
+//                     });
+//                   }
+//                 : null,
+//           ),
+//         );
+//       },
+//     );
+//   }
+// }
