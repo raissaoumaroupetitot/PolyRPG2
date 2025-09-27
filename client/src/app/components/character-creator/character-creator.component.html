@@ -17,15 +17,7 @@
         </div>
         <div class="character-info">
             <div class="name-container">
-                <input
-                    type="text"
-                    [(ngModel)]="characterName"
-                    placeholder="Nom de votre personnage"
-                    maxlength="15"
-                    minlength="1"
-                    (keydown)="preventSpace($event)"
-                    (input)="removeSpaces()"
-                />
+                <div class="character-name">{{this.characterName}}</div>
             </div>
             <div class="image-wrapper">
                 <img class="decoration" [src]="'./assets/images/leaves/leafL_light.webp'" />

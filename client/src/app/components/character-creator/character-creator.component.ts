@@ -5,6 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ErrorMessages, MESSAGE_DURATION_VALIDATION_ERROR } from '@app/constants';
 import { defaultPostGameStats } from '@app/default-attributes';
 import { AttributesService } from '@app/services/attributes/attributes.service';
+import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
 import { avatars } from '@common/avatars-info';
 import { Attributes, Avatar, Behavior, Player, Status } from '@common/interfaces/player';
 
@@ -23,13 +24,17 @@ export class CharacterCreatorComponent implements OnDestroy {
 
     avatars: Avatar[] = avatars;
     clickedAvatar: Avatar | undefined;
-    characterName: string = '';
+    characterName: string = this.userAccountService.accountDetails()?.username || "John Smith";
     player: Player;
     attributes: Attributes;
+
+    // username = () =>
+    // this.userAccountService.accountDetails?.username || "John Smith";
 
     constructor(
         private attributesService: AttributesService,
         private snackBar: MatSnackBar,
+        private userAccountService: UserAccountService
     ) {
         this.attributesService.resetAttributes();
     }
