@@ -36,10 +36,8 @@ export class UserListComponent implements OnInit {
     readonly X = X;
 
     ngOnInit() {
-        // After socket connection is established
         this.userAccountService.initSocketListeners();
         this.userAccountService.loadInitialData();
-        //console.log("lol")
     }
 
     unfriendPlayer(user: UserAccount) {
@@ -141,7 +139,6 @@ export class UserListComponent implements OnInit {
         });
     }
 
-    // Template helper methods
     shouldShowAddFriendButton(user: UserAccount): boolean {
         return this.userListType === UserListType.SearchResults;
     }

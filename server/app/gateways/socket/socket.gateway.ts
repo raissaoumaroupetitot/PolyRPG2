@@ -296,9 +296,6 @@ export class SocketGateway
     this.server.to(room.roomId).emit(ServerToClientEvent.ObtainRoomInfo, room);
   }
 
-
-  ///////////////// !!!!!!!!!!! //////////////////
-
   @SubscribeMessage(ClientToServerEvent.GetAllUsers)
   async handleGetAllUsers(client: Socket) {
     try {
@@ -340,10 +337,8 @@ export class SocketGateway
       const accepterUid = client.data.userId;
       const result = await this.userService.acceptFriendRequest(accepterUid, requesterUid);
 
-      // Notify accepter of success
       client.emit(ServerToClientEvent.FriendRequestAccepted, { requesterUid, result });
 
-      // Notify requester in real-time if they're online
       const requesterSockets = await this.server.fetchSockets();
       const requesterSocket = requesterSockets.find(socket => socket.data.userId === requesterUid);
       if (requesterSocket) {
@@ -353,7 +348,6 @@ export class SocketGateway
         });
       }
 
-      // Emit updated friend lists to both users
       const updatedFriends = await this.userService.getFriends(accepterUid);
       client.emit(ServerToClientEvent.FriendsUpdated, updatedFriends);
 
@@ -374,10 +368,8 @@ export class SocketGateway
       const rejecterUid = client.data.userId;
       const result = await this.userService.rejectFriendRequest(rejecterUid, requesterUid);
 
-      // Notify rejecter of success
       client.emit(ServerToClientEvent.FriendRequestRejected, { requesterUid, result });
 
-      // Optionally notify requester in real-time if they're online
       const requesterSockets = await this.server.fetchSockets();
       const requesterSocket = requesterSockets.find(socket => socket.data.userId === requesterUid);
       if (requesterSocket) {
@@ -420,10 +412,8 @@ export class SocketGateway
       const userId = client.data.userId;
       const result = await this.userService.removeFriend(userId, friendUid);
 
-      // Notify user of success
       client.emit(ServerToClientEvent.FriendRemoved, { friendUid, result });
 
-      // Notify the removed friend in real-time if they're online
       const friendSockets = await this.server.fetchSockets();
       const friendSocket = friendSockets.find(socket => socket.data.userId === friendUid);
       if (friendSocket) {
@@ -433,7 +423,6 @@ export class SocketGateway
         });
       }
 
-      // Emit updated friend lists to both users
       const updatedFriends = await this.userService.getFriends(userId);
       client.emit(ServerToClientEvent.FriendsUpdated, updatedFriends);
 
@@ -465,7 +454,6 @@ export class SocketGateway
   async handleConnection(client: Socket) {
     this.logger.log(`Client connected: ${client.id}`);
 
-    // Authentifier le client avec Firebase
     const isAuthenticated = await this.authenticateSocket(client);
     if (!isAuthenticated) {
       this.logger.warn(`Client ${client.id} failed authentication`);

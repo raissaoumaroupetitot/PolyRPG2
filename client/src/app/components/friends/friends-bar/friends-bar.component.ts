@@ -61,19 +61,14 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     readonly X = X;
     readonly UserListType = UserListType;
 
-    // Search debouncing
     private searchTimeout: any;
 
-    // Search term for filtering
     private currentSearchTerm = '';
 
     get users(): UserAccount[] {
         const friendIds = this.friends.map((f) => f.uid);
         const requestIds = this.friendRequests.map((r) => r.uid);
         const selfId = this.userAccountService.accountDetails().uid;
-
-        // TODO: Exclude Blocked users later
-        console.log(selfId);
 
         let filteredUsers = this.userAccountService.allUsers.filter(
             (user) =>
@@ -130,9 +125,6 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     ) {}
 
     ngOnInit() {
-        console.log("FriendsBarComponent initializing...");
-
-        // Only initialize when the sidebar is actually open
         if (this.isOpen && !this.socketInitialized) {
             this.initializeSocketConnection();
         }
@@ -155,18 +147,15 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
 
     ngOnDestroy() {
         this.subscriptions.forEach((sub) => sub.unsubscribe());
-        // Clean up socket listeners when component is destroyed
         this.userAccountService.removeSocketListeners();
         this.socketInitialized = false;
         
-        // Clean up search timeout
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);
         }
     }
 
     private setupNotificationListeners() {
-        // Subscribe to real-time notifications
         this.subscriptions.push(
             this.userAccountService.friendRequestReceived$.subscribe((data) => {
                 this.showNotification(
@@ -210,19 +199,16 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     private showNotification(message: string) {
         console.log("Notification:", message);
 
-        // Browser notification if permission granted
         if (Notification.permission === "granted") {
             new Notification("DiscoRD", { body: message });
         }
     }
 
     searchUsers(searchTerm: string) {
-        // Clear previous timeout
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);
         }
 
-        // Debounce search requests by 300ms
         this.searchTimeout = setTimeout(() => {
             this.currentSearchTerm = searchTerm.trim();
             console.log('Searching for:', this.currentSearchTerm);
@@ -263,12 +249,10 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         this.isSearchDialogOpen = false;
         this.openDialogType = UserListType.None;
         
-        // Clear search timeout
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);
         }
         
-        // Clear search term
         this.currentSearchTerm = '';
     }
 
@@ -276,17 +260,14 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         this.selectedChannel = channel;
     }
 
-    // Method to check if user has friend requests
     get hasFriendRequests(): boolean {
         return this.friendRequests.length > 0;
     }
 
-    // Method to get friend request count
     get friendRequestCount(): number {
         return this.friendRequests.length;
     }
 
-    // Method to get online friend count
     get onlineFriendCount(): number {
         return this.onlineFriends.length;
     }
