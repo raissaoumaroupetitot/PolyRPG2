@@ -6,8 +6,9 @@ import { HeaderComponent } from '@app/components/header/header.component';
 import { JoinGameService } from '@app/services/sockets/join-game/join-game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { Avatar, Player } from '@common/interfaces/player';
-import { Room } from '@common/interfaces/room';
+import { Room,  GameAvailability } from '@common/interfaces/room';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+
 @Component({
     selector: 'app-join-game',
     standalone: true,
@@ -45,8 +46,8 @@ export class JoinGameComponent {
         });
     }
 
-    joinLobby(player: Player) {
-        this.joinGameService.joinLobby(player);
+    joinLobby(event: {player: Player, availability: GameAvailability}) {
+        this.joinGameService.joinLobby(event.player);
     }
 
     selectedAvatar(avatar: Avatar) {

@@ -22,6 +22,7 @@ import {
 } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
 import * as admin from "firebase-admin";
+import { GameAvailability } from "@common/interfaces/room";
 
 @WebSocketGateway({ cors: { origin: "*" } })
 @Injectable()
@@ -42,8 +43,8 @@ export class SocketGateway
   ) { }
 
   @SubscribeMessage(ClientToServerEvent.CreateRoom)
-  handleCreateRoom(client: Socket, game: Game): void {
-    const room = this.roomService.createRoom(client, game);
+  handleCreateRoom(client: Socket, roomData: {game: Game, gameAvailability: GameAvailability}): void {
+    const room = this.roomService.createRoom(client, roomData.game, roomData.gameAvailability);
     client.emit(ServerToClientEvent.RoomCreated, room);
     this.logger.log(`Room ${room.roomId} created by admin: ${client.id}`);
   }

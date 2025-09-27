@@ -40,6 +40,12 @@
             <p class="elem-title">Code d'accès:</p>
             <h3 class="elem-content"> {{ accessCode }}</h3>
         </div>
+        @if(isFriendsOnly){
+            <div>Amis seulement</div>
+        }
+        @else {
+            <div>Ouvert pour tous</div>
+        }
         <div class="add-bot" (click)="toggleBotProfileVisibility()" [ngClass]="{ invisible: !isAdmin }">
             <p class="add-bot-text">Ajouter un joueur virtuel</p>
         </div>

@@ -27,7 +27,7 @@ import { GameObject } from '@common/interfaces/game-object';
 import { GridOperationsInfo } from '@common/interfaces/grid-operations-info';
 import { ItemSwap } from '@common/interfaces/item-swap';
 import { Player, Position, Status } from '@common/interfaces/player';
-import { Room } from '@common/interfaces/room';
+import { GameAvailability, Room } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { gameObjects } from '@common/objects-info';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
@@ -44,6 +44,7 @@ export class GameService {
     isActionCombatSelected: boolean = false;
     playersTarget: Player[];
     doorsTarget: Position[];
+    gameAvailability: GameAvailability;
 
     constructor(
         private socketCommunicationService: SocketCommunicationService,
@@ -61,9 +62,11 @@ export class GameService {
         this.socketCommunicationService.send(ClientToServerEvent.JoinRoom, roomCode);
 
         this.socketCommunicationService.on(ServerToClientEvent.JoinedRoom, (roomInfo: Room) => {
+            console.log("Room Info: " + roomInfo.gameAvailability);
             this.isJoined = true;
             this.roomId = roomInfo.roomId;
             this.selectedGame = roomInfo.gameMap;
+            this.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
         });
     }
 
