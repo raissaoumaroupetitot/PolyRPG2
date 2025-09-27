@@ -62,6 +62,7 @@ flutter:
   # the material Icons class.
   assets:
     - assets/images/backgrounds/title_page_bgd13.jpg
+    - assets/images/backgrounds/title_page_bgd17.jpg
     - assets/images/backgrounds/title_page_bgd18.jpg
     - assets/images/logo/Age_Of_Mythology.png
     - assets/images/characters/Aphrodite.webp

@@ -30,8 +30,25 @@ class MenuPage extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/images/backgrounds/title_page_bgd13.jpg',
+              'assets/images/backgrounds/title_page_bgd17.jpg',
               fit: BoxFit.cover,
+            ),
+          ),
+          Positioned(
+            bottom: 50,
+            right: 20,
+            child: FloatingActionButton(
+              backgroundColor: Colors.black, // couleur fond
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const MenuChatFullScreen()),
+                );
+              },
+              child: const Icon(
+                Icons.chat,
+                color: Colors.white, // icône blanche
+              ),
             ),
           ),
           SafeArea(
@@ -45,99 +62,100 @@ class MenuPage extends StatelessWidget {
                     left: 16.0,
                   ),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+
                     children: [
-                      const Spacer(),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          const _UserProfileSummary(),
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            onPressed: () async {
-                              final navigator = Navigator.of(context);
-                              final messenger = ScaffoldMessenger.of(context);
-                              try {
-                                await AuthService().signOut();
-                                if (!context.mounted) return;
-                                await showDialog<void>(
-                                  context: context,
-                                  barrierDismissible: false,
-                                  builder: (ctx) => AlertDialog(
-                                    backgroundColor: Colors.black87,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                      const _UserProfileSummary(),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.topRight,
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            final navigator = Navigator.of(context);
+                            final messenger = ScaffoldMessenger.of(context);
+                            try {
+                              await AuthService().signOut();
+                              if (!context.mounted) return;
+                              await showDialog<void>(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (ctx) => AlertDialog(
+                                  backgroundColor: Colors.black87,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  content: const Text(
+                                    'Déconnecté de manière correcte.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
                                     ),
-                                    content: const Text(
-                                      'Déconnecté de manière correcte.',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontFamily: FontFamily.PAPYRUS,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 18,
-                                      ),
-                                    ),
-                                    actionsAlignment: MainAxisAlignment.center,
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () =>
-                                            Navigator.of(ctx).pop(),
-                                        child: const Text(
-                                          'OK',
-                                          style: TextStyle(
-                                            fontFamily: FontFamily.PAPYRUS,
-                                            fontWeight: FontWeight.bold,
-                                          ),
+                                  ),
+                                  actionsAlignment: MainAxisAlignment.center,
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.of(ctx).pop(),
+                                      child: const Text(
+                                        'OK',
+                                        style: TextStyle(
+                                          fontFamily: FontFamily.PAPYRUS,
+                                          fontWeight: FontWeight.bold,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                );
-                                if (!context.mounted) return;
-                                navigator.pushAndRemoveUntil(
-                                  MaterialPageRoute(
-                                    builder: (context) => Authenticate(),
-                                  ),
-                                  (route) => false,
-                                );
-                              } catch (e) {
-                                if (!context.mounted) return;
-                                messenger.showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      'Échec de la déconnexion: $e',
-                                      style: const TextStyle(
-                                        fontFamily: FontFamily.PAPYRUS,
-                                      ),
                                     ),
-                                    backgroundColor: Colors.redAccent,
+                                  ],
+                                ),
+                              );
+                              if (!context.mounted) return;
+                              navigator.pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                  builder: (context) => Authenticate(),
+                                ),
+                                (route) => false,
+                              );
+                            } catch (e) {
+                              if (!context.mounted) return;
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Échec de la déconnexion: $e',
+                                    style: const TextStyle(
+                                      fontFamily: FontFamily.PAPYRUS,
+                                    ),
                                   ),
-                                );
-                              }
-                            },
-                            icon: const Icon(Icons.logout, color: Colors.white),
-                            label: const Text(
-                              'Se déconnecter',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontFamily: FontFamily.PAPYRUS,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(
-                                color: Colors.white70,
-                                width: 1.5,
-                              ),
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
+                                  backgroundColor: Colors.redAccent,
+                                ),
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.logout, color: Colors.white),
+                          label: const Text(
+                            'Se déconnecter',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontFamily: FontFamily.PAPYRUS,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
                             ),
                           ),
-                        ],
+
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: Colors.black,
+                            side: const BorderSide(
+                              color: Colors.black,
+                              width: 1.5,
+                            ),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -159,6 +177,7 @@ class MenuPage extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                const Spacer(flex: 2),
                                 Image.asset(
                                   'assets/images/logo/Age_Of_Mythology.png',
                                   width: 320,
@@ -188,7 +207,7 @@ class MenuPage extends StatelessWidget {
                                     );
                                   },
                                 ),
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 10),
                               ],
                             ),
                           ),
@@ -220,9 +239,6 @@ class MenuPage extends StatelessWidget {
                                   } catch (_) {}
                                 });
                               },
-                              child: const _MenuChat(
-                                openFullScreenOnFocus: true,
-                              ),
                             ),
                           ),
                         ),
@@ -307,8 +323,8 @@ class _UserProfileSummary extends StatelessWidget {
               child: avatarPath.isNotEmpty
                   ? Image.asset(
                       avatarPath,
-                      width: 160,
-                      height: 160,
+                      width: 80,
+                      height: 80,
                       fit: BoxFit.cover,
                     )
                   : Container(
@@ -320,7 +336,7 @@ class _UserProfileSummary extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             SizedBox(
-              width: 160,
+              width: 80,
               child: Text(
                 username,
                 maxLines: 1,
