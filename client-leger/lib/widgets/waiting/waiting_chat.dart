@@ -11,7 +11,8 @@ class WaitingChat extends StatefulWidget {
     required this.roomCode,
     required this.username,
     this.autofocus = false,
-    this.onInputTap,
+
+    // this.onInputTap,
     this.readOnly = false,
     this.showHeader = true,
     this.compact = false,
@@ -20,7 +21,7 @@ class WaitingChat extends StatefulWidget {
   final String roomCode;
   final String username;
   final bool autofocus;
-  final VoidCallback? onInputTap;
+  // final VoidCallback? onInputTap;
   final bool readOnly;
   final bool showHeader;
   final bool compact;
@@ -132,19 +133,14 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.45),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white24),
-      ),
+    return Padding(
       padding: EdgeInsets.all(widget.compact ? 8 : 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.showHeader) ...[
-            const Text(
-              'Chat',
+            Text(
+              'Clavardage',
               style: TextStyle(
                 fontFamily: FontFamily.PAPYRUS,
                 color: Colors.white,
@@ -156,11 +152,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
             SizedBox(height: widget.compact ? 4 : 8),
           ],
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.25),
-                borderRadius: BorderRadius.circular(8),
-              ),
+            child: Padding(
               padding: EdgeInsets.all(widget.compact ? 6 : 8),
               child: _error != null
                   ? Center(
@@ -196,50 +188,50 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                                 ),
                                 child: Align(
                                   alignment: Alignment.centerLeft,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: Colors.white10,
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: Colors.white24),
-                                    ),
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: widget.compact ? 8 : 10,
-                                      vertical: widget.compact ? 6 : 8,
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Text(
-                                              m.username,
-                                              style: const TextStyle(
-                                                color: Colors.amber,
-                                                fontWeight: FontWeight.w600,
-                                                fontFamily: FontFamily.PAPYRUS,
+
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Text(
+                                            m.username,
+                                            style: const TextStyle(
+                                              color: Color.fromRGBO(
+                                                220,
+                                                204,
+                                                113,
+                                                1,
                                               ),
+                                              fontWeight: FontWeight.bold,
+                                              fontFamily: FontFamily.PAPYRUS,
                                             ),
-                                            const SizedBox(width: 8),
-                                            Text(
-                                              time,
-                                              style: const TextStyle(
-                                                color: Colors.white54,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          m.message,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontFamily: FontFamily.PAPYRUS,
                                           ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            time,
+                                            style: const TextStyle(
+                                              color: Color.fromRGBO(
+                                                167,
+                                                167,
+                                                167,
+                                                1,
+                                              ),
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        m.message,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontFamily: FontFamily.PAPYRUS,
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               );
@@ -260,13 +252,21 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                       child: TextField(
                         controller: _controller,
                         focusNode: _inputFocusNode,
-                        style: const TextStyle(color: Colors.white),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontFamily: FontFamily.PAPYRUS,
+                          fontWeight: FontWeight.bold,
+                        ),
                         autofocus: widget.autofocus,
                         readOnly: widget.readOnly,
-                        onTap: widget.onInputTap,
+                        // onTap: widget.onInputTap,
                         decoration: InputDecoration(
                           hintText: 'Écrire un message...',
-                          hintStyle: const TextStyle(color: Colors.white54),
+                          hintStyle: const TextStyle(
+                            color: Colors.white,
+                            fontFamily: FontFamily.PAPYRUS,
+                            fontWeight: FontWeight.bold,
+                          ),
                           filled: true,
                           fillColor: Colors.black.withOpacity(0.25),
                           border: OutlineInputBorder(
@@ -293,18 +293,18 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                 ),
               ),
               const SizedBox(width: 8),
-              if (widget.compact)
-                IconButton(
-                  onPressed: _send,
-                  icon: const Icon(Icons.send, color: Colors.white),
-                  tooltip: 'Envoyer',
-                )
-              else
-                ElevatedButton.icon(
-                  onPressed: _send,
-                  icon: const Icon(Icons.send),
-                  label: const Text('Envoyer'),
-                ),
+              // if (widget.compact)
+              //   IconButton(
+              //     onPressed: _send,
+              //     icon: const Icon(Icons.send, color: Colors.white),
+              //     tooltip: 'Envoyer',
+              //   )
+              // else
+              //   ElevatedButton.icon(
+              //     onPressed: _send,
+              //     icon: const Icon(Icons.send),
+              //     label: const Text('Envoyer'),
+              //   ),
             ],
           ),
         ],
