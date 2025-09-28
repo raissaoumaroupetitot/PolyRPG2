@@ -1,5 +1,3 @@
-import { FieldValue } from "@google-cloud/firestore";
-
 export interface UserAccount {
   uid: string;
   email?: string;
@@ -8,5 +6,5 @@ export interface UserAccount {
   avatarURL: string;
   friends?: string[];
   blocked?: string[];
-  createdAt?: FieldValue;
+  createdAt?: Date;
 }
