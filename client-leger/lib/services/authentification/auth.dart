@@ -1,10 +1,79 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:client_leger/models/user_profile.dart';
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+
+  // État courant de l’utilisateur (écoutable par l’UI)
+  final ValueNotifier<User?> currentUser = ValueNotifier<User?>(null);
+  late final StreamSubscription<User?> _sub;
+
+  AuthService() {
+    currentUser.value = _auth.currentUser;
+    _sub = _auth.authStateChanges().listen((u) => currentUser.value = u);
+  }
+
+  Future<bool> isUserConnected() async => currentUser.value != null;
+
+  // Récupère l'ID token Firebase pour l’Authorization Bearer (vers le serveur)
+  Future<String?> getToken({bool forceRefresh = true}) async {
+    final u = _auth.currentUser;
+    if (u == null) throw Exception('Utilisateur non authentifié');
+    return await u.getIdToken(forceRefresh);
+  }
+
+  // Connexion via email/password Firebase
+  Future<User?> signInWithEmailAndPassword(
+    String email,
+    String password,
+  ) async {
+    try {
+      if (_auth.currentUser != null) {
+        await _auth.signOut();
+        currentUser.value = null;
+      }
+
+      UserCredential result = await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      currentUser.value = result.user;
+
+      return result.user;
+    } on FirebaseAuthException catch (e) {
+      print("Erreur FirebaseAuth login: ${e.code} - ${e.message}");
+      rethrow;
+    } catch (e) {
+      print("Erreur login inattendue: $e");
+      rethrow;
+    }
+  }
+
+  // Connexion via custom token
+  Future<User?> signInWithCustomToken(String token) async {
+    try {
+      UserCredential result = await _auth.signInWithCustomToken(token);
+      return result.user;
+    } catch (e) {
+      print("Erreur custom token: $e");
+      return null;
+    }
+  }
+
+  // Déconnexion
+  Future<void> signOut() async {
+    try {
+      await _auth.signOut();
+      currentUser.value = null;
+    } catch (e) {
+      print("Erreur signOut: $e");
+    }
+  }
 
   // check if pseudonym is already taken
   Future<bool> isPseudonymTaken(String pseudonym) async {
@@ -14,78 +83,6 @@ class AuthService {
         .limit(1)
         .get();
     return query.docs.isNotEmpty;
-  }
-
-  // sign in with email & password
-  Future signInWithEmailAndPassword(String email, String password) async {
-    try {
-      UserCredential result = await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      return result.user;
-    } catch (e) {
-      print(e.toString());
-      return null;
-    }
-  }
-
-  // register with email & password
-  Future registerWithEmailAndPassword(String email, String password) async {
-    try {
-      UserCredential result = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      return result.user;
-    } catch (e) {
-      print(e.toString());
-      return null;
-    }
-  }
-
-  Future registerUser({
-    required String email,
-    required String password,
-    required String pseudonym,
-    required String avatar,
-  }) async {
-    try {
-      // check username uniqueness
-      bool taken = await isPseudonymTaken(pseudonym);
-      if (taken) {
-        throw Exception("Pseudonyme déjà utilisé");
-      }
-      // Create Firebase Auth user
-      UserCredential result = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      User? user = result.user;
-
-      // Store extra data in Firestore
-      await FirebaseFirestore.instance.collection('users').doc(user!.uid).set({
-        'email': email,
-        'username': pseudonym,
-        'avatarURL': avatar,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-
-      return user;
-    } catch (e) {
-      print(e.toString());
-      return null;
-    }
-  }
-
-  // sign out
-  Future signOut() async {
-    try {
-      return await _auth.signOut();
-    } catch (e) {
-      print(e.toString());
-      return null;
-    }
   }
 
   // --- User profile getters (centralized) ---
@@ -120,4 +117,8 @@ class AuthService {
 
   Stream<String?> currentAvatarURLStream() =>
       currentUserProfileStream().map((p) => p?.avatarURL);
+
+  void dispose() {
+    _sub.cancel();
+  }
 }

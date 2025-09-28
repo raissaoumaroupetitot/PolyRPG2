@@ -1,6 +1,7 @@
 import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/services/forms/text_form_validtor.dart';
+import 'package:client_leger/services/user-account/user-account.dart';
 import 'package:client_leger/utils/constants/error/error_messages.dart';
 import 'package:client_leger/widgets/forms/error-handler.dart';
 import 'package:client_leger/widgets/forms/text-form-fields.dart';
@@ -9,6 +10,8 @@ import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/forms/character-grid.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/http.dart' as http;
 
 class Register extends StatefulWidget {
   Register({required this.toggleView});
@@ -23,6 +26,7 @@ class _RegisterState extends State<Register> {
   final AuthService _auth = AuthService();
   final _formKey = GlobalKey<FormState>();
   final ErrorMessages _errors = ErrorMessages();
+  late final UserAccountService _userAccountService;
 
   String email = '';
   String password = '';
@@ -34,6 +38,18 @@ class _RegisterState extends State<Register> {
   final double inputWidth = 500;
   final double heightBetweenInputs = 30;
   bool _obscurePassword = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final serverUrl = dotenv.env['SERVER_URL'] ?? 'http://localhost:3000';
+    _userAccountService = UserAccountService(
+      authService: _auth,
+      httpClient: http.Client(),
+      serverBaseUrl: serverUrl,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -294,20 +310,27 @@ class _RegisterState extends State<Register> {
                               _errors.clearLengthErrors();
                             });
                             if (_formKey.currentState!.validate()) {
-                              dynamic result = await _auth.registerUser(
-                                email: email,
-                                password: password,
-                                pseudonym: pseudonym,
-                                avatar: characters[selectedIndex],
-                              );
-                              if (result == null) {
-                              } else {
+                              try {
+                                await _userAccountService.signUp(
+                                  email: email,
+                                  password: password,
+                                  username: pseudonym,
+                                  avatarURL: characters[selectedIndex],
+                                );
+
                                 Navigator.pushReplacement(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => (MenuPage()),
+                                    builder: (context) => MenuPage(),
                                   ),
                                 );
+                              } catch (e) {
+                                setState(() {
+                                  error = e.toString().replaceFirst(
+                                    'Exception: ',
+                                    '',
+                                  );
+                                });
                               }
                             }
                           },

@@ -1,12 +1,15 @@
 import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/services/forms/text_form_validtor.dart';
+import 'package:client_leger/services/user-account/user-account.dart';
 import 'package:client_leger/utils/constants/error/error_messages.dart';
 import 'package:client_leger/widgets/forms/error-handler.dart';
 import 'package:client_leger/widgets/forms/text-form-fields.dart';
 import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/http.dart' as http;
 
 class SignIn extends StatefulWidget {
   SignIn({required this.toggleView});
@@ -21,6 +24,7 @@ class _SignInState extends State<SignIn> {
   final double inputWidth = 500;
   final double heightBetweenInputs = 40;
   final ErrorMessages _errors = ErrorMessages();
+  late final UserAccountService _userAccountService;
 
   String email = '';
   String password = '';
@@ -29,6 +33,19 @@ class _SignInState extends State<SignIn> {
   bool _obscurePassword = true;
   final FocusNode _emailFocusNode = FocusNode();
   final FocusNode _passwordFocusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    final serverUrl = dotenv.env['SERVER_URL'] ?? 'http://localhost:3000';
+    print("🔥 SERVER_URL utilisé = $serverUrl"); // 👈 Debug ici
+
+    _userAccountService = UserAccountService(
+      authService: _auth,
+      httpClient: http.Client(),
+      serverBaseUrl: serverUrl,
+    );
+  }
 
   @override
   void dispose() {
@@ -200,20 +217,20 @@ class _SignInState extends State<SignIn> {
                             _errors.clearLengthErrors();
                           });
                           if (_formKey.currentState!.validate()) {
-                            dynamic result = await _auth
-                                .signInWithEmailAndPassword(email, password);
-                            if (result == null) {
+                            try {
+                              print('ON EST LA thbgrvfedcsxazbrgvfecds');
+                              await _userAccountService.signIn(email, password);
+                              Navigator.pushReplacement(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => MenuPage(),
+                                ),
+                              );
+                            } catch (e) {
                               setState(() {
                                 _errors.authenticationError =
                                     'Connexion impossible, vérifiez vos identifiants ou créez un compte';
                               });
-                            } else {
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => (MenuPage()),
-                                ),
-                              );
                             }
                           }
                         },
