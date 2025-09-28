@@ -26,6 +26,7 @@ class _SignInState extends State<SignIn> {
   String password = '';
   int maxEmailLength = 100;
   int maxPasswordLength = 20;
+  bool _obscurePassword = true;
   final FocusNode _emailFocusNode = FocusNode();
   final FocusNode _passwordFocusNode = FocusNode();
 
@@ -165,8 +166,21 @@ class _SignInState extends State<SignIn> {
                                     "Espace détecté. Ce champ n'accepte pas les espaces.";
                               });
                             },
-                            obscureText: true,
+                            obscureText: _obscurePassword,
                             focusNode: _passwordFocusNode,
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                                color: Colors.white,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _obscurePassword = !_obscurePassword;
+                                });
+                              },
+                            ),
                           ),
                           if (_errors.spacePasswordError.isNotEmpty)
                             ErrorHandler(error: _errors.spacePasswordError),

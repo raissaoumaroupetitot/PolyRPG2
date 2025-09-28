@@ -33,6 +33,7 @@ class _RegisterState extends State<Register> {
   int maxPLength = 20;
   final double inputWidth = 500;
   final double heightBetweenInputs = 30;
+  bool _obscurePassword = true;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -194,7 +195,6 @@ class _RegisterState extends State<Register> {
                                   password = value;
                                 });
                               },
-                              obscureText: true,
                               onSpaceTyped: () {
                                 setState(() {
                                   _errors.spacePasswordError =
@@ -203,6 +203,21 @@ class _RegisterState extends State<Register> {
                               },
 
                               focusNode: FocusNode(),
+                              obscureText: _obscurePassword,
+
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_off
+                                      : Icons.visibility,
+                                  color: Colors.white,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _obscurePassword = !_obscurePassword;
+                                  });
+                                },
+                              ),
                             ),
                             if (_errors.spacePasswordError.isNotEmpty)
                               ErrorHandler(error: _errors.spacePasswordError),

@@ -11,6 +11,7 @@ class CustomTextField extends StatelessWidget {
   final int nMaxCharacter;
   final AutovalidateMode autovalidateMode;
   final void Function()? onSpaceTyped;
+  final Widget? suffixIcon;
   final focusNode;
 
   const CustomTextField({
@@ -22,6 +23,7 @@ class CustomTextField extends StatelessWidget {
     required this.focusNode,
     this.autovalidateMode = AutovalidateMode.disabled,
     this.obscureText = false,
+    this.suffixIcon,
     this.onSpaceTyped,
   });
 
@@ -54,6 +56,7 @@ class CustomTextField extends StatelessWidget {
       cursorColor: Colors.white,
       obscureText: obscureText,
       decoration: textInputDecoration.copyWith(
+        suffixIcon: this.suffixIcon,
         hintText: hintText,
         hintStyle: const TextStyle(
           fontFamily: FontFamily.PAPYRUS,
