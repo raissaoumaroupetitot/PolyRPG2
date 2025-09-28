@@ -172,6 +172,7 @@ export class UserAccountService {
             return;
         }
 
+        // this.removeSocketListeners();
         console.log('Initializing socket listeners...');
 
         this.socketService.on(ServerToClientEvent.AllUsers, (users: UserAccount[]) => {
@@ -375,9 +376,7 @@ export class UserAccountService {
 
         this.initSocketListeners();
 
-        setTimeout(() => {
-            this.loadInitialData();
-        }, 300);
+        this.loadInitialData();
     }
 
     // private clearSocketState() {

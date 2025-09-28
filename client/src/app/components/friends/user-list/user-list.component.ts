@@ -90,20 +90,40 @@ export class UserListComponent implements OnInit {
 
     sendFriendRequest(user: UserAccount) {
         this.userAccountService.sendFriendRequest(user.uid);
-        this.openFeedbackDialog(
-            "Demande envoyée",
-            `Vous avez envoyé une demande d'amis à ${user.username}`
-        );
     }
 
     acceptFriendRequest(user: UserAccount) {
-        this.userAccountService.acceptFriendRequest(user.uid);
-        console.log(`Friend request accepted for ${user.username}`);
+        const dialogRef = this.dialog.open(SimpleDialogComponent, {
+            disableClose: true,
+            data: {
+                title: "Demande d'amis acceptée",
+                messages: [user.username + " est maintenant votre ami"],
+                options: ["Fermer"],
+                confirm: false,
+            },
+        });
+
+        dialogRef.afterClosed().subscribe((result) => {
+            this.userAccountService.acceptFriendRequest(user.uid);
+            console.log(`Friend request accepted for ${user.username}`);
+        });
     }
 
     rejectFriendRequest(user: UserAccount) {
-        this.userAccountService.rejectFriendRequest(user.uid);
-        console.log(`Friend request rejected for ${user.username}`);
+            const dialogRef = this.dialog.open(SimpleDialogComponent, {
+            disableClose: true,
+            data: {
+                title: "Demande d'amis refusée",
+                messages: ["Vous avez refusée la demande d'amis de " + user.username],
+                options: ["Fermer"],
+                confirm: false,
+            },
+        });
+
+        dialogRef.afterClosed().subscribe((result) => {
+            this.userAccountService.rejectFriendRequest(user.uid);
+            console.log(`Friend request rejected for ${user.username}`);
+        });
     }
 
     openFriendRequestDialog(user: UserAccount) {

@@ -21,6 +21,7 @@ import { GlobalChatBoxComponent } from "@app/components/global-chat-box/global-c
 import { UserAccount } from "@common/interfaces/user-account";
 import { Subscription } from "rxjs";
 import { FormsModule } from "@angular/forms";
+import { MatSnackBar } from "@angular/material/snack-bar";
 
 export enum UserListType {
     Friends = "friends",
@@ -121,7 +122,8 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
 
     constructor(
         private elRef: ElementRef,
-        private userAccountService: UserAccountService
+        private userAccountService: UserAccountService,
+        private snackBar: MatSnackBar
     ) {}
 
     ngOnInit() {
@@ -158,50 +160,27 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     private setupNotificationListeners() {
         this.subscriptions.push(
             this.userAccountService.friendRequestReceived$.subscribe((data) => {
-                this.showNotification(
-                    `${data.senderInfo.username} vous a envoyé une demande d'ami`
-                );
+                this.snackBar.open(`${data.senderInfo.username} vous a envoyé une demande d'ami`, 'Fermer', {
+                    duration: 1500,
+                });
             })
         );
 
         this.subscriptions.push(
             this.userAccountService.friendRequestAccepted$.subscribe((data) => {
-                this.showNotification(
-                    `${data.accepterInfo.username} a accepté votre demande d'ami`
-                );
+                this.snackBar.open(`${data.accepterInfo.username} a accepté votre demande d'ami`, 'Fermer', {
+                    duration: 1500,
+                });
             })
         );
 
         this.subscriptions.push(
             this.userAccountService.friendRemoved$.subscribe((data) => {
-                this.showNotification(
-                    `${data.removedByInfo.username} vous a retiré de ses amis`
-                );
+                this.snackBar.open(`${data.removedByInfo.username} vous a retiré de ses amis`, 'Fermer', {
+                    duration: 1500,
+                });
             })
         );
-
-        this.subscriptions.push(
-            this.userAccountService.friendStatusChanged$.subscribe((data) => {
-                const friend = this.friends.find(
-                    (f) => f.uid === data.friendUid
-                );
-                if (friend) {
-                    console.log(
-                        `Friend ${friend.username} is now ${
-                            data.isOnline ? "online" : "offline"
-                        }`
-                    );
-                }
-            })
-        );
-    }
-
-    private showNotification(message: string) {
-        console.log("Notification:", message);
-
-        if (Notification.permission === "granted") {
-            new Notification("DiscoRD", { body: message });
-        }
     }
 
     searchUsers(searchTerm: string) {
