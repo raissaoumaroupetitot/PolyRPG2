@@ -7,13 +7,13 @@ import { UserAccountService } from "@app/services/user-account/user-account/user
 import { PathRoute } from "@common/interfaces/route";
 
 @Component({
-  selector: "app-authentification-page",
+  selector: "app-authentication-page",
   standalone: true,
   imports: [],
-  templateUrl: "./authentification-page.component.html",
-  styleUrl: "./authentification-page.component.scss",
+  templateUrl: "./authentication-page.component.html",
+  styleUrl: "./authentication-page.component.scss",
 })
-export class AuthentificationPageComponent {
+export class AuthenticationPageComponent {
   constructor(
     private dialog: MatDialog,
     private router: Router,
