@@ -13,7 +13,7 @@ import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component"
 @Component({
   selector: "app-header",
   standalone: true,
-  imports: [CommonModule, MatMenuModule, MatIconModule, FriendsBarComponent, SimpleDialogComponent],
+  imports: [CommonModule, MatMenuModule, MatIconModule, FriendsBarComponent],
   templateUrl: "./header.component.html",
   styleUrls: ["./header.component.scss"],
 })
