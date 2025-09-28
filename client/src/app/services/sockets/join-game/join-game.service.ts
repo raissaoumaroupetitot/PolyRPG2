@@ -17,6 +17,7 @@ export class JoinGameService {
         ['invalidFormat', 'Le code doit être composé de 4 chiffres'],
         ['roomNotFound', 'La partie est inexistante'],
         ['roomLocked', 'La partie est verrouillée'],
+        ['friendsOnlyAccess', 'Cette partie est réservée aux amis de l\'hôte'],
     ]);
 
     constructor(

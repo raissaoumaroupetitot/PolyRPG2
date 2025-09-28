@@ -22,7 +22,7 @@ import {
 } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
 import * as admin from "firebase-admin";
-import { GameAvailability } from "@common/interfaces/room";
+import { GameAvailability, Room } from "@common/interfaces/room";
 
 @WebSocketGateway({ cors: { origin: "*" } })
 @Injectable()
@@ -49,11 +49,62 @@ export class SocketGateway
     this.logger.log(`Room ${room.roomId} created by admin: ${client.id}`);
   }
 
-  @SubscribeMessage(ClientToServerEvent.JoinRoom)
-  handleJoinRoom(client: Socket, roomId: string): void {
+@SubscribeMessage(ClientToServerEvent.JoinRoom)
+async handleJoinRoom(client: Socket, roomId: string): Promise<void> {
+  try {
+    const room = this.roomService.getRoom({ data: { roomCode: roomId } } as Socket);
+    if (!room) {
+      client.emit(ServerToClientEvent.JoinError, 'roomNotFound');
+      return;
+    }
+
+    // Check if room is friends-only
+    if (room.gameAvailability === GameAvailability.FriendsOnly) {
+      const canJoin = await this.checkFriendsOnlyAccess(client, room);
+      if (!canJoin) {
+        client.emit(ServerToClientEvent.JoinError, 'friendsOnlyAccess');
+        return;
+      }
+    }
+
     this.gameService.handleJoinGame(client, roomId);
     this.logger.debug(`client ${client.id} joined room ${roomId}`);
+  } catch (error) {
+    client.emit(ServerToClientEvent.JoinError, 'serverError');
+    this.logger.error(`Error joining room: ${error.message}`);
   }
+}
+
+private async checkFriendsOnlyAccess(client: Socket, room: Room): Promise<boolean> {
+  try {
+    // Admin can always join their own room
+    if (room.adminId === client.id) {
+      return true;
+    }
+
+    // Get admin's socket to access their userId
+    const adminSocket = this.server.sockets.sockets.get(room.adminId);
+    if (!adminSocket || !adminSocket.data.userId) {
+      return false;
+    }
+
+    // Get joining user's userId
+    const joiningUserId = client.data.userId;
+    if (!joiningUserId) {
+      return false;
+    }
+
+    // Get admin's friends list
+    const adminFriends = await this.userService.getFriends(adminSocket.data.userId);
+    
+    // Check if joining user is in admin's friends list
+    return adminFriends.some(friend => friend.uid === joiningUserId);
+    
+  } catch (error) {
+    this.logger.error(`Error checking friends-only access: ${error.message}`);
+    return false;
+  }
+}
 
   @SubscribeMessage(ClientToServerEvent.LeaveRoom)
   handleLeaveRoom(client: Socket, roomId: string): void {
@@ -447,6 +498,28 @@ export class SocketGateway
           client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la recherche d'utilisateurs: ${error.message}`);
       }
   }
+
+  @SubscribeMessage(ClientToServerEvent.GetAdminFriends)
+async handleGetAdminFriends(client: Socket, roomId: string) {
+  try {
+    const room = this.roomService.getRoom({ data: { roomCode: roomId } } as Socket);
+    if (!room) {
+      throw new Error("Room not found");
+    }
+    
+    // Get the admin's socket to access their userId
+    const adminSocket = this.server.sockets.sockets.get(room.adminId);
+    if (!adminSocket || !adminSocket.data.userId) {
+      throw new Error("Admin not found or not authenticated");
+    }
+    
+    const adminFriends = await this.userService.getFriends(adminSocket.data.userId);
+    client.emit(ServerToClientEvent.AdminFriends, adminFriends);
+    
+  } catch (error) {
+    client.emit(ServerToClientEvent.ErrorMessage, `Error getting admin friends: ${error.message}`);
+  }
+}
 
   onModuleInit() {
     this.roomService.setServer(this.server);
