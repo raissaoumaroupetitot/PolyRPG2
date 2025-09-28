@@ -1,19 +1,20 @@
-import { Component } from "@angular/core";
-import { MatDialog, MatDialogRef } from "@angular/material/dialog";
-import { FormBuilder, Validators, ReactiveFormsModule } from "@angular/forms";
 import { CommonModule } from "@angular/common";
-import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatInputModule } from "@angular/material/input";
-import { MatButtonModule } from "@angular/material/button";
-import { AccountSigninDialogComponent } from "@app/components/account/account-signin-dialog/account-signin-dialog.component";
-import { MatIconModule } from "@angular/material/icon";
-import { TemporaryDialogComponent } from "@app/components/temporary-dialog/temporary-dialog.component";
 import { HttpErrorResponse } from "@angular/common/http";
+import { Component, effect } from "@angular/core";
+import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
+import { MatButtonModule } from "@angular/material/button";
+import { MatDialog } from "@angular/material/dialog";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatIconModule } from "@angular/material/icon";
+import { MatInputModule } from "@angular/material/input";
 import { MatSlideToggleModule } from "@angular/material/slide-toggle";
+import { Router } from "@angular/router";
+import { TemporaryDialogComponent } from "@app/components/temporary-dialog/temporary-dialog.component";
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { PathRoute } from "@common/interfaces/route";
 
 @Component({
-  selector: "app-account-signup-dialog",
+  selector: "app-signup-page",
   standalone: true,
   imports: [
     CommonModule,
@@ -24,18 +25,25 @@ import { MatSlideToggleModule } from "@angular/material/slide-toggle";
     MatIconModule,
     MatSlideToggleModule,
   ],
-  templateUrl: "./account-signup-dialog.component.html",
-  styleUrl: "../../../../common/css/account-signup-signin-dialog.scss",
+  templateUrl: "./signup-page.component.html",
+  styleUrl: "../../../common/css/signup-signin.scss",
 })
-export class AccountSignupDialogComponent {
+export class SignupPageComponent {
   showPassword = false;
 
   constructor(
-    private dialogRef: MatDialogRef<AccountSignupDialogComponent>,
+    private router: Router,
     private dialog: MatDialog,
     private fb: FormBuilder,
     private userAccountService: UserAccountService
-  ) {}
+  ) {
+       effect(() => {
+          const user = this.userAccountService.accountDetails();
+          if (user) {
+            this.router.navigate([PathRoute.Home]);
+          } 
+        });
+  }
 
   loading = false;
   error = "";
@@ -77,10 +85,7 @@ export class AccountSignupDialogComponent {
   });
 
   goToSignIn() {
-    this.dialogRef.close();
-    this.dialog.open(AccountSigninDialogComponent, {
-      panelClass: "custom-dialog",
-    });
+    this.router.navigate([PathRoute.SignIn]);
   }
 
   async onSubmit() {
@@ -101,7 +106,7 @@ export class AccountSignupDialogComponent {
       await this.userAccountService
         .signUp(email!, password!, username!, avatarURL!)
         .then(() => {
-          this.dialogRef.close(true);
+          this.router.navigate([PathRoute.Home]);
           this.dialog.open(TemporaryDialogComponent, {
             data: {
               title: "Compte créé",

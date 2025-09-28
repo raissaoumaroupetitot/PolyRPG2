@@ -1,7 +1,10 @@
-/* styles.scss */
+.custom-form {
+  background-color: linear-gradient(
+    to bottom,
+    #0d0d0d 0%,
+    /* très sombre mais pas tout à fait noir */ #000000 100% /* noir pur */
+  );
 
-.custom-dialog-container {
-  background: linear-gradient(to left, rgb(51, 48, 39), rgb(39, 39, 39));
   font-family: "Papyrus", serif;
   font-weight: bold;
   color: white;
@@ -10,20 +13,20 @@
   width: 100%;
   max-width: 600px;
   margin: auto;
-  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
   display: flex;
   flex-direction: column;
-   > * {
-  padding: 0 1rem;
-}
-  .mat-dialog-title {
+  > * {
+    padding: 0 1rem;
+  }
+  margin-top: 15%;
+  margin-left: 9%;
+  .title {
     margin: 0;
     padding: 1rem;
     font-size: 1.8rem;
-    border-bottom: 2px solid #a3753c;
   }
 
-  .mat-dialog-content {
+  .content {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -31,6 +34,7 @@
   }
 
   .field {
+    height: fit-content;
     width: 100%;
     margin-bottom: 0.5rem;
     text-align: left;
@@ -45,6 +49,7 @@
       font-weight: bold;
       font-size: 16px;
     }
+    display: flex;
   }
   .error {
     color: #e74c3c;
@@ -96,14 +101,11 @@
   }
 }
 
-:host ::ng-deep .mat-dialog {
-  border-radius: 24px;
-}
-:host ::ng-deep .mat-dialog-container {
-  background: linear-gradient(
-    to left,
-    rgba(49, 45, 34, 1),
-    rgba(79, 73, 62, 1)
+.content {
+  background-color: linear-gradient(
+    to bottom,
+    #0d0d0d 0%,
+    /* très sombre mais pas tout à fait noir */ #000000 100% /* noir pur */
   );
   font-family: "Papyrus", serif;
   font-weight: bold;
@@ -111,82 +113,104 @@
   text-align: center;
   border: 10px solid #a3753c;
   border-radius: 24px;
-  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
   padding: 0;
   max-width: 600px;
   margin: auto;
-  .mat-dialog-title {
+  .title {
     margin: 0;
     padding: 1rem;
     font-size: 1.8rem;
-    border-bottom: 2px solid #a3753c;
   }
 }
 :host ::ng-deep .mat-form-field {
   width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
 }
 :host ::ng-deep .mat-form-field-infix,
 .mat-input-element {
   width: 100%;
   box-sizing: border-box;
 }
-
-.avatar-section {
-  margin-bottom: 1rem;
-
-  .avatar-label {
-    font-size: 1.1rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .avatar-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
-    gap: 0.5rem;
-    width: 100%;
-  }
-
-  .avatar-option {
-    border: 3px solid transparent;
-    border-radius: 10px;
-    cursor: pointer;
-    transition:
-      transform 0.2s,
-      border-color 0.2s;
-
-    img {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 15px;
-    }
-
-    &:hover {
-      transform: scale(1.05);
-      border-color: #f5e698;
-    }
-
-    &.selected {
-      border-color: black;
-      background: linear-gradient(
-        to right,
-        rgb(245, 230, 152),
-        rgb(255, 244, 122)
-      );
-      box-shadow: 0 0 10px rgba(255, 244, 122, 0.6);
-    }
-  }
+:host ::ng-deep .mat-error {
+  margin: 0%;
 }
 .signup {
+  background-color: linear-gradient(
+    to bottom,
+    #0d0d0d 20%,
+    /* très sombre mais pas tout à fait noir */ #000000 80% /* noir pur */
+  );
   font-family: "Papyrus", serif;
   font-weight: bold;
   color: white;
   text-align: center;
   overflow: hidden;
-  width: 100%;
-  max-width: 600px;
+  width: 60%;
+  max-width: 1000px;
   margin: auto;
-  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+  margin-top: 10%;
+  margin-left: 9%;
+  height: fit-content;
+  form {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    overflow-y: auto;
+
+    .form-section {
+      flex: 1;
+    }
+    .avatar-section {
+      margin-bottom: 1rem;
+      flex: 1;
+      .avatar-label {
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .avatar-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      .avatar-option {
+        border: 3px solid transparent;
+        border-radius: 10px;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          border-color 0.2s;
+
+        img {
+          width: 90px;
+          height: 90px;
+          height: auto;
+          display: block;
+          border-radius: 30px;
+        }
+
+        &:hover {
+          transform: scale(1.05);
+          border-color: #f5e698;
+        }
+
+        &.selected {
+          border-color: black;
+          background: linear-gradient(
+            to right,
+            rgb(245, 230, 152),
+            rgb(255, 244, 122)
+          );
+          box-shadow: 0 0 10px rgba(255, 244, 122, 0.6);
+        }
+      }
+    }
+  }
 }
 
 .title {
@@ -195,18 +219,43 @@
 
 .toggle-password {
   width: 100%;
-  margin-top: -10px;     
-  padding-left: 12px; 
+  margin-top: -10px;
+  padding-left: 12px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
 }
 
-
 .toggle-control {
-  font-size: 14px;    
+  font-size: 14px;
   color: white !important;
   transform: none;
-  margin: 0;    
+  margin: 0;
   --mat-slide-toggle-margin: 0;
+}
+
+.justified {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.team-name {
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
+  color: white;
+}
+
+.header-item {
+  justify-content: center;
+  text-align: center;
+  color: white;
+}
+
+.footer-item {
+  text-align: center;
+}
+
+.footer-item p {
+  color: white;
 }
