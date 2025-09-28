@@ -34,13 +34,13 @@
                 <div class="availability-buttons-container">
                     <button 
                         (click)="setAvailability(GameAvailability.Public)"
-                        [ngClass]="{ 'selected': isAvailabilitySelected(GameAvailability.Public) }"
+                        [ngClass]="{ 'button-selected': isAvailabilitySelected(GameAvailability.Public) }"
                     >
                         Ouvert pour tous
                     </button>
                     <button 
                         (click)="setAvailability(GameAvailability.FriendsOnly)"
-                        [ngClass]="{ 'selected': isAvailabilitySelected(GameAvailability.FriendsOnly) }"
+                        [ngClass]="{ 'button-selected': isAvailabilitySelected(GameAvailability.FriendsOnly) }"
                     >
                         Amis seulement
                     </button>

@@ -278,7 +278,7 @@ button {
     justify-content: center;
 
     .availability-buttons-container {
-        margin-top: 0.25rem;
+        //margin-top: 0.25rem;
         display: flex;
         flex-direction: row;
         align-items: center;
@@ -292,7 +292,7 @@ button {
             color: black;
             border-radius: 3rem;
             width: 12rem;
-            padding: 0.2rem 1rem;
+            padding: 0.2rem 0.5rem;
             border: 2px solid transparent;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -302,9 +302,9 @@ button {
                 box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
             }
 
-            &.selected {
+            &.button-selected {
                 background-color: rgb(255, 249, 144);
-                border: 2px solid transparent;
+                box-shadow: 0 0 10px rgba(255, 244, 122, 0.6);
             }
 
             &:active {
