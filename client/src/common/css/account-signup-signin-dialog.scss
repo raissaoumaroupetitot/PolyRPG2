@@ -192,3 +192,21 @@
 .title {
   margin-bottom: 0;
 }
+
+.toggle-password {
+  width: 100%;
+  margin-top: -10px;     
+  padding-left: 12px; 
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+
+
+.toggle-control {
+  font-size: 14px;    
+  color: white !important;
+  transform: none;
+  margin: 0;    
+  --mat-slide-toggle-margin: 0;
+}
