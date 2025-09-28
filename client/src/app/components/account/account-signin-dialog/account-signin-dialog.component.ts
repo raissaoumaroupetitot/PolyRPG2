@@ -7,6 +7,8 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { MatButtonModule } from "@angular/material/button";
 import { AccountSignupDialogComponent } from "@app/components/account/account-signup-dialog/account-signup-dialog.component";
+import { HttpErrorResponse } from "@angular/common/http";
+import { MatSlideToggleModule } from "@angular/material/slide-toggle";
 @Component({
   selector: "app-account-signin-dialog",
   standalone: true,
@@ -16,11 +18,14 @@ import { AccountSignupDialogComponent } from "@app/components/account/account-si
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    MatSlideToggleModule,
   ],
   templateUrl: "./account-signin-dialog.component.html",
   styleUrl: "../../../../common/css/account-signup-signin-dialog.scss",
 })
 export class AccountSigninDialogComponent {
+  showPassword = false;
+
   constructor(
     private dialogRef: MatDialogRef<AccountSigninDialogComponent>,
     private dialog: MatDialog,
@@ -31,7 +36,7 @@ export class AccountSigninDialogComponent {
   error = "";
   form = this.fb.group({
     email: ["", [Validators.required, Validators.email]],
-    password: ["", Validators.required],
+    password: ["", [Validators.required, Validators.pattern(/^\S*$/)]],
   });
 
   goToSignUp() {
@@ -45,14 +50,20 @@ export class AccountSigninDialogComponent {
     this.error = "";
     this.loading = true;
     const { email, password } = this.form.value;
-    await this.userAccountService
-      .signIn(email!, password!)
-      .then(() => {
-        this.dialogRef.close(true);
-      })
-      .catch((error) => {
-        this.error = "Email ou mot de passe incorrect";
-      });
+    console.log("userAccountService : signIn");
+    try {
+      await this.userAccountService
+        .signIn(email!, password!)
+        .then(() => {
+          this.dialogRef.close(true);
+        })
+        .catch((errorResponse: HttpErrorResponse) => {
+          this.error = errorResponse.error;
+          throw errorResponse;
+        });
+    } catch (error) {
+      this.error ||= "Email ou mot de passe invalide ou incorrect";
+    }
     this.loading = false;
   }
 }

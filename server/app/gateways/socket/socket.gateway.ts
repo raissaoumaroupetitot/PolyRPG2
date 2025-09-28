@@ -4,7 +4,11 @@ import { GameService } from "@app/services/game/game.service";
 import { MessageService } from "@app/services/message/message.service";
 import { RoomService } from "@app/services/room/room.service";
 import { UserService } from "@app/services/user/user.service";
-import { PrivateRoomService, CreatePrivateRoomDto, InviteMemberDto } from '@app/services/private-room/private-room.service';
+import {
+  PrivateRoomService,
+  CreatePrivateRoomDto,
+  InviteMemberDto,
+} from "@app/services/private-room/private-room.service";
 import { Game } from "@common/interfaces/game";
 import { Avatar, Behavior, Player, Position } from "@common/interfaces/player";
 import { ActionData } from "@common/interfaces/socket-data.interface";
@@ -39,8 +43,8 @@ export class SocketGateway
     private gameService: GameService,
     private privateRoomService: PrivateRoomService,
     private userService: UserService,
-    @Inject('FIREBASE_ADMIN') private readonly firebaseAdmin: typeof admin
-  ) { }
+    @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin
+  ) {}
 
   @SubscribeMessage(ClientToServerEvent.CreateRoom)
   handleCreateRoom(client: Socket, roomData: {game: Game, gameAvailability: GameAvailability}): void {
@@ -246,27 +250,43 @@ private async checkFriendsOnlyAccess(client: Socket, room: Room): Promise<boolea
   }
 
   @SubscribeMessage(ClientToServerEvent.CreatePrivateRoom)
-  async handleCreatePrivateRoom(client: Socket, createRoomDto: CreatePrivateRoomDto) {
+  async handleCreatePrivateRoom(
+    client: Socket,
+    createRoomDto: CreatePrivateRoomDto
+  ) {
     try {
-      const room = await this.privateRoomService.createPrivateRoom(createRoomDto);
+      const room = await this.privateRoomService.createPrivateRoom(
+        createRoomDto
+      );
 
       client.join(`private:${room.roomId}`);
 
       client.emit(ServerToClientEvent.PrivateRoomCreated, room);
 
-      this.logger.log(`Private room ${room.roomId} created by ${createRoomDto.ownerId}`);
+      this.logger.log(
+        `Private room ${room.roomId} created by ${createRoomDto.ownerId}`
+      );
     } catch (error) {
-      client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la création: ${error.message}`);
+      client.emit(
+        ServerToClientEvent.ErrorMessage,
+        `Erreur lors de la création: ${error.message}`
+      );
     }
   }
 
   @SubscribeMessage(ClientToServerEvent.JoinPrivateRoom)
-  async handleJoinPrivateRoom(client: Socket, { roomId, userId }: { roomId: string, userId: string }) {
+  async handleJoinPrivateRoom(
+    client: Socket,
+    { roomId, userId }: { roomId: string; userId: string }
+  ) {
     try {
       const hasAccess = await this.privateRoomService.hasAccess(roomId, userId);
 
       if (!hasAccess) {
-        client.emit(ServerToClientEvent.ErrorMessage, 'Accès refusé à cette salle privée');
+        client.emit(
+          ServerToClientEvent.ErrorMessage,
+          "Accès refusé à cette salle privée"
+        );
         return;
       }
 
@@ -282,7 +302,10 @@ private async checkFriendsOnlyAccess(client: Socket, room: Room): Promise<boolea
 
       this.logger.log(`User ${userId} joined private room ${roomId}`);
     } catch (error) {
-      client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la connexion: ${error.message}`);
+      client.emit(
+        ServerToClientEvent.ErrorMessage,
+        `Erreur lors de la connexion: ${error.message}`
+      );
     }
   }
 
@@ -295,28 +318,54 @@ private async checkFriendsOnlyAccess(client: Socket, room: Room): Promise<boolea
         this.server,
         inviteDto.roomId,
         ServerToClientEvent.PrivateRoomInvitation,
-        { room, newMember: { userId: inviteDto.userId, username: inviteDto.username } }
+        {
+          room,
+          newMember: { userId: inviteDto.userId, username: inviteDto.username },
+        }
       );
 
-      this.server.emit(`user:${inviteDto.userId}:${ServerToClientEvent.PrivateRoomInvitation}`, room);
+      this.server.emit(
+        `user:${inviteDto.userId}:${ServerToClientEvent.PrivateRoomInvitation}`,
+        room
+      );
 
-      this.logger.log(`User ${inviteDto.userId} invited to private room ${inviteDto.roomId}`);
+      this.logger.log(
+        `User ${inviteDto.userId} invited to private room ${inviteDto.roomId}`
+      );
     } catch (error) {
-      client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de l'invitation: ${error.message}`);
+      client.emit(
+        ServerToClientEvent.ErrorMessage,
+        `Erreur lors de l'invitation: ${error.message}`
+      );
     }
   }
 
   @SubscribeMessage(ClientToServerEvent.RemoveFromPrivateRoom)
-  async handleRemoveFromPrivateRoom(client: Socket, { roomId, userId, removedBy }: { roomId: string, userId: string, removedBy: string }) {
+  async handleRemoveFromPrivateRoom(
+    client: Socket,
+    {
+      roomId,
+      userId,
+      removedBy,
+    }: { roomId: string; userId: string; removedBy: string }
+  ) {
     try {
-      const room = await this.privateRoomService.removeMember(roomId, userId, removedBy);
+      const room = await this.privateRoomService.removeMember(
+        roomId,
+        userId,
+        removedBy
+      );
 
-      const socketsInRoom = await this.server.in(`private:${roomId}`).fetchSockets();
-      socketsInRoom.forEach(socket => {
+      const socketsInRoom = await this.server
+        .in(`private:${roomId}`)
+        .fetchSockets();
+      socketsInRoom.forEach((socket) => {
         if (socket.data.userId === userId) {
           socket.leave(`private:${roomId}`);
           if (socket.data.privateRooms) {
-            socket.data.privateRooms = socket.data.privateRooms.filter((id: string) => id !== roomId);
+            socket.data.privateRooms = socket.data.privateRooms.filter(
+              (id: string) => id !== roomId
+            );
           }
         }
       });
@@ -327,9 +376,14 @@ private async checkFriendsOnlyAccess(client: Socket, room: Room): Promise<boolea
         { room, removedUserId: userId }
       );
 
-      this.logger.log(`User ${userId} removed from private room ${roomId} by ${removedBy}`);
+      this.logger.log(
+        `User ${userId} removed from private room ${roomId} by ${removedBy}`
+      );
     } catch (error) {
-      client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la suppression: ${error.message}`);
+      client.emit(
+        ServerToClientEvent.ErrorMessage,
+        `Erreur lors de la suppression: ${error.message}`
+      );
     }
   }
 
@@ -339,7 +393,10 @@ private async checkFriendsOnlyAccess(client: Socket, room: Room): Promise<boolea
       const rooms = await this.privateRoomService.getUserRooms(userId);
       client.emit(ServerToClientEvent.UserPrivateRooms, rooms);
     } catch (error) {
-      client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la récupération: ${error.message}`);
+      client.emit(
+        ServerToClientEvent.ErrorMessage,
+        `Erreur lors de la récupération: ${error.message}`
+      );
     }
   }
   @SubscribeMessage(ClientToServerEvent.GetRoom)
@@ -528,19 +585,25 @@ async handleGetAdminFriends(client: Socket, roomId: string) {
   async handleConnection(client: Socket) {
     this.logger.log(`Client connected: ${client.id}`);
 
+    // Authentifier le client avec Firebase
     const isAuthenticated = await this.authenticateSocket(client);
     if (!isAuthenticated) {
       this.logger.warn(`Client ${client.id} failed authentication`);
-      client.emit(ServerToClientEvent.ErrorMessage, 'Authentification échouée');
+      client.emit(ServerToClientEvent.ErrorMessage, "Authentification échouée");
       client.disconnect();
       return;
     }
 
-    this.logger.log(`Client ${client.id} authenticated as ${client.data.username}`);
+    this.logger.log(
+      `Client ${client.id} authenticated as ${client.data.username}`
+    );
   }
 
   handleDisconnect(client: Socket) {
     const room = this.roomService.getRoom(client);
+    if (this.isAuthenticated(client)) {
+      this.userService.removeActiveUser(client.data.userId);
+    }
     if (!room) {
       this.logger.log(
         `Client disconnected but was not in a room: ${client.id}`
@@ -555,7 +618,8 @@ async handleGetAdminFriends(client: Socket, roomId: string) {
   private async authenticateSocket(socket: Socket): Promise<boolean> {
     try {
       // Récupérer le token depuis les headers ou query params
-      const token = socket.handshake.auth?.token || socket.handshake.query?.token;
+      const token =
+        socket.handshake.auth?.token || socket.handshake.query?.token;
 
       if (!token) {
         this.logger.warn(`Socket ${socket.id}: Token manquant`);
@@ -563,13 +627,19 @@ async handleGetAdminFriends(client: Socket, roomId: string) {
       }
 
       // Vérifier le token Firebase
-      const decodedToken = await this.firebaseAdmin.auth().verifyIdToken(token as string);
+      const decodedToken = await this.firebaseAdmin
+        .auth()
+        .verifyIdToken(token as string);
 
       // Récupérer les infos utilisateur depuis Firestore
-      const userAccount = await this.userService.getUserAccount(decodedToken.uid);
+      const userAccount = await this.userService.getUserAccount(
+        decodedToken.uid
+      );
 
       if (!userAccount) {
-        this.logger.warn(`Socket ${socket.id}: Utilisateur introuvable pour UID ${decodedToken.uid}`);
+        this.logger.warn(
+          `Socket ${socket.id}: Utilisateur introuvable pour UID ${decodedToken.uid}`
+        );
         return false;
       }
 
@@ -579,10 +649,12 @@ async handleGetAdminFriends(client: Socket, roomId: string) {
       socket.data.email = userAccount.email;
       socket.data.avatarURL = userAccount.avatarURL;
       socket.data.isAuthenticated = true;
-
+      this.userService.addActiveUser(decodedToken.uid);
       return true;
     } catch (error) {
-      this.logger.error(`Socket ${socket.id}: Authentification échouée - ${error.message}`);
+      this.logger.error(
+        `Socket ${socket.id}: Authentification échouée - ${error.message}`
+      );
       return false;
     }
   }
