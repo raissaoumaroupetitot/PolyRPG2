@@ -63,19 +63,21 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     readonly UserListType = UserListType;
 
     private searchTimeout: any;
-
     private currentSearchTerm = '';
+    private cachedUsers: UserAccount[] = [];
+    private sentFriendRequests: Set<string> = new Set();
 
     get users(): UserAccount[] {
         const friendIds = this.friends.map((f) => f.uid);
         const requestIds = this.friendRequests.map((r) => r.uid);
         const selfId = this.userAccountService.accountDetails().uid;
 
-        let filteredUsers = this.userAccountService.allUsers.filter(
+        let filteredUsers = this.cachedUsers.filter(
             (user) =>
                 !friendIds.includes(user.uid) 
             && !requestIds.includes(user.uid)
             && !selfId.includes(user.uid)
+            && !this.sentFriendRequests.has(user.uid)
         );
 
         if (this.currentSearchTerm.trim()) {
@@ -132,6 +134,7 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         }
 
         this.setupNotificationListeners();
+        this.setupDataUpdateListeners();
     }
 
     ngOnChanges() {
@@ -155,6 +158,57 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);
         }
+    }
+
+    private setupDataUpdateListeners() {
+        // Listen to all users updates
+        this.subscriptions.push(
+            this.userAccountService.allUsers$.subscribe((users) => {
+                this.cachedUsers = [...users];
+                console.log('All users updated:', users.length);
+            })
+        );
+
+        // Listen to friends updates to refresh the users list
+        this.subscriptions.push(
+            this.userAccountService.friends$.subscribe(() => {
+                // Friends list changed, users getter will automatically filter
+                console.log('Friends list updated, refreshing users');
+            })
+        );
+
+        // Listen to friend requests updates to refresh the users list
+        this.subscriptions.push(
+            this.userAccountService.friendRequests$.subscribe(() => {
+                // Friend requests changed, users getter will automatically filter
+                console.log('Friend requests updated, refreshing users');
+            })
+        );
+
+        // Listen for when friend requests are sent successfully
+        this.subscriptions.push(
+            this.userAccountService.friendRequestSent$.subscribe((data: { receiverUid: string }) => {
+                // Add to sent requests to hide from users list
+                this.sentFriendRequests.add(data.receiverUid);
+                console.log('Friend request sent, hiding user from list:', data.receiverUid);
+            })
+        );
+
+        // Listen for when friend requests are accepted to remove from sent list
+        this.subscriptions.push(
+            this.userAccountService.friendRequestAccepted$.subscribe((data) => {
+                // Remove from sent requests as they're now friends
+                this.sentFriendRequests.delete(data.accepterInfo.uid);
+            })
+        );
+
+        // Listen for when friend requests are rejected to remove from sent list
+        this.subscriptions.push(
+            this.userAccountService.friendRequestRejected$.subscribe((data: { requesterUid: string }) => {
+                // Remove from sent requests so user can send again if needed
+                this.sentFriendRequests.delete(data.requesterUid);
+            })
+        );
     }
 
     private setupNotificationListeners() {

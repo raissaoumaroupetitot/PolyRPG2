@@ -31,11 +31,19 @@ export class UserAccountService {
     private friendRequestAcceptedSource = new Subject<{ accepterUid: string; accepterInfo: UserAccount }>();
     private friendRemovedSource = new Subject<{ removedByUid: string; removedByInfo: UserAccount }>();
     private friendStatusChangedSource = new Subject<{ friendUid: string; isOnline: boolean }>();
+    
+    // New observables for real-time updates
+    private friendRequestSentSource = new Subject<{ receiverUid: string; result: any }>();
+    private friendRequestRejectedSource = new Subject<{ requesterUid: string; result: any }>();
+    private friendRequestRejectedByUserSource = new Subject<{ rejecterUid: string }>();
 
     friendRequestReceived$ = this.friendRequestReceivedSource.asObservable();
     friendRequestAccepted$ = this.friendRequestAcceptedSource.asObservable();
     friendRemoved$ = this.friendRemovedSource.asObservable();
     friendStatusChanged$ = this.friendStatusChangedSource.asObservable();
+    friendRequestSent$ = this.friendRequestSentSource.asObservable();
+    friendRequestRejected$ = this.friendRequestRejectedSource.asObservable();
+    friendRequestRejectedByUser$ = this.friendRequestRejectedByUserSource.asObservable();
 
     get friends(): UserAccount[] {
         return this.friendsSource.value;
@@ -195,9 +203,10 @@ export class UserAccountService {
             this.onlineFriendsSource.next(data.friends);
         });
 
-        this.socketService.on(ServerToClientEvent.UserSearchResults, (data: { message: string; users: UserAccount[] }) => {
-            console.log('Received search results:', data.users);
-            this.searchResultsSource.next(data.users);
+        this.socketService.on(ServerToClientEvent.UserSearchResults, (users: UserAccount[] | { message: string; users: UserAccount[] }) => {
+            const searchResults = Array.isArray(users) ? users : users.users;
+            console.log('Received search results:', searchResults);
+            this.searchResultsSource.next(searchResults);
         });
 
         this.socketService.on(ServerToClientEvent.FriendRequestReceived, (data: { senderUid: string; senderInfo: UserAccount }) => {
@@ -221,6 +230,7 @@ export class UserAccountService {
 
         this.socketService.on(ServerToClientEvent.FriendRequestSent, (data: { receiverUid: string; result: any }) => {
             console.log('Friend request sent successfully:', data);
+            this.friendRequestSentSource.next(data);
         });
 
         this.socketService.on(ServerToClientEvent.FriendRequestAccepted, (data: { requesterUid: string; result: any }) => {
@@ -231,7 +241,13 @@ export class UserAccountService {
 
         this.socketService.on(ServerToClientEvent.FriendRequestRejected, (data: { requesterUid: string; result: any }) => {
             console.log('Friend request rejected:', data);
+            this.friendRequestRejectedSource.next(data);
             this.getFriendRequests();
+        });
+
+        this.socketService.on(ServerToClientEvent.FriendRequestRejectedByUser, (data: { rejecterUid: string }) => {
+            console.log('Friend request rejected by user:', data);
+            this.friendRequestRejectedByUserSource.next(data);
         });
 
         this.socketService.on(ServerToClientEvent.FriendRemoved, (data: { friendUid: string; result: any }) => {
@@ -265,6 +281,7 @@ export class UserAccountService {
         this.socketService.off(ServerToClientEvent.FriendRequestSent);
         this.socketService.off(ServerToClientEvent.FriendRequestAccepted);
         this.socketService.off(ServerToClientEvent.FriendRequestRejected);
+        this.socketService.off(ServerToClientEvent.FriendRequestRejectedByUser);
         this.socketService.off(ServerToClientEvent.FriendRemoved);
         this.socketService.off(ServerToClientEvent.ErrorMessage);
 

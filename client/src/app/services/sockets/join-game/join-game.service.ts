@@ -5,7 +5,7 @@ import { SimpleDialogComponent } from '@app/components/simple-dialog/simple-dial
 import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { Player } from '@common/interfaces/player';
-import { Room } from '@common/interfaces/room';
+import { Room, GameAvailability } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
 
@@ -41,6 +41,7 @@ export class JoinGameService {
     onJoinGame(roomInfo: Room) {
         this.gameService.setRoomId(roomInfo.roomId);
         this.gameService.selectedGame = roomInfo.gameMap;
+        this.gameService.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
     }
 
     joinLobby(player: Player) {
