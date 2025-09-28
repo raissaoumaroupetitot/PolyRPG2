@@ -18,13 +18,13 @@ import { MatSlideToggleModule } from "@angular/material/slide-toggle";
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
-    MatSlideToggleModule
+    MatSlideToggleModule,
   ],
   templateUrl: "./account-signin-dialog.component.html",
   styleUrl: "../../../../common/css/account-signup-signin-dialog.scss",
 })
 export class AccountSigninDialogComponent {
-  showPassword = false
+  showPassword = false;
 
   constructor(
     private dialogRef: MatDialogRef<AccountSigninDialogComponent>,
@@ -36,7 +36,7 @@ export class AccountSigninDialogComponent {
   error = "";
   form = this.fb.group({
     email: ["", [Validators.required, Validators.email]],
-    password: ["", [Validators.required]],
+    password: ["", [Validators.required, Validators.pattern(/^\S*$/)]],
   });
 
   goToSignUp() {
@@ -51,17 +51,19 @@ export class AccountSigninDialogComponent {
     this.loading = true;
     const { email, password } = this.form.value;
     console.log("userAccountService : signIn");
-    await this.userAccountService
-      .signIn(email!, password!)
-      .then(() => {
-        this.dialogRef.close(true);
-      })
-      .catch((errorResponse: HttpErrorResponse) => {
-        this.error = errorResponse.error
-      })
-      .catch((_: any) => {
-        this.error = "Email ou mot de passe invalide ou incorrect";
-      });
+    try {
+      await this.userAccountService
+        .signIn(email!, password!)
+        .then(() => {
+          this.dialogRef.close(true);
+        })
+        .catch((errorResponse: HttpErrorResponse) => {
+          this.error = errorResponse.error;
+          throw errorResponse;
+        });
+    } catch (error) {
+      this.error ||= "Email ou mot de passe invalide ou incorrect";
+    }
     this.loading = false;
   }
 }

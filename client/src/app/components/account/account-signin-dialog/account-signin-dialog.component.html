@@ -2,19 +2,40 @@
   <h2 mat-dialog-title class="title">Se connecter</h2>
 
   <div mat-dialog-content class="content">
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+    <form
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      (keydown.enter)="onSubmit()"
+    >
       <mat-form-field appearance="outline" class="field">
-        <mat-label>Adresse Mail</mat-label>
-        <input placeholder="Adresse Mail" matInput type="email" formControlName="email" maxlength="100" required />
+        <mat-label>Adresse courriel</mat-label>
+        <input
+          placeholder="Adresse courriel"
+          matInput
+          type="email"
+          formControlName="email"
+          maxlength="100"
+          required
+        />
         @if(form.get('email')?.hasError('required')){
         <mat-error> L’email est requis </mat-error>}
         @if(form.get('email')?.hasError('email')){
         <mat-error> Format invalide </mat-error>}
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="field" >
+      <mat-form-field appearance="outline" class="field">
         <mat-label>Mot de passe</mat-label>
-        <input title="Mot de passe" matInput  [type]="showPassword ? 'text' : 'password'" formControlName="password" maxlength="100" required />
+        <input
+          title="Mot de passe"
+          matInput
+          [type]="showPassword ? 'text' : 'password'"
+          formControlName="password"
+          maxlength="100"
+          required
+        />
+        @if(form.get('password')?.hasError('pattern')){
+        <mat-error> Le mot de passe ne doit pas contenir d’espaces. </mat-error
+        >}
       </mat-form-field>
       <div class="toggle-password">
         <mat-slide-toggle
@@ -24,9 +45,8 @@
         >
         </mat-slide-toggle>
         Afficher le mot de passe
-
       </div>
-         @if(error){
+      @if(error){
       <div class="error">
         {{ error }}
       </div>
@@ -41,10 +61,10 @@
       (click)="onSubmit()"
       [disabled]="form.invalid || loading"
     >
-     Se connecter
+      Se connecter
     </button>
     <div class="goto-btn" (click)="goToSignUp()">
-       Pas de compte ? S'inscrire
+      Pas de compte ? S'inscrire
     </div>
   </div>
 </div>
