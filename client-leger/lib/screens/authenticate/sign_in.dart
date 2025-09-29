@@ -1,6 +1,7 @@
 import 'package:client_leger/screens/menu/menu.dart';
-import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/services/forms/text_form_validtor.dart';
+import 'package:client_leger/services/singleton/service-locator.dart';
+import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/services/user-account/user-account.dart';
 import 'package:client_leger/utils/constants/error/error_messages.dart';
 import 'package:client_leger/widgets/forms/error-handler.dart';
@@ -8,8 +9,6 @@ import 'package:client_leger/widgets/forms/text-form-fields.dart';
 import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
 
 class SignIn extends StatefulWidget {
   SignIn({required this.toggleView});
@@ -20,7 +19,6 @@ class SignIn extends StatefulWidget {
 
 class _SignInState extends State<SignIn> {
   final _formKey = GlobalKey<FormState>();
-  final AuthService _auth = AuthService();
   final double inputWidth = 500;
   final double heightBetweenInputs = 40;
   final ErrorMessages _errors = ErrorMessages();
@@ -37,14 +35,7 @@ class _SignInState extends State<SignIn> {
   @override
   void initState() {
     super.initState();
-    final serverUrl = dotenv.env['SERVER_URL'] ?? 'http://localhost:3000';
-    print("🔥 SERVER_URL utilisé = $serverUrl"); // 👈 Debug ici
-
-    _userAccountService = UserAccountService(
-      authService: _auth,
-      httpClient: http.Client(),
-      serverBaseUrl: serverUrl,
-    );
+    _userAccountService = ServiceLocator.userAccount;
   }
 
   @override
@@ -220,6 +211,7 @@ class _SignInState extends State<SignIn> {
                             try {
                               print('ON EST LA thbgrvfedcsxazbrgvfecds');
                               await _userAccountService.signIn(email, password);
+                              await SocketService.I.connect();
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(

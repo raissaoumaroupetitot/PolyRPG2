@@ -1,6 +1,8 @@
 import 'package:client_leger/screens/menu/menu.dart';
-import 'package:client_leger/services/authentification/auth.dart';
+// import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/services/forms/text_form_validtor.dart';
+import 'package:client_leger/services/singleton/service-locator.dart';
+import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/services/user-account/user-account.dart';
 import 'package:client_leger/utils/constants/error/error_messages.dart';
 import 'package:client_leger/widgets/forms/error-handler.dart';
@@ -10,8 +12,6 @@ import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/forms/character-grid.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
 
 class Register extends StatefulWidget {
   Register({required this.toggleView});
@@ -23,11 +23,9 @@ class Register extends StatefulWidget {
 
 class _RegisterState extends State<Register> {
   final List<String> characters = AppAssets.characters;
-  final AuthService _auth = AuthService();
   final _formKey = GlobalKey<FormState>();
   final ErrorMessages _errors = ErrorMessages();
   late final UserAccountService _userAccountService;
-
   String email = '';
   String password = '';
   String pseudonym = '';
@@ -42,12 +40,7 @@ class _RegisterState extends State<Register> {
   @override
   void initState() {
     super.initState();
-    final serverUrl = dotenv.env['SERVER_URL'] ?? 'http://localhost:3000';
-    _userAccountService = UserAccountService(
-      authService: _auth,
-      httpClient: http.Client(),
-      serverBaseUrl: serverUrl,
-    );
+    _userAccountService = ServiceLocator.userAccount;
   }
 
   @override
@@ -274,14 +267,15 @@ class _RegisterState extends State<Register> {
                                 });
 
                                 if (value.isNotEmpty) {
-                                  bool taken = await _auth.isPseudonymTaken(
-                                    value,
-                                  );
-                                  setState(() {
-                                    error = taken
-                                        ? "Ce pseudonyme est déjà pris"
-                                        : "";
-                                  });
+                                  // TODO : TROUVER UNE SOLUTION POUR LE PSEUDONYME , VÉRIFIER DEJA COTÉ BACK-END
+                                  // bool taken = await _auth.isPseudonymTaken(
+                                  //   value,
+                                  // );
+                                  // setState(() {
+                                  //   error = taken
+                                  //       ? "Ce pseudonyme est déjà pris"
+                                  //       : "";
+                                  // });
                                 }
                               },
 
@@ -317,6 +311,8 @@ class _RegisterState extends State<Register> {
                                   username: pseudonym,
                                   avatarURL: characters[selectedIndex],
                                 );
+
+                                await SocketService.I.connect();
 
                                 Navigator.pushReplacement(
                                   context,

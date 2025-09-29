@@ -9,6 +9,8 @@ class UserAccountService {
   final http.Client httpClient;
   final String serverBaseUrl;
 
+  bool _fetchInFlight = false;
+
   final ValueNotifier<Map<String, dynamic>?> accountDetails = ValueNotifier(
     null,
   );
@@ -33,22 +35,29 @@ class UserAccountService {
 
   // GET /user/infos avec Authorization: Bearer <idToken>
   Future<void> fetchAccountDetails() async {
-    print('DANSFETCH');
-    final token = await authService.getToken();
-    print("🔥 TOKEN ENVOYÉ = $token");
-    final resp = await httpClient.get(
-      Uri.parse('$serverBaseUrl/api/user/infos'),
-      headers: {'Authorization': 'Bearer $token'},
-    );
-    print('ENCORE !!!!!!');
+    if (_fetchInFlight) return;
+    _fetchInFlight = true;
 
-    if (resp.statusCode == 200) {
-      final data = jsonDecode(resp.body) as Map<String, dynamic>;
-      accountDetails.value = data['user'] as Map<String, dynamic>?;
-      print('DANS LE IF SA3BE');
-    } else {
-      print('DANS LE CATCH WERID !!!!!');
-      throw Exception('fetchAccountDetails failed (${resp.statusCode})');
+    try {
+      final token = await authService.getToken(forceRefresh: false);
+
+      final resp = await httpClient.get(
+        Uri.parse('$serverBaseUrl/api/user/infos'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (resp.statusCode == 200) {
+        final data = jsonDecode(resp.body) as Map<String, dynamic>;
+        accountDetails.value = data['user'] as Map<String, dynamic>?;
+      } else {
+        throw Exception(
+          'fetchAccountDetails failed with status ${resp.statusCode}: ${resp.body}',
+        );
+      }
+    } catch (e) {
+      rethrow;
+    } finally {
+      _fetchInFlight = false;
     }
   }
 
