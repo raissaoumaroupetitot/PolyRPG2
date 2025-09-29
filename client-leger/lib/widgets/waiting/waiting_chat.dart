@@ -162,14 +162,26 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   }
 
   void _send() {
-    final text = _controller.text.trim();
-    if (text.isEmpty) return;
+    final raw = _controller.text;
+    final trimmed = raw.trim();
+    // If only whitespace: keep focus and do nothing.
+    if (trimmed.isEmpty) {
+      // Ensure the text field keeps focus / keyboard stays open.
+      if (!_inputFocusNode.hasFocus) {
+        _inputFocusNode.requestFocus();
+      }
+      return;
+    }
     if (widget.roomCode.toLowerCase() == 'global') {
-      ChatService.I.sendGlobal(message: text);
+      ChatService.I.sendGlobal(message: trimmed);
     } else {
-      ChatService.I.sendToRoom(roomId: widget.roomCode, message: text);
+      ChatService.I.sendToRoom(roomId: widget.roomCode, message: trimmed);
     }
     _controller.clear();
+    // Re-request focus to keep the keyboard open after sending via done button.
+    if (!_inputFocusNode.hasFocus) {
+      _inputFocusNode.requestFocus();
+    }
   }
 
   @override
@@ -269,6 +281,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                     autofocus: widget.autofocus,
                     readOnly: widget.readOnly,
                     enabled: !widget.readOnly,
+                    textInputAction: TextInputAction.send,
                     decoration: InputDecoration(
                       hintText: 'Écrire un message...',
                       hintStyle: const TextStyle(
@@ -298,6 +311,9 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                       ),
                     ),
                     onSubmitted: (_) => _send(),
+                    onEditingComplete: () {
+                      /* prevent default focus loss */
+                    },
                   ),
                 ),
                 const SizedBox(width: 8),
