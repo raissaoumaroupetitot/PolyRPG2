@@ -34,8 +34,7 @@ class AuthService {
   ) async {
     try {
       if (_auth.currentUser != null) {
-        await _auth.signOut();
-        currentUser.value = null;
+        await signOut();
       }
 
       UserCredential result = await _auth.signInWithEmailAndPassword(
