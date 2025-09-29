@@ -1,10 +1,5 @@
 .custom-form {
-  background-color: linear-gradient(
-    to bottom,
-    #0d0d0d 0%,
-    /* très sombre mais pas tout à fait noir */ #000000 100% /* noir pur */
-  );
-
+  background-color:rgba(16, 12, 31, 0.959);
   font-family: "Papyrus", serif;
   font-weight: bold;
   color: white;
@@ -14,6 +9,7 @@
   max-width: 600px;
   margin: auto;
   display: flex;
+  border-radius: 20px;
   flex-direction: column;
   > * {
     padding: 0 1rem;
@@ -137,11 +133,7 @@
   margin: 0%;
 }
 .signup {
-  background-color: linear-gradient(
-    to bottom,
-    #0d0d0d 20%,
-    /* très sombre mais pas tout à fait noir */ #000000 80% /* noir pur */
-  );
+  background-color: dark;
   font-family: "Papyrus", serif;
   font-weight: bold;
   color: white;
@@ -164,7 +156,7 @@
       flex: 1;
     }
     .avatar-section {
-      margin-bottom: 1rem;
+      margin-top: -1.2rem;;
       flex: 1;
       .avatar-label {
         font-size: 1.1rem;
