@@ -188,7 +188,7 @@ class _MenuPageState extends State<MenuPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Spacer(flex: 2),
+                                const SizedBox(height: 90),
                                 Image.asset(
                                   'assets/images/logo/Age_Of_Mythology.png',
                                   width: 320,
@@ -203,10 +203,18 @@ class _MenuPageState extends State<MenuPage> {
                                       MaterialPageRoute(
                                         builder: (context) => CreateGame(),
                                       ),
-                                    );
+                                    ).then((_) {
+                                      if (mounted) {
+                                        setState(() {
+                                          _showChat =
+                                              false; // on force la fermeture au retour du chat
+                                        });
+                                      }
+                                    });
+                                    ;
                                   },
                                 ),
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 32),
                                 MenuActionButton(
                                   text: 'Joindre une partie',
                                   onPressed: () {
@@ -215,7 +223,14 @@ class _MenuPageState extends State<MenuPage> {
                                       MaterialPageRoute(
                                         builder: (context) => JoinSession(),
                                       ),
-                                    );
+                                    ).then((_) {
+                                      if (mounted) {
+                                        setState(() {
+                                          _showChat = false;
+                                        });
+                                      }
+                                    });
+                                    ;
                                   },
                                 ),
                                 const SizedBox(height: 10),
