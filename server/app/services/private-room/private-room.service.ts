@@ -10,11 +10,10 @@ export interface CreatePrivateRoomDto {
     ownerUsername: string;
 }
 
-export interface InviteMemberDto {
+export interface JoinPrivateRoomDto {
     roomId: string;
     userId: string;
     username: string;
-    invitedBy: string;
 }
 
 @Injectable()
@@ -45,9 +44,31 @@ export class PrivateRoomService {
         return privateRoom.save();
     }
 
-    async inviteMember(inviteDto: InviteMemberDto): Promise<PrivateRoom | null> {
+
+    async getUserRooms(userId: string): Promise<PrivateRoom[]> {
+        return this.privateRoomModel.find({
+            'members.userId': userId,
+            isActive: true
+        }).sort({ lastActivity: -1 });
+    }
+
+    async getAllAvailableRooms(excludeUserId?: string): Promise<PrivateRoom[]> {
+        let query: any = { isActive: true };
+        
+        // Exclure les rooms où l'utilisateur est déjà membre
+        if (excludeUserId) {
+            query = {
+                isActive: true,
+                'members.userId': { $ne: excludeUserId }
+            };
+        }
+        
+        return this.privateRoomModel.find(query).sort({ lastActivity: -1 });
+    }
+
+    async joinRoom(joinDto: JoinPrivateRoomDto): Promise<PrivateRoom | null> {
         const room = await this.privateRoomModel.findOne({ 
-            roomId: inviteDto.roomId,
+            roomId: joinDto.roomId,
             isActive: true 
         });
 
@@ -55,18 +76,14 @@ export class PrivateRoomService {
             throw new Error('Salle introuvable');
         }
 
-        if (room.ownerId !== inviteDto.invitedBy) {
-            throw new Error('Seul le propriétaire peut inviter des membres');
-        }
-
-        const existingMember = room.members.find(m => m.userId === inviteDto.userId);
+        const existingMember = room.members.find(m => m.userId === joinDto.userId);
         if (existingMember) {
-            throw new Error('Ce membre est déjà dans la salle');
+            throw new Error('Vous êtes déjà membre de cette salle');
         }
 
         const newMember: PrivateRoomMember = {
-            userId: inviteDto.userId,
-            username: inviteDto.username,
+            userId: joinDto.userId,
+            username: joinDto.username,
             role: PrivateRoomRole.MEMBER,
             joinedAt: new Date()
         };
@@ -77,7 +94,7 @@ export class PrivateRoomService {
         return room.save();
     }
 
-    async removeMember(roomId: string, userIdToRemove: string, removedBy: string): Promise<PrivateRoom | null> {
+    async leaveRoom(roomId: string, userId: string): Promise<PrivateRoom | null> {
         const room = await this.privateRoomModel.findOne({ 
             roomId,
             isActive: true 
@@ -87,25 +104,23 @@ export class PrivateRoomService {
             throw new Error('Salle introuvable');
         }
 
-        if (room.ownerId !== removedBy) {
-            throw new Error('Seul le propriétaire peut retirer des membres');
+        const member = room.members.find(m => m.userId === userId);
+        if (!member) {
+            throw new Error('Vous n\'êtes pas membre de cette salle');
         }
 
-        if (userIdToRemove === room.ownerId) {
-            throw new Error('Le propriétaire ne peut pas se retirer de sa propre salle');
+
+        if (room.ownerId === userId) {
+            room.isActive = false;
+            await room.save();
+            return room;
         }
 
-        room.members = room.members.filter(m => m.userId !== userIdToRemove);
+
+        room.members = room.members.filter(m => m.userId !== userId);
         room.lastActivity = new Date();
 
         return room.save();
-    }
-
-    async getUserRooms(userId: string): Promise<PrivateRoom[]> {
-        return this.privateRoomModel.find({
-            'members.userId': userId,
-            isActive: true
-        }).sort({ lastActivity: -1 });
     }
 
     async getRoom(roomId: string): Promise<PrivateRoom | null> {

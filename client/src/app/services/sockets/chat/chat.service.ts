@@ -22,11 +22,8 @@ export class ChatService {
     ) {}
 
     sendMessage(content: string, type: MessageType = MessageType.ROOM, roomId?: string) {
-        const username = 'Player';
         const message: IMessage = {
-            username,
             message: content,
-            timestamp: new Date(),
             type,
             ...(type === MessageType.ROOM && roomId && { roomId })
         };
@@ -38,9 +35,9 @@ export class ChatService {
         this.socketCommunication.on<IMessage>(ServerToClientEvent.MessageReceived, (backendMessage) => {
             const formattedMessage: ChatMessage = {
                 id: this.generateUniqueId(),
-                username: backendMessage.username,
+                username: backendMessage.username || 'Inconnu',
                 message: backendMessage.message,
-                timestamp: backendMessage.timestamp,
+                timestamp: backendMessage.timestamp || new Date(),
             };
             callback(formattedMessage, backendMessage.type);
         });
