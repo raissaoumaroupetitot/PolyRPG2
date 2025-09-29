@@ -4,11 +4,7 @@ import { GameService } from "@app/services/game/game.service";
 import { MessageService } from "@app/services/message/message.service";
 import { RoomService } from "@app/services/room/room.service";
 import { UserService } from "@app/services/user/user.service";
-import {
-  PrivateRoomService,
-  CreatePrivateRoomDto,
-  JoinPrivateRoomDto,
-} from "@app/services/private-room/private-room.service";
+import { PrivateRoomService, CreatePrivateRoomDto, JoinPrivateRoomDto } from '@app/services/private-room/private-room.service';
 import { Game } from "@common/interfaces/game";
 import { Avatar, Behavior, Player, Position } from "@common/interfaces/player";
 import { ActionData } from "@common/interfaces/socket-data.interface";
@@ -274,6 +270,16 @@ export class SocketGateway
             );
 
             client.emit(ServerToClientEvent.PrivateRoomUpdated, room);
+
+      client.join(`private:${roomId}`);
+
+      if (!client.data.privateRooms) {
+        client.data.privateRooms = [];
+      }
+      if (!client.data.privateRooms.includes(roomId)) {
+        client.data.privateRooms.push(roomId);
+      }
+      client.data.userId = userId;
 
       this.logger.log(`User ${userId} joined private room ${roomId}`);
     } catch (error) {
