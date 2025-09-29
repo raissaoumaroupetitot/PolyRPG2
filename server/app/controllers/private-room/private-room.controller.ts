@@ -1,7 +1,7 @@
 import { Controller, Post, Get, Delete, Body, Param, Query, HttpStatus, Res } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { Response } from 'express';
-import { PrivateRoomService, CreatePrivateRoomDto, InviteMemberDto } from '@app/services/private-room/private-room.service';
+import { PrivateRoomService, CreatePrivateRoomDto, JoinPrivateRoomDto } from '@app/services/private-room/private-room.service';
 
 @ApiTags('private-rooms')
 @Controller('private-rooms')
@@ -20,13 +20,13 @@ export class PrivateRoomController {
         }
     }
 
-    @Post(':roomId/invite')
-    @ApiOperation({ summary: 'Inviter un membre à une salle privée' })
-    @ApiResponse({ status: 200, description: 'Membre invité avec succès' })
-    async inviteMember(@Param('roomId') roomId: string, @Body() inviteDto: Omit<InviteMemberDto, 'roomId'>, @Res() response: Response) {
+    @Post(':roomId/join')
+    @ApiOperation({ summary: 'Rejoindre une salle privée' })
+    @ApiResponse({ status: 200, description: 'Salle rejointe avec succès' })
+    async joinRoom(@Param('roomId') roomId: string, @Body() joinDto: Omit<JoinPrivateRoomDto, 'roomId'>, @Res() response: Response) {
         try {
-            const room = await this.privateRoomService.inviteMember({
-                ...inviteDto,
+            const room = await this.privateRoomService.joinRoom({
+                ...joinDto,
                 roomId
             });
             return response.status(HttpStatus.OK).json(room);
@@ -35,18 +35,35 @@ export class PrivateRoomController {
         }
     }
 
-    @Delete(':roomId/members/:userId')
-    @ApiOperation({ summary: 'Retirer un membre d\'une salle privée' })
-    @ApiResponse({ status: 200, description: 'Membre retiré avec succès' })
-    async removeMember(
-        @Param('roomId') roomId: string, 
-        @Param('userId') userId: string,
-        @Query('removedBy') removedBy: string,
+
+    @Post(':roomId/leave')
+    @ApiOperation({ summary: 'Quitter une salle privée' })
+    @ApiResponse({ status: 200, description: 'Salle quittée avec succès' })
+    async leaveRoom(
+        @Param('roomId') roomId: string,
+        @Body() { userId }: { userId: string },
         @Res() response: Response
     ) {
         try {
-            const room = await this.privateRoomService.removeMember(roomId, userId, removedBy);
-            return response.status(HttpStatus.OK).json(room);
+            const room = await this.privateRoomService.leaveRoom(roomId, userId);
+            return response.status(HttpStatus.OK).json({ 
+                message: room.isActive ? 'Salle quittée avec succès' : 'Salle supprimée (propriétaire quitté)',
+                room,
+                deleted: !room.isActive
+            });
+        } catch (error) {
+            return response.status(HttpStatus.BAD_REQUEST).json({ error: error.message });
+        }
+    }
+
+
+    @Get()
+    @ApiOperation({ summary: 'Obtenir toutes les salles privées disponibles' })
+    @ApiResponse({ status: 200, description: 'Liste de toutes les salles privées' })
+    async getAllRooms(@Res() response: Response, @Query('excludeUserId') excludeUserId?: string) {
+        try {
+            const rooms = await this.privateRoomService.getAllAvailableRooms(excludeUserId);
+            return response.status(HttpStatus.OK).json(rooms);
         } catch (error) {
             return response.status(HttpStatus.BAD_REQUEST).json({ error: error.message });
         }

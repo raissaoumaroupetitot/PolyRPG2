@@ -31,6 +31,8 @@ export class MessageService {
 
         let processedMessage: IMessage;
 
+        const serverTimestamp = new Date();
+
         switch (message.type) {
             case MessageType.ROOM:
                 const roomId = this.roomService.getRoomId(client);
@@ -38,6 +40,7 @@ export class MessageService {
                     ...message,
                     roomId,
                     username: authenticatedUsername,
+                    timestamp: serverTimestamp,
                 };
                 break;
 
@@ -46,6 +49,7 @@ export class MessageService {
                     ...message,
                     roomId: 'global',
                     username: authenticatedUsername,
+                    timestamp: serverTimestamp,
                 };
                 break;
 
@@ -57,7 +61,8 @@ export class MessageService {
                 
                 processedMessage = {
                     ...message,
-                    username: authenticatedUsername, // Nom authentifié depuis Firebase
+                    username: authenticatedUsername,
+                    timestamp: serverTimestamp,
                 };
                 
                 await this.privateRoomService.updateLastActivity(message.roomId!);
@@ -74,15 +79,12 @@ export class MessageService {
         try {
             const savedMessage = await this.chatService.saveMessage(message);
             
-            // Logique d'envoi selon le type de message
             switch (message.type) {
                 case MessageType.ROOM:
-                    // Envoyer à tous les clients de la room
                     server.to(message.roomId).emit(ServerToClientEvent.MessageReceived, savedMessage);
                     break;
 
                 case MessageType.GLOBAL:
-                    // Envoyer à tous les clients connectés
                     server.emit(ServerToClientEvent.MessageReceived, savedMessage);
                     break;
 
