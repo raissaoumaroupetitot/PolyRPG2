@@ -1,5 +1,4 @@
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
-import 'package:client_leger/widgets/waiting/waiting_chat.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:client_leger/widgets/buttons/menu-action-button.dart';
