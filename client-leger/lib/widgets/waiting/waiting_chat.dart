@@ -26,13 +26,11 @@ class WaitingChat extends StatefulWidget {
   State<WaitingChat> createState() => _WaitingChatState();
 }
 
-class _WaitingChatState extends State<WaitingChat>
-    with WidgetsBindingObserver {
+class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   final _controller = TextEditingController();
   final _scrollController = ScrollController();
   final _inputFocusNode = FocusNode();
   final List<ChatMessage> _messages = [];
-  final bool _isReversed = true;
   String? _error;
   StreamSubscription<ChatMessage>? _subscription;
 
@@ -41,9 +39,7 @@ class _WaitingChatState extends State<WaitingChat>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadHistory();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _scrollToBottom(animated: false),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
     ChatService.I.ensureListening();
     _subscription = ChatService.I.stream.listen((msg) {
       final isGlobal =
@@ -53,14 +49,9 @@ class _WaitingChatState extends State<WaitingChat>
           : msg.roomId == widget.roomCode;
       if (isForThisRoom) {
         setState(() => _messages.add(msg));
-        WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
-      }
-    });
-    _inputFocusNode.addListener(() {
-      if (_inputFocusNode.hasFocus) {
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _scrollToBottom(animated: false),
-        );
+        Future.delayed(const Duration(milliseconds: 40), () {
+          if (mounted) _scrollToBottom(animated: true);
+        });
       }
     });
   }
@@ -78,9 +69,9 @@ class _WaitingChatState extends State<WaitingChat>
   @override
   void didChangeMetrics() {
     if (!mounted) return;
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _scrollToBottom(animated: false),
-    );
+    Future.delayed(const Duration(milliseconds: 120), () {
+      if (mounted) _scrollToBottom();
+    });
   }
 
   Future<void> _loadHistory() async {
@@ -92,29 +83,74 @@ class _WaitingChatState extends State<WaitingChat>
           ..clear()
           ..addAll(list);
       });
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _scrollToBottom(animated: false),
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
     } catch (e) {
       setState(() => _error = 'Erreur de chargement');
     }
   }
 
   void _scrollToBottom({bool animated = false}) {
-    if (_scrollController.hasClients) {
-      final target = _isReversed
-          ? _scrollController.position.minScrollExtent
-          : _scrollController.position.maxScrollExtent;
-      if (animated) {
-        _scrollController.animateTo(
-          target,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-        );
-      } else {
-        _scrollController.jumpTo(target);
-      }
+    if (!_scrollController.hasClients) return;
+    final target =
+        _scrollController.position.minScrollExtent; // because reverse: true
+    final current = _scrollController.position.pixels;
+    if ((current - target).abs() < 4) return; // already at bottom
+    if (animated) {
+      _scrollController.animateTo(
+        target,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+      );
+    } else {
+      _scrollController.jumpTo(target);
     }
+  }
+
+  Widget _buildMessage(ChatMessage m) {
+    final now = TimeOfDay.fromDateTime(DateTime.now());
+    final time =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  m.username,
+                  style: const TextStyle(
+                    color: Color.fromRGBO(220, 204, 113, 1),
+                    fontWeight: FontWeight.bold,
+                    fontFamily: FontFamily.PAPYRUS,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  time,
+                  style: const TextStyle(
+                    color: Color.fromRGBO(167, 167, 167, 1),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              m.message,
+              style: const TextStyle(
+                color: Colors.white,
+                fontFamily: FontFamily.PAPYRUS,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _send() {
@@ -133,10 +169,7 @@ class _WaitingChatState extends State<WaitingChat>
     return Container(
       decoration: const BoxDecoration(
         border: Border(
-          left: BorderSide(
-            color: Color.fromRGBO(222, 222, 222, 1),
-            width: 1,
-          ),
+          left: BorderSide(color: Color.fromRGBO(222, 222, 222, 1), width: 1),
         ),
       ),
       child: Column(
@@ -177,161 +210,83 @@ class _WaitingChatState extends State<WaitingChat>
                       ),
                     )
                   : (_messages.isEmpty
-                      ? const Center(
-                          child: Text(
-                            'Aucun message',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontFamily: FontFamily.PAPYRUS,
+                        ? const Center(
+                            child: Text(
+                              'Aucun message',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontFamily: FontFamily.PAPYRUS,
+                              ),
                             ),
-                          ),
-                        )
-                      : ListView.builder(
-                          controller: _scrollController,
-                          reverse: true,
-                          itemCount: _messages.length,
-                          itemBuilder: (context, index) {
-                            final reversedIndex = _messages.length - 1 - index;
-                            final m = _messages[reversedIndex];
-                            final t = TimeOfDay.fromDateTime(DateTime.now());
-                            final time =
-                                '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 4,
-                              ),
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          m.username,
-                                          style: const TextStyle(
-                                            color: Color.fromRGBO(
-                                              220,
-                                              204,
-                                              113,
-                                              1,
-                                            ),
-                                            fontWeight: FontWeight.bold,
-                                            fontFamily: FontFamily.PAPYRUS,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          time,
-                                          style: const TextStyle(
-                                            color: Color.fromRGBO(
-                                              167,
-                                              167,
-                                              167,
-                                              1,
-                                            ),
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      m.message,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontFamily: FontFamily.PAPYRUS,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        )),
+                          )
+                        : ListView.builder(
+                            controller: _scrollController,
+                            reverse: true,
+                            itemCount: _messages.length,
+                            itemBuilder: (context, index) {
+                              final reversedIndex =
+                                  _messages.length - 1 - index;
+                              return _buildMessage(_messages[reversedIndex]);
+                            },
+                          )),
             ),
           ),
           Container(
-              decoration: const BoxDecoration(
-                color: Color.fromARGB(255, 30, 30, 30),
-              ),
-              height: 100,
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(
-                horizontal: widget.compact ? 8 : 12,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: IgnorePointer(
-                      ignoring: widget.readOnly,
-                      child: ExcludeFocus(
-                        excluding: widget.readOnly,
-                        child: Focus(
-                          canRequestFocus: !widget.readOnly,
-                          child: TextField(
-                            controller: _controller,
-                            focusNode: _inputFocusNode,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontFamily: FontFamily.PAPYRUS,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            autofocus: widget.autofocus,
-                            readOnly: widget.readOnly,
-                            decoration: InputDecoration(
-                              hintText: 'Écrire un message...',
-                              hintStyle: const TextStyle(
-                                color: Color.fromARGB(255, 209, 192, 135),
-                                fontFamily: FontFamily.PAPYRUS,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              filled: true,
-                              fillColor: Colors.black.withOpacity(0.25),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(50),
-                                borderSide:
-                                    const BorderSide(color: Colors.white24),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(50),
-                                borderSide:
-                                    const BorderSide(color: Colors.white24),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(50),
-                                borderSide: const BorderSide(
-                                    color: Color.fromARGB(255, 209, 192, 135)),
-                              ),
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: widget.compact ? 10 : 12,
-                                vertical: widget.compact ? 8 : 10,
-                              ),
-                            ),
-                            onSubmitted: (_) => _send(),
-                          ),
+            decoration: const BoxDecoration(
+              color: Color.fromARGB(255, 30, 30, 30),
+            ),
+            height: 100,
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: widget.compact ? 8 : 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _controller,
+                    focusNode: _inputFocusNode,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontFamily: FontFamily.PAPYRUS,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    autofocus: widget.autofocus,
+                    readOnly: widget.readOnly,
+                    enabled: !widget.readOnly,
+                    decoration: InputDecoration(
+                      hintText: 'Écrire un message...',
+                      hintStyle: const TextStyle(
+                        color: Color.fromARGB(255, 209, 192, 135),
+                        fontFamily: FontFamily.PAPYRUS,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      filled: true,
+                      fillColor: Colors.black.withOpacity(0.25),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(50),
+                        borderSide: const BorderSide(color: Colors.white24),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(50),
+                        borderSide: const BorderSide(color: Colors.white24),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(50),
+                        borderSide: const BorderSide(
+                          color: Color.fromARGB(255, 209, 192, 135),
                         ),
                       ),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: widget.compact ? 10 : 12,
+                        vertical: widget.compact ? 8 : 10,
+                      ),
                     ),
+                    onSubmitted: (_) => _send(),
                   ),
-                  const SizedBox(width: 8),
-                  // if (widget.compact)
-                  //   IconButton(
-                  //     onPressed: _send,
-                  //     icon: const Icon(Icons.send, color: Colors.white),
-                  //     tooltip: 'Envoyer',
-                  //   )
-                  // else
-                  //   ElevatedButton.icon(
-                  //     onPressed: _send,
-                  //     icon: const Icon(Icons.send),
-                  //     label: const Text('Envoyer'),
-                  //   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 8),
+              ],
             ),
+          ),
         ],
       ),
     );
