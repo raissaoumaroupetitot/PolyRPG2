@@ -18,7 +18,7 @@ const kAuthenticateDecoration = BoxDecoration(
   ),
 );
 
-// final kAuthenticationButtonDecoration = BoxDecoration(
+// final kButtonDecoration = BoxDecoration(
 //   gradient: LinearGradient(
 //     colors: [Color.fromRGBO(89, 78, 50, 1), Color.fromARGB(255, 97, 84, 48)],
 //     begin: Alignment.centerLeft,
@@ -27,25 +27,22 @@ const kAuthenticateDecoration = BoxDecoration(
 //   borderRadius: BorderRadius.circular(8),
 // );
 
-final kAuthenticationButtonDecoration = BoxDecoration(
+final kButtonDecoration = BoxDecoration(
   gradient: LinearGradient(
     colors: [
-      Color.fromARGB(255, 255, 255, 139), // Electric gold
-      Color.fromARGB(255, 250, 234, 116), // Amber
-      Color.fromARGB(255, 255, 230, 105), // Dark orange
-      Color.fromARGB(255, 217, 191, 60), // Dark golden rod
-      Color.fromARGB(255, 161, 137, 27), // Dark goldenrod
+      Color.fromARGB(255, 245, 230, 152),
+      Color.fromARGB(255, 237, 210, 92)
     ],
-    stops: [0.0, 0.2, 0.5, 0.8, 1.0],
+    stops: [0.0, 1.0],
     begin: Alignment(-0.5, -1.0),
     end: Alignment(0.5, 1.0),
   ),
   borderRadius: BorderRadius.circular(100),
-  border: Border.all(color: Color.fromARGB(255, 255, 237, 144), width: 3.0),
+  border: Border.all(color: Color.fromARGB(255, 255, 245, 195), width: 2.0),
   boxShadow: [
     // Magical glow
     BoxShadow(
-      color: Color.fromARGB(255, 255, 243, 177).withOpacity(0.6),
+      color: Color.fromRGBO(255, 243, 177, 0.6),
       blurRadius: 10,
       spreadRadius: 3,
       offset: Offset(0, 0),
@@ -80,10 +77,11 @@ const kChatBackgroundGradient = BoxDecoration(
     end: Alignment.bottomCenter,
     colors: [
       Color.fromRGBO(35, 33, 33, 1),
-      Color.fromRGBO(44, 39, 39, 0.93),
-      Color.fromRGBO(62, 55, 55, 0.86),
-      Color.fromRGBO(105, 96, 96, 0.79),
+      Color.fromRGBO(34, 30, 30, 0.929),
+      Color.fromRGBO(44, 39, 39, 0.859),
+      Color.fromRGBO(58, 55, 55, 0.788),
     ],
     stops: [0.0, 0.33, 0.67, 1.0],
   ),
 );
+

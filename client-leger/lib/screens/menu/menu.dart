@@ -185,12 +185,12 @@ class _MenuPageState extends State<MenuPage> {
                               left: MediaQuery.of(context).size.width * 0.12,
                             ),
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                const SizedBox(height: 90),
+                                const SizedBox(height: 70),
                                 Image.asset(
                                   'assets/images/logo/Age_Of_Mythology.png',
-                                  width: 320,
+                                  width: 500,
                                   fit: BoxFit.contain,
                                 ),
                                 const SizedBox(height: 32),
@@ -363,17 +363,18 @@ class _UserProfileSummary extends StatelessWidget {
         final profile = snapshot.data;
         final username = profile?.username ?? user.email ?? 'Utilisateur';
         final avatarPath = profile?.avatarURL ?? '';
-        return Column(
+        return Row(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            const SizedBox(width: 16),
             ClipRRect(
               borderRadius: BorderRadius.circular(80),
               child: avatarPath.isNotEmpty
                   ? Image.asset(
                       avatarPath,
-                      width: 80,
-                      height: 80,
+                      width: 60,
+                      height: 60,
                       fit: BoxFit.cover,
                     )
                   : Container(
@@ -383,19 +384,19 @@ class _UserProfileSummary extends StatelessWidget {
                       child: const Icon(Icons.person, color: Colors.white),
                     ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(width: 16),
             SizedBox(
-              width: 80,
+              width: 200,
               child: Text(
                 username,
                 maxLines: 1,
-                textAlign: TextAlign.center,
+                textAlign: TextAlign.start,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white,
                   fontFamily: FontFamily.PAPYRUS,
                   fontWeight: FontWeight.bold,
-                  fontSize: 24,
+                  fontSize: 20,
                 ),
               ),
             ),

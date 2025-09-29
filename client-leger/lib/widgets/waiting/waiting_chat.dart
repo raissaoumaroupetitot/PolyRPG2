@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/models/chat_message.dart';
@@ -11,8 +10,6 @@ class WaitingChat extends StatefulWidget {
     required this.roomCode,
     required this.username,
     this.autofocus = false,
-
-    // this.onInputTap,
     this.readOnly = false,
     this.showHeader = true,
     this.compact = false,
@@ -21,7 +18,6 @@ class WaitingChat extends StatefulWidget {
   final String roomCode;
   final String username;
   final bool autofocus;
-  // final VoidCallback? onInputTap;
   final bool readOnly;
   final bool showHeader;
   final bool compact;
@@ -30,7 +26,8 @@ class WaitingChat extends StatefulWidget {
   State<WaitingChat> createState() => _WaitingChatState();
 }
 
-class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
+class _WaitingChatState extends State<WaitingChat>
+    with WidgetsBindingObserver {
   final _controller = TextEditingController();
   final _scrollController = ScrollController();
   final _inputFocusNode = FocusNode();
@@ -133,27 +130,45 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(widget.compact ? 8 : 12),
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(
+          left: BorderSide(
+            color: Color.fromRGBO(222, 222, 222, 1),
+            width: 1,
+          ),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (widget.showHeader) ...[
-            Text(
-              'Clavardage',
-              style: TextStyle(
-                fontFamily: FontFamily.PAPYRUS,
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                decoration: TextDecoration.underline,
-              ),
+          Padding(
+            padding: EdgeInsets.all(widget.compact ? 8 : 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (widget.showHeader) ...[
+                  Text(
+                    'Clavardage',
+                    style: TextStyle(
+                      fontFamily: FontFamily.PAPYRUS,
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                  SizedBox(height: widget.compact ? 4 : 8),
+                ],
+              ],
             ),
-            SizedBox(height: widget.compact ? 4 : 8),
-          ],
+          ),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.all(widget.compact ? 6 : 8),
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.compact ? 8 : 12,
+                vertical: widget.compact ? 6 : 8,
+              ),
               child: _error != null
                   ? Center(
                       child: Text(
@@ -162,151 +177,161 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                       ),
                     )
                   : (_messages.isEmpty
-                        ? const Center(
-                            child: Text(
-                              'Aucun message',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontFamily: FontFamily.PAPYRUS,
-                              ),
+                      ? const Center(
+                          child: Text(
+                            'Aucun message',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontFamily: FontFamily.PAPYRUS,
                             ),
-                          )
-                        : ListView.builder(
-                            controller: _scrollController,
-                            reverse: true,
-                            itemCount: _messages.length,
-                            itemBuilder: (context, index) {
-                              final reversedIndex =
-                                  _messages.length - 1 - index;
-                              final m = _messages[reversedIndex];
-                              final t = TimeOfDay.fromDateTime(DateTime.now());
-                              final time =
-                                  '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 4,
-                                ),
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Text(
-                                            m.username,
-                                            style: const TextStyle(
-                                              color: Color.fromRGBO(
-                                                220,
-                                                204,
-                                                113,
-                                                1,
-                                              ),
-                                              fontWeight: FontWeight.bold,
-                                              fontFamily: FontFamily.PAPYRUS,
+                          ),
+                        )
+                      : ListView.builder(
+                          controller: _scrollController,
+                          reverse: true,
+                          itemCount: _messages.length,
+                          itemBuilder: (context, index) {
+                            final reversedIndex = _messages.length - 1 - index;
+                            final m = _messages[reversedIndex];
+                            final t = TimeOfDay.fromDateTime(DateTime.now());
+                            final time =
+                                '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 4,
+                              ),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text(
+                                          m.username,
+                                          style: const TextStyle(
+                                            color: Color.fromRGBO(
+                                              220,
+                                              204,
+                                              113,
+                                              1,
                                             ),
+                                            fontWeight: FontWeight.bold,
+                                            fontFamily: FontFamily.PAPYRUS,
                                           ),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            time,
-                                            style: const TextStyle(
-                                              color: Color.fromRGBO(
-                                                167,
-                                                167,
-                                                167,
-                                                1,
-                                              ),
-                                              fontSize: 12,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        m.message,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontFamily: FontFamily.PAPYRUS,
                                         ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          time,
+                                          style: const TextStyle(
+                                            color: Color.fromRGBO(
+                                              167,
+                                              167,
+                                              167,
+                                              1,
+                                            ),
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      m.message,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontFamily: FontFamily.PAPYRUS,
+                                        fontWeight: FontWeight.bold,
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                              );
-                            },
-                          )),
+                              ),
+                            );
+                          },
+                        )),
             ),
           ),
-          SizedBox(height: widget.compact ? 6 : 8),
-          Row(
-            children: [
-              Expanded(
-                child: IgnorePointer(
-                  ignoring: widget.readOnly,
-                  child: ExcludeFocus(
-                    excluding: widget.readOnly,
-                    child: Focus(
-                      canRequestFocus: !widget.readOnly,
-                      child: TextField(
-                        controller: _controller,
-                        focusNode: _inputFocusNode,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontFamily: FontFamily.PAPYRUS,
-                          fontWeight: FontWeight.bold,
+          Container(
+              decoration: const BoxDecoration(
+                color: Color.fromARGB(255, 30, 30, 30),
+              ),
+              height: 100,
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.compact ? 8 : 12,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: IgnorePointer(
+                      ignoring: widget.readOnly,
+                      child: ExcludeFocus(
+                        excluding: widget.readOnly,
+                        child: Focus(
+                          canRequestFocus: !widget.readOnly,
+                          child: TextField(
+                            controller: _controller,
+                            focusNode: _inputFocusNode,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontFamily: FontFamily.PAPYRUS,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            autofocus: widget.autofocus,
+                            readOnly: widget.readOnly,
+                            decoration: InputDecoration(
+                              hintText: 'Écrire un message...',
+                              hintStyle: const TextStyle(
+                                color: Color.fromARGB(255, 209, 192, 135),
+                                fontFamily: FontFamily.PAPYRUS,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              filled: true,
+                              fillColor: Colors.black.withOpacity(0.25),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(50),
+                                borderSide:
+                                    const BorderSide(color: Colors.white24),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(50),
+                                borderSide:
+                                    const BorderSide(color: Colors.white24),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(50),
+                                borderSide: const BorderSide(
+                                    color: Color.fromARGB(255, 209, 192, 135)),
+                              ),
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: widget.compact ? 10 : 12,
+                                vertical: widget.compact ? 8 : 10,
+                              ),
+                            ),
+                            onSubmitted: (_) => _send(),
+                          ),
                         ),
-                        autofocus: widget.autofocus,
-                        readOnly: widget.readOnly,
-                        // onTap: widget.onInputTap,
-                        decoration: InputDecoration(
-                          hintText: 'Écrire un message...',
-                          hintStyle: const TextStyle(
-                            color: Colors.white,
-                            fontFamily: FontFamily.PAPYRUS,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          filled: true,
-                          fillColor: Colors.black.withOpacity(0.25),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Colors.white24),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Colors.white24),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Colors.amber),
-                          ),
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: widget.compact ? 10 : 12,
-                            vertical: widget.compact ? 8 : 10,
-                          ),
-                        ),
-                        onSubmitted: (_) => _send(),
                       ),
                     ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  // if (widget.compact)
+                  //   IconButton(
+                  //     onPressed: _send,
+                  //     icon: const Icon(Icons.send, color: Colors.white),
+                  //     tooltip: 'Envoyer',
+                  //   )
+                  // else
+                  //   ElevatedButton.icon(
+                  //     onPressed: _send,
+                  //     icon: const Icon(Icons.send),
+                  //     label: const Text('Envoyer'),
+                  //   ),
+                ],
               ),
-              const SizedBox(width: 8),
-              // if (widget.compact)
-              //   IconButton(
-              //     onPressed: _send,
-              //     icon: const Icon(Icons.send, color: Colors.white),
-              //     tooltip: 'Envoyer',
-              //   )
-              // else
-              //   ElevatedButton.icon(
-              //     onPressed: _send,
-              //     icon: const Icon(Icons.send),
-              //     label: const Text('Envoyer'),
-              //   ),
-            ],
-          ),
+            ),
         ],
       ),
     );
