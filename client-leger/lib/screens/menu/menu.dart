@@ -39,6 +39,8 @@ class _MenuPageState extends State<MenuPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset:
+          false, // We want to prevent the keyboard from pushing the menu layout
       body: Stack(
         children: [
           Positioned.fill(
