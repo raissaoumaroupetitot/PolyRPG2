@@ -287,7 +287,8 @@ class _RegisterState extends State<Register> {
                               },
                               focusNode: FocusNode(),
                             ),
-                            if (error.isNotEmpty) ErrorHandler(error: error),
+                            // if (error.isNotEmpty)
+                            //   Center(child: ErrorHandler(error: error)),
                             if (_errors.spacePseudoError.isNotEmpty)
                               ErrorHandler(error: _errors.spacePseudoError),
                             if (_errors.lengthPseudoError.isNotEmpty)
@@ -374,6 +375,9 @@ class _RegisterState extends State<Register> {
                                   widget.toggleView();
                                 },
                               ),
+                              if (error.isNotEmpty) ...[
+                                Center(child: ErrorHandler(error: error)),
+                              ],
                             ],
                           ),
                         ),
