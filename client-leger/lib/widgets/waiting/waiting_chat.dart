@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/models/chat_message.dart';
 import 'package:client_leger/services/chat/chat_service.dart';
@@ -34,6 +35,25 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   String? _error;
   StreamSubscription<ChatMessage>? _subscription;
   bool _loading = false;
+  final List<String> _reactions = const ['😀', '🔥', '👍', '❤️'];
+  String _selectedReaction = '😀';
+  String? _lastOwnMessage; // last message user sent
+  StreamSubscription<UserAccelerometerEvent>? _accelSub;
+  static const double _shakeThreshold = 0.40; // higher means stronger shake
+  static const int _shakeDebounceMs = 1000; // avoid repeated motions
+  static const int _shakeBeforeReset = 5; // higher means longer motion
+  static const double _splitFactor = 1.5; // higher means stricter X/Y motion
+  static const double _reversalFactor = 0.5;
+  DateTime _lastShakeTime = DateTime.fromMillisecondsSinceEpoch(0);
+  double _recentMaxX = 0;
+  double _recentMaxY = 0;
+  int _samplesSinceReset = 0;
+  int _signChangesX = 0;
+  int _signChangesY = 0;
+  double? _lastSampleX;
+  double? _lastSampleY;
+  int? _firstSignChangeSampleX; // when first horizontal sign change occurred
+  int? _firstSignChangeSampleY; // when first vertical sign change occurred
 
   void _dismissKeyboard() {
     if (_inputFocusNode.hasFocus) {
@@ -56,11 +76,15 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
           : msg.roomId == widget.roomCode;
       if (isForThisRoom) {
         setState(() => _messages.add(msg));
+        if (msg.username == widget.username) {
+          _lastOwnMessage = msg.message;
+        }
         Future.delayed(const Duration(milliseconds: 40), () {
           if (mounted) _scrollToBottom(animated: true);
         });
       }
     });
+    _startShakeListener();
   }
 
   @override
@@ -69,6 +93,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     _scrollController.dispose();
     _subscription?.cancel();
     _inputFocusNode.dispose();
+    _accelSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -139,6 +164,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                     color: Color.fromRGBO(220, 204, 113, 1),
                     fontWeight: FontWeight.bold,
                     fontFamily: FontFamily.PAPYRUS,
+                    fontSize: 16,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -159,6 +185,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                 color: Colors.white,
                 fontFamily: FontFamily.PAPYRUS,
                 fontWeight: FontWeight.bold,
+                fontSize: 15,
               ),
             ),
           ],
@@ -183,11 +210,102 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     } else {
       ChatService.I.sendToRoom(roomId: widget.roomCode, message: trimmed);
     }
+    _lastOwnMessage = trimmed;
     _controller.clear();
     // Re-request focus to keep the keyboard open after sending via done button.
     if (!_inputFocusNode.hasFocus) {
       _inputFocusNode.requestFocus();
     }
+  }
+
+  void _sendReaction() {
+    final msg = _selectedReaction;
+    if (widget.roomCode.toLowerCase() == 'global') {
+      ChatService.I.sendGlobal(message: msg);
+    } else {
+      ChatService.I.sendToRoom(roomId: widget.roomCode, message: msg);
+    }
+    _lastOwnMessage = msg;
+  }
+
+  void _resendLastMessage() {
+    final last = _lastOwnMessage;
+    if (last == null || last.trim().isEmpty) return;
+    if (widget.roomCode.toLowerCase() == 'global') {
+      ChatService.I.sendGlobal(message: last);
+    } else {
+      ChatService.I.sendToRoom(roomId: widget.roomCode, message: last);
+    }
+  }
+
+  void _startShakeListener() {
+    _accelSub = userAccelerometerEvents.listen((event) {
+      final ax = event.x;
+      final ay = event.y;
+      _recentMaxX = ax.abs() > _recentMaxX ? ax.abs() : _recentMaxX;
+      _recentMaxY = ay.abs() > _recentMaxY ? ay.abs() : _recentMaxY;
+
+      const double _minDeltaForReversal =
+          0.1; // small guard against sensor noise
+      if (_lastSampleX != null) {
+        final prevSign = _lastSampleX! >= 0 ? 1 : -1;
+        final newSign = ax >= 0 ? 1 : -1;
+        if (newSign != prevSign &&
+            (ax - _lastSampleX!).abs() > _minDeltaForReversal) {
+          _signChangesX++;
+          _firstSignChangeSampleX ??= _samplesSinceReset;
+        }
+      }
+      if (_lastSampleY != null) {
+        final prevSign = _lastSampleY! >= 0 ? 1 : -1;
+        final newSign = ay >= 0 ? 1 : -1;
+        if (newSign != prevSign &&
+            (ay - _lastSampleY!).abs() > _minDeltaForReversal) {
+          _signChangesY++;
+          _firstSignChangeSampleY ??= _samplesSinceReset;
+        }
+      }
+      _lastSampleX = ax;
+      _lastSampleY = ay;
+
+      _samplesSinceReset++;
+      if (_samplesSinceReset >= _shakeBeforeReset) {
+        final now = DateTime.now();
+        final elapsed = now.difference(_lastShakeTime).inMilliseconds;
+        if (elapsed > _shakeDebounceMs) {
+          final dominantY =
+              _recentMaxY > _shakeThreshold &&
+              _recentMaxY > _recentMaxX * _splitFactor &&
+              _signChangesY > 0 &&
+              _firstSignChangeSampleY != null &&
+              _firstSignChangeSampleY! <=
+                  (_shakeBeforeReset * _reversalFactor).floor();
+          final dominantX =
+              _recentMaxX > _shakeThreshold &&
+              _recentMaxX > _recentMaxY * _splitFactor &&
+              _signChangesX > 0 &&
+              _firstSignChangeSampleX != null &&
+              _firstSignChangeSampleX! <=
+                  (_shakeBeforeReset * _reversalFactor).floor();
+          if (dominantY) {
+            _lastShakeTime = now;
+            _sendReaction();
+          } else if (dominantX) {
+            _lastShakeTime = now;
+            _resendLastMessage();
+          }
+        }
+        _recentMaxX = 0;
+        _recentMaxY = 0;
+        _samplesSinceReset = 0;
+        _signChangesX = 0;
+        _signChangesY = 0;
+        _lastSampleX = null;
+        _lastSampleY = null;
+        _firstSignChangeSampleX = null;
+        _firstSignChangeSampleY = null;
+      }
+    });
   }
 
   @override
@@ -283,6 +401,41 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
             padding: EdgeInsets.symmetric(horizontal: widget.compact ? 8 : 12),
             child: Row(
               children: [
+                Wrap(
+                  spacing: 4,
+                  children: _reactions.map((r) {
+                    final selected = r == _selectedReaction;
+                    return GestureDetector(
+                      onTap: () => setState(() => _selectedReaction = r),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? const Color.fromARGB(
+                                  255,
+                                  209,
+                                  192,
+                                  135,
+                                ).withOpacity(0.25)
+                              : Colors.black45,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: selected
+                                ? const Color.fromARGB(255, 209, 192, 135)
+                                : Colors.white24,
+                            width: selected ? 2 : 1,
+                          ),
+                        ),
+                        child: Text(r, style: const TextStyle(fontSize: 20)),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
                     controller: _controller,

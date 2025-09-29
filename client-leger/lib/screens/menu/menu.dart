@@ -292,7 +292,7 @@ class _MenuPageState extends State<MenuPage> {
                 top: 0,
                 bottom: 0,
                 right: 0,
-                width: MediaQuery.of(context).size.width * 0.3,
+                width: MediaQuery.of(context).size.width * 0.35,
                 child: WillPopScope(
                   onWillPop: () async {
                     setState(() {
