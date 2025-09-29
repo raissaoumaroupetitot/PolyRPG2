@@ -9,8 +9,6 @@ class UserAccountService {
   final http.Client httpClient;
   final String serverBaseUrl;
 
-  bool _fetchInFlight = false;
-
   final ValueNotifier<Map<String, dynamic>?> accountDetails = ValueNotifier(
     null,
   );
@@ -21,6 +19,9 @@ class UserAccountService {
     required this.serverBaseUrl,
   }) {
     // Dès que l’utilisateur change côté Firebase, on (re)fetch les infos.
+    authService.signOut();
+    accountDetails.value = null;
+
     authService.currentUser.addListener(() {
       final u = authService.currentUser.value;
       if (u != null) {
@@ -34,29 +35,22 @@ class UserAccountService {
   Future<bool> isUserConnected() => authService.isUserConnected();
 
   Future<void> fetchAccountDetails() async {
-    if (_fetchInFlight) return;
-    _fetchInFlight = true;
-
     try {
       final token = await authService.getToken(forceRefresh: false);
 
-      final resp = await httpClient.get(
+      final response = await httpClient.get(
         Uri.parse('$serverBaseUrl/api/user/infos'),
         headers: {'Authorization': 'Bearer $token'},
       );
 
-      if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body) as Map<String, dynamic>;
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
         accountDetails.value = data['user'] as Map<String, dynamic>?;
       } else {
-        throw Exception(
-          'fetchAccountDetails failed with status ${resp.statusCode}: ${resp.body}',
-        );
+        throw Exception('${response.body}');
       }
     } catch (e) {
       rethrow;
-    } finally {
-      _fetchInFlight = false;
     }
   }
 
@@ -89,6 +83,7 @@ class UserAccountService {
   // Email/password direct via Firebase (puis fetch /user/infos)
   Future<void> signIn(String email, String password) async {
     await authService.signInWithEmailAndPassword(email, password);
+    await fetchAccountDetails();
   }
 
   Future<void> signUp({

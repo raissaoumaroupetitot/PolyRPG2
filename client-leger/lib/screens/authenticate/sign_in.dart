@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:client_leger/screens/menu/menu.dart';
+import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/services/forms/text_form_validtor.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
@@ -23,6 +26,7 @@ class _SignInState extends State<SignIn> {
   final double heightBetweenInputs = 40;
   final ErrorMessages _errors = ErrorMessages();
   late final UserAccountService _userAccountService;
+  late final AuthService _authService;
 
   String email = '';
   String password = '';
@@ -37,6 +41,7 @@ class _SignInState extends State<SignIn> {
   void initState() {
     super.initState();
     _userAccountService = ServiceLocator.userAccount;
+    _authService = ServiceLocator.auth;
   }
 
   @override
@@ -212,7 +217,6 @@ class _SignInState extends State<SignIn> {
                           if (_formKey.currentState!.validate()) {
                             try {
                               await _userAccountService.signIn(email, password);
-                              await SocketService.I.connect();
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(

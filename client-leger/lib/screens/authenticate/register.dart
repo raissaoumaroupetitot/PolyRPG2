@@ -313,8 +313,6 @@ class _RegisterState extends State<Register> {
                                   avatarURL: characters[selectedIndex],
                                 );
 
-                                await SocketService.I.connect();
-
                                 Navigator.pushReplacement(
                                   context,
                                   MaterialPageRoute(
