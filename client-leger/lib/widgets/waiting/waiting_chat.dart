@@ -33,6 +33,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   final List<ChatMessage> _messages = [];
   String? _error;
   StreamSubscription<ChatMessage>? _subscription;
+  bool _loading = false;
 
   @override
   void initState() {
@@ -75,17 +76,24 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   }
 
   Future<void> _loadHistory() async {
-    setState(() => _error = null);
+    setState(() {
+      _error = null;
+      _loading = true;
+    });
     try {
       final list = await ChatService.I.fetchHistory(widget.roomCode);
       setState(() {
         _messages
           ..clear()
           ..addAll(list);
+        _loading = false;
       });
       WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
     } catch (e) {
-      setState(() => _error = 'Erreur de chargement');
+      setState(() {
+        _error = 'Erreur de chargement';
+        _loading = false;
+      });
     }
   }
 
@@ -210,14 +218,23 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                       ),
                     )
                   : (_messages.isEmpty
-                        ? const Center(
-                            child: Text(
-                              'Aucun message',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontFamily: FontFamily.PAPYRUS,
-                              ),
-                            ),
+                        ? Center(
+                            child: _loading
+                                ? const SizedBox(
+                                    width: 32,
+                                    height: 32,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white70,
+                                    ),
+                                  )
+                                : const Text(
+                                    'Aucun message',
+                                    style: TextStyle(
+                                      color: Colors.white70,
+                                      fontFamily: FontFamily.PAPYRUS,
+                                    ),
+                                  ),
                           )
                         : ListView.builder(
                             controller: _scrollController,
