@@ -298,7 +298,8 @@ class _UserProfileSummary extends StatelessWidget {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return const SizedBox.shrink();
     return StreamBuilder<UserProfile?>(
-      stream: AuthService().currentUserProfileStream(),
+      stream: ServiceLocator.auth.currentUserProfileStream(),
+
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const SizedBox(
@@ -364,8 +365,8 @@ class _MenuChat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-    return FutureBuilder<UserProfile?>(
-      future: AuthService().getCurrentUserProfile(),
+    return StreamBuilder<UserProfile?>(
+      stream: ServiceLocator.auth.currentUserProfileStream(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
