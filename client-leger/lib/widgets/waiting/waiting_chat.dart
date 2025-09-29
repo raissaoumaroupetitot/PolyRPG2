@@ -35,6 +35,12 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   StreamSubscription<ChatMessage>? _subscription;
   bool _loading = false;
 
+  void _dismissKeyboard() {
+    if (_inputFocusNode.hasFocus) {
+      _inputFocusNode.unfocus();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -195,69 +201,77 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: EdgeInsets.all(widget.compact ? 8 : 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (widget.showHeader) ...[
-                  Text(
-                    'Clavardage',
-                    style: TextStyle(
-                      fontFamily: FontFamily.PAPYRUS,
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      decoration: TextDecoration.underline,
+          GestureDetector(
+            onTap: _dismissKeyboard,
+            behavior: HitTestBehavior.translucent,
+            child: Padding(
+              padding: EdgeInsets.all(widget.compact ? 8 : 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.showHeader) ...[
+                    Text(
+                      'Clavardage',
+                      style: TextStyle(
+                        fontFamily: FontFamily.PAPYRUS,
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        decoration: TextDecoration.underline,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: widget.compact ? 4 : 8),
+                    SizedBox(height: widget.compact ? 4 : 8),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           Expanded(
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: widget.compact ? 8 : 12,
-                vertical: widget.compact ? 6 : 8,
+            child: GestureDetector(
+              onTap: _dismissKeyboard,
+              behavior: HitTestBehavior.translucent,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: widget.compact ? 8 : 12,
+                  vertical: widget.compact ? 6 : 8,
+                ),
+                child: _error != null
+                    ? Center(
+                        child: Text(
+                          _error!,
+                          style: const TextStyle(color: Colors.redAccent),
+                        ),
+                      )
+                    : (_messages.isEmpty
+                          ? Center(
+                              child: _loading
+                                  ? const SizedBox(
+                                      width: 32,
+                                      height: 32,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white70,
+                                      ),
+                                    )
+                                  : const Text(
+                                      'Aucun message',
+                                      style: TextStyle(
+                                        color: Colors.white70,
+                                        fontFamily: FontFamily.PAPYRUS,
+                                      ),
+                                    ),
+                            )
+                          : ListView.builder(
+                              controller: _scrollController,
+                              reverse: true,
+                              itemCount: _messages.length,
+                              itemBuilder: (context, index) {
+                                final reversedIndex =
+                                    _messages.length - 1 - index;
+                                return _buildMessage(_messages[reversedIndex]);
+                              },
+                            )),
               ),
-              child: _error != null
-                  ? Center(
-                      child: Text(
-                        _error!,
-                        style: const TextStyle(color: Colors.redAccent),
-                      ),
-                    )
-                  : (_messages.isEmpty
-                        ? Center(
-                            child: _loading
-                                ? const SizedBox(
-                                    width: 32,
-                                    height: 32,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white70,
-                                    ),
-                                  )
-                                : const Text(
-                                    'Aucun message',
-                                    style: TextStyle(
-                                      color: Colors.white70,
-                                      fontFamily: FontFamily.PAPYRUS,
-                                    ),
-                                  ),
-                          )
-                        : ListView.builder(
-                            controller: _scrollController,
-                            reverse: true,
-                            itemCount: _messages.length,
-                            itemBuilder: (context, index) {
-                              final reversedIndex =
-                                  _messages.length - 1 - index;
-                              return _buildMessage(_messages[reversedIndex]);
-                            },
-                          )),
             ),
           ),
           Container(

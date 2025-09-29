@@ -59,29 +59,34 @@ class _MenuChatFullScreenState extends State<MenuChatFullScreen> {
         iconTheme: const IconThemeData(color: Colors.black),
         elevation: 0,
       ),
-      body: Container(
-        decoration: kChatBackgroundGradient,
-        child: FutureBuilder<UserProfile?>(
-          future: _profileFuture,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Container(
+          decoration: kChatBackgroundGradient,
+          child: FutureBuilder<UserProfile?>(
+            future: _profileFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                );
+              }
+              final profile = snapshot.data;
+              final username =
+                  profile?.username ?? user?.email ?? 'Utilisateur';
+              return WaitingChat(
+                roomCode: 'global',
+                username: username,
+                autofocus: widget.autofocus,
+                showHeader: false,
+                compact: true,
               );
-            }
-            final profile = snapshot.data;
-            final username = profile?.username ?? user?.email ?? 'Utilisateur';
-            return WaitingChat(
-              roomCode: 'global',
-              username: username,
-              autofocus: widget.autofocus,
-              showHeader: false,
-              compact: true,
-            );
-          },
+            },
+          ),
         ),
       ),
     );
