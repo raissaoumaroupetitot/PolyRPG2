@@ -33,7 +33,6 @@ class UserAccountService {
 
   Future<bool> isUserConnected() => authService.isUserConnected();
 
-  // GET /user/infos avec Authorization: Bearer <idToken>
   Future<void> fetchAccountDetails() async {
     if (_fetchInFlight) return;
     _fetchInFlight = true;
@@ -61,32 +60,35 @@ class UserAccountService {
     }
   }
 
-  /// POST /user/signout + Firebase signOut
   Future<void> signOut() async {
     try {
-      final token = await authService.getToken();
-      print("👉 Envoi signout avec token: $token");
-      await httpClient.post(
+      final token = await authService.getToken(forceRefresh: false);
+
+      final resp = await httpClient.post(
         Uri.parse('$serverBaseUrl/api/user/signout'),
         headers: {'Authorization': 'Bearer $token'},
       );
-      print("✅ signOut envoyé au serveur avec token = $token");
+
+      if (resp.statusCode != 200 &&
+          resp.statusCode != 201 &&
+          resp.statusCode != 204) {
+        throw Exception(
+          'Signout failed with status ${resp.statusCode}: ${resp.body}',
+        );
+      }
+
       await authService.signOut();
+
       SocketService.I.disconnect();
       accountDetails.value = null;
-    } finally {
-      print("👉 Firebase signOut local fait");
+    } catch (e) {
+      rethrow;
     }
   }
 
   // Email/password direct via Firebase (puis fetch /user/infos)
   Future<void> signIn(String email, String password) async {
-    print('11111111111111111');
     await authService.signInWithEmailAndPassword(email, password);
-    print('SIGNED IN APRESSSSS');
-
-    // await fetchAccountDetails();
-    print('SIGNED IN APRESSSSS FETCH HH');
   }
 
   Future<void> signUp({
@@ -106,8 +108,9 @@ class UserAccountService {
       }),
     );
 
-    print('POST ??');
-    if (resp.statusCode != 200 && resp.statusCode != 201) {
+    if (resp.statusCode != 200 &&
+        resp.statusCode != 201 &&
+        resp.statusCode != 204) {
       try {
         final body = jsonDecode(resp.body);
         final msg = body is Map<String, dynamic>
@@ -121,10 +124,6 @@ class UserAccountService {
 
     final data = jsonDecode(resp.body) as Map<String, dynamic>;
     final token = data['token'] as String;
-    // final user = data['user'] as Map<String, dynamic>?;
-
     await authService.signInWithCustomToken(token);
-    // await fetchAccountDetails();
-    // accountDetails.value = user;
   }
 }
