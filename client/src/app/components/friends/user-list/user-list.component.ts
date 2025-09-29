@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core";
+import { Component, Input } from "@angular/core";
 import { UserListType } from "../friends-bar/friends-bar.component";
 import {
     LucideAngularModule,
@@ -22,7 +22,6 @@ import { TempUser } from "@app/temp-friends-and-channels-constants";
 export class UserListComponent {
     @Input() users: TempUser[];
     @Input() userListType: UserListType;
-    @Output() friendChatSelected = new EventEmitter<TempUser>();
 
     constructor(private dialog: MatDialog) {}
 
@@ -31,12 +30,6 @@ export class UserListComponent {
     readonly Ban = Ban;
     readonly Check = Check;
     readonly X = X;
-
-    openFriendChat(friend: TempUser, event: Event) {
-        console.log("friend chat opened");
-        event.stopPropagation();
-        this.friendChatSelected.emit(friend);
-    }
 
     unfriendPlayer(username: string) {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {

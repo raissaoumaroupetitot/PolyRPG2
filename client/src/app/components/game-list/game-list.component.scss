@@ -24,14 +24,14 @@
     overflow: hidden;
 }
 
-.selected {
-    transition: 0.3s;
-    background-image: linear-gradient(to right, rgba(255, 237, 149, 0.9), rgba(255, 238, 154, 1));
-}
-
 .game:hover {
     transition: 0.3s;
     background-image: linear-gradient(to right, rgba(217, 217, 217, 0.9), rgb(215, 215, 215));
+}
+
+.selected {
+    transition: 0.3s;
+    background-image: linear-gradient(to right, rgba(255, 237, 149, 0.9), rgba(255, 238, 154, 1)) !important;
 }
 
 .game-name {
