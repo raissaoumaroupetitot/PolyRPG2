@@ -7,6 +7,7 @@ import { MatDialog } from "@angular/material/dialog";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatIconModule } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 import { MatSlideToggleModule } from "@angular/material/slide-toggle";
 import { Router } from "@angular/router";
 import { TemporaryDialogComponent } from "@app/components/temporary-dialog/temporary-dialog.component";
@@ -24,6 +25,7 @@ import { PathRoute } from "@common/interfaces/route";
     MatButtonModule,
     MatIconModule,
     MatSlideToggleModule,
+    MatProgressSpinnerModule,
   ],
   templateUrl: "./signup-page.component.html",
   styleUrl: "../../../common/css/signup-signin.scss",
@@ -37,12 +39,12 @@ export class SignupPageComponent {
     private fb: FormBuilder,
     private userAccountService: UserAccountService
   ) {
-       effect(() => {
-          const user = this.userAccountService.accountDetails();
-          if (user) {
-            this.router.navigate([PathRoute.Home]);
-          } 
-        });
+    effect(() => {
+      const user = this.userAccountService.accountDetails();
+      if (user) {
+        this.router.navigate([PathRoute.Home]);
+      }
+    });
   }
 
   loading = false;
@@ -95,11 +97,7 @@ export class SignupPageComponent {
 
     const { email, password, username, avatarURL } = this.form.value;
     try {
-      if (!(username || avatarURL)) {
-        throw new Error("Pseudonyme et Avatar requis");
-      } else if (!username) {
-        throw new Error("Pseudonyme requis");
-      } else if (!avatarURL) {
+      if (!avatarURL) {
         throw new Error("Avatar requis");
       }
       console.log("userAccountService : signUp");

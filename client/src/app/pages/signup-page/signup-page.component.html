@@ -1,4 +1,9 @@
 <div class="background-image justified">
+    @if(loading){
+    <div class="fullscreen-spinner">
+  <mat-spinner diameter="60" ></mat-spinner>
+</div>
+}
   <div class="custom-form signup">
     <h2 class="title">Créer un compte</h2>
 
@@ -84,7 +89,7 @@
         <div class="error">
           {{ error }}
         </div>
-        }
+        } @else{<br/><p></p>}
         <div class="actions">
           <button
             type="submit"

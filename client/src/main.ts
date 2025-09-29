@@ -21,7 +21,7 @@ if (environment.production) {
   enableProdMode();
 }
 const routes: Routes = [
-  { path: "", redirectTo: "/signin", pathMatch: "full" },
+  { path: "", redirectTo: "/home", pathMatch: "full" },
   { path: "game-creation", component: CreateGamePageComponent },
   { path: "home", component: MainPageComponent },
   { path: "administration", component: AdministrationPageComponent },
@@ -32,7 +32,7 @@ const routes: Routes = [
   { path: "post-game-lobby", component: PostGamePageComponent },
   { path: "signin", component: SigninPageComponent },
   { path: "signup", component: SignupPageComponent },
-  { path: "**", redirectTo: "/signin" },
+  { path: "**", redirectTo: "/home" },
 ];
 bootstrapApplication(AppComponent, {
   providers: [

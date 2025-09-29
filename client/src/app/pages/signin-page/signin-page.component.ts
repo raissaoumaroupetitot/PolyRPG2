@@ -9,7 +9,7 @@ import { MatSlideToggleModule } from "@angular/material/slide-toggle";
 import { Router } from "@angular/router";
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 import { PathRoute } from "@common/interfaces/route";
-
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 @Component({
   selector: "app-signin-page",
   standalone: true,
@@ -20,6 +20,7 @@ import { PathRoute } from "@common/interfaces/route";
     MatInputModule,
     MatButtonModule,
     MatSlideToggleModule,
+    MatProgressSpinnerModule,
   ],
   templateUrl: "./signin-page.component.html",
   styleUrl: "../../../common/css/signup-signin.scss",
