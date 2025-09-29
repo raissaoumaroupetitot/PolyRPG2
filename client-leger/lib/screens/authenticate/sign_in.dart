@@ -29,6 +29,7 @@ class _SignInState extends State<SignIn> {
   int maxEmailLength = 100;
   int maxPasswordLength = 20;
   bool _obscurePassword = true;
+  String error = '';
   final FocusNode _emailFocusNode = FocusNode();
   final FocusNode _passwordFocusNode = FocusNode();
 
@@ -206,10 +207,10 @@ class _SignInState extends State<SignIn> {
                           setState(() {
                             _errors.clearSpaceErrors();
                             _errors.clearLengthErrors();
+                            error = "";
                           });
                           if (_formKey.currentState!.validate()) {
                             try {
-                              print('ON EST LA thbgrvfedcsxazbrgvfecds');
                               await _userAccountService.signIn(email, password);
                               await SocketService.I.connect();
                               Navigator.pushReplacement(
@@ -220,8 +221,14 @@ class _SignInState extends State<SignIn> {
                               );
                             } catch (e) {
                               setState(() {
-                                _errors.authenticationError =
-                                    'Connexion impossible, vérifiez vos identifiants ou créez un compte';
+                                final msg = e.toString().replaceFirst(
+                                  "Exception: ",
+                                  "",
+                                );
+
+                                error = msg.isNotEmpty
+                                    ? msg
+                                    : "Email ou mot de passe invalide ou incorrect";
                               });
                             }
                           }
@@ -269,7 +276,7 @@ class _SignInState extends State<SignIn> {
                     ),
                     SizedBox(height: 12.0),
                     Text(
-                      _errors.authenticationError,
+                      error,
                       style: TextStyle(color: Colors.red, fontSize: 14),
                     ),
                   ],
