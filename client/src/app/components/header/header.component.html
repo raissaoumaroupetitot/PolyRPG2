@@ -1,32 +1,48 @@
 <header class="header">
   <div class="left-section">
-    @if(title) {
-    <img
-      class="logo"
-      src="./assets/images/logo/Age_Of_Mythology.png"
-      alt="Logo Projet"
-      routerLink="/home"
-    />
-    <h1 class="title">{{ title }}</h1>
-    }
-  </div>
-  @if(accountDetails) {
-  <div class="right-section">
-    <div [matMenuTriggerFor]="menu">
-      <img [src]="photoURL()" alt="User Avatar" class="avatar" />
+    <div class="user">
+      <div class="menu-trigger" [matMenuTriggerFor]="menu">
+        <img [src]="photoURL()" alt="User Avatar" class="avatar" />
+      </div>
+      <div className="username">
+        {{username()}}
+      </div>
     </div>
-    <app-friends-bar/>
     <mat-menu #menu="matMenu" class="menu">
-      <button mat-menu-item  (click)="deleteUserAccount()">
+      <button mat-menu-item (click)="deleteUserAccount()">
         <mat-icon>delete</mat-icon>
         <span>Supprimer le compte</span>
-      </button>
-      <button mat-menu-item (click)="signOut()">
-        <mat-icon>logout</mat-icon>
-        <span>Se deconnecter</span>
       </button>
     </mat-menu>
   </div>
   
+  @if(title) {
+  <!-- <img class="logo" src="./assets/images/logo/Age_Of_Mythology.png" alt="Logo Projet" routerLink="/home" /> -->
+  <h1 class="title">{{ title }}</h1>
+  }
+  
+  @if(accountDetails) {
+  <div class="right-section">
+    <button class="sidebar-button friends-button" (click)="toggleFriends()" [class.active]="friendsBarOpen && friendsBarActiveTab === 'friends'">
+      <mat-icon>people</mat-icon>
+    </button>
+    
+    <button class="sidebar-button chat-button" (click)="toggleChat()" [class.active]="friendsBarOpen && friendsBarActiveTab === 'chatRooms'">
+      <mat-icon>chat</mat-icon>
+    </button>
+    
+    <button class="logout-button" mat-menu-item (click)="signOut()">
+      <mat-icon>logout</mat-icon>
+      <span>Se deconnecter</span>
+    </button>
+    
+    <app-friends-bar 
+      #friendsBar
+      [isOpen]="friendsBarOpen"
+      [activeTab]="friendsBarActiveTab"
+      (tabChanged)="onTabChanged($event)"
+      (barClosed)="onBarClosed()"
+    />
+  </div>
   }
 </header>

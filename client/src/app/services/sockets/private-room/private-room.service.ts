@@ -1,0 +1,64 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams} from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from 'src/environments/environment';
+
+export interface PrivateRoom { 
+  roomId: string; 
+  name: string;
+  ownerId: string; 
+  members: PrivateRoomMember[];
+  isActive: boolean; 
+  lastActivity: Date;
+}
+
+export interface PrivateRoomMember { 
+  userId: string; 
+  username: string; 
+  role: 'OWNER' | 'MEMBER';
+  joinedAt: Date;
+}
+
+export interface LeaveRoomResponse { 
+  message: string;
+  room: PrivateRoom;
+  deleted: boolean;
+}
+
+export interface DeleteRoomResponse {
+  message: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class PrivateRoomService {
+  private baseUrl = `${environment.serverUrl}/private-rooms`;
+
+  constructor(private http: HttpClient) { }
+
+  createRoom(name: string, ownerId: string, ownerUsername: string): Observable<PrivateRoom> {
+    return this.http.post<PrivateRoom>(this.baseUrl, {name, ownerId, ownerUsername});
+  }
+
+  joinRoom(roomId: string, userId: string, username: string): Observable<PrivateRoom> {
+    return this.http.post<PrivateRoom>(`${this.baseUrl}/${roomId}/join`, {userId, username})
+  }
+
+  leaveRoom(roomId: string, userId: string): Observable<LeaveRoomResponse> {
+    return this.http.post<LeaveRoomResponse>(`${this.baseUrl}/${roomId}/leave`, {userId});
+  }
+
+  deleteRoom(roomId: string, userId: string): Observable<DeleteRoomResponse> {
+    const params = new HttpParams().set('userId', userId); 
+    return this.http.delete<DeleteRoomResponse>(`${this.baseUrl}/${roomId}`, {params});
+  }
+
+  getRoom(roomId: string): Observable<PrivateRoom> {
+    return this.http.get<PrivateRoom>(`${this.baseUrl}/${roomId}`)
+  }
+
+  getUserRooms(userId: string): Observable<PrivateRoom[]> {
+    return this.http.get<PrivateRoom[]>(`${this.baseUrl}/user/${userId}`);
+  }
+}

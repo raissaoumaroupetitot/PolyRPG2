@@ -31,18 +31,21 @@ export class UserController {
     @Body() newUserAccount: Partial<UserAccount>,
     @Res() response: Response
   ) {
+    console.log("Signup");
+    console.log(newUserAccount);
     try {
       const { user, token } = await this.userService.createNewUserAccount(
         newUserAccount
       );
 
-      // 3. Return user info + token
       response.status(HttpStatus.CREATED).json({
-        message: "User account successfully created",
+        message: "Compte créé avec succèş",
         user,
         token,
       });
     } catch (error) {
+    console.log("Signup error");
+    console.log(error.message);
       response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
   }
@@ -52,26 +55,30 @@ export class UserController {
     @Headers("Authorization") authHeader: string,
     @Res() response: Response
   ) {
+    console.log("signin");
     if (!authHeader?.startsWith("Bearer ")) {
       return response
         .status(HttpStatus.UNAUTHORIZED)
-        .send("Missing or invalid token");
+        .send("Permission manquante");
     }
 
     const idToken = authHeader.split("Bearer ")[1];
 
     try {
       const decodedToken = await this.userService.verifyUser(idToken);
+      if (this.userService.hasUserSignedIn(decodedToken.uid)) {
+        throw new Error("Compte déja connecter, veuillez vous deconnecter avant de vous reconnecter");
+      }
       const user = await this.userService.getUserAccount(decodedToken.uid);
-
+      this.userService.addActiveUser(decodedToken.uid);
       response.status(HttpStatus.OK).json({
-        message: "User signed in",
+        message: "Compte connecté",
         user,
       });
     } catch (error) {
-      response
-        .status(HttpStatus.UNAUTHORIZED)
-        .send("Token verification failed");
+      console.log("Signin error");
+      console.log(error.message);
+      response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
   }
 
@@ -83,7 +90,7 @@ export class UserController {
     if (!authHeader?.startsWith("Bearer ")) {
       return response
         .status(HttpStatus.UNAUTHORIZED)
-        .send("Missing or invalid token");
+        .send("Permission manquante");
     }
 
     const idToken = authHeader.split("Bearer ")[1];
@@ -92,6 +99,7 @@ export class UserController {
       const decodedToken = await this.userService.verifyUser(idToken);
 
       await this.userService.signUserOut(decodedToken.uid);
+      this.userService.removeActiveUser(decodedToken.uid);
       response.status(HttpStatus.NO_CONTENT).send();
     } catch (error) {
       response.status(HttpStatus.UNAUTHORIZED).send("Sign-out failed");
@@ -106,7 +114,7 @@ export class UserController {
     if (!authHeader?.startsWith("Bearer ")) {
       return response
         .status(HttpStatus.UNAUTHORIZED)
-        .send("Missing or invalid token");
+        .send("Permission manquante");
     }
 
     const idToken = authHeader.split("Bearer ")[1];
@@ -119,9 +127,10 @@ export class UserController {
       );
 
       if (deleted) {
+      this.userService.removeActiveUser(decodedToken.uid);
         response.status(HttpStatus.NO_CONTENT).send();
       } else {
-        response.status(HttpStatus.NOT_FOUND).send("User not found");
+        response.status(HttpStatus.NOT_FOUND).send("Compte non trouvé");
       }
     } catch (error) {
       response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(error.message);

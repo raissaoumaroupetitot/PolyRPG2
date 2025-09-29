@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from "@angular/core";
+import { Component, EventEmitter, Output, ViewChild, ElementRef, AfterViewChecked } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import {
     LucideAngularModule,
@@ -12,10 +12,10 @@ import {
 import { MatDialog } from "@angular/material/dialog";
 import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
 import { ChannelSearchDialogComponent } from "../channel-search-dialog/channel-search-dialog.component";
-import {
-    Channel,
-    SIDEBAR_CHANNELS,
-} from "@app/temp-friends-and-channels-constants";
+import { PrivateRoomService, PrivateRoom} from "@app/services/sockets/private-room/private-room.service"
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+
+type Account = { id?: string; _id?: string; uid?: string; username?: string };
 
 @Component({
     selector: "app-channel-list",
@@ -24,10 +24,14 @@ import {
     templateUrl: "./channel-list.component.html",
     styleUrl: "./channel-list.component.scss",
 })
-export class ChannelListComponent {
-    @Output() channelSelected = new EventEmitter<Channel>();
+export class ChannelListComponent implements AfterViewChecked {
+    @Output() channelSelected = new EventEmitter<PrivateRoom>();
+    @ViewChild('channelInput') channelInput?: ElementRef<HTMLInputElement>;
 
-    constructor(private dialog: MatDialog) {}
+    constructor(private dialog: MatDialog,
+        private privateRoomService: PrivateRoomService,
+        private userAccountService: UserAccountService
+    ) {}
     readonly Plus = Plus;
     readonly Search = Search;
     readonly X = X;
@@ -35,37 +39,65 @@ export class ChannelListComponent {
     readonly LogOut = LogOut;
     readonly Trash2 = Trash2;
 
-    // TODO: Replace with real values
-    channels = SIDEBAR_CHANNELS;
+    channels: PrivateRoom[] = [];
 
-    selectedChannelId: number | null = null;
+    selectedChannelId: string | null = null;
     creatingChannel = false;
     newChannelName = "";
+    private shouldFocusInput = false;
+    private currentUserId: string | null = null;
+    private currentUsername: string | null = null;
 
-    selectChannel(channel: Channel) {
-        this.selectedChannelId = channel.id;
+    ngOnInit() {
+        const acc = this.userAccountService.accountDetails() as Account | null;
+        if (acc) {
+            this.currentUserId = acc.id ?? acc._id ?? acc.uid ?? null;
+            this.currentUsername = acc.username ?? null;
+        }
+        if (this.currentUserId) {
+            this.privateRoomService.getUserRooms(this.currentUserId).subscribe({
+                next: (rooms: PrivateRoom[]) => (this.channels = rooms),
+                error: (err: unknown) => console.error("Erreur de chargement des salles", err),
+            });
+        }
+    }
+
+    selectChannel(channel: PrivateRoom) {
+        this.selectedChannelId = channel.roomId;
         this.channelSelected.emit(channel);
     }
 
     startCreating() {
         this.creatingChannel = true;
         this.newChannelName = "";
+        this.shouldFocusInput = true;
     }
 
     cancelCreating() {
         this.creatingChannel = false;
         this.newChannelName = "";
+        this.shouldFocusInput = false;
     }
 
     confirmCreating() {
-        if (!this.newChannelName.trim()) return;
-        const newChannel: Channel = {
-            id: Date.now(),
-            name: this.newChannelName.trim(),
-            isRemovable: true,
-        };
-        this.channels.splice(1, 0, newChannel);
-        this.cancelCreating();
+    if (!this.newChannelName.trim() || !this.currentUserId || !this.currentUsername) return;
+
+    this.privateRoomService
+      .createRoom(this.newChannelName.trim(), this.currentUserId, this.currentUsername)
+      .subscribe({
+        next: (newRoom: PrivateRoom) => {
+          this.channels.splice(1, 0, newRoom);
+          this.cancelCreating();
+        },
+        error: (err: unknown) => console.error("Erreur de création du canal", err),
+      });
+  }
+
+    ngAfterViewChecked() {
+        if (this.shouldFocusInput && this.channelInput) {
+            this.channelInput.nativeElement.focus();
+            this.shouldFocusInput = false;
+        }
     }
 
     deleteChannel(channelName: string, event: Event) {
@@ -81,10 +113,18 @@ export class ChannelListComponent {
                 confirm: true,
             },
         });
-        dialogRef.afterClosed().subscribe((result) => {
-            if (result.action === "right") {
-                // TODO: place delete channel logic here
-                console.log("channel deleted");
+        dialogRef.afterClosed().subscribe((result: { action: "left" | "right" | "close" }) => {
+            if (result?.action === "right") {
+                const channel = this.channels.find((c) => c.name === channelName);
+                if (!channel || !this.currentUserId) return;
+
+                this.privateRoomService.deleteRoom(channel.roomId, this.currentUserId).subscribe({
+                next: () => {
+                    this.channels = this.channels.filter((c) => c.roomId !== channel.roomId);
+                    if (this.selectedChannelId === channel.roomId) this.selectedChannelId = null;
+                },
+                error: (err: unknown) => console.error("Erreur suppression canal", err),
+                });
             }
         });
     }
@@ -100,10 +140,18 @@ export class ChannelListComponent {
                 confirm: true,
             },
         });
-        dialogRef.afterClosed().subscribe((result) => {
-            if (result.action === "right") {
-                // TODO: place leaving channel logic here
-                console.log("channel quitted");
+        dialogRef.afterClosed().subscribe((result: { action: "left" | "right" | "close" }) => {
+            if (result?.action === "right") {
+                const channel = this.channels.find((c) => c.name === channelName);
+                if (!channel || !this.currentUserId) return;
+
+                this.privateRoomService.leaveRoom(channel.roomId, this.currentUserId).subscribe({
+                next: () => {
+                    this.channels = this.channels.filter((c) => c.roomId !== channel.roomId);
+                    if (this.selectedChannelId === channel.roomId) this.selectedChannelId = null;
+                },
+                error: (err: unknown) => console.error("Erreur quitter canal", err),
+                });
             }
         });
     }
@@ -113,5 +161,13 @@ export class ChannelListComponent {
             disableClose: true,
             panelClass: "custom-dialog-container",
         });
+    }
+
+    canLeave(channel: PrivateRoom): boolean {
+        return this.currentUserId !== null && channel.ownerId !== this.currentUserId;
+    }
+
+    canDelete(channel: PrivateRoom): boolean {
+        return this.currentUserId !== null && channel.ownerId === this.currentUserId;
     }
 }

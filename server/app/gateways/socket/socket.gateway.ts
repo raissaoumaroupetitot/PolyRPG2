@@ -4,7 +4,11 @@ import { GameService } from "@app/services/game/game.service";
 import { MessageService } from "@app/services/message/message.service";
 import { RoomService } from "@app/services/room/room.service";
 import { UserService } from "@app/services/user/user.service";
-import { PrivateRoomService, CreatePrivateRoomDto, JoinPrivateRoomDto } from '@app/services/private-room/private-room.service';
+import {
+  PrivateRoomService,
+  CreatePrivateRoomDto,
+  JoinPrivateRoomDto,
+} from "@app/services/private-room/private-room.service";
 import { Game } from "@common/interfaces/game";
 import { Avatar, Behavior, Player, Position } from "@common/interfaces/player";
 import { ActionData } from "@common/interfaces/socket-data.interface";
@@ -39,7 +43,7 @@ export class SocketGateway
     private gameService: GameService,
     private privateRoomService: PrivateRoomService,
     private userService: UserService,
-    @Inject('FIREBASE_ADMIN') private readonly firebaseAdmin: typeof admin
+    @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin
   ) {}
 
   @SubscribeMessage(ClientToServerEvent.CreateRoom)
@@ -271,11 +275,14 @@ export class SocketGateway
 
             client.emit(ServerToClientEvent.PrivateRoomUpdated, room);
 
-            this.logger.log(`User ${userId} joined private room ${roomId}`);
-        } catch (error) {
-            client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la connexion: ${error.message}`);
-        }
+      this.logger.log(`User ${userId} joined private room ${roomId}`);
+    } catch (error) {
+      client.emit(
+        ServerToClientEvent.ErrorMessage,
+        `Erreur lors de la connexion: ${error.message}`
+      );
     }
+  }
 
 
     @SubscribeMessage(ClientToServerEvent.GetUserPrivateRooms)
@@ -429,16 +436,21 @@ export class SocketGateway
     const isAuthenticated = await this.authenticateSocket(client);
     if (!isAuthenticated) {
       this.logger.warn(`Client ${client.id} failed authentication`);
-      client.emit(ServerToClientEvent.ErrorMessage, 'Authentification échouée');
+      client.emit(ServerToClientEvent.ErrorMessage, "Authentification échouée");
       client.disconnect();
       return;
     }
-    
-    this.logger.log(`Client ${client.id} authenticated as ${client.data.username}`);
+
+    this.logger.log(
+      `Client ${client.id} authenticated as ${client.data.username}`
+    );
   }
 
   handleDisconnect(client: Socket) {
     const room = this.roomService.getRoom(client);
+    if (this.isAuthenticated(client)) {
+      this.userService.removeActiveUser(client.data.userId);
+    }
     if (!room) {
       this.logger.log(
         `Client disconnected but was not in a room: ${client.id}`
@@ -463,7 +475,9 @@ export class SocketGateway
       const userAccount = await this.userService.getUserAccount(decodedToken.uid);
       
       if (!userAccount) {
-        this.logger.warn(`Socket ${socket.id}: Utilisateur introuvable pour UID ${decodedToken.uid}`);
+        this.logger.warn(
+          `Socket ${socket.id}: Utilisateur introuvable pour UID ${decodedToken.uid}`
+        );
         return false;
       }
 
@@ -472,10 +486,12 @@ export class SocketGateway
       socket.data.email = userAccount.email;
       socket.data.avatarURL = userAccount.avatarURL;
       socket.data.isAuthenticated = true;
-
+      this.userService.addActiveUser(decodedToken.uid);
       return true;
     } catch (error) {
-      this.logger.error(`Socket ${socket.id}: Authentification échouée - ${error.message}`);
+      this.logger.error(
+        `Socket ${socket.id}: Authentification échouée - ${error.message}`
+      );
       return false;
     }
   }
