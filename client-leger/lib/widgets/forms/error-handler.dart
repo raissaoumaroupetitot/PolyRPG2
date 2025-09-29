@@ -1,4 +1,3 @@
-import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:flutter/material.dart';
 
 class ErrorHandler extends StatelessWidget {
