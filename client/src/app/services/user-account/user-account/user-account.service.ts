@@ -80,7 +80,7 @@ export class UserAccountService {
     private isSocketConnected(): boolean {
         // Assuming your SocketCommunicationService has a method to check connection status
         // Replace this with the actual method from your socket service
-        return this.socketCommunicationService.isSocketAlive?.() || false;
+        return this.socketService.isSocketAlive?.() || false;
     }
 
 
@@ -108,77 +108,77 @@ export class UserAccountService {
         console.log('Initializing socket listeners...');
 
         // Data response listeners
-        this.socketCommunicationService.on(ServerToClientEvent.AllUsers, (users: UserAccount[]) => {
+        this.socketService.on(ServerToClientEvent.AllUsers, (users: UserAccount[]) => {
             console.log('Received all users response:', users);
             this.allUsersSource.next(users);
         });
 
-        this.socketCommunicationService.on(ServerToClientEvent.Friends, (friends: UserAccount[]) => {
+        this.socketService.on(ServerToClientEvent.Friends, (friends: UserAccount[]) => {
             console.log('Received friends response:', friends);
             this.friendsSource.next(friends);
         });
 
-        this.socketCommunicationService.on(ServerToClientEvent.FriendRequests, (friendRequests: UserAccount[]) => {
+        this.socketService.on(ServerToClientEvent.FriendRequests, (friendRequests: UserAccount[]) => {
             console.log('Received friend requests response:', friendRequests);
             this.friendRequestsSource.next(friendRequests);
         });
 
-        this.socketCommunicationService.on(ServerToClientEvent.OnlineFriends, (data: { friends: UserAccount[] }) => {
+        this.socketService.on(ServerToClientEvent.OnlineFriends, (data: { friends: UserAccount[] }) => {
             console.log('Received online friends response:', data.friends);
             this.onlineFriendsSource.next(data.friends);
         });
 
-        this.socketCommunicationService.on(ServerToClientEvent.UserSearchResults, (data: { message: string; users: UserAccount[] }) => {
+        this.socketService.on(ServerToClientEvent.UserSearchResults, (data: { message: string; users: UserAccount[] }) => {
             console.log('Received search results:', data.users);
             this.searchResultsSource.next(data.users);
         });
 
         // Real-time notification listeners
-        this.socketCommunicationService.on(ServerToClientEvent.FriendRequestReceived, (data: { senderUid: string; senderInfo: UserAccount }) => {
+        this.socketService.on(ServerToClientEvent.FriendRequestReceived, (data: { senderUid: string; senderInfo: UserAccount }) => {
             this.friendRequestReceivedSource.next(data);
             // Refresh friend requests list
             this.getFriendRequests();
         });
 
-        this.socketCommunicationService.on(ServerToClientEvent.FriendRequestAcceptedByUser, (data: { accepterUid: string; accepterInfo: UserAccount }) => {
+        this.socketService.on(ServerToClientEvent.FriendRequestAcceptedByUser, (data: { accepterUid: string; accepterInfo: UserAccount }) => {
             this.friendRequestAcceptedSource.next(data);
             // Refresh friends list
             this.getFriends();
         });
 
-        this.socketCommunicationService.on(ServerToClientEvent.RemovedAsFriend, (data: { removedByUid: string; removedByInfo: UserAccount }) => {
+        this.socketService.on(ServerToClientEvent.RemovedAsFriend, (data: { removedByUid: string; removedByInfo: UserAccount }) => {
             this.friendRemovedSource.next(data);
             // Refresh friends list
             this.getFriends();
         });
 
-        this.socketCommunicationService.on(ServerToClientEvent.FriendStatusChanged, (data: { friendUid: string; isOnline: boolean }) => {
+        this.socketService.on(ServerToClientEvent.FriendStatusChanged, (data: { friendUid: string; isOnline: boolean }) => {
             this.friendStatusChangedSource.next(data);
         });
 
         // Success confirmation listeners
-        this.socketCommunicationService.on(ServerToClientEvent.FriendRequestSent, (data: { receiverUid: string; result: any }) => {
+        this.socketService.on(ServerToClientEvent.FriendRequestSent, (data: { receiverUid: string; result: any }) => {
             console.log('Friend request sent successfully:', data);
         });
 
-        this.socketCommunicationService.on(ServerToClientEvent.FriendRequestAccepted, (data: { requesterUid: string; result: any }) => {
+        this.socketService.on(ServerToClientEvent.FriendRequestAccepted, (data: { requesterUid: string; result: any }) => {
             console.log('Friend request accepted:', data);
             this.getFriends();
             this.getFriendRequests();
         });
 
-        this.socketCommunicationService.on(ServerToClientEvent.FriendRequestRejected, (data: { requesterUid: string; result: any }) => {
+        this.socketService.on(ServerToClientEvent.FriendRequestRejected, (data: { requesterUid: string; result: any }) => {
             console.log('Friend request rejected:', data);
             this.getFriendRequests();
         });
 
-        this.socketCommunicationService.on(ServerToClientEvent.FriendRemoved, (data: { friendUid: string; result: any }) => {
+        this.socketService.on(ServerToClientEvent.FriendRemoved, (data: { friendUid: string; result: any }) => {
             console.log('Friend removed:', data);
             this.getFriends();
         });
 
         // Error handling
-        this.socketCommunicationService.on(ServerToClientEvent.ErrorMessage, (errorMessage: string) => {
+        this.socketService.on(ServerToClientEvent.ErrorMessage, (errorMessage: string) => {
             console.error('User service socket error:', errorMessage);
         });
 
@@ -192,21 +192,21 @@ export class UserAccountService {
             return;
         }
 
-        this.socketCommunicationService.off(ServerToClientEvent.AllUsers);
-        this.socketCommunicationService.off(ServerToClientEvent.Friends);
-        this.socketCommunicationService.off(ServerToClientEvent.FriendsUpdated);
-        this.socketCommunicationService.off(ServerToClientEvent.FriendRequests);
-        this.socketCommunicationService.off(ServerToClientEvent.OnlineFriends);
-        this.socketCommunicationService.off(ServerToClientEvent.UserSearchResults);
-        this.socketCommunicationService.off(ServerToClientEvent.FriendRequestReceived);
-        this.socketCommunicationService.off(ServerToClientEvent.FriendRequestAcceptedByUser);
-        this.socketCommunicationService.off(ServerToClientEvent.RemovedAsFriend);
-        this.socketCommunicationService.off(ServerToClientEvent.FriendStatusChanged);
-        this.socketCommunicationService.off(ServerToClientEvent.FriendRequestSent);
-        this.socketCommunicationService.off(ServerToClientEvent.FriendRequestAccepted);
-        this.socketCommunicationService.off(ServerToClientEvent.FriendRequestRejected);
-        this.socketCommunicationService.off(ServerToClientEvent.FriendRemoved);
-        this.socketCommunicationService.off(ServerToClientEvent.ErrorMessage);
+        this.socketService.off(ServerToClientEvent.AllUsers);
+        this.socketService.off(ServerToClientEvent.Friends);
+        this.socketService.off(ServerToClientEvent.FriendsUpdated);
+        this.socketService.off(ServerToClientEvent.FriendRequests);
+        this.socketService.off(ServerToClientEvent.OnlineFriends);
+        this.socketService.off(ServerToClientEvent.UserSearchResults);
+        this.socketService.off(ServerToClientEvent.FriendRequestReceived);
+        this.socketService.off(ServerToClientEvent.FriendRequestAcceptedByUser);
+        this.socketService.off(ServerToClientEvent.RemovedAsFriend);
+        this.socketService.off(ServerToClientEvent.FriendStatusChanged);
+        this.socketService.off(ServerToClientEvent.FriendRequestSent);
+        this.socketService.off(ServerToClientEvent.FriendRequestAccepted);
+        this.socketService.off(ServerToClientEvent.FriendRequestRejected);
+        this.socketService.off(ServerToClientEvent.FriendRemoved);
+        this.socketService.off(ServerToClientEvent.ErrorMessage);
 
         this.listenersInitialized = false;
     }
@@ -218,7 +218,7 @@ export class UserAccountService {
             console.error('Socket not connected, cannot request all users');
             return;
         }
-        this.socketCommunicationService.send(ClientToServerEvent.GetAllUsers);
+        this.socketService.send(ClientToServerEvent.GetAllUsers);
     }
 
     sendFriendRequest(receiverUid: string) {
@@ -226,7 +226,7 @@ export class UserAccountService {
             console.error('Socket not connected, cannot send friend request');
             return;
         }
-        this.socketCommunicationService.send(ClientToServerEvent.SendFriendRequest, { receiverUid });
+        this.socketService.send(ClientToServerEvent.SendFriendRequest, { receiverUid });
     }
 
     acceptFriendRequest(requesterUid: string) {
@@ -234,7 +234,7 @@ export class UserAccountService {
             console.error('Socket not connected, cannot accept friend request');
             return;
         }
-        this.socketCommunicationService.send(ClientToServerEvent.AcceptFriendRequest, { requesterUid });
+        this.socketService.send(ClientToServerEvent.AcceptFriendRequest, { requesterUid });
     }
 
     rejectFriendRequest(requesterUid: string) {
@@ -242,7 +242,7 @@ export class UserAccountService {
             console.error('Socket not connected, cannot reject friend request');
             return;
         }
-        this.socketCommunicationService.send(ClientToServerEvent.RejectFriendRequest, { requesterUid });
+        this.socketService.send(ClientToServerEvent.RejectFriendRequest, { requesterUid });
     }
 
     getFriendRequests() {
@@ -251,7 +251,7 @@ export class UserAccountService {
             console.error('Socket not connected, cannot get friend requests');
             return;
         }
-        this.socketCommunicationService.send(ClientToServerEvent.GetFriendRequests);
+        this.socketService.send(ClientToServerEvent.GetFriendRequests);
     }
 
     getFriends() {
@@ -260,7 +260,7 @@ export class UserAccountService {
             console.error('Socket not connected, cannot get friends');
             return;
         }
-        this.socketCommunicationService.send(ClientToServerEvent.GetFriends);
+        this.socketService.send(ClientToServerEvent.GetFriends);
     }
 
     removeFriend(friendUid: string) {
@@ -268,7 +268,7 @@ export class UserAccountService {
             console.error('Socket not connected, cannot remove friend');
             return;
         }
-        this.socketCommunicationService.send(ClientToServerEvent.RemoveFriend, { friendUid });
+        this.socketService.send(ClientToServerEvent.RemoveFriend, { friendUid });
     }
 
     searchUsers(username: string) {
@@ -276,7 +276,7 @@ export class UserAccountService {
             console.error('Socket not connected, cannot search users');
             return;
         }
-        this.socketCommunicationService.send(ClientToServerEvent.SearchUsers, { username });
+        this.socketService.send(ClientToServerEvent.SearchUsers, { username });
     }
 
     getOnlineFriends() {
@@ -285,7 +285,7 @@ export class UserAccountService {
             console.error('Socket not connected, cannot get online friends');
             return;
         }
-        this.socketCommunicationService.send(ClientToServerEvent.GetOnlineFriends);
+        this.socketService.send(ClientToServerEvent.GetOnlineFriends);
     }
 
     // Utility methods

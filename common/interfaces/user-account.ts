@@ -1,4 +1,4 @@
-import { FieldValue } from "@google-cloud/firestore";
+//import { FieldValue } from "@google-cloud/firestore";
 
 export interface UserAccount {
   uid: string;
@@ -8,5 +8,5 @@ export interface UserAccount {
   avatarURL: string;
   friends?: string[];
   blocked?: string[];
-  createdAt?: FieldValue;
+  createdAt?: Date;
 }
