@@ -11,6 +11,7 @@ import {
 } from "@app/temp-friends-and-channels-constants";
 import { GlobalChatBoxComponent } from "@app/components/global-chat-box/global-chat-box.component";
 import { PrivateRoom } from "@app/services/sockets/private-room/private-room.service";
+import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 
 export enum UserListType {
     Friends = "friends",
@@ -29,6 +30,7 @@ export enum UserListType {
         LucideAngularModule,
         ChannelListComponent,
         GlobalChatBoxComponent,
+        ChatBoxComponent,
     ],
     templateUrl: "./friends-bar.component.html",
     styleUrls: ["./friends-bar.component.scss"],
@@ -107,4 +109,15 @@ export class FriendsBarComponent {
             }
         }
     }
+
+    private isPrivateRoom(c: Channel | PrivateRoom): c is PrivateRoom {
+        return (c as PrivateRoom).roomId !== undefined;
+    }
+
+    get selectedRoomCode(): string | null {
+        if (!this.selectedChannel) return null;
+        return this.isPrivateRoom(this.selectedChannel)
+            ? this.selectedChannel.roomId
+            : String(this.selectedChannel.id);
+        }
 }

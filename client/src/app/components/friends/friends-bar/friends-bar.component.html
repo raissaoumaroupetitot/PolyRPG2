@@ -7,9 +7,19 @@
       <lucide-icon [img]="X"></lucide-icon>     
     </button>   
   </div>   
-  <div class="chat">     
-    <app-global-chat-box />   
-  </div> 
+  <div class="chat">
+    @if (selectedChannel) {
+      @if (selectedChannel.name === 'General') {
+        <app-global-chat-box></app-global-chat-box>
+      } @else {
+        <app-chat-box
+          [isSidebarChannel]="true"
+          [areLogsVisible]="false"
+          [roomCode]="selectedRoomCode">
+        </app-chat-box>
+      }
+    }
+  </div>
 </div>  
 
 <div class="friends-bar" [class.open]="isOpen" [class.with-chat]="selectedChannel">

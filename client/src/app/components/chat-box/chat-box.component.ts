@@ -33,6 +33,7 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     @Input() isToggleable: boolean;
     @Input() areLogsVisible: boolean = false;
     @Input() isSidebarChannel?: boolean = false;
+    @Input() roomCode: string | null = null;
     @Output() chatFocusChange = new EventEmitter<boolean>();
 
     messages: ChatMessage[] = [];
@@ -43,7 +44,6 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     areLogsFiltered: boolean = false;
     chatType: string = "Messagerie";
     toggleIconImage: string = "./assets/images/icones/chat-message.png";
-    roomCode: string;
     private routeSub: Subscription;
     private isAtBottom = true;
 
@@ -85,27 +85,33 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     }
 
     ngOnInit() {
+    if (!this.roomCode) {
         this.routeSub = this.route.queryParams.subscribe((params) => {
-            this.roomCode = params["roomCode"];
-            this.loadMessages();
+        this.roomCode = params["roomCode"] ?? null;
+        this.loadMessages();
         });
-        this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
-            if (type === MessageType.ROOM) {
-                this.messages.push(message);
-            }
-        });
+    } else {
+        this.loadMessages(); 
+    }
 
-        this.chatService.onLogReceived((message: LogMessage) => {
-            if (this.isPlayerInLog(message)) {
-                this.filteredLogs.push(message);
-                this.logs.push(message);
-            } else {
-                this.logs.push(message);
-            }
-        });
-        this.chatType = this.areLogsVisible
-            ? "Journal de jeu non filtré"
-            : "Messagerie";
+    this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
+        if (type === MessageType.ROOM && this.roomCode) {
+        this.messages.push(message);
+        }
+    });
+
+    this.chatService.onLogReceived((message: LogMessage) => {
+        if (this.isPlayerInLog(message)) {
+        this.filteredLogs.push(message);
+        this.logs.push(message);
+        } else {
+        this.logs.push(message);
+        }
+    });
+
+    this.chatType = this.areLogsVisible
+        ? "Journal de jeu non filtré"
+        : "Messagerie";
     }
 
     ngAfterViewChecked() {
@@ -114,11 +120,14 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
 
     sendMessage() {
         if (this.newMessage.trim() && !this.areLogsVisible) {
-            this.chatService.sendMessage(this.newMessage, MessageType.ROOM, this.roomCode);
+            this.chatService.sendMessage(
+            this.newMessage,
+            MessageType.ROOM,
+            this.roomCode ?? undefined
+            );
             this.newMessage = '';
         }
-    }
-
+        }
     ngOnDestroy() {
         if (this.routeSub) {
             this.routeSub.unsubscribe();
@@ -148,13 +157,15 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     }
 
     private loadMessages() {
-        this.chatService
-            .getMessagesByRoom(this.roomCode)
-            .subscribe((messages) => {
-                if (messages.length !== 0) {
-                    this.messages = messages;
-                }
+        if (this.roomCode) {
+            this.chatService.getMessagesByRoom(this.roomCode).subscribe((messages: ChatMessage[]) => {
+                this.messages = messages;
             });
+        } else {
+            this.chatService.getGlobalMessages().subscribe((messages: ChatMessage[]) => {
+                this.messages = messages;
+            });
+        }
     }
 
     private scrollToBottom() {
