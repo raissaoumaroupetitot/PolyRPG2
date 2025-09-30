@@ -2,7 +2,6 @@ import 'package:client_leger/screens/menu/menu.dart';
 // import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/services/forms/text_form_validtor.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
-import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/services/user-account/user-account.dart';
 import 'package:client_leger/utils/constants/error/error_messages.dart';
 import 'package:client_leger/widgets/forms/error-handler.dart';
@@ -146,6 +145,7 @@ class _RegisterState extends State<Register> {
                               nMaxCharacter: maxEmailLength,
                               onChanged: (value) {
                                 setState(() {
+                                  error = '';
                                   _errors.spaceEmailError = '';
                                   TextFormValidator.handleMaxLengthInput(
                                     value,
@@ -193,6 +193,7 @@ class _RegisterState extends State<Register> {
                               nMaxCharacter: maxPLength,
                               onChanged: (value) {
                                 setState(() {
+                                  error = '';
                                   _errors.spacePasswordError = '';
 
                                   TextFormValidator.handleMaxLengthInput(
@@ -255,6 +256,7 @@ class _RegisterState extends State<Register> {
                                   ),
                               onChanged: (value) async {
                                 setState(() {
+                                  error = '';
                                   _errors.spacePseudoError = '';
 
                                   TextFormValidator.handleMaxLengthInput(

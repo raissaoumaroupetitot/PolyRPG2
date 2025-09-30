@@ -1,10 +1,6 @@
-import 'dart:io';
-
 import 'package:client_leger/screens/menu/menu.dart';
-import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/services/forms/text_form_validtor.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
-import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/services/user-account/user-account.dart';
 import 'package:client_leger/utils/constants/error/error_messages.dart';
 import 'package:client_leger/widgets/forms/error-handler.dart';
@@ -26,7 +22,6 @@ class _SignInState extends State<SignIn> {
   final double heightBetweenInputs = 40;
   final ErrorMessages _errors = ErrorMessages();
   late final UserAccountService _userAccountService;
-  late final AuthService _authService;
 
   String email = '';
   String password = '';
@@ -41,7 +36,6 @@ class _SignInState extends State<SignIn> {
   void initState() {
     super.initState();
     _userAccountService = ServiceLocator.userAccount;
-    _authService = ServiceLocator.auth;
   }
 
   @override
@@ -119,6 +113,7 @@ class _SignInState extends State<SignIn> {
                               _errors.spaceEmailError = '';
 
                               setState(() {
+                                error = '';
                                 _errors.spaceEmailError = '';
                                 TextFormValidator.handleMaxLengthInput(
                                   value,
@@ -163,6 +158,7 @@ class _SignInState extends State<SignIn> {
                             ),
                             onChanged: (value) {
                               setState(() {
+                                error = '';
                                 _errors.spacePasswordError = '';
 
                                 TextFormValidator.handleMaxLengthInput(
@@ -230,9 +226,11 @@ class _SignInState extends State<SignIn> {
                                   "",
                                 );
 
-                                error = msg.isNotEmpty
+                                error = msg.contains("Compte")
                                     ? msg
                                     : "Email ou mot de passe invalide ou incorrect";
+
+                                print('MESSAGE ERROR : $e');
                               });
                             }
                           }
