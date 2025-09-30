@@ -312,13 +312,10 @@ export class SocketGateway
 
             this.logger.log(`Private room ${room.roomId} created by ${userId}`);
         } catch (error) {
-            client.emit(
-                ServerToClientEvent.ErrorMessage,
-                `Erreur lors de la création: ${error.message}`
-            );
+            client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la création: ${error.message}`);
         }
     }
-
+  
     @SubscribeMessage(ClientToServerEvent.JoinPrivateRoom)
     async handleJoinPrivateRoom(
         client: Socket,
