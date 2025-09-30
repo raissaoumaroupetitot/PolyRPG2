@@ -228,7 +228,7 @@ class _SignInState extends State<SignIn> {
 
                                 error = msg.contains("Compte")
                                     ? msg
-                                    : "Email ou mot de passe invalide ou incorrect";
+                                    : "Courriel ou mot de passe invalide";
 
                                 print('MESSAGE ERROR : $e');
                               });
