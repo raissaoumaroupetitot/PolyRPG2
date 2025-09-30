@@ -39,7 +39,7 @@
       color: white;
       border: 0.05rem solid rgb(135, 125, 79);
       border-radius: 0.75rem;
-      padding: 0.5rem;
+      padding: 0rem 0.5rem;
       font-family: Papyrus;
       font-weight: bold;
       font-size: 16px;
@@ -138,33 +138,37 @@
   color: white;
   text-align: center;
   overflow: hidden;
-  width: 60%;
+  width: 50%;
   max-width: 1000px;
   margin: auto;
   margin-top: 10%;
+  padding: 2rem;
   height: fit-content;
   form {
     margin-top: 20px;
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 5rem;
     overflow-y: auto;
 
     .form-section {
       flex: 1;
     }
     .avatar-section {
-      margin-top: -1.2rem;;
+      //border: 1px solid red;
+      //margin-top: -1.2rem;
       flex: 1;
+      padding: 0rem;
+      
       .avatar-label {
         font-size: 1.1rem;
-        margin-bottom: 0.5rem;
+        margin-bottom: 1rem;
       }
 
       .avatar-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
-        gap: 0.5rem;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
         width: 100%;
       }
 
@@ -175,17 +179,20 @@
         transition:
           transform 0.2s,
           border-color 0.2s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        aspect-ratio: 1;
 
         img {
-          width: 90px;
-          height: 90px;
-          height: auto;
+          width: 6rem;
+          height: 6rem;
           display: block;
-          border-radius: 30px;
+          border-radius: 10px;
         }
 
         &:hover {
-          transform: scale(1.05);
+          // transform: scale(1.05);
           border-color: #f5e698;
         }
 

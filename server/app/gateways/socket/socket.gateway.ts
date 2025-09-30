@@ -227,7 +227,6 @@ export class SocketGateway
             client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la création: ${error.message}`);
         }
     }
-  }
 
     @SubscribeMessage(ClientToServerEvent.JoinPrivateRoom)
     async handleJoinPrivateRoom(client: Socket, { roomId }: { roomId: string }) {
