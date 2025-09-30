@@ -15,13 +15,13 @@ import { PostGamePageComponent } from "@app/pages/post-game-page/post-game-page.
 import { provideFirebaseApp, initializeApp } from "@angular/fire/app";
 import { provideAuth, getAuth } from "@angular/fire/auth";
 import { environment } from "./environments/environment";
-import { AuthentificationPageComponent } from "@app/pages/authentification-page/authentification-page.component";
+import { AuthenticationPageComponent } from "@app/pages/authentication-page/authentication-page.component";
 if (environment.production) {
   enableProdMode();
 }
 const routes: Routes = [
-  { path: "", redirectTo: "/authentification", pathMatch: "full" },
-  { path: "authentification", component: AuthentificationPageComponent },
+  { path: "", redirectTo: "/authentication", pathMatch: "full" },
+  { path: "authentication", component: AuthenticationPageComponent },
   { path: "game-creation", component: CreateGamePageComponent },
   { path: "home", component: MainPageComponent },
   { path: "administration", component: AdministrationPageComponent },
@@ -30,7 +30,7 @@ const routes: Routes = [
   { path: "join-game", component: JoinGameComponent },
   { path: "game-page", component: GamePageComponent },
   { path: "post-game-lobby", component: PostGamePageComponent },
-  { path: "**", redirectTo: "/authentification" },
+  { path: "**", redirectTo: "/authentication" },
 ];
 bootstrapApplication(AppComponent, {
   providers: [

@@ -9,6 +9,8 @@ import { MatButtonModule } from "@angular/material/button";
 import { AccountSigninDialogComponent } from "@app/components/account/account-signin-dialog/account-signin-dialog.component";
 import { MatIconModule } from "@angular/material/icon";
 import { TemporaryDialogComponent } from "@app/components/temporary-dialog/temporary-dialog.component";
+import { HttpErrorResponse } from "@angular/common/http";
+import { MatSlideToggleModule } from "@angular/material/slide-toggle";
 
 @Component({
   selector: "app-account-signup-dialog",
@@ -20,11 +22,14 @@ import { TemporaryDialogComponent } from "@app/components/temporary-dialog/tempo
     MatInputModule,
     MatButtonModule,
     MatIconModule,
+    MatSlideToggleModule,
   ],
   templateUrl: "./account-signup-dialog.component.html",
   styleUrl: "../../../../common/css/account-signup-signin-dialog.scss",
 })
 export class AccountSignupDialogComponent {
+  showPassword = false;
+
   constructor(
     private dialogRef: MatDialogRef<AccountSignupDialogComponent>,
     private dialog: MatDialog,
@@ -52,17 +57,23 @@ export class AccountSignupDialogComponent {
     email: ["", [Validators.required, Validators.email]],
     password: [
       "",
-      Validators.required,
-      Validators.minLength(8),
-      Validators.maxLength(20),
+      [
+        Validators.required,
+        Validators.minLength(8),
+        Validators.maxLength(20),
+        Validators.pattern(/^\S*$/),
+      ],
     ],
     username: [
       "",
-      Validators.required,
-      Validators.minLength(3),
-      Validators.maxLength(20),
+      [
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(20),
+        Validators.pattern(/^\S*$/),
+      ],
     ],
-    avatarURL: ["", Validators.required],
+    avatarURL: [""],
   });
 
   goToSignIn() {
@@ -86,21 +97,22 @@ export class AccountSignupDialogComponent {
       } else if (!avatarURL) {
         throw new Error("Avatar requis");
       }
-
-      await this.userAccountService.signUp(
-        email!,
-        password!,
-        username!,
-        avatarURL!
-      );
-      this.dialogRef.close(true);
-      this.dialog.open(TemporaryDialogComponent, {
-        data: {
-          title: "Compte créé",
-          message: "Compte créé avec succès",
-          duration: 3000,
-        },
-      });
+      console.log("userAccountService : signUp");
+      await this.userAccountService
+        .signUp(email!, password!, username!, avatarURL!)
+        .then(() => {
+          this.dialogRef.close(true);
+          this.dialog.open(TemporaryDialogComponent, {
+            data: {
+              title: "Compte créé",
+              message: "Compte créé avec succès",
+              duration: 3000,
+            },
+          });
+        })
+        .catch((errorResponse: HttpErrorResponse) => {
+          this.error = errorResponse.error;
+        });
     } catch (err: any) {
       this.error = err?.message || "Erreur lors de la création du compte";
     } finally {
