@@ -67,6 +67,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _loadHistory();
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+
     ChatService.I.ensureListening();
     _subscription = ChatService.I.stream.listen((msg) {
       final isGlobal =
@@ -146,9 +147,11 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   }
 
   Widget _buildMessage(ChatMessage m) {
-    final now = TimeOfDay.fromDateTime(DateTime.now());
     final time =
-        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+        '${m.timestamp.toLocal().hour.toString().padLeft(2, '0')}:'
+        '${m.timestamp.toLocal().minute.toString().padLeft(2, '0')}:'
+        '${m.timestamp.toLocal().second.toString().padLeft(2, '0')}';
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Align(
@@ -449,6 +452,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                     readOnly: widget.readOnly,
                     enabled: !widget.readOnly,
                     textInputAction: TextInputAction.send,
+                    maxLength: 200,
                     decoration: InputDecoration(
                       hintText: 'Écrire un message...',
                       hintStyle: const TextStyle(
@@ -472,6 +476,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                           color: Color.fromARGB(255, 209, 192, 135),
                         ),
                       ),
+                      counterText: "",
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: widget.compact ? 10 : 12,
                         vertical: widget.compact ? 8 : 10,
