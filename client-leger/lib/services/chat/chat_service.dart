@@ -23,16 +23,16 @@ class ChatService {
       try {
         if (data is Map) {
           final m = Map<String, dynamic>.from(data);
+
           final msg = ChatMessage(
             id: (m['_id'] ?? DateTime.now().microsecondsSinceEpoch).toString(),
             roomId: (m['roomId'] ?? m['roomCode'] ?? '').toString(),
             username: (m['username'] ?? 'Inconnu').toString(),
             message: (m['message'] ?? '').toString(),
             type: (m['type'] ?? 'global').toString(),
-            timestamp:
-                DateTime.tryParse((m['timestamp'] ?? '').toString()) ??
-                DateTime.now().toUtc(),
+            timestamp: DateTime.parse(m['timestamp'] ?? "-"),
           );
+
           _controller.add(msg);
         } else {
           print("Donnée inattendue reçue: $data");
@@ -71,7 +71,6 @@ class ChatService {
       'type': type,
       if (roomId != null && roomId.isNotEmpty) 'roomId': roomId,
       if (roomId != null && roomId.isNotEmpty) 'roomCode': roomId,
-      'timestamp': DateTime.now().toUtc().toIso8601String(),
     };
     SocketService.I.emit('sendMessages', payload);
   }

@@ -36,6 +36,18 @@ export enum ClientToServerEvent {
     StartFight = 'startFight',
     StartTurn = 'startTurn',
     TeleportPlayer = 'teleportPlayer',
+
+    //
+
+    GetAllUsers = 'getAllUsers',
+    SendFriendRequest = 'sendFriendRequest',
+    AcceptFriendRequest = 'acceptFriendRequest',
+    RejectFriendRequest = 'rejectFriendRequest',
+    GetFriendRequests = 'getFriendRequests',
+    GetFriends = 'getFriends',
+    RemoveFriend = 'removeFriend',
+    SearchUsers = 'searchUsers',
+    GetOnlineFriends = 'getOnlineFriends',
 }
 
 export enum ServerToClientEvent {
@@ -104,4 +116,22 @@ export enum ServerToClientEvent {
     UpdateStats = 'updateStats',
     UpdateVisual = 'updateVisual',
     GameGridMapInfo = "GameGridMapInfo",
+
+    //
+
+    AllUsers = 'allUsers',
+    FriendRequestSent = 'friendRequestSent',
+    FriendRequestReceived = 'friendRequestReceived',
+    FriendRequestAccepted = 'friendRequestAccepted',
+    FriendRequestAcceptedByUser = 'friendRequestAcceptedByUser',
+    FriendRequestRejected = 'friendRequestRejected',
+    FriendRequestRejectedByUser = 'friendRequestRejectedByUser',
+    FriendRequests = 'friendRequests',
+    Friends = 'friends',
+    FriendRemoved = 'friendRemoved',
+    RemovedAsFriend = 'removedAsFriend',
+    FriendsUpdated = 'friendsUpdated',
+    UserSearchResults = 'userSearchResults',
+    OnlineFriends = 'onlineFriends',
+    FriendStatusChanged = 'friendStatusChanged',
 }

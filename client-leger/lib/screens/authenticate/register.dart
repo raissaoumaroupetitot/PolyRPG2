@@ -346,7 +346,7 @@ class _RegisterState extends State<Register> {
                                   vertical: 10,
                                   horizontal: 40,
                                 ),
-                                decoration: kAuthenticationButtonDecoration,
+                                decoration: kButtonDecoration,
                                 child: Text(
                                   "Créer le compte",
                                   style: TextStyle(

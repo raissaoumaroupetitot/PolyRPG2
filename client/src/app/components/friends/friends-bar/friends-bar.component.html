@@ -55,9 +55,10 @@
         </button>     
       </div>     
       <app-user-search-dialog       
-        (close)="closeSearchDialog()"       
+        (close)="closeSearchDialog()"
+        (searchUsers)="searchUsers($event)"    
         [userListType]="openDialogType"       
-        [displayedUsers]="openDialogType === UserListType.IncomingRequests ? friendRequests : []">     
+        [displayedUsers]="openDialogType === UserListType.IncomingRequests ? friendRequests : users">     
       </app-user-search-dialog>   
     </div> 
   </div> 

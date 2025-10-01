@@ -28,3 +28,34 @@ input {
     width: 3rem;
     color: white;
 }
+
+.user-list-container {
+    max-height: 70vh;
+    overflow-y: auto;
+    margin-top: 1rem;
+    padding-right: 0.5rem;
+}
+
+/* optional: hide horizontal scroll */
+.user-list-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.user-list-container::-webkit-scrollbar-thumb {
+    background-color: rgba(186, 173, 111, 0.8);
+    border-radius: 4px;
+}
+
+.user-list-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.no-friend-requests-text{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 3rem;
+    margin-left: 2rem;
+    margin-top: 15rem;
+}

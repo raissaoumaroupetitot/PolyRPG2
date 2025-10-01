@@ -202,7 +202,7 @@ class _SignInState extends State<SignIn> {
                     SizedBox(height: heightBetweenInputs),
 
                     Container(
-                      decoration: kAuthenticationButtonDecoration,
+                      decoration: kButtonDecoration,
                       child: ElevatedButton(
                         onPressed: () async {
                           setState(() {

@@ -1,4 +1,4 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input, OnInit } from "@angular/core";
 import { UserListType } from "../friends-bar/friends-bar.component";
 import {
     LucideAngularModule,
@@ -10,7 +10,8 @@ import {
 } from "lucide-angular";
 import { MatDialog } from "@angular/material/dialog";
 import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
-import { TempUser } from "@app/temp-friends-and-channels-constants";
+import { UserAccount } from "@common/interfaces/user-account";
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 
 @Component({
     selector: "app-user-list",
@@ -19,11 +20,14 @@ import { TempUser } from "@app/temp-friends-and-channels-constants";
     templateUrl: "./user-list.component.html",
     styleUrl: "./user-list.component.scss",
 })
-export class UserListComponent {
-    @Input() users: TempUser[];
+export class UserListComponent implements OnInit {
+    @Input() users: UserAccount[] = [];
     @Input() userListType: UserListType;
 
-    constructor(private dialog: MatDialog) {}
+    constructor(
+        private dialog: MatDialog,
+        private userAccountService: UserAccountService
+    ) { }
 
     readonly UserRoundPlus = UserRoundPlus;
     readonly UserRoundMinus = UserRoundMinus;
@@ -31,35 +35,38 @@ export class UserListComponent {
     readonly Check = Check;
     readonly X = X;
 
-    unfriendPlayer(username: string) {
+    ngOnInit() {
+        // After socket connection is established
+        this.userAccountService.initSocketListeners();
+        this.userAccountService.loadInitialData();
+        //console.log("lol")
+    }
+
+    unfriendPlayer(user: UserAccount) {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
                 title: "Retirer un ami",
                 messages: [
-                    "Voulez-vous retirer " +
-                        username +
-                        " de votre liste d'amis?",
+                    `Voulez-vous retirer ${user.username} de votre liste d'amis?`,
                 ],
                 options: ["Annuler", "Retirer l'ami"],
                 confirm: true,
             },
         });
+
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === "right") {
-                console.log("unfriended");
+                this.userAccountService.removeFriend(user.uid);
+                console.log(`Friend removal request sent for ${user.username}`);
             }
         });
     }
 
-    blockPlayer(isFriend: boolean, username: string) {
+    blockPlayer(isFriend: boolean, user: UserAccount) {
         const messages = isFriend
-            ? [
-                  "Bloquer " +
-                      username +
-                      "? Cette action le retirera aussi de vos amis.",
-              ]
-            : ["Bloquer " + username + "?"];
+            ? [`Bloquer ${user.username}? Cette action le retirera aussi de vos amis.`]
+            : [`Bloquer ${user.username}?`];
 
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
@@ -73,12 +80,52 @@ export class UserListComponent {
 
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === "right") {
-                console.log("blocked");
+                console.log(`User ${user.username} blocked`);
+                // TODO: Implement actual block logic with socket
+                this.openFeedbackDialog(
+                    "Utilisateur bloqué",
+                    `${user.username} a été bloqué`
+                );
             }
         });
     }
 
-    openFeedbackDialog(title: string, message: string) {
+    sendFriendRequest(user: UserAccount) {
+        this.userAccountService.sendFriendRequest(user.uid);
+        this.openFeedbackDialog(
+            "Demande envoyée",
+            `Vous avez envoyé une demande d'amis à ${user.username}`
+        );
+    }
+
+    acceptFriendRequest(user: UserAccount) {
+        this.userAccountService.acceptFriendRequest(user.uid);
+        console.log(`Friend request accepted for ${user.username}`);
+    }
+
+    rejectFriendRequest(user: UserAccount) {
+        this.userAccountService.rejectFriendRequest(user.uid);
+        console.log(`Friend request rejected for ${user.username}`);
+    }
+
+    openFriendRequestDialog(user: UserAccount) {
+        const dialogRef = this.dialog.open(SimpleDialogComponent, {
+            disableClose: true,
+            data: {
+                title: "Demande envoyée",
+                messages: [`Vous avez envoyé une demande d'amis à ${user.username}`],
+                options: ["Fermer"],
+                confirm: false,
+            },
+        });
+
+        dialogRef.afterClosed().subscribe(async (result) => {
+            await this.sendFriendRequest(user);
+            console.log("The dialog was closed");
+        });
+    }
+
+    private openFeedbackDialog(title: string, message: string) {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
@@ -88,8 +135,26 @@ export class UserListComponent {
                 confirm: false,
             },
         });
+
         dialogRef.afterClosed().subscribe((result) => {
             console.log("The dialog was closed");
         });
+    }
+
+    // Template helper methods
+    shouldShowAddFriendButton(user: UserAccount): boolean {
+        return this.userListType === UserListType.SearchResults;
+    }
+
+    shouldShowAcceptRejectButtons(user: UserAccount): boolean {
+        return this.userListType === UserListType.IncomingRequests;
+    }
+
+    shouldShowRemoveFriendButton(user: UserAccount): boolean {
+        return this.userListType === UserListType.Friends;
+    }
+
+    isUserOnline(user: UserAccount): boolean {
+        return this.userAccountService.isUserOnline(user.uid);
     }
 }

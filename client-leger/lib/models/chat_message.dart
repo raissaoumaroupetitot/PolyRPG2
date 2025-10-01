@@ -21,8 +21,6 @@ class ChatMessage {
     username: (j['username'] ?? '').toString(),
     message: (j['message'] ?? '').toString(),
     type: (j['type'] ?? 'global').toString(),
-    timestamp:
-        DateTime.tryParse((j['timestamp'] ?? '').toString()) ??
-        DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+    timestamp: DateTime.parse(j['timestamp'] ?? "-"),
   );
 }
