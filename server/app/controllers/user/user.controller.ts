@@ -67,7 +67,7 @@ export class UserController {
     try {
       const decodedToken = await this.userService.verifyUser(idToken);
       if (this.userService.hasUserSignedIn(decodedToken.uid)) {
-        throw new Error("Compte déja connecter, veuillez vous deconnecter avant de vous reconnecter");
+        throw new Error("Compte déjà connecté, veuillez vous déconnecter avant de vous reconnecter");
       }
       const user = await this.userService.getUserAccount(decodedToken.uid);
       this.userService.addActiveUser(decodedToken.uid);
