@@ -1,16 +1,17 @@
-import { Component } from "@angular/core";
-import { MatDialog, MatDialogRef } from "@angular/material/dialog";
-import { FormBuilder, Validators, ReactiveFormsModule } from "@angular/forms";
 import { CommonModule } from "@angular/common";
-import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { HttpErrorResponse } from "@angular/common/http";
+import { Component, effect } from "@angular/core";
+import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
+import { MatButtonModule } from "@angular/material/button";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
-import { MatButtonModule } from "@angular/material/button";
-import { AccountSignupDialogComponent } from "@app/components/account/account-signup-dialog/account-signup-dialog.component";
-import { HttpErrorResponse } from "@angular/common/http";
 import { MatSlideToggleModule } from "@angular/material/slide-toggle";
+import { Router } from "@angular/router";
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { PathRoute } from "@common/interfaces/route";
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 @Component({
-  selector: "app-account-signin-dialog",
+  selector: "app-signin-page",
   standalone: true,
   imports: [
     CommonModule,
@@ -19,19 +20,26 @@ import { MatSlideToggleModule } from "@angular/material/slide-toggle";
     MatInputModule,
     MatButtonModule,
     MatSlideToggleModule,
+    MatProgressSpinnerModule,
   ],
-  templateUrl: "./account-signin-dialog.component.html",
-  styleUrl: "../../../../common/css/account-signup-signin-dialog.scss",
+  templateUrl: "./signin-page.component.html",
+  styleUrl: "../../../common/css/signup-signin.scss",
 })
-export class AccountSigninDialogComponent {
+export class SigninPageComponent {
   showPassword = false;
 
   constructor(
-    private dialogRef: MatDialogRef<AccountSigninDialogComponent>,
-    private dialog: MatDialog,
+    private router: Router,
     private userAccountService: UserAccountService,
     private fb: FormBuilder
-  ) {}
+  ) {
+    effect(() => {
+      const user = this.userAccountService.accountDetails();
+      if (user) {
+        this.router.navigate([PathRoute.Home]);
+      }
+    });
+  }
   loading = false;
   error = "";
   form = this.fb.group({
@@ -40,10 +48,7 @@ export class AccountSigninDialogComponent {
   });
 
   goToSignUp() {
-    this.dialogRef.close();
-    this.dialog.open(AccountSignupDialogComponent, {
-      panelClass: "custom-dialog",
-    });
+    this.router.navigate([PathRoute.SignUp]);
   }
 
   async onSubmit() {
@@ -55,7 +60,7 @@ export class AccountSigninDialogComponent {
       await this.userAccountService
         .signIn(email!, password!)
         .then(() => {
-          this.dialogRef.close(true);
+          this.router.navigate([PathRoute.Home]);
         })
         .catch((errorResponse: HttpErrorResponse) => {
           this.error = errorResponse.error;

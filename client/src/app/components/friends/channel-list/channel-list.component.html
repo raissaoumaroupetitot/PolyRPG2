@@ -10,51 +10,58 @@
     </div>
 
     <div class="channels-list">
-        @for(channel of channels; track channel.id){
-        <div
-            class="channel-item"
-            [class.selected]="selectedChannelId === channel.id"
-            (click)="selectChannel(channel)"
-        >
-            <div class="channel-info">
-                <span class="channel-name">{{ channel.name }}</span>
-            </div>
-            @if(channel.isRemovable){
-            <div class="channel-actions">
-                <div
-                    class="clickable-icon"
-                    (click)="leaveChannel(channel.name, $event)"
-                >
-                    <lucide-icon
-                        [img]="LogOut"
-                        class="icon rotate-45"
-                    ></lucide-icon>
+        @for(channel of channels; track channel.id; let i = $index){
+            <div
+                class="channel-item"
+                [class.selected]="selectedChannelId === channel.id"
+                (click)="selectChannel(channel)"
+            >
+                <div class="channel-info">
+                    <span class="channel-name">{{ channel.name }}</span>
                 </div>
-                <div
-                    class="clickable-icon"
-                    (click)="deleteChannel(channel.name, $event)"
-                >
-                    <lucide-icon
-                        [img]="Trash2"
-                        class="icon rotate-45"
-                    ></lucide-icon>
+                @if(channel.isRemovable){
+                <div class="channel-actions">
+                    <div
+                        class="clickable-icon"
+                        (click)="leaveChannel(channel.name, $event)"
+                    >
+                        <lucide-icon
+                            [img]="LogOut"
+                            class="icon"
+                        ></lucide-icon>
+                    </div>
+                    <div
+                        class="clickable-icon"
+                        (click)="deleteChannel(channel.name, $event)"
+                    >
+                        <lucide-icon
+                            [img]="Trash2"
+                            class="icon"
+                        ></lucide-icon>
+                    </div>
                 </div>
+                }
             </div>
+
+            @if(i === 0 && creatingChannel) {
+                <div class="channel-item new-channel-block">
+                    <input 
+                        [(ngModel)]="newChannelName" 
+                        placeholder="Nom du canal"
+                        class="channel-name-input"
+                        #channelInput
+                        (keyup.enter)="confirmCreating()"
+                        (keyup.escape)="cancelCreating()" />
+                    <div class="channel-actions">
+                        <div class="clickable-icon confirm-icon" (click)="confirmCreating();$event.stopPropagation()">
+                            <lucide-icon [img]="Check" class="icon"></lucide-icon>
+                        </div>
+                        <div class="clickable-icon cancel-icon" (click)="cancelCreating();$event.stopPropagation()">
+                            <lucide-icon [img]="X" class="icon"></lucide-icon>
+                        </div>
+                    </div>
+                </div>
             }
-        </div>
         }
-        <div class="channel-item new-channel">
-            @if(creatingChannel){
-            <input [(ngModel)]="newChannelName" placeholder="Nom du canal" />
-            <div class="create-channel-actions">
-                <div class="clickable-icon" (click)="confirmCreating()">
-                    <lucide-icon [img]="Check" class="icon"></lucide-icon>
-                </div>
-                <div class="clickable-icon" (click)="cancelCreating()">
-                    <lucide-icon [img]="X" class="icon"></lucide-icon>
-                </div>
-            </div>
-            }
-        </div>
     </div>
 </div>

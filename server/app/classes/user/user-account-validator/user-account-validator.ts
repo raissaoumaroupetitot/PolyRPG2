@@ -74,7 +74,7 @@ export class UserAccountValidator {
     const avatarURL = input.avatarURL;
 
     if (await this.emailExists(firebaseAdmin, email)) {
-      throw new Error("Adresse courriel déjà associer à un compte");
+      throw new Error("Adresse courriel déjà associée à un compte");
     }
 
     if (await this.usernameExists(firebaseAdmin, username)) {
