@@ -31,8 +31,8 @@ export class UserController {
     @Body() newUserAccount: Partial<UserAccount>,
     @Res() response: Response
   ) {
-    console.log("Signup");
-    console.log(newUserAccount);
+    // console.log("Signup");
+    // console.log(newUserAccount);
     try {
       const { user, token } = await this.userService.createNewUserAccount(
         newUserAccount
@@ -44,8 +44,8 @@ export class UserController {
         token,
       });
     } catch (error) {
-    console.log("Signup error");
-    console.log(error.message);
+    // console.log("Signup error");
+    // console.log(error.message);
       response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
   }
@@ -55,7 +55,7 @@ export class UserController {
     @Headers("Authorization") authHeader: string,
     @Res() response: Response
   ) {
-    console.log("signin");
+    // console.log("signin");
     if (!authHeader?.startsWith("Bearer ")) {
       return response
         .status(HttpStatus.UNAUTHORIZED)
@@ -76,8 +76,8 @@ export class UserController {
         user,
       });
     } catch (error) {
-      console.log("Signin error");
-      console.log(error.message);
+      // console.log("Signin error");
+      // console.log(error.message);
       response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
   }
