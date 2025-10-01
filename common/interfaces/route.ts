@@ -7,7 +7,6 @@ export enum PathRoute {
   JoinGame = "/join-game",
   PostGame = "/post-game-lobby",
   GamePage = "/game-page",
-  Auth = "/authentication",
   SignIn = "/signin",
   SignUp = "/signup",
 }
