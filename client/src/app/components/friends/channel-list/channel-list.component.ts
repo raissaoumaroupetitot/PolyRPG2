@@ -54,10 +54,25 @@ export class ChannelListComponent implements AfterViewChecked {
             this.currentUserId = acc.id ?? acc._id ?? acc.uid ?? null;
             this.currentUsername = acc.username ?? null;
         }
+
+        this.channels = [
+            {
+            roomId: "general",
+            name: "General",
+            ownerId: "system", 
+            } as PrivateRoom,
+        ];
+
         if (this.currentUserId) {
             this.privateRoomService.getUserRooms(this.currentUserId).subscribe({
-                next: (rooms: PrivateRoom[]) => (this.channels = rooms),
-                error: (err: unknown) => console.error("Erreur de chargement des salles", err),
+            next: (rooms: PrivateRoom[]) => {
+                this.channels = [
+                this.channels[0],
+                ...rooms.filter((r) => r.roomId !== "general"),
+                ];
+            },
+            error: (err: unknown) =>
+                console.error("Erreur de chargement des salles", err),
             });
         }
     }
@@ -164,7 +179,7 @@ export class ChannelListComponent implements AfterViewChecked {
     }
 
     canLeave(channel: PrivateRoom): boolean {
-        return this.currentUserId !== null && channel.ownerId !== this.currentUserId;
+        return this.currentUserId !== null;
     }
 
     canDelete(channel: PrivateRoom): boolean {

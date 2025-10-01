@@ -32,30 +32,27 @@
     }
 
     @for (channel of channels; track channel.roomId; let i = $index) {
-      <div
-        class="channel-item"
-        [class.selected]="selectedChannelId === channel.roomId"
-        (click)="selectChannel(channel)"
-      >
+      <div class="channel-item"
+          [class.selected]="selectedChannelId === channel.roomId"
+          (click)="selectChannel(channel)">
         <div class="channel-info">
           <span class="channel-name">{{ channel.name }}</span>
         </div>
         <div class="channel-actions">
-          @if (canLeave(channel)) {
-            <div
-              class="clickable-icon"
-              (click)="leaveChannel(channel.name, $event)"
-            >
-              <lucide-icon [img]="LogOut" class="icon"></lucide-icon>
-            </div>
-          }
-          @if (canDelete(channel)) {
-            <div
-              class="clickable-icon"
-              (click)="deleteChannel(channel.name, $event)"
-            >
-              <lucide-icon [img]="Trash2" class="icon"></lucide-icon>
-            </div>
+          <!-- "General" ne peut ni être quitté ni supprimé -->
+          @if (channel.roomId !== 'general') {
+            @if (canLeave(channel)) {
+              <div class="clickable-icon"
+                  (click)="leaveChannel(channel.name, $event)">
+                <lucide-icon [img]="LogOut" class="icon"></lucide-icon>
+              </div>
+            }
+            @if (canDelete(channel)) {
+              <div class="clickable-icon"
+                  (click)="deleteChannel(channel.name, $event)">
+                <lucide-icon [img]="Trash2" class="icon"></lucide-icon>
+              </div>
+            }
           }
         </div>
       </div>
