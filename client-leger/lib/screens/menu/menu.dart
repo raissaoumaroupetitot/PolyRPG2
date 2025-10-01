@@ -1,3 +1,5 @@
+import 'package:client_leger/services/singleton/service-locator.dart';
+import 'package:client_leger/services/user-account/user-account.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,7 +13,14 @@ import 'package:client_leger/models/user_profile.dart';
 import 'package:client_leger/widgets/waiting/waiting_chat.dart';
 import 'package:client_leger/screens/chat/menu_chat_fullscreen.dart';
 
-class MenuPage extends StatelessWidget {
+class MenuPage extends StatefulWidget {
+  const MenuPage({super.key});
+
+  @override
+  State<MenuPage> createState() => _MenuPageState();
+}
+
+class _MenuPageState extends State<MenuPage> {
   final List<String> teamMembers = const [
     'Aziz Hidri',
     'Joey Hasrouny',
@@ -21,7 +30,13 @@ class MenuPage extends StatelessWidget {
     'Gabriel Mejia',
   ];
 
-  const MenuPage({super.key});
+  late final UserAccountService _userAccountService;
+
+  @override
+  void initState() {
+    super.initState();
+    _userAccountService = ServiceLocator.userAccount;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +72,7 @@ class MenuPage extends StatelessWidget {
                               final navigator = Navigator.of(context);
                               final messenger = ScaffoldMessenger.of(context);
                               try {
-                                await AuthService().signOut();
+                                await _userAccountService.signOut();
                                 if (!context.mounted) return;
                                 await showDialog<void>(
                                   context: context,
@@ -283,7 +298,8 @@ class _UserProfileSummary extends StatelessWidget {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return const SizedBox.shrink();
     return StreamBuilder<UserProfile?>(
-      stream: AuthService().currentUserProfileStream(),
+      stream: ServiceLocator.auth.currentUserProfileStream(),
+
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const SizedBox(
@@ -349,8 +365,8 @@ class _MenuChat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-    return FutureBuilder<UserProfile?>(
-      future: AuthService().getCurrentUserProfile(),
+    return StreamBuilder<UserProfile?>(
+      stream: ServiceLocator.auth.currentUserProfileStream(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(

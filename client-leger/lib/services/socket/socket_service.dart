@@ -58,6 +58,15 @@ class SocketService {
     return c.future;
   }
 
+  void disconnect() {
+    if (_socket != null) {
+      _socket!.disconnect();
+      _socket!.close();
+      _socket = null;
+      _log("Socket déconnecté et remis à null");
+    }
+  }
+
   bool get isConnected => _socket?.connected ?? false;
   String? get id => _socket?.id;
   void emit(String event, [dynamic data]) => _socket?.emit(event, data);
