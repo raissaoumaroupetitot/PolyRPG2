@@ -1,6 +1,11 @@
 import 'package:client_leger/screens/menu/menu.dart';
-import 'package:client_leger/services/authentification/auth.dart';
-import 'package:client_leger/services/forms/text-form-fields.dart';
+// import 'package:client_leger/services/authentification/auth.dart';
+import 'package:client_leger/services/forms/text_form_validtor.dart';
+import 'package:client_leger/services/singleton/service-locator.dart';
+import 'package:client_leger/services/user-account/user-account.dart';
+import 'package:client_leger/utils/constants/error/error_messages.dart';
+import 'package:client_leger/widgets/forms/error-handler.dart';
+import 'package:client_leger/widgets/forms/text-form-fields.dart';
 import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
@@ -17,15 +22,26 @@ class Register extends StatefulWidget {
 
 class _RegisterState extends State<Register> {
   final List<String> characters = AppAssets.characters;
-  final AuthService _auth = AuthService();
   final _formKey = GlobalKey<FormState>();
+  final ErrorMessages _errors = ErrorMessages();
+  late final UserAccountService _userAccountService;
   String email = '';
   String password = '';
   String pseudonym = '';
   String error = '';
   int selectedIndex = 0;
+  int maxEmailLength = 100;
+  int maxPLength = 20;
   final double inputWidth = 500;
   final double heightBetweenInputs = 30;
+  bool _obscurePassword = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _userAccountService = ServiceLocator.userAccount;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -107,37 +123,117 @@ class _RegisterState extends State<Register> {
                       SizedBox(height: heightBetweenInputs),
                       SizedBox(
                         width: inputWidth,
-                        child: CustomTextField(
-                          hintText: 'Courriel*',
-                          validator: (val) {
-                            if (val == null || val.isEmpty) {
-                              return 'Veuillez entrer une adresse courriel';
-                            }
-                            final RegExp emailRegex = RegExp(
-                              r'^[^@]+@[^@]+\.[^@]+',
-                            );
-                            if (!emailRegex.hasMatch(val)) {
-                              return 'Veuillez entrer une adresse valide';
-                            }
-                            return null;
-                          },
-                          onChanged: (value) {
-                            setState(() => email = value);
-                          },
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CustomTextField(
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
+                              hintText: 'Courriel*',
+                              validator: (val) {
+                                if (val == null || val.isEmpty) {
+                                  return 'Veuillez entrer une adresse courriel';
+                                }
+                                final RegExp emailRegex = RegExp(
+                                  r'^[^@]+@[^@]+\.[^@]+',
+                                );
+                                if (!emailRegex.hasMatch(val)) {
+                                  return 'Veuillez entrer une adresse valide';
+                                }
+                                return null;
+                              },
+                              nMaxCharacter: maxEmailLength,
+                              onChanged: (value) {
+                                setState(() {
+                                  error = '';
+                                  _errors.spaceEmailError = '';
+                                  TextFormValidator.handleMaxLengthInput(
+                                    value,
+                                    (err) => _errors.lengthEmailError = err,
+                                    maxEmailLength,
+                                  );
+                                  email = value;
+                                });
+                              },
+                              onSpaceTyped: () {
+                                setState(() {
+                                  _errors.spaceEmailError =
+                                      "Espace détecté. Ce champ n'accepte pas les espaces.";
+                                });
+                              },
+                              focusNode: FocusNode(),
+                            ),
+                            if (_errors.spaceEmailError.isNotEmpty)
+                              ErrorHandler(error: _errors.spaceEmailError),
+                            if (_errors.lengthEmailError.isNotEmpty)
+                              ErrorHandler(error: _errors.lengthEmailError),
+                          ],
                         ),
                       ),
+
                       SizedBox(height: heightBetweenInputs),
                       SizedBox(
                         width: inputWidth,
-                        child: CustomTextField(
-                          hintText: 'Mot de passe*',
-                          validator: (val) => val!.length < 8
-                              ? 'Le mot de passe doit contenir au moins 8 caractères'
-                              : null,
-                          onChanged: (value) {
-                            setState(() => password = value);
-                          },
-                          obscureText: true,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+
+                          children: [
+                            CustomTextField(
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
+                              hintText: 'Mot de passe*',
+                              validator: (val) =>
+                                  TextFormValidator.validateInput(
+                                    val,
+                                    8,
+                                    maxPLength,
+                                    'mot de passe',
+                                  ),
+
+                              nMaxCharacter: maxPLength,
+                              onChanged: (value) {
+                                setState(() {
+                                  error = '';
+                                  _errors.spacePasswordError = '';
+
+                                  TextFormValidator.handleMaxLengthInput(
+                                    value,
+                                    (err) => _errors.lengthPasswordError = err,
+                                    maxPLength,
+                                  );
+
+                                  password = value;
+                                });
+                              },
+                              onSpaceTyped: () {
+                                setState(() {
+                                  _errors.spacePasswordError =
+                                      "Espace détecté. Ce champ n'accepte pas les espaces.";
+                                });
+                              },
+
+                              focusNode: FocusNode(),
+                              obscureText: _obscurePassword,
+
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_off
+                                      : Icons.visibility,
+                                  color: Colors.white,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _obscurePassword = !_obscurePassword;
+                                  });
+                                },
+                              ),
+                            ),
+                            if (_errors.spacePasswordError.isNotEmpty)
+                              ErrorHandler(error: _errors.spacePasswordError),
+                            if (_errors.lengthPasswordError.isNotEmpty)
+                              ErrorHandler(error: _errors.lengthPasswordError),
+                          ],
                         ),
                       ),
                       SizedBox(height: heightBetweenInputs),
@@ -147,36 +243,58 @@ class _RegisterState extends State<Register> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             CustomTextField(
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
                               hintText: 'Pseudonyme*',
-                              validator: (val) => val!.isEmpty
-                                  ? 'Veuillez entrer un pseudonyme'
-                                  : null,
+                              nMaxCharacter: maxPLength,
+                              validator: (val) =>
+                                  TextFormValidator.validateInput(
+                                    val,
+                                    3,
+                                    maxPLength,
+                                    "pseudonyme",
+                                  ),
                               onChanged: (value) async {
-                                setState(() => pseudonym = value);
+                                setState(() {
+                                  error = '';
+                                  _errors.spacePseudoError = '';
+
+                                  TextFormValidator.handleMaxLengthInput(
+                                    value,
+                                    (err) => _errors.lengthPseudoError = err,
+                                    maxPLength,
+                                  );
+
+                                  pseudonym = value;
+                                });
 
                                 if (value.isNotEmpty) {
-                                  bool taken = await _auth.isPseudonymTaken(
-                                    value,
-                                  );
-                                  setState(() {
-                                    error = taken
-                                        ? "Ce pseudonyme est déjà pris"
-                                        : "";
-                                  });
+                                  // TODO : TROUVER UNE SOLUTION POUR LE PSEUDONYME , VÉRIFIER DEJA COTÉ BACK-END
+                                  // bool taken = await _auth.isPseudonymTaken(
+                                  //   value,
+                                  // );
+                                  // setState(() {
+                                  //   error = taken
+                                  //       ? "Ce pseudonyme est déjà pris"
+                                  //       : "";
+                                  // });
                                 }
                               },
+
+                              onSpaceTyped: () {
+                                setState(() {
+                                  _errors.spacePseudoError =
+                                      "Espace détecté. Ce champ n'accepte pas les espaces.";
+                                });
+                              },
+                              focusNode: FocusNode(),
                             ),
-                            if (error.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 4.0),
-                                child: Text(
-                                  error,
-                                  style: TextStyle(
-                                    color: Colors.red,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
+                            // if (error.isNotEmpty)
+                            //   Center(child: ErrorHandler(error: error)),
+                            if (_errors.spacePseudoError.isNotEmpty)
+                              ErrorHandler(error: _errors.spacePseudoError),
+                            if (_errors.lengthPseudoError.isNotEmpty)
+                              ErrorHandler(error: _errors.lengthPseudoError),
                           ],
                         ),
                       ),
@@ -184,21 +302,32 @@ class _RegisterState extends State<Register> {
                       Container(
                         child: ElevatedButton(
                           onPressed: () async {
+                            setState(() {
+                              _errors.clearSpaceErrors();
+                              _errors.clearLengthErrors();
+                            });
                             if (_formKey.currentState!.validate()) {
-                              dynamic result = await _auth.registerUser(
-                                email: email,
-                                password: password,
-                                pseudonym: pseudonym,
-                                avatar: characters[selectedIndex],
-                              );
-                              if (result == null) {
-                              } else {
+                              try {
+                                await _userAccountService.signUp(
+                                  email: email,
+                                  password: password,
+                                  username: pseudonym,
+                                  avatarURL: characters[selectedIndex],
+                                );
+
                                 Navigator.pushReplacement(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => (MenuPage()),
+                                    builder: (context) => MenuPage(),
                                   ),
                                 );
+                              } catch (e) {
+                                setState(() {
+                                  error = e.toString().replaceFirst(
+                                    'Exception: ',
+                                    '',
+                                  );
+                                });
                               }
                             }
                           },
@@ -214,8 +343,8 @@ class _RegisterState extends State<Register> {
                             children: [
                               Container(
                                 padding: EdgeInsets.symmetric(
-                                  vertical: 10, // height padding
-                                  horizontal: 40, // width padding
+                                  vertical: 10,
+                                  horizontal: 40,
                                 ),
                                 decoration: kButtonDecoration,
                                 child: Text(
@@ -228,9 +357,7 @@ class _RegisterState extends State<Register> {
                                   ),
                                 ),
                               ),
-                              SizedBox(
-                                height: heightBetweenInputs / 2,
-                              ), // spacing between the two
+                              SizedBox(height: heightBetweenInputs / 2),
                               TextButton.icon(
                                 label: Text(
                                   'Déjà un compte ? Connexion',
@@ -248,6 +375,9 @@ class _RegisterState extends State<Register> {
                                   widget.toggleView();
                                 },
                               ),
+                              if (error.isNotEmpty) ...[
+                                Center(child: ErrorHandler(error: error)),
+                              ],
                             ],
                           ),
                         ),

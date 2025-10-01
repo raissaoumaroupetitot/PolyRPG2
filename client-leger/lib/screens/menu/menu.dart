@@ -1,14 +1,14 @@
+import 'package:client_leger/services/singleton/service-locator.dart';
+import 'package:client_leger/services/user-account/user-account.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:client_leger/widgets/buttons/menu-action-button.dart';
 import 'package:client_leger/screens/create-game/create-game.dart';
 import 'package:client_leger/screens/join-session/join-session.dart';
-import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/screens/authenticate/authenticate.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/models/user_profile.dart';
-// import 'package:client_leger/widgets/waiting/waiting_chat.dart';
 import 'package:client_leger/screens/chat/menu_chat_fullscreen.dart';
 
 class MenuPage extends StatefulWidget {
@@ -34,6 +34,14 @@ class _MenuPageState extends State<MenuPage> {
   void dispose() {
     _showChat = false;
     super.dispose();
+  }
+
+  late final UserAccountService _userAccountService;
+
+  @override
+  void initState() {
+    super.initState();
+    _userAccountService = ServiceLocator.userAccount;
   }
 
   @override
@@ -90,7 +98,7 @@ class _MenuPageState extends State<MenuPage> {
                               final navigator = Navigator.of(context);
                               final messenger = ScaffoldMessenger.of(context);
                               try {
-                                await AuthService().signOut();
+                                await _userAccountService.signOut();
                                 if (!context.mounted) return;
                                 await showDialog<void>(
                                   context: context,
@@ -325,7 +333,8 @@ class _UserProfileSummary extends StatelessWidget {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return const SizedBox.shrink();
     return StreamBuilder<UserProfile?>(
-      stream: AuthService().currentUserProfileStream(),
+      stream: ServiceLocator.auth.currentUserProfileStream(),
+
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const SizedBox(
