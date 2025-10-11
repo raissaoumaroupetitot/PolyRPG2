@@ -31,13 +31,11 @@ export class FriendService {
             const senderUid = client.data.userId;
             const result = await this.userService.sendFriendRequest(senderUid, receiverUid);
 
-            // Notify sender of success
             client.emit(ServerToClientEvent.FriendRequestSent, {
                 receiverUid,
                 result,
             });
 
-            // Notify receiver in real-time if they're online
             await this.notifyUser(server, receiverUid, ServerToClientEvent.FriendRequestReceived, {
                 senderUid,
                 senderInfo: await this.userService.getUserAccount(senderUid),
@@ -63,13 +61,11 @@ export class FriendService {
                 result,
             });
 
-            // Notify requester
             await this.notifyUser(server, requesterUid, ServerToClientEvent.FriendRequestAcceptedByUser, {
                 accepterUid,
                 accepterInfo: await this.userService.getUserAccount(accepterUid),
             });
 
-            // Update friends lists for both users
             await this.updateFriendsList(client, server, accepterUid);
             await this.updateFriendsListForUser(server, requesterUid);
 
@@ -93,7 +89,6 @@ export class FriendService {
                 result,
             });
 
-            // Notify requester
             await this.notifyUser(server, requesterUid, ServerToClientEvent.FriendRequestRejectedByUser, {
                 rejecterUid,
             });
@@ -138,13 +133,11 @@ export class FriendService {
                 result,
             });
 
-            // Notify the removed friend
             await this.notifyUser(server, friendUid, ServerToClientEvent.RemovedAsFriend, {
                 removedByUid: userId,
                 removedByInfo: await this.userService.getUserAccount(userId),
             });
 
-            // Update friends lists for both users
             await this.updateFriendsList(client, server, userId);
             await this.updateFriendsListForUser(server, friendUid);
 
@@ -173,7 +166,6 @@ export class FriendService {
                 throw new Error("Room not found");
             }
 
-            // Get the admin's socket to access their userId
             const adminSocket = server.sockets.sockets.get(room.adminId);
             if (!adminSocket || !adminSocket.data.userId) {
                 throw new Error("Admin not found or not authenticated");
@@ -186,7 +178,6 @@ export class FriendService {
         }
     }
 
-    // Helper methods
     private async notifyUser(
         server: Server,
         userId: string,

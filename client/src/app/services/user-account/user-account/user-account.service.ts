@@ -66,14 +66,15 @@ export class UserAccountService {
         private http: HttpClient,
         private socketService: SocketCommunicationService
     ) {
-    effect(() => {
-        const user = this.authService.currentUserSignal();
-        if (user) {
-            this.fetchAccountDetails();
-            this.connectAndInitialize();
-            } else {
-            this.socketService.disconnect();
-            this.removeSocketListeners();
+        effect(() => {
+            const user = this.authService.currentUserSignal();
+            if (user) {
+                this.fetchAccountDetails();
+                this.connectAndInitialize();
+            } 
+            else {
+                this.socketService.disconnect();
+                this.removeSocketListeners();
             }
         });
     }
@@ -112,7 +113,6 @@ export class UserAccountService {
       return this._searchResults;
   }
 
-    // Initialize socket listeners (call this when socket connection is established)
     initSocketListeners() {
         if (this.listenersInitialized) {
             console.log('Socket listeners already initialized, skipping...');
@@ -121,7 +121,6 @@ export class UserAccountService {
 
         console.log('Initializing socket listeners...');
 
-        // Data response listeners
         this.socketService.on(ServerToClientEvent.AllUsers, (users: UserAccount[]) => {
             console.log('Received all users response:', users);
             this.allUsersSource.next(users);
@@ -147,22 +146,18 @@ export class UserAccountService {
             this.searchResultsSource.next(data.users);
         });
 
-        // Real-time notification listeners
         this.socketService.on(ServerToClientEvent.FriendRequestReceived, (data: { senderUid: string; senderInfo: UserAccount }) => {
             this.friendRequestReceivedSource.next(data);
-            // Refresh friend requests list
             this.getFriendRequests();
         });
 
         this.socketService.on(ServerToClientEvent.FriendRequestAcceptedByUser, (data: { accepterUid: string; accepterInfo: UserAccount }) => {
             this.friendRequestAcceptedSource.next(data);
-            // Refresh friends list
             this.getFriends();
         });
 
         this.socketService.on(ServerToClientEvent.RemovedAsFriend, (data: { removedByUid: string; removedByInfo: UserAccount }) => {
             this.friendRemovedSource.next(data);
-            // Refresh friends list
             this.getFriends();
         });
 
@@ -170,7 +165,6 @@ export class UserAccountService {
             this.friendStatusChangedSource.next(data);
         });
 
-        // Success confirmation listeners
         this.socketService.on(ServerToClientEvent.FriendRequestSent, (data: { receiverUid: string; result: any }) => {
             console.log('Friend request sent successfully:', data);
         });
@@ -191,7 +185,6 @@ export class UserAccountService {
             this.getFriends();
         });
 
-        // Error handling
         this.socketService.on(ServerToClientEvent.ErrorMessage, (errorMessage: string) => {
             console.error('User service socket error:', errorMessage);
         });
@@ -200,7 +193,6 @@ export class UserAccountService {
         console.log('Socket listeners initialized successfully');
     }
 
-    // Remove socket listeners (call this when component is destroyed or service is cleaned up)
     removeSocketListeners() {
         if (!this.listenersInitialized) {
             return;
@@ -225,7 +217,6 @@ export class UserAccountService {
         this.listenersInitialized = false;
     }
 
-    // Socket-based methods with connection validation
     getAllUsers() {
         console.log('Requesting all users via socket...');
         if (!this.isSocketConnected()) {
@@ -302,7 +293,6 @@ export class UserAccountService {
         this.socketService.send(ClientToServerEvent.GetOnlineFriends);
     }
 
-    // Utility methods
     isUserOnline(userId: string): boolean {
         return this.onlineFriends.some(friend => friend.uid === userId);
     }
@@ -311,7 +301,6 @@ export class UserAccountService {
         return this.friends.find(friend => friend.uid === uid);
     }
 
-    // Load initial data after socket connection with retry logic
     loadInitialData() {
         console.log('Loading initial data...');
         
@@ -328,20 +317,16 @@ export class UserAccountService {
         this.getOnlineFriends();
     }
 
-    // Initialize everything with proper sequencing
     initializeAndLoadData() {
         console.log('Initializing UserAccountService...');
-        
-        // First ensure socket listeners are set up
+
         this.initSocketListeners();
         
-        // Then load data with a small delay
         setTimeout(() => {
             this.loadInitialData();
         }, 300);
     }
 
-    // HTTP-based methods (keeping existing functionality)
     async getAccountDetails() {
         return this.accountDetails;
     }
@@ -421,12 +406,4 @@ export class UserAccountService {
       this.socketService.disconnect();
       this.accountDetails.set(null);
   }
-
-    // private clearSocketState() {
-    //     this.friendsSource.next([]);
-    //     this.friendRequestsSource.next([]);
-    //     this.onlineFriendsSource.next([]);
-    //     this.searchResultsSource.next([]);
-    //     this.allUsersSource.next([]);
-    // }
 }
