@@ -58,8 +58,8 @@ export class UserController {
     @Body() newUserAccount: Partial<UserAccount>,
     @Res() response: Response
   ) {
-    console.log("Signup");
-    console.log(newUserAccount);
+    // console.log("Signup");
+    // console.log(newUserAccount);
     try {
       const { user, token } = await this.userService.createNewUserAccount(
         newUserAccount
@@ -71,8 +71,8 @@ export class UserController {
         token,
       });
     } catch (error) {
-    console.log("Signup error");
-    console.log(error.message);
+    // console.log("Signup error");
+    // console.log(error.message);
       response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
   }
@@ -82,7 +82,7 @@ export class UserController {
     @Headers("Authorization") authHeader: string,
     @Res() response: Response
   ) {
-    console.log("signin");
+    // console.log("signin");
     if (!authHeader?.startsWith("Bearer ")) {
       return response
         .status(HttpStatus.UNAUTHORIZED)
@@ -94,7 +94,7 @@ export class UserController {
     try {
       const decodedToken = await this.userService.verifyUser(idToken);
       if (this.userService.hasUserSignedIn(decodedToken.uid)) {
-        throw new Error("Compte déja connecter, veuillez vous deconnecter avant de vous reconnecter");
+        throw new Error("Compte déjà connecté, veuillez vous déconnecter avant de vous reconnecter");
       }
       const user = await this.userService.getUserAccount(decodedToken.uid);
       this.userService.addActiveUser(decodedToken.uid);
@@ -103,8 +103,8 @@ export class UserController {
         user,
       });
     } catch (error) {
-      console.log("Signin error");
-      console.log(error.message);
+      // console.log("Signin error");
+      // console.log(error.message);
       response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
   }

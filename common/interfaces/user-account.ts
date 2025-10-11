@@ -7,4 +7,5 @@ export interface UserAccount {
   friends?: string[];
   blocked?: string[];
   createdAt?: Date;
+  createdAt?: Date;
 }

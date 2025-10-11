@@ -36,7 +36,7 @@ $indigo-pink-theme: mat.m2-define-light-theme(
   );
 }
 
-.custom-dialog {
+.custom-form {
   @include mat.form-field-overrides(
     (
       outline-color: white,
@@ -47,11 +47,6 @@ $indigo-pink-theme: mat.m2-define-light-theme(
       input-text-color: white,
       input-text-placeholder-color: rgba(255, 255, 255, 0.6),
       container-shape: 4rem,
-    )
-  );
-  @include mat.dialog-overrides(
-    (
-      container-shape: 2rem,
     )
   );
 }

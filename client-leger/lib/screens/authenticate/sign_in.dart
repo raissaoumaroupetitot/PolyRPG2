@@ -1,6 +1,10 @@
 import 'package:client_leger/screens/menu/menu.dart';
-import 'package:client_leger/services/authentification/auth.dart';
-import 'package:client_leger/services/forms/text-form-fields.dart';
+import 'package:client_leger/services/forms/text_form_validtor.dart';
+import 'package:client_leger/services/singleton/service-locator.dart';
+import 'package:client_leger/services/user-account/user-account.dart';
+import 'package:client_leger/utils/constants/error/error_messages.dart';
+import 'package:client_leger/widgets/forms/error-handler.dart';
+import 'package:client_leger/widgets/forms/text-form-fields.dart';
 import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:flutter/material.dart';
@@ -14,12 +18,33 @@ class SignIn extends StatefulWidget {
 
 class _SignInState extends State<SignIn> {
   final _formKey = GlobalKey<FormState>();
-  final AuthService _auth = AuthService();
   final double inputWidth = 500;
   final double heightBetweenInputs = 40;
+  final ErrorMessages _errors = ErrorMessages();
+  late final UserAccountService _userAccountService;
+
   String email = '';
   String password = '';
+  int maxEmailLength = 100;
+  int maxPasswordLength = 20;
+  bool _obscurePassword = true;
   String error = '';
+  final FocusNode _emailFocusNode = FocusNode();
+  final FocusNode _passwordFocusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _userAccountService = ServiceLocator.userAccount;
+  }
+
+  @override
+  void dispose() {
+    _emailFocusNode.dispose();
+    _passwordFocusNode.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -64,51 +89,149 @@ class _SignInState extends State<SignIn> {
                     SizedBox(height: heightBetweenInputs),
                     SizedBox(
                       width: inputWidth,
-                      child: CustomTextField(
-                        hintText: 'Courriel*',
-                        validator: (val) => val!.isEmpty
-                            ? 'Veuillez entrer une adresse courriel'
-                            : null,
-                        onChanged: (value) {
-                          setState(() => email = value);
-                        },
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CustomTextField(
+                            autovalidateMode:
+                                AutovalidateMode.onUserInteraction,
+                            nMaxCharacter: maxEmailLength,
+                            hintText: 'Courriel*',
+                            validator: (val) {
+                              if (val == null || val.isEmpty) {
+                                return 'Veuillez entrer une adresse courriel';
+                              }
+                              final RegExp emailRegex = RegExp(
+                                r'^[^@]+@[^@]+\.[^@]+',
+                              );
+                              if (!emailRegex.hasMatch(val)) {
+                                return 'Veuillez entrer une adresse valide';
+                              }
+                              return null;
+                            },
+                            onChanged: (value) {
+                              _errors.spaceEmailError = '';
+
+                              setState(() {
+                                error = '';
+                                _errors.spaceEmailError = '';
+                                TextFormValidator.handleMaxLengthInput(
+                                  value,
+                                  (err) => _errors.lengthEmailError = err,
+                                  maxEmailLength,
+                                );
+
+                                email = value;
+                              });
+                            },
+                            onSpaceTyped: () {
+                              setState(() {
+                                _errors.spaceEmailError =
+                                    "Espace détecté. Ce champ n'accepte pas les espaces.";
+                              });
+                            },
+                            focusNode: _emailFocusNode,
+                          ),
+                          if (_errors.spaceEmailError.isNotEmpty)
+                            ErrorHandler(error: _errors.spaceEmailError),
+                          if (_errors.lengthEmailError.isNotEmpty)
+                            ErrorHandler(error: _errors.lengthEmailError),
+                        ],
                       ),
                     ),
                     SizedBox(height: heightBetweenInputs),
                     SizedBox(
                       width: inputWidth,
-                      child: CustomTextField(
-                        hintText: 'Mot de passe*',
-                        validator: (val) => val!.length < 6
-                            ? 'Le mot de passe doit contenir au moins 6 caractères'
-                            : null,
-                        onChanged: (value) {
-                          setState(() => password = value);
-                        },
-                        obscureText: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CustomTextField(
+                            autovalidateMode:
+                                AutovalidateMode.onUserInteraction,
+                            hintText: 'Mot de passe*',
+                            nMaxCharacter: maxPasswordLength,
+                            validator: (val) => TextFormValidator.validateInput(
+                              val,
+                              8,
+                              maxPasswordLength,
+                              'mot de passe',
+                            ),
+                            onChanged: (value) {
+                              setState(() {
+                                error = '';
+                                _errors.spacePasswordError = '';
+
+                                TextFormValidator.handleMaxLengthInput(
+                                  value,
+                                  (err) => _errors.lengthPasswordError = err,
+                                  maxPasswordLength,
+                                );
+
+                                password = value;
+                              });
+                            },
+                            onSpaceTyped: () {
+                              setState(() {
+                                _errors.spacePasswordError =
+                                    "Espace détecté. Ce champ n'accepte pas les espaces.";
+                              });
+                            },
+                            obscureText: _obscurePassword,
+                            focusNode: _passwordFocusNode,
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                                color: Colors.white,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _obscurePassword = !_obscurePassword;
+                                });
+                              },
+                            ),
+                          ),
+                          if (_errors.spacePasswordError.isNotEmpty)
+                            ErrorHandler(error: _errors.spacePasswordError),
+                          if (_errors.lengthPasswordError.isNotEmpty)
+                            ErrorHandler(error: _errors.lengthPasswordError),
+                        ],
                       ),
                     ),
                     SizedBox(height: heightBetweenInputs),
 
                     Container(
-                      decoration: kAuthenticationButtonDecoration,
+                      decoration: kButtonDecoration,
                       child: ElevatedButton(
                         onPressed: () async {
+                          setState(() {
+                            _errors.clearSpaceErrors();
+                            _errors.clearLengthErrors();
+                            error = "";
+                          });
                           if (_formKey.currentState!.validate()) {
-                            dynamic result = await _auth
-                                .signInWithEmailAndPassword(email, password);
-                            if (result == null) {
-                              setState(() {
-                                error =
-                                    'Connexion impossible, vérifiez vos identifiants ou créez un compte';
-                              });
-                            } else {
+                            try {
+                              await _userAccountService.signIn(email, password);
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => (MenuPage()),
+                                  builder: (context) => MenuPage(),
                                 ),
                               );
+                            } catch (e) {
+                              setState(() {
+                                final msg = e.toString().replaceFirst(
+                                  "Exception: ",
+                                  "",
+                                );
+
+                                error = msg.contains("Compte")
+                                    ? msg
+                                    : "Courriel ou mot de passe invalide";
+
+                                print('MESSAGE ERROR : $e');
+                              });
                             }
                           }
                         },

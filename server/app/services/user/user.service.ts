@@ -81,7 +81,7 @@ export class UserService {
         uid: firebaseUser.uid,
         email: firebaseUser.email ?? email,
         avatarURL: avatarURL ?? null,
-        createdAt: createdAt as any,
+        createdAt: createdAt as any
       };
       await this.firebaseAdmin.firestore().collection("users").doc(firebaseUser.uid).set(userDocument);
       const token = await this.firebaseAdmin.auth().createCustomToken(firebaseUser.uid);
