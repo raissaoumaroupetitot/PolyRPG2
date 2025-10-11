@@ -13,9 +13,9 @@ export class FriendService {
         private readonly roomService: RoomService,
     ) {}
 
-    async getAllUsers(client: Socket): Promise<void> {
+    async getAllUsers(client: Socket, uid: string): Promise<void> {
         try {
-            const users = await this.userService.getAllUsers();
+            const users = await this.userService.getAllUsers(uid);
             client.emit(ServerToClientEvent.AllUsers, users);
         } catch (error) {
             this.emitError(client, `Erreur lors de la récupération des utilisateurs: ${error.message}`);

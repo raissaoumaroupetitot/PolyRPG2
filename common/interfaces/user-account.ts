@@ -5,6 +5,6 @@ export interface UserAccount {
   username?: string;
   avatarURL: string;
   friends?: string[];
-  blocked?: string[];
+  blockedUsers?: string[];
   createdAt?: Date;
 }

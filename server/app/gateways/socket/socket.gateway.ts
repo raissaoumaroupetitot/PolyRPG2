@@ -522,7 +522,8 @@ export class SocketGateway
 
     @SubscribeMessage(ClientToServerEvent.GetAllUsers)
     handleGetAllUsers(client: Socket) {
-        this.friendService.getAllUsers(client);
+        const uid = this.getUserId(client);
+        this.friendService.getAllUsers(client, uid);
     }
 
     @SubscribeMessage(ClientToServerEvent.SendFriendRequest)
@@ -610,9 +611,13 @@ export class SocketGateway
           blockedUserSocket.emit(ServerToClientEvent.BlockedByUser, {
             blockerUid: userId
           });
+          
+          // NOUVEAU: Rafraîchir automatiquement la liste d'amis de l'utilisateur bloqué
+          const blockedUserFriends = await this.userService.getFriends(data.blockedUid);
+          blockedUserSocket.emit(ServerToClientEvent.Friends, blockedUserFriends);
         }
 
-        // Rafraîchir les listes d'amis si nécessaire
+        // Rafraîchir les listes d'amis du bloqueur
         const friends = await this.userService.getFriends(userId);
         client.emit(ServerToClientEvent.Friends, friends);
 

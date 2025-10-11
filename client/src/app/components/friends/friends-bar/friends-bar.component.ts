@@ -80,7 +80,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
             (user) =>
                 !friendIds.includes(user.uid) 
             && !requestIds.includes(user.uid)
-             && !blockedIds.includes(user.uid) 
+            && !blockedIds.includes(user.uid) 
             && !selfId.includes(user.uid)
             && !this.sentFriendRequests.has(user.uid)
         );
