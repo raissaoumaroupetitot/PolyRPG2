@@ -85,15 +85,13 @@ class _MenuPageState extends State<MenuPage> {
                       left: 16.0,
                     ),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.start,
 
                       children: [
-                        const _UserProfileSummary(),
-                        const SizedBox(height: 8),
                         Align(
                           alignment: Alignment.topRight,
-                          child: OutlinedButton.icon(
+                          child: OutlinedButton(
                             onPressed: () async {
                               final navigator = Navigator.of(context);
                               final messenger = ScaffoldMessenger.of(context);
@@ -156,17 +154,20 @@ class _MenuPageState extends State<MenuPage> {
                                 );
                               }
                             },
-                            icon: const Icon(Icons.logout, color: Colors.white),
-                            label: const Text(
-                              'Se déconnecter',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontFamily: FontFamily.PAPYRUS,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
+                            child: const Icon(
+                              Icons.logout,
+                              color: Colors.white,
                             ),
 
+                            // label: const Text(
+                            //   'Se déconnecter',
+                            //   style: TextStyle(
+                            //     color: Colors.white,
+                            //     fontFamily: FontFamily.PAPYRUS,
+                            //     fontWeight: FontWeight.bold,
+                            //     fontSize: 16,
+                            //   ),
+                            // ),
                             style: OutlinedButton.styleFrom(
                               backgroundColor: Colors.black,
                               side: const BorderSide(
@@ -181,6 +182,8 @@ class _MenuPageState extends State<MenuPage> {
                             ),
                           ),
                         ),
+                        const _UserProfileSummary(),
+                        const SizedBox(height: 8),
                       ],
                     ),
                   ),

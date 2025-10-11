@@ -44,347 +44,351 @@ class _RegisterState extends State<Register> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        iconTheme: IconThemeData(color: Colors.white),
-        elevation: 0.0,
-        centerTitle: true,
-        title: Text(
-          'Créer un compte',
-          style: TextStyle(
-            fontFamily: FontFamily.PAPYRUS,
-            fontWeight: FontWeight.bold,
-            fontSize: 25.0,
-            color: Colors.white,
-          ),
+    return Container(
+      decoration: BoxDecoration(
+        image: DecorationImage(
+          image: AssetImage("assets/images/backgrounds/title_page_bgd18.jpg"),
+          fit: BoxFit.cover,
         ),
-        bottom: PreferredSize(
-          preferredSize: Size.fromHeight(4.0),
-          child: Container(
-            color: Color.fromARGB(255, 255, 207, 147),
-            height: 2.0,
-          ),
-        ),
-        flexibleSpace: Container(decoration: kAuthenticateDecoration),
       ),
-      body: Container(
-        padding: EdgeInsets.symmetric(vertical: 20.0, horizontal: 50.0),
-        decoration: kAuthenticateDecoration,
-        child: Center(
-          child: SingleChildScrollView(
-            child: Form(
-              key: _formKey,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Column(
-                    children: [
-                      Text(
-                        'Choisissez votre avatar',
-                        style: TextStyle(
-                          fontFamily: FontFamily.PAPYRUS,
-                          fontSize: 25.0,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0.0,
+          centerTitle: true,
+          title: Text(
+            'Créer un compte',
+            style: TextStyle(
+              fontFamily: FontFamily.PAPYRUS,
+              fontWeight: FontWeight.bold,
+              fontSize: 25.0,
+              color: Colors.white,
+            ),
+          ),
+        ),
+        body: Container(
+          padding: EdgeInsets.symmetric(vertical: 20.0, horizontal: 50.0),
+          child: Center(
+            child: SingleChildScrollView(
+              child: Form(
+                key: _formKey,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Image.asset(
+                          "assets/images/logo/Age_Of_Mythology.jpg",
+                          width: 500,
+                          height: 150,
+                          fit: BoxFit.cover,
                         ),
-                      ),
-
-                      SizedBox(height: 20),
-
-                      SizedBox(
-                        width: 400,
-                        height: 540,
-                        child: CharacterGrid(
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 10,
-                          characters: characters,
-                          selectedIndex: selectedIndex,
-                          onSelect: (index) {
-                            setState(() {
-                              selectedIndex = index;
-                            });
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(width: 60),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Image.asset(
-                        "assets/images/logo/Age_Of_Mythology.png",
-                        width: 500,
-                        height: 150,
-                        fit: BoxFit.cover,
-                      ),
-                      SizedBox(height: heightBetweenInputs),
-                      SizedBox(
-                        width: inputWidth,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            CustomTextField(
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
-                              hintText: 'Courriel*',
-                              validator: (val) {
-                                if (val == null || val.isEmpty) {
-                                  return 'Veuillez entrer une adresse courriel';
-                                }
-                                final RegExp emailRegex = RegExp(
-                                  r'^[^@]+@[^@]+\.[^@]+',
-                                );
-                                if (!emailRegex.hasMatch(val)) {
-                                  return 'Veuillez entrer une adresse valide';
-                                }
-                                return null;
-                              },
-                              nMaxCharacter: maxEmailLength,
-                              onChanged: (value) {
-                                setState(() {
-                                  error = '';
-                                  _errors.spaceEmailError = '';
-                                  TextFormValidator.handleMaxLengthInput(
-                                    value,
-                                    (err) => _errors.lengthEmailError = err,
-                                    maxEmailLength,
+                        SizedBox(height: heightBetweenInputs),
+                        SizedBox(
+                          width: inputWidth,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              CustomTextField(
+                                autovalidateMode:
+                                    AutovalidateMode.onUserInteraction,
+                                hintText: 'Adresse courriel*',
+                                validator: (val) {
+                                  if (val == null || val.isEmpty) {
+                                    return 'Veuillez entrer une adresse courriel';
+                                  }
+                                  final RegExp emailRegex = RegExp(
+                                    r'^[^@]+@[^@]+\.[^@]+',
                                   );
-                                  email = value;
-                                });
-                              },
-                              onSpaceTyped: () {
-                                setState(() {
-                                  _errors.spaceEmailError =
-                                      "Espace détecté. Ce champ n'accepte pas les espaces.";
-                                });
-                              },
-                              focusNode: FocusNode(),
-                            ),
-                            if (_errors.spaceEmailError.isNotEmpty)
-                              ErrorHandler(error: _errors.spaceEmailError),
-                            if (_errors.lengthEmailError.isNotEmpty)
-                              ErrorHandler(error: _errors.lengthEmailError),
-                          ],
-                        ),
-                      ),
-
-                      SizedBox(height: heightBetweenInputs),
-                      SizedBox(
-                        width: inputWidth,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-
-                          children: [
-                            CustomTextField(
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
-                              hintText: 'Mot de passe*',
-                              validator: (val) =>
-                                  TextFormValidator.validateInput(
-                                    val,
-                                    8,
-                                    maxPLength,
-                                    'mot de passe',
-                                  ),
-
-                              nMaxCharacter: maxPLength,
-                              onChanged: (value) {
-                                setState(() {
-                                  error = '';
-                                  _errors.spacePasswordError = '';
-
-                                  TextFormValidator.handleMaxLengthInput(
-                                    value,
-                                    (err) => _errors.lengthPasswordError = err,
-                                    maxPLength,
-                                  );
-
-                                  password = value;
-                                });
-                              },
-                              onSpaceTyped: () {
-                                setState(() {
-                                  _errors.spacePasswordError =
-                                      "Espace détecté. Ce champ n'accepte pas les espaces.";
-                                });
-                              },
-
-                              focusNode: FocusNode(),
-                              obscureText: _obscurePassword,
-
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
-                                  color: Colors.white,
-                                ),
-                                onPressed: () {
+                                  if (!emailRegex.hasMatch(val)) {
+                                    return 'Veuillez entrer une adresse valide';
+                                  }
+                                  return null;
+                                },
+                                nMaxCharacter: maxEmailLength,
+                                onChanged: (value) {
                                   setState(() {
-                                    _obscurePassword = !_obscurePassword;
+                                    error = '';
+                                    _errors.spaceEmailError = '';
+                                    TextFormValidator.handleMaxLengthInput(
+                                      value,
+                                      (err) => _errors.lengthEmailError = err,
+                                      maxEmailLength,
+                                    );
+                                    email = value;
                                   });
                                 },
-                              ),
-                            ),
-                            if (_errors.spacePasswordError.isNotEmpty)
-                              ErrorHandler(error: _errors.spacePasswordError),
-                            if (_errors.lengthPasswordError.isNotEmpty)
-                              ErrorHandler(error: _errors.lengthPasswordError),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: heightBetweenInputs),
-                      SizedBox(
-                        width: inputWidth,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            CustomTextField(
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
-                              hintText: 'Pseudonyme*',
-                              nMaxCharacter: maxPLength,
-                              validator: (val) =>
-                                  TextFormValidator.validateInput(
-                                    val,
-                                    3,
-                                    maxPLength,
-                                    "pseudonyme",
-                                  ),
-                              onChanged: (value) async {
-                                setState(() {
-                                  error = '';
-                                  _errors.spacePseudoError = '';
-
-                                  TextFormValidator.handleMaxLengthInput(
-                                    value,
-                                    (err) => _errors.lengthPseudoError = err,
-                                    maxPLength,
-                                  );
-
-                                  pseudonym = value;
-                                });
-
-                                if (value.isNotEmpty) {
-                                  // TODO : TROUVER UNE SOLUTION POUR LE PSEUDONYME , VÉRIFIER DEJA COTÉ BACK-END
-                                  // bool taken = await _auth.isPseudonymTaken(
-                                  //   value,
-                                  // );
-                                  // setState(() {
-                                  //   error = taken
-                                  //       ? "Ce pseudonyme est déjà pris"
-                                  //       : "";
-                                  // });
-                                }
-                              },
-
-                              onSpaceTyped: () {
-                                setState(() {
-                                  _errors.spacePseudoError =
-                                      "Espace détecté. Ce champ n'accepte pas les espaces.";
-                                });
-                              },
-                              focusNode: FocusNode(),
-                            ),
-                            // if (error.isNotEmpty)
-                            //   Center(child: ErrorHandler(error: error)),
-                            if (_errors.spacePseudoError.isNotEmpty)
-                              ErrorHandler(error: _errors.spacePseudoError),
-                            if (_errors.lengthPseudoError.isNotEmpty)
-                              ErrorHandler(error: _errors.lengthPseudoError),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: heightBetweenInputs),
-                      Container(
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            setState(() {
-                              _errors.clearSpaceErrors();
-                              _errors.clearLengthErrors();
-                            });
-                            if (_formKey.currentState!.validate()) {
-                              try {
-                                await _userAccountService.signUp(
-                                  email: email,
-                                  password: password,
-                                  username: pseudonym,
-                                  avatarURL: characters[selectedIndex],
-                                );
-
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => MenuPage(),
-                                  ),
-                                );
-                              } catch (e) {
-                                setState(() {
-                                  error = e.toString().replaceFirst(
-                                    'Exception: ',
-                                    '',
-                                  );
-                                });
-                              }
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  vertical: 10,
-                                  horizontal: 40,
-                                ),
-                                decoration: kButtonDecoration,
-                                child: Text(
-                                  "Créer le compte",
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 20,
-                                    fontFamily: FontFamily.PAPYRUS,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: heightBetweenInputs / 2),
-                              TextButton.icon(
-                                label: Text(
-                                  'Déjà un compte ? Connexion',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 20,
-                                    fontFamily: FontFamily.PAPYRUS,
-                                    fontWeight: FontWeight.bold,
-                                    decoration: TextDecoration.underline,
-                                    decorationColor: Colors.white,
-                                    decorationThickness: 1.5,
-                                  ),
-                                ),
-                                onPressed: () {
-                                  widget.toggleView();
+                                onSpaceTyped: () {
+                                  setState(() {
+                                    _errors.spaceEmailError =
+                                        "Espace détecté. Ce champ n'accepte pas les espaces.";
+                                  });
                                 },
+                                focusNode: FocusNode(),
                               ),
-                              if (error.isNotEmpty) ...[
-                                Center(child: ErrorHandler(error: error)),
-                              ],
+                              if (_errors.spaceEmailError.isNotEmpty)
+                                ErrorHandler(error: _errors.spaceEmailError),
+                              if (_errors.lengthEmailError.isNotEmpty)
+                                ErrorHandler(error: _errors.lengthEmailError),
                             ],
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                        SizedBox(height: heightBetweenInputs),
+                        SizedBox(
+                          width: inputWidth,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              CustomTextField(
+                                autovalidateMode:
+                                    AutovalidateMode.onUserInteraction,
+                                hintText: 'Pseudonyme*',
+                                nMaxCharacter: maxPLength,
+                                validator: (val) =>
+                                    TextFormValidator.validateInput(
+                                      val,
+                                      3,
+                                      maxPLength,
+                                      "pseudonyme",
+                                    ),
+                                onChanged: (value) async {
+                                  setState(() {
+                                    error = '';
+                                    _errors.spacePseudoError = '';
+
+                                    TextFormValidator.handleMaxLengthInput(
+                                      value,
+                                      (err) => _errors.lengthPseudoError = err,
+                                      maxPLength,
+                                    );
+
+                                    pseudonym = value;
+                                  });
+
+                                  if (value.isNotEmpty) {
+                                    // TODO : TROUVER UNE SOLUTION POUR LE PSEUDONYME , VÉRIFIER DEJA COTÉ BACK-END
+                                    // bool taken = await _auth.isPseudonymTaken(
+                                    //   value,
+                                    // );
+                                    // setState(() {
+                                    //   error = taken
+                                    //       ? "Ce pseudonyme est déjà pris"
+                                    //       : "";
+                                    // });
+                                  }
+                                },
+
+                                onSpaceTyped: () {
+                                  setState(() {
+                                    _errors.spacePseudoError =
+                                        "Espace détecté. Ce champ n'accepte pas les espaces.";
+                                  });
+                                },
+                                focusNode: FocusNode(),
+                              ),
+                              // if (error.isNotEmpty)
+                              //   Center(child: ErrorHandler(error: error)),
+                              if (_errors.spacePseudoError.isNotEmpty)
+                                ErrorHandler(error: _errors.spacePseudoError),
+                              if (_errors.lengthPseudoError.isNotEmpty)
+                                ErrorHandler(error: _errors.lengthPseudoError),
+                            ],
+                          ),
+                        ),
+
+                        SizedBox(height: heightBetweenInputs),
+                        SizedBox(
+                          width: inputWidth,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+
+                            children: [
+                              CustomTextField(
+                                autovalidateMode:
+                                    AutovalidateMode.onUserInteraction,
+                                hintText: 'Mot de passe*',
+                                validator: (val) =>
+                                    TextFormValidator.validateInput(
+                                      val,
+                                      8,
+                                      maxPLength,
+                                      'mot de passe',
+                                    ),
+
+                                nMaxCharacter: maxPLength,
+                                onChanged: (value) {
+                                  setState(() {
+                                    error = '';
+                                    _errors.spacePasswordError = '';
+
+                                    TextFormValidator.handleMaxLengthInput(
+                                      value,
+                                      (err) =>
+                                          _errors.lengthPasswordError = err,
+                                      maxPLength,
+                                    );
+
+                                    password = value;
+                                  });
+                                },
+                                onSpaceTyped: () {
+                                  setState(() {
+                                    _errors.spacePasswordError =
+                                        "Espace détecté. Ce champ n'accepte pas les espaces.";
+                                  });
+                                },
+
+                                focusNode: FocusNode(),
+                                obscureText: _obscurePassword,
+
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_off
+                                        : Icons.visibility,
+                                    color: Colors.white,
+                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      _obscurePassword = !_obscurePassword;
+                                    });
+                                  },
+                                ),
+                              ),
+                              if (_errors.spacePasswordError.isNotEmpty)
+                                ErrorHandler(error: _errors.spacePasswordError),
+                              if (_errors.lengthPasswordError.isNotEmpty)
+                                ErrorHandler(
+                                  error: _errors.lengthPasswordError,
+                                ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: heightBetweenInputs),
+                        Container(
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              setState(() {
+                                _errors.clearSpaceErrors();
+                                _errors.clearLengthErrors();
+                              });
+                              if (_formKey.currentState!.validate()) {
+                                try {
+                                  await _userAccountService.signUp(
+                                    email: email,
+                                    password: password,
+                                    username: pseudonym,
+                                    avatarURL: characters[selectedIndex],
+                                  );
+
+                                  Navigator.pushReplacement(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => MenuPage(),
+                                    ),
+                                  );
+                                } catch (e) {
+                                  setState(() {
+                                    error = e.toString().replaceFirst(
+                                      'Exception: ',
+                                      '',
+                                    );
+                                  });
+                                }
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 10,
+                                    horizontal: 40,
+                                  ),
+                                  decoration: kButtonDecoration,
+                                  child: Text(
+                                    "Créer le compte",
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 20,
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: heightBetweenInputs / 2),
+                                TextButton.icon(
+                                  label: Text(
+                                    'Déjà un compte ? Connexion',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 20,
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      fontWeight: FontWeight.bold,
+                                      decoration: TextDecoration.underline,
+                                      decorationColor: Colors.white,
+                                      decorationThickness: 1.5,
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    widget.toggleView();
+                                  },
+                                ),
+                                if (error.isNotEmpty) ...[
+                                  Center(child: ErrorHandler(error: error)),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(width: 60),
+                    Padding(padding: const EdgeInsets.only(left: 60)),
+                    Column(
+                      children: [
+                        Text(
+                          'Choisissez votre avatar',
+                          style: TextStyle(
+                            fontFamily: FontFamily.PAPYRUS,
+                            fontSize: 25.0,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+
+                        SizedBox(height: 20),
+
+                        SizedBox(
+                          width: 400,
+                          height: 540,
+                          child: CharacterGrid(
+                            crossAxisCount: 3,
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                            characters: characters,
+                            selectedIndex: selectedIndex,
+                            onSelect: (index) {
+                              setState(() {
+                                selectedIndex = index;
+                              });
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

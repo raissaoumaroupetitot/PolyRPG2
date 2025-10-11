@@ -81,7 +81,7 @@ class _SignInState extends State<SignIn> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
                     Image.asset(
-                      "assets/images/logo/Age_Of_Mythology.png",
+                      "assets/images/logo/Age_Of_Mythology.jpg",
                       width: 500,
                       height: 150,
                       fit: BoxFit.cover,
@@ -96,7 +96,7 @@ class _SignInState extends State<SignIn> {
                             autovalidateMode:
                                 AutovalidateMode.onUserInteraction,
                             nMaxCharacter: maxEmailLength,
-                            hintText: 'Courriel*',
+                            hintText: 'Adresse courriel*',
                             validator: (val) {
                               if (val == null || val.isEmpty) {
                                 return 'Veuillez entrer une adresse courriel';
