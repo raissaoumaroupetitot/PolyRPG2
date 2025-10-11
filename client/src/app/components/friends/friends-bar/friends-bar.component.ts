@@ -27,6 +27,7 @@ export enum UserListType {
     Friends = "friends",
     SearchResults = "searchResults",
     IncomingRequests = "incomingRequests",
+    BlockedUsers = "blockedUsers",
     None = "None",
 }
 
@@ -55,6 +56,8 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     dialogContainer!: ElementRef;
 
     isSearchDialogOpen = false;
+    isBlockedDialogOpen = false;
+
     selectedChannel: Channel | null = null;
     openDialogType: UserListType = UserListType.None;
 
@@ -70,12 +73,14 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     get users(): UserAccount[] {
         const friendIds = this.friends.map((f) => f.uid);
         const requestIds = this.friendRequests.map((r) => r.uid);
+        const blockedIds = this.blockedUsers.map((b) => b.uid);
         const selfId = this.userAccountService.accountDetails().uid;
 
         let filteredUsers = this.cachedUsers.filter(
             (user) =>
                 !friendIds.includes(user.uid) 
             && !requestIds.includes(user.uid)
+             && !blockedIds.includes(user.uid) 
             && !selfId.includes(user.uid)
             && !this.sentFriendRequests.has(user.uid)
         );
@@ -106,6 +111,10 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         return this.userAccountService.onlineFriends;
     }
 
+    get blockedUsers(): UserAccount[] {
+        return this.userAccountService.blockedUsers;
+    }
+
     get displayedUsers(): UserAccount[] {
         switch (this.openDialogType) {
             case UserListType.Friends:
@@ -114,6 +123,8 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
                 return this.searchResults;
             case UserListType.IncomingRequests:
                 return this.friendRequests;
+            case UserListType.BlockedUsers:
+                return this.blockedUsers;
             default:
                 return [];
         }
@@ -177,6 +188,36 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         this.subscriptions.push(
             this.userAccountService.friendRequestRejected$.subscribe((data: { requesterUid: string }) => {
                 this.sentFriendRequests.delete(data.requesterUid);
+            })
+        );
+
+        this.subscriptions.push(
+            this.userAccountService.blockedUsers$.subscribe((users) => {
+                console.log('Blocked users updated:', users.length);
+            })
+        );
+
+        this.subscriptions.push(
+            this.userAccountService.userBlocked$.subscribe((data) => {
+                this.snackBar.open('Utilisateur bloqué avec succès', 'Fermer', {
+                    duration: 1500,
+                });
+            })
+        );
+
+        this.subscriptions.push(
+            this.userAccountService.userUnblocked$.subscribe((data) => {
+                this.snackBar.open('Utilisateur débloqué avec succès', 'Fermer', {
+                    duration: 1500,
+                });
+            })
+        );
+
+        this.subscriptions.push(
+            this.userAccountService.blockedByUser$.subscribe((data) => {
+                this.snackBar.open('Un utilisateur vous a bloqué', 'Fermer', {
+                    duration: 1500,
+                });
             })
         );
     }
@@ -257,6 +298,16 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         }
         
         this.currentSearchTerm = '';
+    }
+
+    openBlockedUsersDialog() {
+        this.openDialogType = UserListType.BlockedUsers;
+        this.isBlockedDialogOpen = true;
+    }
+
+    closeBlockedDialog() {
+        this.isBlockedDialogOpen = false;
+        this.openDialogType = UserListType.None;
     }
 
     onChannelSelected(channel: Channel) {

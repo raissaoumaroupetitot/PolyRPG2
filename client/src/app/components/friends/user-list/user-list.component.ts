@@ -78,14 +78,35 @@ export class UserListComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === "right") {
+                this.userAccountService.blockUser(user.uid);
                 console.log(`User ${user.username} blocked`);
-                // TODO: Implement actual block logic with socket
-                this.openFeedbackDialog(
-                    "Utilisateur bloqué",
-                    `${user.username} a été bloqué`
-                );
             }
         });
+    }
+
+    // Ajoutez cette nouvelle méthode pour débloquer
+    unblockPlayer(user: UserAccount) {
+        const dialogRef = this.dialog.open(SimpleDialogComponent, {
+            disableClose: true,
+            data: {
+                title: "Débloquer un utilisateur",
+                messages: [`Voulez-vous débloquer ${user.username}?`],
+                options: ["Annuler", "Débloquer"],
+                confirm: true,
+            },
+        });
+
+        dialogRef.afterClosed().subscribe((result) => {
+            if (result.action === "right") {
+                this.userAccountService.unblockUser(user.uid);
+                console.log(`User ${user.username} unblocked`);
+            }
+        });
+    }
+
+    // Ajoutez cette méthode pour vérifier si un utilisateur est un ami
+    isUserFriend(user: UserAccount): boolean {
+        return this.userAccountService.friends.some(friend => friend.uid === user.uid);
     }
 
     sendFriendRequest(user: UserAccount) {
@@ -143,21 +164,21 @@ export class UserListComponent implements OnInit {
         });
     }
 
-    private openFeedbackDialog(title: string, message: string) {
-        const dialogRef = this.dialog.open(SimpleDialogComponent, {
-            disableClose: true,
-            data: {
-                title: title,
-                messages: [message],
-                options: ["Fermer"],
-                confirm: false,
-            },
-        });
+    // private openFeedbackDialog(title: string, message: string) {
+    //     const dialogRef = this.dialog.open(SimpleDialogComponent, {
+    //         disableClose: true,
+    //         data: {
+    //             title: title,
+    //             messages: [message],
+    //             options: ["Fermer"],
+    //             confirm: false,
+    //         },
+    //     });
 
-        dialogRef.afterClosed().subscribe((result) => {
-            console.log("The dialog was closed");
-        });
-    }
+    //     dialogRef.afterClosed().subscribe((result) => {
+    //         console.log("The dialog was closed");
+    //     });
+    // }
 
     shouldShowAddFriendButton(user: UserAccount): boolean {
         return this.userListType === UserListType.SearchResults;

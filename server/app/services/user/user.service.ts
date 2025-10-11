@@ -108,26 +108,26 @@ export class UserService {
     }
   }
 
-  async getAllUsers(): Promise<UserAccount[]> {
-    try {
-      const snapshot = await this.firebaseAdmin
-        .firestore()
-        .collection("users")
-        .get();
+  // async getAllUsers(): Promise<UserAccount[]> {
+  //   try {
+  //     const snapshot = await this.firebaseAdmin
+  //       .firestore()
+  //       .collection("users")
+  //       .get();
 
-      if (snapshot.empty) {
-        return [];
-      }
+  //     if (snapshot.empty) {
+  //       return [];
+  //     }
 
-      return snapshot.docs.map((doc) => ({
-        uid: doc.id,
-        ...(doc.data() as UserAccount),
-      }));
-    } catch (error) {
-      console.error("Error fetching users:", error);
-      throw new Error("Failed to fetch users from Firestore");
-    }
-  }
+  //     return snapshot.docs.map((doc) => ({
+  //       uid: doc.id,
+  //       ...(doc.data() as UserAccount),
+  //     }));
+  //   } catch (error) {
+  //     console.error("Error fetching users:", error);
+  //     throw new Error("Failed to fetch users from Firestore");
+  //   }
+  // }
 
   async sendFriendRequest(senderUid: string, receiverUid: string): Promise<void> {
     if (senderUid === receiverUid) {
@@ -379,4 +379,163 @@ export class UserService {
       throw new Error("Failed to search users");
     }
   }
+
+  // Ajoutez ces méthodes à votre UserService existant
+
+async blockUser(blockerUid: string, blockedUid: string): Promise<void> {
+  if (blockerUid === blockedUid) {
+    throw new Error("Cannot block yourself");
+  }
+
+  const batch = this.firebaseAdmin.firestore().batch();
+
+  const blockerRef = this.firebaseAdmin.firestore().collection("users").doc(blockerUid);
+  const blockedRef = this.firebaseAdmin.firestore().collection("users").doc(blockedUid);
+
+  const [blockerDoc, blockedDoc] = await Promise.all([
+    blockerRef.get(),
+    blockedRef.get()
+  ]);
+
+  if (!blockerDoc.exists) {
+    throw new Error("Blocker not found");
+  }
+  if (!blockedDoc.exists) {
+    throw new Error("Blocked user not found");
+  }
+
+  const blockerData = blockerDoc.data();
+  const blockedData = blockedDoc.data();
+
+  // Vérifier si l'utilisateur est déjà bloqué
+  if (blockerData.blockedUsers?.includes(blockedUid)) {
+    throw new Error("User is already blocked");
+  }
+
+  // Ajouter à la liste des utilisateurs bloqués
+  batch.update(blockerRef, {
+    blockedUsers: admin.firestore.FieldValue.arrayUnion(blockedUid)
+  });
+
+  // Si ce sont des amis, les retirer mutuellement
+  if (blockerData.friends?.includes(blockedUid)) {
+    batch.update(blockerRef, {
+      friends: admin.firestore.FieldValue.arrayRemove(blockedUid)
+    });
+    batch.update(blockedRef, {
+      friends: admin.firestore.FieldValue.arrayRemove(blockerUid)
+    });
+  }
+
+  // Retirer les demandes d'amis en attente (dans les deux sens)
+  if (blockerData.friendRequests?.includes(blockedUid)) {
+    batch.update(blockerRef, {
+      friendRequests: admin.firestore.FieldValue.arrayRemove(blockedUid)
+    });
+    batch.update(blockedRef, {
+      sentFriendRequests: admin.firestore.FieldValue.arrayRemove(blockerUid)
+    });
+  }
+
+  if (blockerData.sentFriendRequests?.includes(blockedUid)) {
+    batch.update(blockerRef, {
+      sentFriendRequests: admin.firestore.FieldValue.arrayRemove(blockedUid)
+    });
+    batch.update(blockedRef, {
+      friendRequests: admin.firestore.FieldValue.arrayRemove(blockerUid)
+    });
+  }
+
+  await batch.commit();
 }
+
+async unblockUser(blockerUid: string, blockedUid: string): Promise<void> {
+  const blockerRef = this.firebaseAdmin.firestore().collection("users").doc(blockerUid);
+  const blockerDoc = await blockerRef.get();
+
+  if (!blockerDoc.exists) {
+    throw new Error("User not found");
+  }
+
+  const blockerData = blockerDoc.data();
+
+  if (!blockerData.blockedUsers?.includes(blockedUid)) {
+    throw new Error("User is not blocked");
+  }
+
+  await blockerRef.update({
+    blockedUsers: admin.firestore.FieldValue.arrayRemove(blockedUid)
+  });
+}
+
+async getBlockedUsers(uid: string): Promise<UserAccount[]> {
+  const userDoc = await this.firebaseAdmin
+    .firestore()
+    .collection("users")
+    .doc(uid)
+    .get();
+
+  if (!userDoc.exists) {
+    throw new Error("User not found");
+  }
+
+  const userData = userDoc.data();
+  const blockedUserIds = userData.blockedUsers || [];
+
+  if (blockedUserIds.length === 0) {
+    return [];
+  }
+
+  const blockedUserPromises = blockedUserIds.map(async (blockedId: string) => {
+    const blockedDoc = await this.firebaseAdmin
+      .firestore()
+      .collection("users")
+      .doc(blockedId)
+      .get();
+
+    if (blockedDoc.exists) {
+      return {
+        uid: blockedId,
+        ...blockedDoc.data()
+      } as UserAccount;
+    }
+    return null;
+  });
+
+  const blockedUsers = await Promise.all(blockedUserPromises);
+  return blockedUsers.filter(user => user !== null);
+}
+
+// Modifier la méthode getAllUsers pour filtrer les utilisateurs bloqués
+async getAllUsers(requestingUid?: string): Promise<UserAccount[]> {
+  try {
+    const snapshot = await this.firebaseAdmin
+      .firestore()
+      .collection("users")
+      .get();
+
+    if (snapshot.empty) {
+      return [];
+    }
+
+    let users = snapshot.docs.map((doc) => ({
+      uid: doc.id,
+      ...(doc.data() as UserAccount),
+    }));
+
+    // Si un uid est fourni, filtrer les utilisateurs qui ont bloqué le demandeur
+    if (requestingUid) {
+      users = users.filter(user => {
+        // Exclure les utilisateurs qui ont bloqué le demandeur
+        return !user.blocked?.includes(requestingUid);
+      });
+    }
+
+    return users;
+  } catch (error) {
+    console.error("Error fetching users:", error);
+    throw new Error("Failed to fetch users from Firestore");
+  }
+}
+}
+

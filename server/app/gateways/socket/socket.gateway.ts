@@ -28,6 +28,7 @@ import { Server, Socket } from "socket.io";
 import * as admin from "firebase-admin";
 import { GameAvailability, Room } from "@common/interfaces/room";
 import { FriendService } from "@app/services/friend/friend.service";
+import { ConnectedSocket, MessageBody } from "@nestjs/websockets/decorators";
 
 @WebSocketGateway({ cors: { origin: "*" } })
 @Injectable()
@@ -577,6 +578,103 @@ export class SocketGateway
     @SubscribeMessage(ClientToServerEvent.GetAdminFriends)
     handleGetAdminFriends(client: Socket, roomId: string) {
         this.friendService.getAdminFriends(client, this.server, roomId);
+    }
+
+    @SubscribeMessage(ClientToServerEvent.BlockUser)
+    async handleBlockUser(
+      client: Socket,
+      data: { blockedUid: string }
+    ) {
+      try {
+        const userId = this.getUserId(client);
+        
+        if (!userId) {
+          throw new Error("User not authenticated");
+        }
+        
+        if (!data?.blockedUid) {
+          throw new Error("Blocked user ID is required");
+        }
+
+        await this.userService.blockUser(userId, data.blockedUid);
+        
+        // Notifier le client que l'utilisateur a été bloqué
+        client.emit(ServerToClientEvent.UserBlocked, {
+          blockedUid: data.blockedUid,
+          result: { success: true }
+        });
+
+        // Notifier l'utilisateur bloqué s'il est connecté
+        const blockedUserSocket = this.getSocketByUid(data.blockedUid);
+        if (blockedUserSocket) {
+          blockedUserSocket.emit(ServerToClientEvent.BlockedByUser, {
+            blockerUid: userId
+          });
+        }
+
+        // Rafraîchir les listes d'amis si nécessaire
+        const friends = await this.userService.getFriends(userId);
+        client.emit(ServerToClientEvent.Friends, friends);
+
+      } catch (error) {
+        client.emit(ServerToClientEvent.ErrorMessage, error.message);
+      }
+    }
+
+    @SubscribeMessage(ClientToServerEvent.UnblockUser)
+    async handleUnblockUser(
+      client: Socket,
+      data: { blockedUid: string }
+    ) {
+      try {
+        const uid = this.getUserId(client);
+        
+        await this.userService.unblockUser(uid, data.blockedUid);
+        
+        client.emit(ServerToClientEvent.UserUnblocked, {
+          blockedUid: data.blockedUid,
+          result: { success: true }
+        });
+
+      } catch (error) {
+        client.emit(ServerToClientEvent.ErrorMessage, error.message);
+      }
+    }
+
+    @SubscribeMessage(ClientToServerEvent.GetBlockedUsers)
+    async handleGetBlockedUsers(@ConnectedSocket() client: Socket) {
+      try {
+        const uid = this.getUserId(client);
+        const blockedUsers = await this.userService.getBlockedUsers(uid);
+        
+        client.emit(ServerToClientEvent.BlockedUsers, blockedUsers);
+      } catch (error) {
+        client.emit(ServerToClientEvent.ErrorMessage, error.message);
+      }
+    }
+
+    // Modifier le handler GetAllUsers existant
+    // @SubscribeMessage(ClientToServerEvent.GetAllUsers)
+    // async handleGetAllUsers(@ConnectedSocket() client: Socket) {
+    //   try {
+    //     const uid = client.data.uid;
+    //     const users = await this.userService.getAllUsers(uid);
+        
+    //     client.emit(ServerToClientEvent.AllUsers, users);
+    //   } catch (error) {
+    //     client.emit(ServerToClientEvent.ErrorMessage, error.message);
+    //   }
+    // }
+
+    // Méthode helper pour trouver le socket d'un utilisateur
+    private getSocketByUid(uid: string): Socket | undefined {
+      const sockets = this.server.sockets.sockets;
+      for (const [_, socket] of sockets) {
+        if (socket.data.uid === uid) {
+          return socket;
+        }
+      }
+      return undefined;
     }
     
     onModuleInit() {

@@ -179,13 +179,30 @@
     align-items: center;
     gap: 2rem;
     border-radius: 2rem;
-    margin-bottom: 1rem;
     padding: 0.5rem 1.5rem;
 }
 
+.friends-content {
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
 .search-user:hover,
+.block-user:hover,
 .friend-requests:hover {
     background-color: rgb(66, 66, 66);
+}
+
+.block-user{
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    border-radius: 2rem;
+    padding: 0.5rem 1.5rem;
 }
 
 .chat {
@@ -194,7 +211,7 @@
 }
 
 .friend-requests {
-    margin-top: 3rem;
+    margin-top: 1rem;
     font-weight: bold;
     display: flex;
     justify-content: space-between;
@@ -319,4 +336,15 @@
     align-items: center;
     margin-right: 2rem;
     width: 20rem;
+}
+
+.empty-state {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    color: white;
+    font-size: 2rem;
+    text-align: center;
+    margin-top: 15rem;
 }

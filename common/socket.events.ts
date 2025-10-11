@@ -49,6 +49,10 @@ export enum ClientToServerEvent {
     SearchUsers = 'searchUsers',
     GetOnlineFriends = 'getOnlineFriends',
     GetAdminFriends = 'getAdminFriends',
+
+    BlockUser = 'blockUser',
+    UnblockUser = 'unblockUser',
+    GetBlockedUsers = 'getBlockedUsers',
 }
 
 export enum ServerToClientEvent {
@@ -136,4 +140,9 @@ export enum ServerToClientEvent {
     OnlineFriends = 'onlineFriends',
     FriendStatusChanged = 'friendStatusChanged',
     AdminFriends = 'adminFriends',
+    
+    BlockedUsers = 'blockedUsers',
+    UserBlocked = 'userBlocked',
+    UserUnblocked = 'userUnblocked',
+    BlockedByUser = 'blockedByUser',
 }

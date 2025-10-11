@@ -25,14 +25,19 @@
   </div>    
 
   @if (activeTab === 'friends') {   
-    <div class="friend-requests" (click)="openFriendRequestsDialog()">     
-      <div>Demandes d'amis</div>     
-      <div class="friend-request-length">{{friendRequests.length}}</div>   
-    </div>   
-    <div class="search-user" (click)="openSearchDialog()">     
-      <div>Recherche d'usagers</div>     
-      <lucide-icon [img]="Search" class="search-icon"></lucide-icon>   
-    </div>   
+    <div class="friends-content">
+      <div class="friend-requests" (click)="openFriendRequestsDialog()">     
+        <div>Demandes d'amis</div>     
+        <div class="friend-request-length">{{friendRequests.length}}</div>   
+      </div>
+      <div class="search-user" (click)="openSearchDialog()">     
+        <div>Recherche d'usagers</div>     
+        <lucide-icon [img]="Search" class="search-icon"></lucide-icon>   
+      </div>   
+      <div class="block-user" (click)="openBlockedUsersDialog()">     
+        <div>Usagers bloques</div>       
+      </div> 
+    </div>
     <app-user-list [users]="friends" [userListType]="UserListType.Friends"/>   
   }    
 
@@ -60,6 +65,32 @@
         [userListType]="openDialogType"       
         [displayedUsers]="openDialogType === UserListType.IncomingRequests ? friendRequests : users">     
       </app-user-search-dialog>   
+    </div> 
+  </div> 
+}
+
+@if(isBlockedDialogOpen) { 
+  <div class="dialog-overlay" (click)="closeBlockedDialog()">   
+    <div #dialogContainer class="dialog-container" (click)="$event.stopPropagation()">     
+      <div class="dialog-header">       
+        <h3 class="title">Utilisateurs bloqués</h3>       
+        <button class="close-btn" (click)="closeBlockedDialog(); $event.stopPropagation()">         
+          <lucide-icon [img]="X"></lucide-icon>       
+        </button>     
+      </div>     
+      
+      <div class="dialog-content">
+        @if(blockedUsers.length === 0) {
+          <div class="empty-state">
+            <p>Vous n'avez bloqué aucun utilisateur</p>
+          </div>
+        } @else {
+          <app-user-list 
+            [users]="blockedUsers" 
+            [userListType]="UserListType.BlockedUsers">
+          </app-user-list>
+        }
+      </div>
     </div> 
   </div> 
 }

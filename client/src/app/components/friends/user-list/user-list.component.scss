@@ -160,12 +160,14 @@
     cursor: pointer;
 }
 
+.blocked-user img, 
 .friend-request img {
     height: 3rem;
     width: 3rem;
     border-radius: 3rem;
 }
 
+.blocked-user,
 .friend-request {
     display: flex;
     align-items: center;
@@ -178,6 +180,7 @@
     border-radius: 2rem;
 }
 
+.blocked-users-list,
 .friend-requests {
     display: flex;
     flex-direction: column;
@@ -186,9 +189,43 @@
     margin: 0.5rem 0;
 }
 
+.locked-users-list{
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.no-blocked-text{
+    color: white;
+    font-size: 1.5rem;
+    justify-content: center;
+    align-items: center;
+    margin-top: 10rem;
+}
+
 .no-friends-text {
     display: flex;
     justify-content: center;
     align-items: center;
     margin-top: 10rem;
+}
+
+.unblock-button {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+        background: #dc2626;
+    }
+
+    &:active {
+        background: #b91c1c;
+    }
 }
