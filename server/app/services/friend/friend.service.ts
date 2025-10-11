@@ -1,8 +1,8 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { Server, Socket } from 'socket.io';
-import { UserService } from '../user/user.service';
-import { RoomService } from '../room/room.service';
-import { ServerToClientEvent } from '@common/socket.events';
+import { Injectable, Logger } from "@nestjs/common";
+import { Server, Socket } from "socket.io";
+import { UserService } from "../user/user.service";
+import { RoomService } from "../room/room.service";
+import { ServerToClientEvent } from "@common/socket.events";
 
 @Injectable()
 export class FriendService {
@@ -10,7 +10,7 @@ export class FriendService {
 
     constructor(
         private readonly userService: UserService,
-        private readonly roomService: RoomService,
+        private readonly roomService: RoomService
     ) {}
 
     async getAllUsers(client: Socket, uid: string): Promise<void> {
@@ -18,94 +18,145 @@ export class FriendService {
             const users = await this.userService.getAllUsers(uid);
             client.emit(ServerToClientEvent.AllUsers, users);
         } catch (error) {
-            this.emitError(client, `Erreur lors de la récupération des utilisateurs: ${error.message}`);
+            this.emitError(
+                client,
+                `Erreur lors de la récupération des utilisateurs: ${error.message}`
+            );
         }
     }
 
     async sendFriendRequest(
         client: Socket,
         server: Server,
-        receiverUid: string,
+        receiverUid: string
     ): Promise<void> {
         try {
             const senderUid = client.data.userId;
-            const result = await this.userService.sendFriendRequest(senderUid, receiverUid);
+            const result = await this.userService.sendFriendRequest(
+                senderUid,
+                receiverUid
+            );
 
             client.emit(ServerToClientEvent.FriendRequestSent, {
                 receiverUid,
                 result,
             });
 
-            await this.notifyUser(server, receiverUid, ServerToClientEvent.FriendRequestReceived, {
-                senderUid,
-                senderInfo: await this.userService.getUserAccount(senderUid),
-            });
+            await this.notifyUser(
+                server,
+                receiverUid,
+                ServerToClientEvent.FriendRequestReceived,
+                {
+                    senderUid,
+                    senderInfo: await this.userService.getUserAccount(
+                        senderUid
+                    ),
+                }
+            );
 
-            this.logger.log(`Friend request sent from ${senderUid} to ${receiverUid}`);
+            this.logger.log(
+                `Friend request sent from ${senderUid} to ${receiverUid}`
+            );
         } catch (error) {
-            this.emitError(client, `Erreur lors de l'envoi de la demande d'ami: ${error.message}`);
+            this.emitError(
+                client,
+                `Erreur lors de l'envoi de la demande d'ami: ${error.message}`
+            );
         }
     }
 
     async acceptFriendRequest(
         client: Socket,
         server: Server,
-        requesterUid: string,
+        requesterUid: string
     ): Promise<void> {
         try {
             const accepterUid = client.data.userId;
-            const result = await this.userService.acceptFriendRequest(accepterUid, requesterUid);
+            const result = await this.userService.acceptFriendRequest(
+                accepterUid,
+                requesterUid
+            );
 
             client.emit(ServerToClientEvent.FriendRequestAccepted, {
                 requesterUid,
                 result,
             });
 
-            await this.notifyUser(server, requesterUid, ServerToClientEvent.FriendRequestAcceptedByUser, {
-                accepterUid,
-                accepterInfo: await this.userService.getUserAccount(accepterUid),
-            });
+            await this.notifyUser(
+                server,
+                requesterUid,
+                ServerToClientEvent.FriendRequestAcceptedByUser,
+                {
+                    accepterUid,
+                    accepterInfo: await this.userService.getUserAccount(
+                        accepterUid
+                    ),
+                }
+            );
 
             await this.updateFriendsList(client, server, accepterUid);
             await this.updateFriendsListForUser(server, requesterUid);
 
-            this.logger.log(`Friend request accepted: ${requesterUid} and ${accepterUid} are now friends`);
+            this.logger.log(
+                `Friend request accepted: ${requesterUid} and ${accepterUid} are now friends`
+            );
         } catch (error) {
-            this.emitError(client, `Erreur lors de l'acceptation de la demande d'ami: ${error.message}`);
+            this.emitError(
+                client,
+                `Erreur lors de l'acceptation de la demande d'ami: ${error.message}`
+            );
         }
     }
 
     async rejectFriendRequest(
         client: Socket,
         server: Server,
-        requesterUid: string,
+        requesterUid: string
     ): Promise<void> {
         try {
             const rejecterUid = client.data.userId;
-            const result = await this.userService.rejectFriendRequest(rejecterUid, requesterUid);
+            const result = await this.userService.rejectFriendRequest(
+                rejecterUid,
+                requesterUid
+            );
 
             client.emit(ServerToClientEvent.FriendRequestRejected, {
                 requesterUid,
                 result,
             });
 
-            await this.notifyUser(server, requesterUid, ServerToClientEvent.FriendRequestRejectedByUser, {
-                rejecterUid,
-            });
+            await this.notifyUser(
+                server,
+                requesterUid,
+                ServerToClientEvent.FriendRequestRejectedByUser,
+                {
+                    rejecterUid,
+                }
+            );
 
-            this.logger.log(`Friend request rejected: ${requesterUid} by ${rejecterUid}`);
+            this.logger.log(
+                `Friend request rejected: ${requesterUid} by ${rejecterUid}`
+            );
         } catch (error) {
-            this.emitError(client, `Erreur lors du rejet de la demande d'ami: ${error.message}`);
+            this.emitError(
+                client,
+                `Erreur lors du rejet de la demande d'ami: ${error.message}`
+            );
         }
     }
 
     async getFriendRequests(client: Socket): Promise<void> {
         try {
             const userId = client.data.userId;
-            const friendRequests = await this.userService.getFriendRequests(userId);
+            const friendRequests = await this.userService.getFriendRequests(
+                userId
+            );
             client.emit(ServerToClientEvent.FriendRequests, friendRequests);
         } catch (error) {
-            this.emitError(client, `Erreur lors de la récupération des demandes d'ami: ${error.message}`);
+            this.emitError(
+                client,
+                `Erreur lors de la récupération des demandes d'ami: ${error.message}`
+            );
         }
     }
 
@@ -115,53 +166,78 @@ export class FriendService {
             const friends = await this.userService.getFriends(userId);
             client.emit(ServerToClientEvent.Friends, friends);
         } catch (error) {
-            this.emitError(client, `Erreur lors de la récupération des amis: ${error.message}`);
+            this.emitError(
+                client,
+                `Erreur lors de la récupération des amis: ${error.message}`
+            );
         }
     }
 
     async removeFriend(
         client: Socket,
         server: Server,
-        friendUid: string,
+        friendUid: string
     ): Promise<void> {
         try {
             const userId = client.data.userId;
-            const result = await this.userService.removeFriend(userId, friendUid);
+            const result = await this.userService.removeFriend(
+                userId,
+                friendUid
+            );
 
             client.emit(ServerToClientEvent.FriendRemoved, {
                 friendUid,
                 result,
             });
 
-            await this.notifyUser(server, friendUid, ServerToClientEvent.RemovedAsFriend, {
-                removedByUid: userId,
-                removedByInfo: await this.userService.getUserAccount(userId),
-            });
+            await this.notifyUser(
+                server,
+                friendUid,
+                ServerToClientEvent.RemovedAsFriend,
+                {
+                    removedByUid: userId,
+                    removedByInfo: await this.userService.getUserAccount(
+                        userId
+                    ),
+                }
+            );
 
             await this.updateFriendsList(client, server, userId);
             await this.updateFriendsListForUser(server, friendUid);
 
             this.logger.log(`Friend removed: ${userId} removed ${friendUid}`);
         } catch (error) {
-            this.emitError(client, `Erreur lors de la suppression de l'ami: ${error.message}`);
+            this.emitError(
+                client,
+                `Erreur lors de la suppression de l'ami: ${error.message}`
+            );
         }
     }
 
     async searchUsers(client: Socket, username: string): Promise<void> {
         try {
-            const searchResults = await this.userService.searchUsersByUsername(username);
+            const searchResults = await this.userService.searchUsersByUsername(
+                username
+            );
             client.emit(ServerToClientEvent.UserSearchResults, searchResults);
         } catch (error) {
-            this.emitError(client, `Erreur lors de la recherche d'utilisateurs: ${error.message}`);
+            this.emitError(
+                client,
+                `Erreur lors de la recherche d'utilisateurs: ${error.message}`
+            );
         }
     }
 
-    async getAdminFriends(client: Socket, server: Server, roomId: string): Promise<void> {
+    async getAdminFriends(
+        client: Socket,
+        server: Server,
+        roomId: string
+    ): Promise<void> {
         try {
             const room = this.roomService.getRoom({
                 data: { roomCode: roomId },
             } as Socket);
-            
+
             if (!room) {
                 throw new Error("Room not found");
             }
@@ -171,10 +247,15 @@ export class FriendService {
                 throw new Error("Admin not found or not authenticated");
             }
 
-            const adminFriends = await this.userService.getFriends(adminSocket.data.userId);
+            const adminFriends = await this.userService.getFriends(
+                adminSocket.data.userId
+            );
             client.emit(ServerToClientEvent.AdminFriends, adminFriends);
         } catch (error) {
-            this.emitError(client, `Error getting admin friends: ${error.message}`);
+            this.emitError(
+                client,
+                `Error getting admin friends: ${error.message}`
+            );
         }
     }
 
@@ -182,11 +263,13 @@ export class FriendService {
         server: Server,
         userId: string,
         event: ServerToClientEvent,
-        data: any,
+        data: any
     ): Promise<void> {
         const userSockets = await server.fetchSockets();
-        const userSocket = userSockets.find(socket => socket.data.userId === userId);
-        
+        const userSocket = userSockets.find(
+            (socket) => socket.data.userId === userId
+        );
+
         if (userSocket) {
             userSocket.emit(event, data);
         }
@@ -195,7 +278,7 @@ export class FriendService {
     private async updateFriendsList(
         client: Socket,
         server: Server,
-        userId: string,
+        userId: string
     ): Promise<void> {
         const updatedFriends = await this.userService.getFriends(userId);
         client.emit(ServerToClientEvent.FriendsUpdated, updatedFriends);
@@ -203,11 +286,13 @@ export class FriendService {
 
     private async updateFriendsListForUser(
         server: Server,
-        userId: string,
+        userId: string
     ): Promise<void> {
         const userSockets = await server.fetchSockets();
-        const userSocket = userSockets.find(socket => socket.data.userId === userId);
-        
+        const userSocket = userSockets.find(
+            (socket) => socket.data.userId === userId
+        );
+
         if (userSocket) {
             const updatedFriends = await this.userService.getFriends(userId);
             userSocket.emit(ServerToClientEvent.FriendsUpdated, updatedFriends);
@@ -216,5 +301,108 @@ export class FriendService {
 
     private emitError(client: Socket, message: string): void {
         client.emit(ServerToClientEvent.ErrorMessage, message);
+    }
+
+    async blockUser(
+        client: Socket,
+        server: Server,
+        blockedUid: string
+    ): Promise<void> {
+        try {
+            const blockerUid = client.data.userId;
+
+            const blockerData = await this.userService.getUserAccount(
+                blockerUid
+            );
+            const areFriends = blockerData?.friends?.includes(blockedUid);
+
+            if (areFriends) {
+                await this.removeFriend(client, server, blockedUid);
+            }
+
+            await this.userService.blockUser(blockerUid, blockedUid);
+
+            client.emit(ServerToClientEvent.UserBlocked, {
+                blockedUid,
+                result: "success",
+            });
+
+            await this.notifyUser(
+                server,
+                blockedUid,
+                ServerToClientEvent.BlockedByUser,
+                {
+                    blockerUid,
+                }
+            );
+
+            await this.getAllUsers(client, blockerUid);
+            await this.refreshUserListForUser(server, blockedUid);
+
+            this.logger.log(
+                `User blocked: ${blockerUid} blocked ${blockedUid}`
+            );
+        } catch (error) {
+            this.emitError(
+                client,
+                `Erreur lors du blocage de l'utilisateur: ${error.message}`
+            );
+        }
+    }
+
+    async unblockUser(
+        client: Socket,
+        server: Server,
+        blockedUid: string
+    ): Promise<void> {
+        try {
+            const blockerUid = client.data.userId;
+            await this.userService.unblockUser(blockerUid, blockedUid);
+
+            client.emit(ServerToClientEvent.UserUnblocked, {
+                blockedUid,
+                result: "success",
+            });
+
+            await this.getAllUsers(client, blockerUid);
+            await this.refreshUserListForUser(server, blockedUid);
+
+            this.logger.log(
+                `User unblocked: ${blockerUid} unblocked ${blockedUid}`
+            );
+        } catch (error) {
+            this.emitError(
+                client,
+                `Erreur lors du déblocage de l'utilisateur: ${error.message}`
+            );
+        }
+    }
+
+    async getBlockedUsers(client: Socket): Promise<void> {
+        try {
+            const userId = client.data.userId;
+            const blockedUsers = await this.userService.getBlockedUsers(userId);
+            client.emit(ServerToClientEvent.BlockedUsers, blockedUsers);
+        } catch (error) {
+            this.emitError(
+                client,
+                `Erreur lors de la récupération des utilisateurs bloqués: ${error.message}`
+            );
+        }
+    }
+
+    private async refreshUserListForUser(
+        server: Server,
+        userId: string
+    ): Promise<void> {
+        const userSockets = await server.fetchSockets();
+        const userSocket = userSockets.find(
+            (socket) => socket.data.userId === userId
+        );
+
+        if (userSocket) {
+            const users = await this.userService.getAllUsers(userId);
+            userSocket.emit(ServerToClientEvent.AllUsers, users);
+        }
     }
 }

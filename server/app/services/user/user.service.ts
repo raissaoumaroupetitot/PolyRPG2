@@ -108,27 +108,6 @@ export class UserService {
     }
   }
 
-  // async getAllUsers(): Promise<UserAccount[]> {
-  //   try {
-  //     const snapshot = await this.firebaseAdmin
-  //       .firestore()
-  //       .collection("users")
-  //       .get();
-
-  //     if (snapshot.empty) {
-  //       return [];
-  //     }
-
-  //     return snapshot.docs.map((doc) => ({
-  //       uid: doc.id,
-  //       ...(doc.data() as UserAccount),
-  //     }));
-  //   } catch (error) {
-  //     console.error("Error fetching users:", error);
-  //     throw new Error("Failed to fetch users from Firestore");
-  //   }
-  // }
-
   async sendFriendRequest(senderUid: string, receiverUid: string): Promise<void> {
     if (senderUid === receiverUid) {
       throw new Error("Cannot send friend request to yourself");
@@ -379,9 +358,7 @@ export class UserService {
       throw new Error("Failed to search users");
     }
   }
-
-  // Ajoutez ces méthodes à votre UserService existant
-
+  
   async blockUser(blockerUid: string, blockedUid: string): Promise<void> {
     if (blockerUid === blockedUid) {
       throw new Error("Cannot block yourself");
@@ -405,29 +382,15 @@ export class UserService {
     }
 
     const blockerData = blockerDoc.data();
-    const blockedData = blockedDoc.data();
 
-    // Vérifier si l'utilisateur est déjà bloqué
     if (blockerData.blockedUsers?.includes(blockedUid)) {
       throw new Error("User is already blocked");
     }
 
-    // Ajouter à la liste des utilisateurs bloqués
     batch.update(blockerRef, {
       blockedUsers: admin.firestore.FieldValue.arrayUnion(blockedUid)
     });
 
-    // Si ce sont des amis, les retirer mutuellement
-    if (blockerData.friends?.includes(blockedUid)) {
-      batch.update(blockerRef, {
-        friends: admin.firestore.FieldValue.arrayRemove(blockedUid)
-      });
-      batch.update(blockedRef, {
-        friends: admin.firestore.FieldValue.arrayRemove(blockerUid)
-      });
-    }
-
-    // Retirer les demandes d'amis en attente (dans les deux sens)
     if (blockerData.friendRequests?.includes(blockedUid)) {
       batch.update(blockerRef, {
         friendRequests: admin.firestore.FieldValue.arrayRemove(blockedUid)
@@ -522,9 +485,7 @@ export class UserService {
         ...(doc.data() as UserAccount),
       }));
 
-      // If a uid is provided, filter blocked users bidirectionally
       if (requestingUid) {
-        // Get users blocked by the requester
         const requestingUserDoc = await this.firebaseAdmin
           .firestore()
           .collection("users")
@@ -535,12 +496,10 @@ export class UserService {
         const blockedByRequester = requestingUserData?.blockedUsers || [];
 
         users = users.filter(user => {
-          // Exclude the requester themselves
           if (user.uid === requestingUid) {
             return false;
           }
           
-          // Exclude users blocked BY the requester
           if (blockedByRequester.includes(user.uid)) {
             return false;
           }
