@@ -9,7 +9,6 @@ import {
     EventEmitter,
     OnInit,
     OnDestroy,
-    OnChanges,
 } from "@angular/core";
 import { UserListComponent } from "../user-list/user-list.component";
 import { UserSearchDialogComponent } from "../user-search-dialog/user-search-dialog.component";
@@ -22,6 +21,7 @@ import { UserAccount } from "@common/interfaces/user-account";
 import { Subscription } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { MatSnackBar } from "@angular/material/snack-bar";
+
 
 export enum UserListType {
     Friends = "friends",
@@ -45,7 +45,7 @@ export enum UserListType {
     templateUrl: "./friends-bar.component.html",
     styleUrls: ["./friends-bar.component.scss"],
 })
-export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
+export class FriendsBarComponent implements OnInit, OnDestroy {
     @Input() isOpen = false;
     @Input() activeTab: "friends" | "chatRooms" = "friends";
     @Output() tabChanged = new EventEmitter<"friends" | "chatRooms">();
@@ -120,7 +120,6 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     private subscriptions: Subscription[] = [];
-    private socketInitialized = false;
 
     constructor(
         private elRef: ElementRef,
@@ -128,32 +127,14 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         private snackBar: MatSnackBar
     ) {}
 
-    ngOnInit() {
-        if (this.isOpen && !this.socketInitialized) {
-            this.initializeSocketConnection();
-        }
-
+    async ngOnInit() {
         this.setupNotificationListeners();
         this.setupDataUpdateListeners();
-    }
-
-    ngOnChanges() {
-        if (this.isOpen && !this.socketInitialized) {
-            console.log("Sidebar opened - initializing socket connection...");
-            this.initializeSocketConnection();
-        }
-    }
-
-    private initializeSocketConnection() {
-        console.log("Initializing socket connection...");
-        this.userAccountService.initializeAndLoadData();
-        this.socketInitialized = true;
     }
 
     ngOnDestroy() {
         this.subscriptions.forEach((sub) => sub.unsubscribe());
         this.userAccountService.removeSocketListeners();
-        this.socketInitialized = false;
         
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);

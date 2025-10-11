@@ -61,18 +61,34 @@ export class UserAccountService {
         return this.allUsersSource.value;
     }
 
-  constructor(
-    private authService: FireAuthService,
-    private http: HttpClient,
-    private socketService: SocketCommunicationService
-  ) {
+    constructor(
+        private authService: FireAuthService,
+        private http: HttpClient,
+        private socketService: SocketCommunicationService
+    ) {
     effect(() => {
-      const user = this.authService.currentUserSignal();
-      if (user) {
-        this.fetchAccountDetails();
-      }
-    });
-  }
+        const user = this.authService.currentUserSignal();
+        if (user) {
+            this.fetchAccountDetails();
+            this.connectAndInitialize();
+            } else {
+            this.socketService.disconnect();
+            this.removeSocketListeners();
+            }
+        });
+    }
+
+    private async connectAndInitialize() {
+        try {
+            console.log('User authenticated, connecting socket...');
+            await this.socketService.connect();
+            console.log('Socket connected, initializing listeners and loading data...');
+            this.initSocketListeners();
+            this.loadInitialData();
+        } catch (error) {
+            console.error('Failed to connect socket:', error);
+        }
+    }
 
     // Check if socket is connected
     private isSocketConnected(): boolean {
