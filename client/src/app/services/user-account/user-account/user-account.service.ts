@@ -6,7 +6,6 @@ import { environment } from "src/environments/environment";
 import { UserAccount } from "@common/interfaces/user-account";
 import { ClientToServerEvent, ServerToClientEvent } from "@common/socket.events";
 import { BehaviorSubject, Subject, firstValueFrom } from "rxjs";
-import { BehaviorSubject, Subject, firstValueFrom } from "rxjs";
 
 @Injectable({
     providedIn: "root",

@@ -9,11 +9,6 @@ import {
     CreatePrivateRoomDto,
     JoinPrivateRoomDto,
 } from "@app/services/private-room/private-room.service";
-import {
-    PrivateRoomService,
-    CreatePrivateRoomDto,
-    JoinPrivateRoomDto,
-} from "@app/services/private-room/private-room.service";
 import { Game } from "@common/interfaces/game";
 import { Avatar, Behavior, Player, Position } from "@common/interfaces/player";
 import { ActionData } from "@common/interfaces/socket-data.interface";
@@ -42,10 +37,6 @@ export class SocketGateway
 {
     @WebSocketServer()
     private server: Server;
-    implements OnGatewayConnection, OnGatewayDisconnect, OnModuleInit
-{
-    @WebSocketServer()
-    private server: Server;
 
     constructor(
         private roomService: RoomService,
@@ -58,31 +49,7 @@ export class SocketGateway
         private friendService: FriendService,
         @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin
     ) {}
-    constructor(
-        private roomService: RoomService,
-        private logger: Logger,
-        private messageService: MessageService,
-        private combatService: CombatService,
-        private gameService: GameService,
-        private privateRoomService: PrivateRoomService,
-        private userService: UserService,
-        private friendService: FriendService,
-        @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin
-    ) {}
 
-    @SubscribeMessage(ClientToServerEvent.CreateRoom)
-    handleCreateRoom(
-        client: Socket,
-        roomData: { game: Game; gameAvailability: GameAvailability }
-    ): void {
-        const room = this.roomService.createRoom(
-            client,
-            roomData.game,
-            roomData.gameAvailability
-        );
-        client.emit(ServerToClientEvent.RoomCreated, room);
-        this.logger.log(`Room ${room.roomId} created by admin: ${client.id}`);
-    }
     @SubscribeMessage(ClientToServerEvent.CreateRoom)
     handleCreateRoom(
         client: Socket,
@@ -546,6 +513,7 @@ export class SocketGateway
       client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la suppression: ${error.message}`);
     }
   }
+
   @SubscribeMessage(ClientToServerEvent.GetRoom)
   handleGetRoom(client: Socket) {
     const room = this.roomService.getRoom(client);
@@ -559,13 +527,6 @@ export class SocketGateway
         this.friendService.getAllUsers(client, uid);
     }
 
-    @SubscribeMessage(ClientToServerEvent.SendFriendRequest)
-    handleSendFriendRequest(
-        client: Socket,
-        { receiverUid }: { receiverUid: string }
-    ) {
-        this.friendService.sendFriendRequest(client, this.server, receiverUid);
-    }
     @SubscribeMessage(ClientToServerEvent.SendFriendRequest)
     handleSendFriendRequest(
         client: Socket,
