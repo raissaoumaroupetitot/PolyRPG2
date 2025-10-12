@@ -84,7 +84,6 @@ export class UserListComponent implements OnInit {
         });
     }
 
-    // Ajoutez cette nouvelle méthode pour débloquer
     unblockPlayer(user: UserAccount) {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
@@ -104,7 +103,6 @@ export class UserListComponent implements OnInit {
         });
     }
 
-    // Ajoutez cette méthode pour vérifier si un utilisateur est un ami
     isUserFriend(user: UserAccount): boolean {
         return this.userAccountService.friends.some(friend => friend.uid === user.uid);
     }
@@ -160,25 +158,8 @@ export class UserListComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe(async (result) => {
             await this.sendFriendRequest(user);
-            // console.log("The dialog was closed");
         });
     }
-
-    // private openFeedbackDialog(title: string, message: string) {
-    //     const dialogRef = this.dialog.open(SimpleDialogComponent, {
-    //         disableClose: true,
-    //         data: {
-    //             title: title,
-    //             messages: [message],
-    //             options: ["Fermer"],
-    //             confirm: false,
-    //         },
-    //     });
-
-    //     dialogRef.afterClosed().subscribe((result) => {
-    //         console.log("The dialog was closed");
-    //     });
-    // }
 
     shouldShowAddFriendButton(user: UserAccount): boolean {
         return this.userListType === UserListType.SearchResults;
