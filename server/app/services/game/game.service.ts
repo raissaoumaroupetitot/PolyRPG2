@@ -65,6 +65,42 @@ export class GameService {
     }
   }
 
+  async handleJoinRoom(
+    client: Socket,
+    roomId: string,
+    forceJoin: boolean = false
+  ): Promise<void> {
+    const room = this.getRoomById(roomId);
+    if (!room) {
+      client.emit(ServerToClientEvent.JoinError, "roomNotFound");
+      return;
+    }
+
+    const accessResult = await this.roomService.checkRoomAccess(
+      client,
+      roomId,
+      forceJoin
+    );
+
+    if (!accessResult.allowed) {
+      if (accessResult.errorType === "hasBlockedUsersInRoom" && accessResult.blockStatus) {
+        client.emit(
+          ServerToClientEvent.BlockedByUserInRoom,
+          {
+            blockedUsers: accessResult.blockStatus.hasBlockedUsers,
+            roomId: roomId
+          }
+        );
+        return;
+      }
+
+      client.emit(ServerToClientEvent.JoinError, accessResult.errorType);
+      return;
+    }
+
+    this.handleJoinGame(client, roomId);
+  }
+
   handleCreatePlayer(room: Room, player: Player, socket: Socket) {
     const isAdmin = this.roomService.isPlayerAdmin(socket);
     const isBot = player.status === Status.Bot;
