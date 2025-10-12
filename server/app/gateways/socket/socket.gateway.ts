@@ -65,11 +65,18 @@ export class SocketGateway
     }
 
     @SubscribeMessage(ClientToServerEvent.JoinRoom)
-    async handleJoinRoom(client: Socket, roomId: string): Promise<void> {
+    async handleJoinRoom(
+        client: Socket,
+        payload: { roomId: string; forceJoin?: boolean }
+    ): Promise<void> {
         try {
+            const roomId = typeof payload === 'string' ? payload : payload.roomId;
+            const forceJoin = typeof payload === 'object' ? payload.forceJoin : false;
+
             const room = this.roomService.getRoom({
                 data: { roomCode: roomId },
             } as Socket);
+            
             if (!room) {
                 client.emit(ServerToClientEvent.JoinError, "roomNotFound");
                 return;
@@ -87,12 +94,101 @@ export class SocketGateway
                 }
             }
 
+            // Vérifier si l'utilisateur est bloqué par quelqu'un dans la salle
+            const blockStatus = await this.checkBlockedStatus(client, room);
+            
+            if (blockStatus.isBlocked) {
+                client.emit(
+                    ServerToClientEvent.JoinError,
+                    "blockedByUserInRoom"
+                );
+                this.logger.debug(
+                    `Client ${client.id} cannot join room ${roomId} - blocked by player(s)`
+                );
+                return;
+            }
+
+            // Vérifier si l'utilisateur qui rejoint a bloqué quelqu'un dans la salle
+            if (blockStatus.hasBlockedUsers.length > 0 && !forceJoin) {
+                // Avertir l'utilisateur qu'il y a des joueurs bloqués dans la salle
+                client.emit(
+                    ServerToClientEvent.BlockedByUserInRoom,
+                    {
+                        blockedUsers: blockStatus.hasBlockedUsers,
+                        roomId: roomId
+                    }
+                );
+                this.logger.debug(
+                    `Client ${client.id} notified of blocked users in room ${roomId}`
+                );
+                // Ne pas rejoindre automatiquement, attendre la confirmation
+                return;
+            }
+
+            // Rejoindre la salle (soit pas d'utilisateurs bloqués, soit forceJoin = true)
             this.gameService.handleJoinGame(client, roomId);
-            this.logger.debug(`client ${client.id} joined room ${roomId}`);
+            this.logger.debug(
+                `Client ${client.id} joined room ${roomId}${forceJoin ? ' (forced)' : ''}`
+            );
         } catch (error) {
             client.emit(ServerToClientEvent.JoinError, "serverError");
             this.logger.error(`Error joining room: ${error.message}`);
         }
+    }
+
+    private async checkBlockedStatus(
+        client: Socket,
+        room: Room
+    ): Promise<{
+        isBlocked: boolean;
+        hasBlockedUsers: string[];
+    }> {
+        try {
+            const joiningUserId = client.data.userId;
+            if (!joiningUserId) {
+                return { isBlocked: false, hasBlockedUsers: [] };
+            }
+
+            // Récupérer tous les joueurs dans la salle
+            const playersInRoom = await this.getPlayersInRoom(room);
+            
+            // Vérifier si l'utilisateur qui rejoint est bloqué par quelqu'un
+            const isBlockedPromises = playersInRoom.map(async (playerId) => {
+                const playerSocket = this.server.sockets.sockets.get(playerId);
+                if (!playerSocket || !playerSocket.data.userId) {
+                    return false;
+                }
+
+                const blockedUsers = await this.userService.getBlockedUsers(
+                    playerSocket.data.userId
+                );
+                return blockedUsers.some(user => user.uid === joiningUserId);
+            });
+
+            const blockResults = await Promise.all(isBlockedPromises);
+            const isBlocked = blockResults.some(result => result === true);
+
+            // Vérifier si l'utilisateur qui rejoint a bloqué quelqu'un dans la salle
+            const joiningUserBlocked = await this.userService.getBlockedUsers(joiningUserId);
+            const blockedUsersInRoom = playersInRoom.filter(playerId => {
+                const playerSocket = this.server.sockets.sockets.get(playerId);
+                return playerSocket?.data.userId && 
+                      joiningUserBlocked.some(user => user.uid === playerSocket.data.userId);
+            });
+
+            return {
+                isBlocked,
+                hasBlockedUsers: blockedUsersInRoom
+            };
+        } catch (error) {
+            this.logger.error(`Error checking blocked status: ${error.message}`);
+            return { isBlocked: false, hasBlockedUsers: [] };
+        }
+    }
+
+    private async getPlayersInRoom(room: Room): Promise<string[]> {
+        const socketsInRoom = await this.server.in(room.roomId).fetchSockets();
+        return socketsInRoom.map(socket => socket.id);
     }
 
     private async checkFriendsOnlyAccess(
@@ -100,29 +196,24 @@ export class SocketGateway
         room: Room
     ): Promise<boolean> {
         try {
-            // Admin can always join their own room
             if (room.adminId === client.id) {
                 return true;
             }
 
-            // Get admin's socket to access their userId
             const adminSocket = this.server.sockets.sockets.get(room.adminId);
             if (!adminSocket || !adminSocket.data.userId) {
                 return false;
             }
 
-            // Get joining user's userId
             const joiningUserId = client.data.userId;
             if (!joiningUserId) {
                 return false;
             }
 
-            // Get admin's friends list
             const adminFriends = await this.userService.getFriends(
                 adminSocket.data.userId
             );
 
-            // Check if joining user is in admin's friends list
             return adminFriends.some((friend) => friend.uid === joiningUserId);
         } catch (error) {
             this.logger.error(

@@ -145,4 +145,5 @@ export enum ServerToClientEvent {
     UserBlocked = 'userBlocked',
     UserUnblocked = 'userUnblocked',
     BlockedByUser = 'blockedByUser',
+    BlockedByUserInRoom = 'blockedByUserInRoom',
 }

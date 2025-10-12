@@ -18,6 +18,7 @@ export class JoinGameService {
         ['roomNotFound', 'La partie est inexistante'],
         ['roomLocked', 'La partie est verrouillée'],
         ['friendsOnlyAccess', 'Cette partie est réservée aux amis de l\'hôte'],
+        ['blockedByUserInRoom', 'Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué'],   
     ]);
 
     constructor(
@@ -25,7 +26,14 @@ export class JoinGameService {
         private dialog: MatDialog,
         private router: Router,
         private gameService: GameService,
-    ) {}
+    ) {
+        this.socketCommunicationService.on<{ blockedUsers: string[], roomId: string }>(
+            ServerToClientEvent.BlockedByUserInRoom,
+            (data) => {
+                this.handleBlockedUsersWarning(data.blockedUsers, data.roomId);
+            }
+        );
+    }
 
     async connect() {
         await this.socketCommunicationService.connect();
@@ -62,6 +70,32 @@ export class JoinGameService {
             callback(null, errorMessage);
         });
     }
+
+    private handleBlockedUsersWarning(blockedUsers: string[], roomId: string) {
+        const count = blockedUsers.length;
+        const dialogRef = this.dialog.open(SimpleDialogComponent, {
+            disableClose: true,
+            data: {
+                title: 'Utilisateur bloqué détecté',
+                messages: [
+                    `Il y a ${count} joueur${count > 1 ? 's' : ''} que vous avez bloqué dans cette partie.`,
+                    'Voulez-vous quand même rejoindre cette partie ?'
+                ],
+                options: ['Annuler', 'Rejoindre'],
+                confirm: true,
+            },
+        });
+
+        dialogRef.afterClosed().subscribe((result) => {
+            if (result.action === 'right') {
+                this.socketCommunicationService.send(ClientToServerEvent.JoinRoom, { 
+                    roomId: roomId, 
+                    forceJoin: true 
+                });
+            }
+        });
+    }
+
 
     onIsRoomLocked(player: Player, isLocked: boolean) {
         if (isLocked) {
