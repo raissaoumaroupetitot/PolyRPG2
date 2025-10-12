@@ -36,10 +36,8 @@ export class UserListComponent implements OnInit {
     readonly X = X;
 
     ngOnInit() {
-        // After socket connection is established
         this.userAccountService.initSocketListeners();
         this.userAccountService.loadInitialData();
-        //console.log("lol")
     }
 
     unfriendPlayer(user: UserAccount) {
@@ -58,7 +56,7 @@ export class UserListComponent implements OnInit {
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === "right") {
                 this.userAccountService.removeFriend(user.uid);
-                console.log(`Friend removal request sent for ${user.username}`);
+                // console.log(`Friend removal request sent for ${user.username}`);
             }
         });
     }
@@ -80,7 +78,7 @@ export class UserListComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === "right") {
-                console.log(`User ${user.username} blocked`);
+                // console.log(`User ${user.username} blocked`);
                 // TODO: Implement actual block logic with socket
                 this.openFeedbackDialog(
                     "Utilisateur bloqué",
@@ -92,20 +90,40 @@ export class UserListComponent implements OnInit {
 
     sendFriendRequest(user: UserAccount) {
         this.userAccountService.sendFriendRequest(user.uid);
-        this.openFeedbackDialog(
-            "Demande envoyée",
-            `Vous avez envoyé une demande d'amis à ${user.username}`
-        );
     }
 
     acceptFriendRequest(user: UserAccount) {
-        this.userAccountService.acceptFriendRequest(user.uid);
-        console.log(`Friend request accepted for ${user.username}`);
+        const dialogRef = this.dialog.open(SimpleDialogComponent, {
+            disableClose: true,
+            data: {
+                title: "Demande d'amis acceptée",
+                messages: [user.username + " est maintenant votre ami"],
+                options: ["Fermer"],
+                confirm: false,
+            },
+        });
+
+        dialogRef.afterClosed().subscribe((result) => {
+            this.userAccountService.acceptFriendRequest(user.uid);
+            // console.log(`Friend request accepted for ${user.username}`);
+        });
     }
 
     rejectFriendRequest(user: UserAccount) {
-        this.userAccountService.rejectFriendRequest(user.uid);
-        console.log(`Friend request rejected for ${user.username}`);
+            const dialogRef = this.dialog.open(SimpleDialogComponent, {
+            disableClose: true,
+            data: {
+                title: "Demande d'amis refusée",
+                messages: ["Vous avez refusée la demande d'amis de " + user.username],
+                options: ["Fermer"],
+                confirm: false,
+            },
+        });
+
+        dialogRef.afterClosed().subscribe((result) => {
+            this.userAccountService.rejectFriendRequest(user.uid);
+            // console.log(`Friend request rejected for ${user.username}`);
+        });
     }
 
     openFriendRequestDialog(user: UserAccount) {
@@ -121,7 +139,7 @@ export class UserListComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe(async (result) => {
             await this.sendFriendRequest(user);
-            console.log("The dialog was closed");
+            // console.log("The dialog was closed");
         });
     }
 
@@ -137,11 +155,10 @@ export class UserListComponent implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe((result) => {
-            console.log("The dialog was closed");
+            // console.log("The dialog was closed");
         });
     }
 
-    // Template helper methods
     shouldShowAddFriendButton(user: UserAccount): boolean {
         return this.userListType === UserListType.SearchResults;
     }

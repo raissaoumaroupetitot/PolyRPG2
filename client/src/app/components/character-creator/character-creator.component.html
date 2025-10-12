@@ -17,15 +17,7 @@
         </div>
         <div class="character-info">
             <div class="name-container">
-                <input
-                    type="text"
-                    [(ngModel)]="characterName"
-                    placeholder="Nom de votre personnage"
-                    maxlength="15"
-                    minlength="1"
-                    (keydown)="preventSpace($event)"
-                    (input)="removeSpaces()"
-                />
+                <div class="character-name">{{this.characterName}}</div>
             </div>
             <div class="image-wrapper">
                 <img class="decoration" [src]="'./assets/images/leaves/leafL_light.webp'" />
@@ -36,6 +28,25 @@
                 }
                 <img class="decoration" [src]="'./assets/images/leaves/leafR_light.webp'" />
             </div>
+            @if (showAvailabilityOptions) {
+            <div class="availability-container">
+                <div>Disponibilité</div>
+                <div class="availability-buttons-container">
+                    <button 
+                        (click)="setAvailability(GameAvailability.Public)"
+                        [ngClass]="{ 'button-selected': isAvailabilitySelected(GameAvailability.Public) }"
+                    >
+                        Ouvert pour tous
+                    </button>
+                    <button 
+                        (click)="setAvailability(GameAvailability.FriendsOnly)"
+                        [ngClass]="{ 'button-selected': isAvailabilitySelected(GameAvailability.FriendsOnly) }"
+                    >
+                        Amis seulement
+                    </button>
+                </div>
+            </div>
+            }
             <div class="attributes-box">
                 <div class="arrows-container">
                     <div class="attribute">
@@ -51,7 +62,7 @@
                     <div class="attribute">
                         Rapidité
                         <div class="tooltiptext">
-                            Les point de rapidité servent à déterminer l’ordre des tours et correspond aussi aux points de mouvement par tour d’un
+                            Les point de rapidité servent à déterminer l'ordre des tours et correspond aussi aux points de mouvement par tour d'un
                             personnage. Augmentez la valeur de l'attribut vie ou rapidité de +2.
                         </div>
                     </div>
@@ -62,7 +73,7 @@
                     <div class="attribute">
                         Attaque
                         <div class="tooltiptext">
-                            Les points d'attaque representent la force avec laquelle une attaque est faite sur l’adversaire. Choisissez un des
+                            Les points d'attaque representent la force avec laquelle une attaque est faite sur l'adversaire. Choisissez un des
                             attributs attaque ou défense pour recevoir un bonus basé sur un dé à 6 faces ou à 4 faces.
                         </div>
                     </div>
@@ -74,7 +85,7 @@
                     <div class="attribute">
                         Defénse
                         <div class="tooltiptext">
-                            Les points de défense représente la capacité à bloquer l’attaque d’un adversaire. Choisissez un des attributs attaque ou
+                            Les points de défense représente la capacité à bloquer l'attaque d'un adversaire. Choisissez un des attributs attaque ou
                             défense pour recevoir un bonus basé sur un dé à 6 faces ou à 4 faces.
                         </div>
                     </div>

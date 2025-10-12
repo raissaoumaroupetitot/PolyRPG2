@@ -81,8 +81,8 @@ class UserAccountService {
   }
 
   // Email/password direct via Firebase (puis fetch /user/infos)
-  Future<void> signIn(String email, String password) async {
-    await authService.signInWithEmailAndPassword(email, password);
+  Future<void> signIn(String username, String password) async {
+    await authService.signInWithEmailAndPassword(username, password);
     await fetchAccountDetails();
   }
 

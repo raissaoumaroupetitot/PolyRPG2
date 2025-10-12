@@ -8,7 +8,8 @@ import {
   Res,
   Headers,
   Query,
-  Param
+  Param,
+  Logger
 } from "@nestjs/common";
 import { ApiCreatedResponse, ApiBadRequestResponse, ApiOperation } from "@nestjs/swagger";
 import * as admin from "firebase-admin";
@@ -44,7 +45,8 @@ export class FriendRequestActionDto {
 
 @Controller("user")
 export class UserController {
-  constructor(private userService: UserService) {}
+  constructor(private userService: UserService, private logger: Logger,
+  ) {}
 
   @ApiCreatedResponse({
     description: "User account successfully created",
@@ -58,8 +60,8 @@ export class UserController {
     @Body() newUserAccount: Partial<UserAccount>,
     @Res() response: Response
   ) {
-    // console.log("Signup");
-    // console.log(newUserAccount);
+    this.logger.log("Signup started");
+    this.logger.log(newUserAccount);
     try {
       const { user, token } = await this.userService.createNewUserAccount(
         newUserAccount
@@ -70,9 +72,10 @@ export class UserController {
         user,
         token,
       });
+    this.logger.log("Signup succesfully completed");
     } catch (error) {
-    // console.log("Signup error");
-    // console.log(error.message);
+    this.logger.log("Signup error");
+    this.logger.log(error.message);
       response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
   }
@@ -82,8 +85,9 @@ export class UserController {
     @Headers("Authorization") authHeader: string,
     @Res() response: Response
   ) {
-    // console.log("signin");
+    this.logger.log("Signin started");
     if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Signin Auth error");
       return response
         .status(HttpStatus.UNAUTHORIZED)
         .send("Permission manquante");
@@ -102,9 +106,10 @@ export class UserController {
         message: "Compte connecté",
         user,
       });
+      this.logger.log("Signin successfully completed");
     } catch (error) {
-      // console.log("Signin error");
-      // console.log(error.message);
+      this.logger.log("Signin error");
+      this.logger.log(error.message);
       response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
   }
@@ -114,7 +119,9 @@ export class UserController {
     @Headers("Authorization") authHeader: string,
     @Res() response: Response
   ) {
+    this.logger.log("Signout started");
     if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Signout Auth error");
       return response
         .status(HttpStatus.UNAUTHORIZED)
         .send("Permission manquante");
@@ -128,7 +135,9 @@ export class UserController {
       await this.userService.signUserOut(decodedToken.uid);
       this.userService.removeActiveUser(decodedToken.uid);
       response.status(HttpStatus.NO_CONTENT).send();
+      this.logger.log("Signout successfully completed");
     } catch (error) {
+      this.logger.log("Signout error, sign out failed");
       response.status(HttpStatus.UNAUTHORIZED).send("Sign-out failed");
     }
   }
@@ -138,7 +147,9 @@ export class UserController {
     @Headers("Authorization") authHeader: string,
     @Res() response: Response
   ) {
+    this.logger.log("Delete account started");
     if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Delete account Auth error");
       return response
         .status(HttpStatus.UNAUTHORIZED)
         .send("Permission manquante");
@@ -154,236 +165,15 @@ export class UserController {
       );
 
       if (deleted) {
+        this.logger.log("Delete account successfully completed");
       this.userService.removeActiveUser(decodedToken.uid);
         response.status(HttpStatus.NO_CONTENT).send();
       } else {
+        this.logger.log("Delete account error, account not found");
         response.status(HttpStatus.NOT_FOUND).send("Compte non trouvé");
       }
     } catch (error) {
-      response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(error.message);
-    }
-  }
-
-  @Get("/all")
-  async getAllUsers(@Res() response: Response) {
-    try {
-      const users = await this.userService.getAllUsers();
-      response.status(HttpStatus.OK).json({
-        message: "Users retrieved successfully",
-        users,
-      });
-    } catch (error) {
-      response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(error.message);
-    }
-  }
-
-  @ApiOperation({ summary: "Send a friend request" })
-  @Post("/friend-request/send")
-  async sendFriendRequest(
-    @Headers("Authorization") authHeader: string,
-    @Body() friendRequestDto: FriendRequestDto,
-    @Res() response: Response
-  ) {
-    if (!authHeader?.startsWith("Bearer ")) {
-      return response
-        .status(HttpStatus.UNAUTHORIZED)
-        .send("Missing or invalid token");
-    }
-
-    const idToken = authHeader.split("Bearer ")[1];
-
-    try {
-      const decodedToken = await this.userService.verifyUser(idToken);
-      
-      await this.userService.sendFriendRequest(
-        decodedToken.uid,
-        friendRequestDto.receiverUid
-      );
-
-      response.status(HttpStatus.CREATED).json({
-        message: "Friend request sent successfully",
-      });
-    } catch (error) {
-      response.status(HttpStatus.BAD_REQUEST).send(error.message);
-    }
-  }
-
-  @ApiOperation({ summary: "Accept a friend request" })
-  @Post("/friend-request/accept")
-  async acceptFriendRequest(
-    @Headers("Authorization") authHeader: string,
-    @Body() friendRequestActionDto: FriendRequestActionDto,
-    @Res() response: Response
-  ) {
-    if (!authHeader?.startsWith("Bearer ")) {
-      return response
-        .status(HttpStatus.UNAUTHORIZED)
-        .send("Missing or invalid token");
-    }
-
-    const idToken = authHeader.split("Bearer ")[1];
-
-    try {
-      const decodedToken = await this.userService.verifyUser(idToken);
-      
-      await this.userService.acceptFriendRequest(
-        decodedToken.uid,
-        friendRequestActionDto.requesterUid
-      );
-
-      response.status(HttpStatus.OK).json({
-        message: "Friend request accepted successfully",
-      });
-    } catch (error) {
-      response.status(HttpStatus.BAD_REQUEST).send(error.message);
-    }
-  }
-
-  @ApiOperation({ summary: "Reject a friend request" })
-  @Post("/friend-request/reject")
-  async rejectFriendRequest(
-    @Headers("Authorization") authHeader: string,
-    @Body() friendRequestActionDto: FriendRequestActionDto,
-    @Res() response: Response
-  ) {
-    if (!authHeader?.startsWith("Bearer ")) {
-      return response
-        .status(HttpStatus.UNAUTHORIZED)
-        .send("Missing or invalid token");
-    }
-
-    const idToken = authHeader.split("Bearer ")[1];
-
-    try {
-      const decodedToken = await this.userService.verifyUser(idToken);
-      
-      await this.userService.rejectFriendRequest(
-        decodedToken.uid,
-        friendRequestActionDto.requesterUid
-      );
-
-      response.status(HttpStatus.OK).json({
-        message: "Friend request rejected successfully",
-      });
-    } catch (error) {
-      response.status(HttpStatus.BAD_REQUEST).send(error.message);
-    }
-  }
-
-  @ApiOperation({ summary: "Get all friend requests" })
-  @Get("/friend-requests")
-  async getFriendRequests(
-    @Headers("Authorization") authHeader: string,
-    @Res() response: Response
-  ) {
-    if (!authHeader?.startsWith("Bearer ")) {
-      return response
-        .status(HttpStatus.UNAUTHORIZED)
-        .send("Missing or invalid token");
-    }
-
-    const idToken = authHeader.split("Bearer ")[1];
-
-    try {
-      const decodedToken = await this.userService.verifyUser(idToken);
-      const friendRequests = await this.userService.getFriendRequests(decodedToken.uid);
-
-      response.status(HttpStatus.OK).json({
-        message: "Friend requests retrieved successfully",
-        friendRequests,
-      });
-    } catch (error) {
-      response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(error.message);
-    }
-  }
-
-  @ApiOperation({ summary: "Get all friends" })
-  @Get("/friends")
-  async getFriends(
-    @Headers("Authorization") authHeader: string,
-    @Res() response: Response
-  ) {
-    if (!authHeader?.startsWith("Bearer ")) {
-      return response
-        .status(HttpStatus.UNAUTHORIZED)
-        .send("Missing or invalid token");
-    }
-
-    const idToken = authHeader.split("Bearer ")[1];
-
-    try {
-      const decodedToken = await this.userService.verifyUser(idToken);
-      const friends = await this.userService.getFriends(decodedToken.uid);
-
-      response.status(HttpStatus.OK).json({
-        message: "Friends retrieved successfully",
-        friends,
-      });
-    } catch (error) {
-      response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(error.message);
-    }
-  }
-
-  @ApiOperation({ summary: "Remove a friend" })
-  @Delete("/friends/:friendUid")
-  async removeFriend(
-    @Headers("Authorization") authHeader: string,
-    @Param("friendUid") friendUid: string,
-    @Res() response: Response
-  ) {
-    if (!authHeader?.startsWith("Bearer ")) {
-      return response
-        .status(HttpStatus.UNAUTHORIZED)
-        .send("Missing or invalid token");
-    }
-
-    const idToken = authHeader.split("Bearer ")[1];
-
-    try {
-      const decodedToken = await this.userService.verifyUser(idToken);
-      
-      await this.userService.removeFriend(decodedToken.uid, friendUid);
-
-      response.status(HttpStatus.OK).json({
-        message: "Friend removed successfully",
-      });
-    } catch (error) {
-      response.status(HttpStatus.BAD_REQUEST).send(error.message);
-    }
-  }
-
-  @ApiOperation({ summary: "Search users by username" })
-  @Get("/search")
-  async searchUsers(
-    @Headers("Authorization") authHeader: string,
-    @Query("username") username: string,
-    @Res() response: Response
-  ) {
-    if (!authHeader?.startsWith("Bearer ")) {
-      return response
-        .status(HttpStatus.UNAUTHORIZED)
-        .send("Missing or invalid token");
-    }
-
-    if (!username || username.trim().length === 0) {
-      return response
-        .status(HttpStatus.BAD_REQUEST)
-        .send("Username query is required");
-    }
-
-    const idToken = authHeader.split("Bearer ")[1];
-
-    try {
-      const decodedToken = await this.userService.verifyUser(idToken);
-      const users = await this.userService.searchUsersByUsername(
-        username.trim(),
-      );
-
-      response.status(HttpStatus.OK).json({
-        message: "Users found successfully",
-        users,
-      });
-    } catch (error) {
+      this.logger.log("Delete account error");
       response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(error.message);
     }
   }

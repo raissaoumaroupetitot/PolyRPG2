@@ -9,6 +9,7 @@
             } @if (isCharacterFormVisible) {
             <app-character-creator
                 [availableAvatars]="availableAvatars"
+                [showAvailabilityOptions]="true"
                 (confirmCharacterSelection)="joinLobby($event)"
                 (closeCharacterCreator)="hideCharacterForm()"
             ></app-character-creator>
