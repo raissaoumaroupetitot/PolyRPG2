@@ -18,6 +18,9 @@ import { environment } from "./environments/environment";
 import { SigninPageComponent } from "@app/pages/signin-page/signin-page.component";
 import { SignupPageComponent } from "@app/pages/signup-page/signup-page.component";
 import { provideFirestore, getFirestore } from "@angular/fire/firestore";
+import { SettingsPageComponent } from "@app/pages/settings-page/settings-page.component";
+import { StorePageComponent } from "@app/pages/store-page/store-page.component";
+
 if (environment.production) {
   enableProdMode();
 }
@@ -33,6 +36,8 @@ const routes: Routes = [
   { path: "post-game-lobby", component: PostGamePageComponent },
   { path: "signin", component: SigninPageComponent },
   { path: "signup", component: SignupPageComponent },
+  { path: "store-page", component: StorePageComponent},
+  { path: "settings-page", component: SettingsPageComponent },
   { path: "**", redirectTo: "/home" },
 ];
 bootstrapApplication(AppComponent, {

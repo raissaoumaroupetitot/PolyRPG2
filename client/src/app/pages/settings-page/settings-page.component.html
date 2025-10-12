@@ -1,0 +1,171 @@
+<div class="settings-page">
+    <app-header [title]="'Réglages'"></app-header>
+    <div class="settings-container">
+        <div class="tabs">
+            <div
+                class="tab"
+                [class.active]="activeTab === 'visual'"
+                (click)="setActiveTab('visual')"
+            >
+                <span>Visuel et langages</span>
+            </div>
+            <div
+                class="tab"
+                [class.active]="activeTab === 'account'"
+                (click)="setActiveTab('account')"
+            >
+                <span>Paramètres de compte</span>
+            </div>
+        </div>
+
+        <main>
+            @if(activeTab === 'visual') {
+            <div class="content">
+                <div class="section">
+                    <h3 class="section-title">Thème</h3>
+                    <div class="theme-options">
+                        <div class="theme-card">
+                            <div class="theme-preview light"></div>
+                            <span>Clair</span>
+                        </div>
+                        <div class="theme-card">
+                            <div class="theme-preview dark"></div>
+                            <span>Sombre</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">Langue</h3>
+                    <div class="language-selector">
+                        <select class="select-input">
+                            <option>Français</option>
+                            <option>English</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">Fond d'écran</h3>
+                    <div class="background-options">
+                        <div class="background-card">
+                            <div class="background-preview bg1"></div>
+                        </div>
+                        <div class="background-card">
+                            <div class="background-preview bg2"></div>
+                        </div>
+                        <div class="background-card">
+                            <div class="background-preview bg3"></div>
+                        </div>
+                        <div class="background-card">
+                            <div class="background-preview bg4"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            } @else if(activeTab === 'account') {
+            <div class="content">
+                @if(!isEditing){
+                    <div class="edit-controls">
+                        <button class="edit-button" (click)="toggleEdit()">
+                            Modifier le profil
+                        </button>
+                    </div>
+                }
+
+                @if(isEditing){
+                <div class="edit-controls save-discard">
+                    <button class="save-button" (click)="saveChanges()">
+                        Sauvegarder
+                    </button>
+                    <button class="discard-button" (click)="discardChanges()">
+                        Annuler
+                    </button>
+                </div>
+                }
+
+                <div class="section">
+                    <div class="avatar-header">
+                        <h3 class="section-title">Photo de profil</h3>
+                        <div class="upload-section">
+                            <button
+                                class="upload-button"
+                                (click)="uploadProfilePicture()"
+                                [disabled]="!isEditing"
+                            >
+                                Télécharger une image
+                            </button>
+                            <!-- <p class="upload-hint">
+                                ou choisissez un avatar ci-dessous
+                            </p> -->
+                        </div>
+                    </div>
+                    <div class="avatar-grid">
+                        @for(avatarUrl of avatars; track avatarUrl){
+                        <div class="avatar-card">
+                            <img 
+                                [src]="avatarUrl" 
+                                alt="Avatar" 
+                                class="avatar-preview" 
+                                [class.disabled]="!isEditing">
+                        </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">Informations du compte</h3>
+                    <div class="form-group">
+                        <label>Nom d'utilisateur</label>
+                        <input
+                            type="text"
+                            class="text-input"
+                            placeholder="Votre nom d'utilisateur"
+                            [disabled]="!isEditing"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label>Adresse courriel</label>
+                        <input
+                            type="email"
+                            class="text-input"
+                            placeholder="votre.email@exemple.com"
+                            [disabled]="!isEditing"
+                        />
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">Statistiques</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">67</div>
+                            <div class="stat-label">Parties jouées (Classique)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">67</div>
+                            <div class="stat-label">Parties jouées (CTF)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">67</div>
+                            <div class="stat-label">Parties gagnées</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">67h</div>
+                            <div class="stat-label">Temps moyen d'une partie</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section danger-zone">
+                    <h3 class="section-title">Zone dangereuse</h3>
+                    <button class="delete-button">Supprimer le compte</button>
+                </div>
+            </div>
+            }
+        </main>
+    </div>
+    <div class="button-group footer">
+        <p class="button" routerLink="/">Retour</p>
+    </div>
+</div>

@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, Input, effect, signal, ViewChild } from "@angular/core";
-import { Router } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 import { MatDialog } from "@angular/material/dialog";
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 import { PathRoute } from "@common/interfaces/route";
@@ -9,11 +9,15 @@ import { MatIconModule } from "@angular/material/icon";
 import { ConfirmationDialogComponent } from "@app/components/confirmation-dialog/confirmation-dialog.component";
 import { FriendsBarComponent } from "../friends/friends-bar/friends-bar.component";
 import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component";
-
+import {
+    LucideAngularModule,
+    Store,
+    Settings,
+} from "lucide-angular";
 @Component({
   selector: "app-header",
   standalone: true,
-  imports: [CommonModule, MatMenuModule, MatIconModule, FriendsBarComponent],
+  imports: [CommonModule, MatMenuModule, MatIconModule, FriendsBarComponent, LucideAngularModule, RouterLink],
   templateUrl: "./header.component.html",
   styleUrls: ["./header.component.scss"],
 })
@@ -21,6 +25,9 @@ export class HeaderComponent {
   @Input() title: string = "";
   @ViewChild('friendsBar') friendsBar!: FriendsBarComponent;
   
+  readonly Store = Store;
+  readonly Settings = Settings;
+
   photoURL = () =>
     this.accountDetails?.avatarURL || "assets/default-avatar.png";
   

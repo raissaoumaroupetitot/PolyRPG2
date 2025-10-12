@@ -1,0 +1,44 @@
+.store-page {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background-image: linear-gradient(to bottom, rgb(19, 19, 18), rgb(54, 48, 48) 60%, #514c3e);
+    color: white;
+}
+
+
+.footer {
+    position: fixed;
+    bottom: 0rem;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.button:hover {
+    background: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 240, 167, 0.9) 25%, rgba(255, 236, 140, 0.9) 75%, rgba(0, 0, 0, 0));
+    border-radius: 0.3rem;
+    color: black;
+    cursor: pointer;
+}
+
+
+.button-group {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 75%;
+    height: auto;
+    margin: 5rem auto 0;
+}
+
+.button {
+    font-size: 2rem;
+    display: inline-block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding-top: 0.2rem; 
+    padding-left: 4rem;
+    padding-right: 4rem;
+}
