@@ -5,7 +5,7 @@ import { defaultGlobalStats } from "@app/mocks/default-global-stats";
 import { ChatService } from "@app/services/chat/chat.service";
 import { avatars } from "@common/avatars-info";
 import { Game } from "@common/interfaces/game";
-import { GameStatus, Room } from "@common/interfaces/room";
+import { GameStatus, Room, GameAvailability } from "@common/interfaces/room";
 import { ServerToClientEvent } from "@common/socket.events";
 import { Injectable } from "@nestjs/common";
 import { Server, Socket } from "socket.io";
@@ -31,7 +31,7 @@ export class RoomService {
     return this.io;
   }
 
-  createRoom(socket: Socket, game: Game): Room {
+  createRoom(socket: Socket, game: Game, gameAvailability: GameAvailability): Room {
     const roomCode: string = this.getNewRoomCode();
     const room: Room = {
       gameMap: game,
@@ -45,6 +45,7 @@ export class RoomService {
       isLocked: false,
       gameStatus: GameStatus.Lobby,
       globalPostGameStats: defaultGlobalStats,
+      gameAvailability: gameAvailability
     };
     this.rooms.set(roomCode, room);
     this.setRoomTimers(roomCode);

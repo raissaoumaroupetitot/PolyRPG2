@@ -21,6 +21,7 @@ import { GlobalChatBoxComponent } from "@app/components/global-chat-box/global-c
 import { UserAccount } from "@common/interfaces/user-account";
 import { Subscription } from "rxjs";
 import { FormsModule } from "@angular/forms";
+import { MatSnackBar } from "@angular/material/snack-bar";
 
 export enum UserListType {
     Friends = "friends",
@@ -61,25 +62,22 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     readonly X = X;
     readonly UserListType = UserListType;
 
-    // Search debouncing
     private searchTimeout: any;
-
-    // Search term for filtering
     private currentSearchTerm = '';
+    private cachedUsers: UserAccount[] = [];
+    private sentFriendRequests: Set<string> = new Set();
 
     get users(): UserAccount[] {
         const friendIds = this.friends.map((f) => f.uid);
         const requestIds = this.friendRequests.map((r) => r.uid);
         const selfId = this.userAccountService.accountDetails().uid;
 
-        // TODO: Exclude Blocked users later
-        console.log(selfId);
-
-        let filteredUsers = this.userAccountService.allUsers.filter(
+        let filteredUsers = this.cachedUsers.filter(
             (user) =>
                 !friendIds.includes(user.uid) 
             && !requestIds.includes(user.uid)
             && !selfId.includes(user.uid)
+            && !this.sentFriendRequests.has(user.uid)
         );
 
         if (this.currentSearchTerm.trim()) {
@@ -126,106 +124,127 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
 
     constructor(
         private elRef: ElementRef,
-        private userAccountService: UserAccountService
+        private userAccountService: UserAccountService,
+        private snackBar: MatSnackBar
     ) {}
 
     ngOnInit() {
-        console.log("FriendsBarComponent initializing...");
-
-        // Only initialize when the sidebar is actually open
         if (this.isOpen && !this.socketInitialized) {
             this.initializeSocketConnection();
         }
 
         this.setupNotificationListeners();
+        this.setupDataUpdateListeners();
     }
 
     ngOnChanges() {
         if (this.isOpen && !this.socketInitialized) {
-            console.log("Sidebar opened - initializing socket connection...");
+            // console.log("Sidebar opened - initializing socket connection...");
             this.initializeSocketConnection();
         }
     }
 
     private initializeSocketConnection() {
-        console.log("Initializing socket connection...");
+        // console.log("Initializing socket connection...");
         this.userAccountService.initializeAndLoadData();
         this.socketInitialized = true;
     }
 
     ngOnDestroy() {
         this.subscriptions.forEach((sub) => sub.unsubscribe());
-        // Clean up socket listeners when component is destroyed
         this.userAccountService.removeSocketListeners();
         this.socketInitialized = false;
         
-        // Clean up search timeout
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);
         }
     }
 
+    private setupDataUpdateListeners() {
+        // Listen to all users updates
+        this.subscriptions.push(
+            this.userAccountService.allUsers$.subscribe((users) => {
+                this.cachedUsers = [...users];
+                // console.log('All users updated:', users.length);
+            })
+        );
+
+        // Listen to friends updates to refresh the users list
+        this.subscriptions.push(
+            this.userAccountService.friends$.subscribe(() => {
+                // Friends list changed, users getter will automatically filter
+                // console.log('Friends list updated, refreshing users');
+            })
+        );
+
+        // Listen to friend requests updates to refresh the users list
+        this.subscriptions.push(
+            this.userAccountService.friendRequests$.subscribe(() => {
+                // Friend requests changed, users getter will automatically filter
+                // console.log('Friend requests updated, refreshing users');
+            })
+        );
+
+        // Listen for when friend requests are sent successfully
+        this.subscriptions.push(
+            this.userAccountService.friendRequestSent$.subscribe((data: { receiverUid: string }) => {
+                // Add to sent requests to hide from users list
+                this.sentFriendRequests.add(data.receiverUid);
+                // console.log('Friend request sent, hiding user from list:', data.receiverUid);
+            })
+        );
+
+        // Listen for when friend requests are accepted to remove from sent list
+        this.subscriptions.push(
+            this.userAccountService.friendRequestAccepted$.subscribe((data) => {
+                // Remove from sent requests as they're now friends
+                this.sentFriendRequests.delete(data.accepterInfo.uid);
+            })
+        );
+
+        // Listen for when friend requests are rejected to remove from sent list
+        this.subscriptions.push(
+            this.userAccountService.friendRequestRejected$.subscribe((data: { requesterUid: string }) => {
+                // Remove from sent requests so user can send again if needed
+                this.sentFriendRequests.delete(data.requesterUid);
+            })
+        );
+    }
+
     private setupNotificationListeners() {
-        // Subscribe to real-time notifications
         this.subscriptions.push(
             this.userAccountService.friendRequestReceived$.subscribe((data) => {
-                this.showNotification(
-                    `${data.senderInfo.username} vous a envoyé une demande d'ami`
-                );
+                this.snackBar.open(`${data.senderInfo.username} vous a envoyé une demande d'ami`, 'Fermer', {
+                    duration: 1500,
+                });
             })
         );
 
         this.subscriptions.push(
             this.userAccountService.friendRequestAccepted$.subscribe((data) => {
-                this.showNotification(
-                    `${data.accepterInfo.username} a accepté votre demande d'ami`
-                );
+                this.snackBar.open(`${data.accepterInfo.username} a accepté votre demande d'ami`, 'Fermer', {
+                    duration: 1500,
+                });
             })
         );
 
         this.subscriptions.push(
             this.userAccountService.friendRemoved$.subscribe((data) => {
-                this.showNotification(
-                    `${data.removedByInfo.username} vous a retiré de ses amis`
-                );
+                this.snackBar.open(`${data.removedByInfo.username} vous a retiré de ses amis`, 'Fermer', {
+                    duration: 1500,
+                });
             })
         );
-
-        this.subscriptions.push(
-            this.userAccountService.friendStatusChanged$.subscribe((data) => {
-                const friend = this.friends.find(
-                    (f) => f.uid === data.friendUid
-                );
-                if (friend) {
-                    console.log(
-                        `Friend ${friend.username} is now ${
-                            data.isOnline ? "online" : "offline"
-                        }`
-                    );
-                }
-            })
-        );
-    }
-
-    private showNotification(message: string) {
-        console.log("Notification:", message);
-
-        // Browser notification if permission granted
-        if (Notification.permission === "granted") {
-            new Notification("DiscoRD", { body: message });
-        }
     }
 
     searchUsers(searchTerm: string) {
-        // Clear previous timeout
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);
         }
 
-        // Debounce search requests by 300ms
         this.searchTimeout = setTimeout(() => {
             this.currentSearchTerm = searchTerm.trim();
-            console.log('Searching for:', this.currentSearchTerm);
+            // console.log('Searching for:', this.currentSearchTerm);
         }, 300);
     }
 
@@ -263,12 +282,10 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         this.isSearchDialogOpen = false;
         this.openDialogType = UserListType.None;
         
-        // Clear search timeout
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);
         }
         
-        // Clear search term
         this.currentSearchTerm = '';
     }
 
@@ -276,17 +293,14 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         this.selectedChannel = channel;
     }
 
-    // Method to check if user has friend requests
     get hasFriendRequests(): boolean {
         return this.friendRequests.length > 0;
     }
 
-    // Method to get friend request count
     get friendRequestCount(): number {
         return this.friendRequests.length;
     }
 
-    // Method to get online friend count
     get onlineFriendCount(): number {
         return this.onlineFriends.length;
     }

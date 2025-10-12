@@ -100,7 +100,7 @@ export class SignupPageComponent {
       if (!avatarURL) {
         throw new Error("Avatar requis");
       }
-      console.log("userAccountService : signUp");
+      // console.log("userAccountService : signUp");
       await this.userAccountService
         .signUp(email!, password!, username!, avatarURL!)
         .then(() => {

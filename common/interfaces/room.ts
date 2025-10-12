@@ -10,6 +10,11 @@ export enum GameStatus {
     Ended = 'ended',
 }
 
+export enum GameAvailability {
+    Public = 'public',
+    FriendsOnly = 'friends-only'
+}
+
 export interface Room {
     gameMap: Game;
     roomId: string;
@@ -22,4 +27,5 @@ export interface Room {
     globalPostGameStats: GlobalPostGameStats;
     isDebug?: boolean;
     stopwatch?: Stopwatch;
+    gameAvailability?: GameAvailability
 }

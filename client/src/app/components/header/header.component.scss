@@ -9,6 +9,8 @@
   .left-section {
     display: flex;
     align-items: center;
+    justify-content: start !important;
+    // margin-left: 1rem;
   }
 
   .logo {
@@ -33,7 +35,7 @@
     border-radius: 50%;
     border-width: 10px;
     border-color: white;
-    width: 14rem;
+    width: 16rem;
     .btn {
       padding: 10px 20px;
       border-radius: 4px;
@@ -65,10 +67,12 @@
       }
 
       &:hover::after {
-        background: linear-gradient(to right,
-            rgba(255, 242, 176, 0.9),
-            rgba(255, 242, 176, 0.7),
-            rgba(0, 0, 0, 0));
+        background: linear-gradient(
+          to right,
+          rgba(255, 242, 176, 0.9),
+          rgba(255, 242, 176, 0.7),
+          rgba(0, 0, 0, 0)
+        );
         border-radius: 5px;
       }
 
@@ -97,15 +101,19 @@
 }
 
 .logout-button {
-  font-family: 'Papyrus';
-  font-weight: 900;
-  font-size: 0.9rem;
+  font-family: "Papyrus";
   color: white;
-  background-color: rgb(46, 46, 46);
-  padding: 0rem;
   border-radius: 100rem;
   margin-top: 0.5rem;
   margin-right: 0.5rem;
+  width: 3.5rem;
+  background-color: rgba(46, 46, 46, 0);
+  border-radius: 3rem;
+  color: white;
+
+  &:hover {
+    background-color: rgb(71, 71, 71);
+  }
 
   mat-icon {
     color: white;

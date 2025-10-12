@@ -5,8 +5,10 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ErrorMessages, MESSAGE_DURATION_VALIDATION_ERROR } from '@app/constants';
 import { defaultPostGameStats } from '@app/default-attributes';
 import { AttributesService } from '@app/services/attributes/attributes.service';
+import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
 import { avatars } from '@common/avatars-info';
 import { Attributes, Avatar, Behavior, Player, Status } from '@common/interfaces/player';
+import { GameAvailability } from '@common/interfaces/room';
 
 @Component({
     selector: 'app-character-creator',
@@ -17,19 +19,25 @@ import { Attributes, Avatar, Behavior, Player, Status } from '@common/interfaces
 })
 export class CharacterCreatorComponent implements OnDestroy {
     @Input() availableAvatars: Avatar[] = [];
+    @Input() showAvailabilityOptions: boolean = false; // New input to control visibility
     @Output() closeCharacterCreator = new EventEmitter<void>();
-    @Output() confirmCharacterSelection = new EventEmitter<Player>();
+    @Output() confirmCharacterSelection = new EventEmitter<{player: Player, availability: GameAvailability}>();
     @Output() selectCharacter = new EventEmitter<Avatar>();
 
     avatars: Avatar[] = avatars;
     clickedAvatar: Avatar | undefined;
-    characterName: string = '';
+    characterName: string = this.userAccountService.accountDetails()?.username || "John Smith";
+    selectedAvailability: GameAvailability = GameAvailability.Public; // Default to public
     player: Player;
     attributes: Attributes;
+
+    // Expose enum to template
+    GameAvailability = GameAvailability;
 
     constructor(
         private attributesService: AttributesService,
         private snackBar: MatSnackBar,
+        private userAccountService: UserAccountService
     ) {
         this.attributesService.resetAttributes();
     }
@@ -60,6 +68,14 @@ export class CharacterCreatorComponent implements OnDestroy {
         avatar.isSelected = true;
         this.clickedAvatar = avatar;
         this.selectCharacter.emit(this.clickedAvatar);
+    }
+
+    setAvailability(availability: GameAvailability) {
+        this.selectedAvailability = availability;
+    }
+
+    isAvailabilitySelected(availability: GameAvailability): boolean {
+        return this.selectedAvailability === availability;
     }
 
     isButtonSelected(buttonName: string) {
@@ -103,7 +119,12 @@ export class CharacterCreatorComponent implements OnDestroy {
         }
         this.setAttributes();
         this.createPlayer();
-        this.confirmCharacterSelection.emit(this.player);
+        
+        // Emit both player and availability
+        this.confirmCharacterSelection.emit({
+            player: this.player,
+            availability: this.selectedAvailability
+        });
     }
 
     setAttributes() {

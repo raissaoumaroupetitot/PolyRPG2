@@ -136,7 +136,6 @@ export class UserService {
 
     const batch = this.firebaseAdmin.firestore().batch();
 
-    // Get both users
     const senderRef = this.firebaseAdmin.firestore().collection("users").doc(senderUid);
     const receiverRef = this.firebaseAdmin.firestore().collection("users").doc(receiverUid);
 
@@ -155,37 +154,30 @@ export class UserService {
     const senderData = senderDoc.data();
     const receiverData = receiverDoc.data();
 
-    // Check if users are already friends
     if (senderData.friends?.includes(receiverUid)) {
       throw new Error("Users are already friends");
     }
 
-    // Check if sender is blocked by receiver
     if (receiverData.blockedUsers?.includes(senderUid)) {
       throw new Error("Cannot send friend request to this user");
     }
 
-    // Check if receiver is blocked by sender
     if (senderData.blockedUsers?.includes(receiverUid)) {
       throw new Error("Cannot send friend request to blocked user");
     }
 
-    // Check if request already exists
     if (receiverData.friendRequests?.includes(senderUid)) {
       throw new Error("Friend request already sent");
     }
 
-    // Check if there's a pending request from receiver to sender
     if (senderData.friendRequests?.includes(receiverUid)) {
       throw new Error("This user has already sent you a friend request");
     }
 
-    // Add to receiver's friend requests
     batch.update(receiverRef, {
       friendRequests: admin.firestore.FieldValue.arrayUnion(senderUid)
     });
 
-    // Add to sender's sent friend requests
     batch.update(senderRef, {
       sentFriendRequests: admin.firestore.FieldValue.arrayUnion(receiverUid)
     });
@@ -211,12 +203,10 @@ export class UserService {
     const userData = userDoc.data();
     const requesterData = requesterDoc.data();
 
-    // Check if the friend request exists
     if (!userData.friendRequests?.includes(requesterUid)) {
       throw new Error("Friend request not found");
     }
 
-    // Add each other as friends
     batch.update(userRef, {
       friends: admin.firestore.FieldValue.arrayUnion(requesterUid),
       friendRequests: admin.firestore.FieldValue.arrayRemove(requesterUid)
@@ -246,7 +236,6 @@ export class UserService {
       throw new Error("Friend request not found");
     }
 
-    // Remove friend request from both users
     batch.update(userRef, {
       friendRequests: admin.firestore.FieldValue.arrayRemove(requesterUid)
     });
@@ -276,7 +265,6 @@ export class UserService {
       return [];
     }
 
-    // Get user details for each friend request
     const friendRequestPromises = friendRequestIds.map(async (requesterId: string) => {
       const requesterDoc = await this.firebaseAdmin
         .firestore()
@@ -315,7 +303,6 @@ export class UserService {
       return [];
     }
 
-    // Get user details for each friend
     const friendPromises = friendIds.map(async (friendId: string) => {
       const friendDoc = await this.firebaseAdmin
         .firestore()
@@ -356,7 +343,6 @@ export class UserService {
       throw new Error("Users are not friends");
     }
 
-    // Remove each other from friends list
     batch.update(userRef, {
       friends: admin.firestore.FieldValue.arrayRemove(friendUid)
     });
@@ -370,7 +356,6 @@ export class UserService {
 
   async searchUsersByUsername(query: string): Promise<UserAccount[]> {
     try {
-      // Search for users with username containing the query (case-insensitive)
       const snapshot = await this.firebaseAdmin
         .firestore()
         .collection("users")

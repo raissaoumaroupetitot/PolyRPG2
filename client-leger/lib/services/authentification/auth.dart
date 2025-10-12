@@ -29,12 +29,36 @@ class AuthService {
 
   // Connexion via email/password Firebase
   Future<User?> signInWithEmailAndPassword(
-    String email,
+    String username,
     String password,
   ) async {
     try {
       if (_auth.currentUser != null) {
         await signOut();
+      }
+
+      // 2. Récupérer le document utilisateur correspondant au username
+      final query = await _db
+          .collection('users')
+          .where('username', isEqualTo: username)
+          .limit(1)
+          .get();
+
+      if (query.docs.isEmpty) {
+        throw FirebaseAuthException(
+          code: 'username-not-found',
+          message: "Nom d'utilisateur introuvable.",
+        );
+      }
+
+      final userDoc = query.docs.first.data();
+      final email = userDoc['email'] as String?;
+
+      if (email == null || email.isEmpty) {
+        throw FirebaseAuthException(
+          code: 'missing-email',
+          message: "Adresse e-mail manquante pour cet utilisateur.",
+        );
       }
 
       UserCredential result = await _auth.signInWithEmailAndPassword(

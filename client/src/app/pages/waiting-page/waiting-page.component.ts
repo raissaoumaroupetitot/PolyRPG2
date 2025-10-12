@@ -12,7 +12,7 @@ import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { Game } from '@common/interfaces/game';
 import { Behavior, Player, Status } from '@common/interfaces/player';
-import { Room } from '@common/interfaces/room';
+import { GameAvailability, Room } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
 
@@ -32,9 +32,14 @@ export class WaitingPageComponent implements OnInit {
     isBotProfileVisible: boolean = false;
     status: Status;
     behavior: Behavior;
+    
     private router = inject(Router);
     private gameService = inject(GameService);
 
+    get isFriendsOnly(): boolean {
+        return this.gameService.gameAvailability === GameAvailability.FriendsOnly;
+    }
+    
     constructor(
         private mapEditorService: MapEditorService,
         private gameCreationService: GameCreationService,

@@ -36,7 +36,7 @@ class SocketService {
     final opts = IO.OptionBuilder()
         .setTransports(['websocket', 'polling'])
         .setPath(path)
-        .enableAutoConnect()
+        .enableForceNew()
         .setAuth({'token': token})
         .build();
 

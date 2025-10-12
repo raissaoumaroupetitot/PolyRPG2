@@ -103,7 +103,7 @@ export class ChannelListComponent implements AfterViewChecked {
                 if (deletedChannel && this.selectedChannelId === deletedChannel.id) {
                     this.selectedChannelId = null;
                 }
-                console.log("channel deleted");
+                // console.log("channel deleted");
             }
         });
     }
@@ -122,7 +122,7 @@ export class ChannelListComponent implements AfterViewChecked {
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === "right") {
                 // TODO: place leaving channel logic here
-                console.log("channel quitted");
+                // console.log("channel quitted");
             }
         });
     }
