@@ -48,18 +48,14 @@
                 <div class="section">
                     <h3 class="section-title">Fond d'écran</h3>
                     <div class="background-options">
-                        <div class="background-card">
-                            <div class="background-preview bg1"></div>
-                        </div>
-                        <div class="background-card">
-                            <div class="background-preview bg2"></div>
-                        </div>
-                        <div class="background-card">
-                            <div class="background-preview bg3"></div>
-                        </div>
-                        <div class="background-card">
-                            <div class="background-preview bg4"></div>
-                        </div>
+                        @for(backgroundUrl of backgrounds; track backgroundUrl){
+                            <div class="background-card">
+                                <img 
+                                    [src]="backgroundUrl" 
+                                    alt="Background" 
+                                    class="background-preview">
+                            </div>
+                        }
                     </div>
                 </div>
             </div>

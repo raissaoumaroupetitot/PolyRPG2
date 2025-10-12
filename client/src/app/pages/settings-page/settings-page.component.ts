@@ -29,6 +29,13 @@ export class SettingsPageComponent {
         "./assets/images/characters/Zeus.webp",
     ];
 
+    backgrounds: string[] = [
+        "./assets/images/backgrounds/title_page_bgd17.jpg",
+        "./assets/images/backgrounds/title_page_bgd19.jpg",
+        "./assets/images/backgrounds/title_page_bgd20.jpg",
+        "./assets/images/backgrounds/title_page_bgd21.jpg",
+    ];
+
     setActiveTab(tab: "visual" | "account") {
         this.activeTab = tab;
     }
