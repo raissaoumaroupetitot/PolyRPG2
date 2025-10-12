@@ -28,6 +28,7 @@ import { GridOperationsInfo } from '@common/interfaces/grid-operations-info';
 import { ItemSwap } from '@common/interfaces/item-swap';
 import { Player, Position, Status } from '@common/interfaces/player';
 import { GameAvailability, Room } from '@common/interfaces/room';
+import { GameAvailability, Room } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { gameObjects } from '@common/objects-info';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
@@ -66,6 +67,7 @@ export class GameService {
             this.isJoined = true;
             this.roomId = roomInfo.roomId;
             this.selectedGame = roomInfo.gameMap;
+            this.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
             this.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
         });
     }

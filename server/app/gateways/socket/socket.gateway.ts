@@ -9,6 +9,11 @@ import {
     CreatePrivateRoomDto,
     JoinPrivateRoomDto,
 } from "@app/services/private-room/private-room.service";
+import {
+    PrivateRoomService,
+    CreatePrivateRoomDto,
+    JoinPrivateRoomDto,
+} from "@app/services/private-room/private-room.service";
 import { Game } from "@common/interfaces/game";
 import { Avatar, Behavior, Player, Position } from "@common/interfaces/player";
 import { ActionData } from "@common/interfaces/socket-data.interface";
@@ -37,7 +42,22 @@ export class SocketGateway
 {
     @WebSocketServer()
     private server: Server;
+    implements OnGatewayConnection, OnGatewayDisconnect, OnModuleInit
+{
+    @WebSocketServer()
+    private server: Server;
 
+    constructor(
+        private roomService: RoomService,
+        private logger: Logger,
+        private messageService: MessageService,
+        private combatService: CombatService,
+        private gameService: GameService,
+        private privateRoomService: PrivateRoomService,
+        private userService: UserService,
+        private friendService: FriendService,
+        @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin
+    ) {}
     constructor(
         private roomService: RoomService,
         private logger: Logger,
@@ -63,6 +83,19 @@ export class SocketGateway
         client.emit(ServerToClientEvent.RoomCreated, room);
         this.logger.log(`Room ${room.roomId} created by admin: ${client.id}`);
     }
+    @SubscribeMessage(ClientToServerEvent.CreateRoom)
+    handleCreateRoom(
+        client: Socket,
+        roomData: { game: Game; gameAvailability: GameAvailability }
+    ): void {
+        const room = this.roomService.createRoom(
+            client,
+            roomData.game,
+            roomData.gameAvailability
+        );
+        client.emit(ServerToClientEvent.RoomCreated, room);
+        this.logger.log(`Room ${room.roomId} created by admin: ${client.id}`);
+    }
 
     @SubscribeMessage(ClientToServerEvent.JoinRoom)
     async handleJoinRoom(client: Socket, roomId: string): Promise<void> {
@@ -75,6 +108,7 @@ export class SocketGateway
                 return;
             }
 
+            // Check if room is friends-only
             if (room.gameAvailability === GameAvailability.FriendsOnly) {
                 const canJoin = await this.checkFriendsOnlyAccess(client, room);
                 if (!canJoin) {
@@ -99,24 +133,29 @@ export class SocketGateway
         room: Room
     ): Promise<boolean> {
         try {
+            // Admin can always join their own room
             if (room.adminId === client.id) {
                 return true;
             }
 
+            // Get admin's socket to access their userId
             const adminSocket = this.server.sockets.sockets.get(room.adminId);
             if (!adminSocket || !adminSocket.data.userId) {
                 return false;
             }
 
+            // Get joining user's userId
             const joiningUserId = client.data.userId;
             if (!joiningUserId) {
                 return false;
             }
 
+            // Get admin's friends list
             const adminFriends = await this.userService.getFriends(
                 adminSocket.data.userId
             );
 
+            // Check if joining user is in admin's friends list
             return adminFriends.some((friend) => friend.uid === joiningUserId);
         } catch (error) {
             this.logger.error(
@@ -520,6 +559,13 @@ export class SocketGateway
         this.friendService.getAllUsers(client, uid);
     }
 
+    @SubscribeMessage(ClientToServerEvent.SendFriendRequest)
+    handleSendFriendRequest(
+        client: Socket,
+        { receiverUid }: { receiverUid: string }
+    ) {
+        this.friendService.sendFriendRequest(client, this.server, receiverUid);
+    }
     @SubscribeMessage(ClientToServerEvent.SendFriendRequest)
     handleSendFriendRequest(
         client: Socket,

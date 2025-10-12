@@ -6,6 +6,7 @@ import { environment } from "src/environments/environment";
 import { UserAccount } from "@common/interfaces/user-account";
 import { ClientToServerEvent, ServerToClientEvent } from "@common/socket.events";
 import { BehaviorSubject, Subject, firstValueFrom } from "rxjs";
+import { BehaviorSubject, Subject, firstValueFrom } from "rxjs";
 
 @Injectable({
     providedIn: "root",
@@ -105,8 +106,6 @@ export class UserAccountService {
 
     // Check if socket is connected
     private isSocketConnected(): boolean {
-        // Assuming your SocketCommunicationService has a method to check connection status
-        // Replace this with the actual method from your socket service
         return this.socketService.isSocketAlive?.() || false;
     }
 
@@ -127,34 +126,34 @@ export class UserAccountService {
 
     initSocketListeners() {
         if (this.listenersInitialized) {
-            console.log('Socket listeners already initialized, skipping...');
+            // console.log('Socket listeners already initialized, skipping...');
             return;
         }
 
-        console.log('Initializing socket listeners...');
+        // console.log('Initializing socket listeners...');
 
         this.socketService.on(ServerToClientEvent.AllUsers, (users: UserAccount[]) => {
-            console.log('Received all users response:', users);
+            // console.log('Received all users response:', users);
             this.allUsersSource.next(users);
         });
 
         this.socketService.on(ServerToClientEvent.Friends, (friends: UserAccount[]) => {
-            console.log('Received friends response:', friends);
+            // console.log('Received friends response:', friends);
             this.friendsSource.next(friends);
         });
 
         this.socketService.on(ServerToClientEvent.FriendRequests, (friendRequests: UserAccount[]) => {
-            console.log('Received friend requests response:', friendRequests);
+            // console.log('Received friend requests response:', friendRequests);
             this.friendRequestsSource.next(friendRequests);
         });
 
         this.socketService.on(ServerToClientEvent.OnlineFriends, (data: { friends: UserAccount[] }) => {
-            console.log('Received online friends response:', data.friends);
+            // console.log('Received online friends response:', data.friends);
             this.onlineFriendsSource.next(data.friends);
         });
 
         this.socketService.on(ServerToClientEvent.UserSearchResults, (data: { message: string; users: UserAccount[] }) => {
-            console.log('Received search results:', data.users);
+            // console.log('Received search results:', data.users);
             this.searchResultsSource.next(data.users);
         });
 
@@ -178,22 +177,22 @@ export class UserAccountService {
         });
 
         this.socketService.on(ServerToClientEvent.FriendRequestSent, (data: { receiverUid: string; result: any }) => {
-            console.log('Friend request sent successfully:', data);
+            // console.log('Friend request sent successfully:', data);
         });
 
         this.socketService.on(ServerToClientEvent.FriendRequestAccepted, (data: { requesterUid: string; result: any }) => {
-            console.log('Friend request accepted:', data);
+            // console.log('Friend request accepted:', data);
             this.getFriends();
             this.getFriendRequests();
         });
 
         this.socketService.on(ServerToClientEvent.FriendRequestRejected, (data: { requesterUid: string; result: any }) => {
-            console.log('Friend request rejected:', data);
+            // console.log('Friend request rejected:', data);
             this.getFriendRequests();
         });
 
         this.socketService.on(ServerToClientEvent.FriendRemoved, (data: { friendUid: string; result: any }) => {
-            console.log('Friend removed:', data);
+            // console.log('Friend removed:', data);
             this.getFriends();
         });
 
@@ -227,7 +226,7 @@ export class UserAccountService {
         });
 
         this.listenersInitialized = true;
-        console.log('Socket listeners initialized successfully');
+        // console.log('Socket listeners initialized successfully');
     }
 
     removeSocketListeners() {
@@ -259,7 +258,7 @@ export class UserAccountService {
     }
 
     getAllUsers() {
-        console.log('Requesting all users via socket...');
+        // console.log('Requesting all users via socket...');
         if (!this.isSocketConnected()) {
             console.error('Socket not connected, cannot request all users');
             return;
@@ -292,7 +291,7 @@ export class UserAccountService {
     }
 
     getFriendRequests() {
-        console.log('Requesting friend requests via socket...');
+        // console.log('Requesting friend requests via socket...');
         if (!this.isSocketConnected()) {
             console.error('Socket not connected, cannot get friend requests');
             return;
@@ -301,7 +300,7 @@ export class UserAccountService {
     }
 
     getFriends() {
-        console.log('Requesting friends via socket...');
+        // console.log('Requesting friends via socket...');
         if (!this.isSocketConnected()) {
             console.error('Socket not connected, cannot get friends');
             return;
@@ -326,7 +325,7 @@ export class UserAccountService {
     }
 
     getOnlineFriends() {
-        console.log('Requesting online friends via socket...');
+        // console.log('Requesting online friends via socket...');
         if (!this.isSocketConnected()) {
             console.error('Socket not connected, cannot get online friends');
             return;
@@ -343,7 +342,7 @@ export class UserAccountService {
     }
 
     loadInitialData() {
-        console.log('Loading initial data...');
+        // console.log('Loading initial data...');
         
         if (!this.isSocketConnected()) {
             console.warn('Socket not connected, retrying in 1 second...');
@@ -351,7 +350,7 @@ export class UserAccountService {
             return;
         }
 
-        console.log('Socket connected, requesting initial data...');
+        // console.log('Socket connected, requesting initial data...');
         this.getAllUsers();
         this.getFriends();
         this.getFriendRequests();
@@ -386,7 +385,7 @@ export class UserAccountService {
           }),
         })
       );
-      console.log("signin successful!");
+      // console.log("signin successful!");
       this.accountDetails.set(response.user);
   }
 
@@ -400,7 +399,7 @@ export class UserAccountService {
           }),
         })
       );
-      console.log("signout successful!");
+      // console.log("signout successful!");
       await this.authService.signOut();
       this.socketService.disconnect();
       this.accountDetails.set(null);
@@ -412,6 +411,11 @@ export class UserAccountService {
 
   async signIn(email: string, password: string): Promise<void> {
       await this.authService.signInWithEmailAndPassword(email, password);
+      await this.fetchAccountDetails();
+  }
+
+  async signInWithUsernameAndPassword(username: string, password: string): Promise<void> {
+      await this.authService.signInWithUsernameAndPassword(username, password);
       await this.fetchAccountDetails();
   }
 
@@ -429,7 +433,7 @@ export class UserAccountService {
           avatarURL,
         })
       );
-      console.log("signup successful!");
+      // console.log("signup successful!");
       await this.authService.signInWithCustomToken(response.token);
       this.accountDetails.set(response.user);
     }
@@ -443,7 +447,7 @@ export class UserAccountService {
           }),
         })
       );
-      console.log("delete successful!");
+      // console.log("delete successful!");
       await this.authService.signOut();
       this.socketService.disconnect();
       this.accountDetails.set(null);

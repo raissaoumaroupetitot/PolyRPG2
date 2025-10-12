@@ -39,7 +39,7 @@ export class HeaderComponent {
     effect(() => {
       const user = this.userAccountService.accountDetails();
       if (!user) {
-        this.router.navigate([PathRoute.SignUp]);
+        this.router.navigate([PathRoute.SignIn]);
       }
     });
   }

@@ -56,7 +56,7 @@ export class UserListComponent implements OnInit {
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === "right") {
                 this.userAccountService.removeFriend(user.uid);
-                console.log(`Friend removal request sent for ${user.username}`);
+                // console.log(`Friend removal request sent for ${user.username}`);
             }
         });
     }
@@ -160,7 +160,7 @@ export class UserListComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe(async (result) => {
             await this.sendFriendRequest(user);
-            console.log("The dialog was closed");
+            // console.log("The dialog was closed");
         });
     }
 
