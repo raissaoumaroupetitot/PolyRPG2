@@ -18,31 +18,6 @@ import { Response } from "express";
 import { User } from "@app/model/schema/user.schema";
 import { UserService } from "@app/services/user/user.service";
 
-import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsNotEmpty } from 'class-validator';
-
-export class FriendRequestDto {
-  @ApiProperty({
-    description: 'UID of the user to send friend request to',
-    example: 'abc123def456',
-    type: String,
-  })
-  @IsString()
-  @IsNotEmpty()
-  receiverUid: string;
-}
-
-export class FriendRequestActionDto {
-  @ApiProperty({
-    description: 'UID of the user who sent the friend request',
-    example: 'abc123def456',
-    type: String,
-  })
-  @IsString()
-  @IsNotEmpty()
-  requesterUid: string;
-}
-
 @Controller("user")
 export class UserController {
   constructor(private userService: UserService, private logger: Logger,
@@ -175,6 +150,202 @@ export class UserController {
     } catch (error) {
       this.logger.log("Delete account error");
       response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(error.message);
+    }
+  }
+
+  @Get("/backgrounds/owned")
+  @ApiOperation({ summary: "Get user's owned backgrounds" })
+  async getOwnedBackgrounds(
+    @Headers("Authorization") authHeader: string,
+    @Res() response: Response
+  ) {
+    this.logger.log("Get owned backgrounds started");
+    if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Get owned backgrounds Auth error");
+      return response
+        .status(HttpStatus.UNAUTHORIZED)
+        .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+      const decodedToken = await this.userService.verifyUser(idToken);
+      const ownedBackgrounds = await this.userService.getOwnedBackgrounds(decodedToken.uid);
+      
+      response.status(HttpStatus.OK).json({
+        ownedBackgrounds,
+      });
+      this.logger.log("Get owned backgrounds successfully completed");
+    } catch (error) {
+      this.logger.log("Get owned backgrounds error");
+      this.logger.log(error.message);
+      response.status(HttpStatus.BAD_REQUEST).send(error.message);
+    }
+  }
+
+  @Get("/backgrounds/selected")
+  @ApiOperation({ summary: "Get user's selected background" })
+  async getSelectedBackground(
+    @Headers("Authorization") authHeader: string,
+    @Res() response: Response
+  ) {
+    this.logger.log("Get selected background started");
+    if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Get selected background Auth error");
+      return response
+        .status(HttpStatus.UNAUTHORIZED)
+        .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+      const decodedToken = await this.userService.verifyUser(idToken);
+      const selectedBackground = await this.userService.getSelectedBackground(decodedToken.uid);
+      
+      response.status(HttpStatus.OK).json({
+        selectedBackground,
+      });
+      this.logger.log("Get selected background successfully completed");
+    } catch (error) {
+      this.logger.log("Get selected background error");
+      this.logger.log(error.message);
+      response.status(HttpStatus.BAD_REQUEST).send(error.message);
+    }
+  }
+
+  @Post("/backgrounds/select")
+  @ApiOperation({ summary: "Select a background from owned backgrounds" })
+  async selectBackground(
+    @Headers("Authorization") authHeader: string,
+    @Body("backgroundURL") backgroundURL: string,
+    @Res() response: Response
+  ) {
+    this.logger.log("Select background started");
+    if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Select background Auth error");
+      return response
+        .status(HttpStatus.UNAUTHORIZED)
+        .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+      const decodedToken = await this.userService.verifyUser(idToken);
+      await this.userService.selectBackground(decodedToken.uid, backgroundURL);
+      
+      response.status(HttpStatus.OK).json({
+        message: "Arrière-plan sélectionné avec succès",
+        selectedBackground: backgroundURL,
+      });
+      this.logger.log("Select background successfully completed");
+    } catch (error) {
+      this.logger.log("Select background error");
+      this.logger.log(error.message);
+      response.status(HttpStatus.BAD_REQUEST).send(error.message);
+    }
+  }
+
+  @Post("/backgrounds/purchase")
+  @ApiOperation({ summary: "Purchase a new background" })
+  async purchaseBackground(
+    @Headers("Authorization") authHeader: string,
+    @Body("backgroundURL") backgroundURL: string,
+    @Body("price") price: number,
+    @Res() response: Response
+  ) {
+    this.logger.log("Purchase background started");
+    if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Purchase background Auth error");
+      return response
+        .status(HttpStatus.UNAUTHORIZED)
+        .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+      const decodedToken = await this.userService.verifyUser(idToken);
+      const result = await this.userService.purchaseBackground(
+        decodedToken.uid,
+        backgroundURL,
+        price
+      );
+      
+      response.status(HttpStatus.OK).json({
+        message: "Arrière-plan acheté avec succès",
+        newBalance: result.newBalance,
+        ownedBackgrounds: result.ownedBackgrounds,
+      });
+      this.logger.log("Purchase background successfully completed");
+    } catch (error) {
+      this.logger.log("Purchase background error");
+      this.logger.log(error.message);
+      response.status(HttpStatus.BAD_REQUEST).send(error.message);
+    }
+  }
+
+  @Get("/backgrounds/available")
+  @ApiOperation({ summary: "Get all available backgrounds for purchase" })
+  async getAvailableBackgrounds(
+    @Headers("Authorization") authHeader: string,
+    @Res() response: Response
+  ) {
+    this.logger.log("Get available backgrounds started");
+    if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Get available backgrounds Auth error");
+      return response
+        .status(HttpStatus.UNAUTHORIZED)
+        .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+      const decodedToken = await this.userService.verifyUser(idToken);
+      const backgrounds = await this.userService.getAvailableBackgrounds(decodedToken.uid);
+      
+      response.status(HttpStatus.OK).json({
+        availableBackgrounds: backgrounds,
+      });
+      this.logger.log("Get available backgrounds successfully completed");
+    } catch (error) {
+      this.logger.log("Get available backgrounds error");
+      this.logger.log(error.message);
+      response.status(HttpStatus.BAD_REQUEST).send(error.message);
+    }
+  }
+
+  @Get("/balance")
+  @ApiOperation({ summary: "Get user's current balance" })
+  async getBalance(
+    @Headers("Authorization") authHeader: string,
+    @Res() response: Response
+  ) {
+    this.logger.log("Get balance started");
+    if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Get balance Auth error");
+      return response
+        .status(HttpStatus.UNAUTHORIZED)
+        .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+      const decodedToken = await this.userService.verifyUser(idToken);
+      const balance = await this.userService.getBalance(decodedToken.uid);
+      
+      response.status(HttpStatus.OK).json({
+        balance,
+      });
+      this.logger.log("Get balance successfully completed");
+    } catch (error) {
+      this.logger.log("Get balance error");
+      this.logger.log(error.message);
+      response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
   }
 }

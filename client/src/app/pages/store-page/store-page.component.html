@@ -17,17 +17,19 @@
             >
                 <span>Fonds d'Écran</span>
             </div>
-            <div>
-                TEMP
-            </div>
+            
             <!-- TEMP -->
             <button class="tab" (click)="addFunds()">
-            Add funds
+                Add funds
             </button>
             <!-- END TEMP -->
         </div>
 
         <div class="store-content">
+            @if(isLoading) {
+                <div class="loading">Chargement...</div>
+            }
+
             @if(activeTab === 'avatars') {
                 <section class="store-section">
                     <h2 class="section-title">Icônes d'Avatar</h2>
@@ -49,16 +51,41 @@
             } @else if(activeTab === 'backgrounds') {
                 <section class="store-section">
                     <h2 class="section-title">Fonds d'Écran</h2>
+
+                    @if(backgroundService.availableBackgrounds().length === 0 && !isLoading) {
+                        <div class="no-backgrounds">
+                            <p>Aucun fond d'écran disponible</p>
+                            <p>Vérifiez la console pour les erreurs</p>
+                        </div>
+                    }
+
                     <div class="items-grid backgrounds">
-                        @for (background of backgroundPictures; track background.id) {
-                            <div class="store-item">
+                        @for (background of backgroundService.availableBackgrounds(); track background.url) {
+                            <div class="store-item" [class.owned]="background.owned">
                                 <div class="item-image-container background-preview">
-                                    <img [src]="background.imageUrl" [alt]="background.title" class="item-image">
+                                    <img [src]="background.url" [alt]="getBackgroundTitle(background.url)" class="item-image">
+                                    @if(background.owned) {
+                                        <div class="owned-badge">Possédé</div>
+                                    }
                                 </div>
                                 <div class="item-details">
-                                    <h3 class="item-title">{{ background.title }}</h3>
+                                    <h3 class="item-title">{{ getBackgroundTitle(background.url) }}</h3>
                                     <p class="item-price">{{ background.price }} <span class="currency">drachma</span></p>
-                                    <button class="purchase-btn">Acheter</button>
+                                    @if(background.owned) {
+                                        <button class="purchase-btn owned" disabled>Possédé</button>
+                                    } @else {
+                                        <button 
+                                            class="purchase-btn" 
+                                            (click)="purchaseBackground(background)"
+                                            [disabled]="isLoading || backgroundService.balance() < background.price"
+                                        >
+                                            @if(backgroundService.balance() < background.price) {
+                                                Solde insuffisant
+                                            } @else {
+                                                Acheter
+                                            }
+                                        </button>
+                                    }
                                 </div>
                             </div>
                         }

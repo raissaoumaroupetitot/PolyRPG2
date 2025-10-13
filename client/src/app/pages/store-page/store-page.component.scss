@@ -241,3 +241,92 @@
 ::-webkit-scrollbar-track {
     background: transparent;
 }
+
+
+.balance-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    margin-bottom: 1rem;
+
+    .balance-label {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .balance-amount {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--accent-color, #ffd700);
+    }
+
+    .currency {
+        font-style: italic;
+        color: var(--text-secondary);
+    }
+}
+
+.error-message {
+    padding: 1rem;
+    background: rgba(220, 53, 69, 0.1);
+    border: 1px solid rgba(220, 53, 69, 0.5);
+    border-radius: 8px;
+    color: #dc3545;
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.loading {
+    text-align: center;
+    padding: 2rem;
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+}
+
+.store-item {
+    position: relative;
+    
+    &.owned {
+        .item-image-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+    }
+}
+
+.owned-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--success-color, #28a745);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    z-index: 10;
+}
+
+.purchase-btn {
+    
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    &.owned {
+        color: white;
+        background: var(--success-color, #28a745);
+        cursor: default;
+    }
+}

@@ -83,6 +83,8 @@ export class UserService {
         avatarURL: avatarURL ?? null,
         createdAt: createdAt as any,
         balance: 0,
+        ownedBackgrounds: ["./assets/images/backgrounds/title_page_bgd17.jpg"],
+        selectedBackground: "./assets/images/backgrounds/title_page_bgd17.jpg",
       };
       await this.firebaseAdmin.firestore().collection("users").doc(firebaseUser.uid).set(userDocument);
       const token = await this.firebaseAdmin.auth().createCustomToken(firebaseUser.uid);
@@ -394,5 +396,155 @@ export class UserService {
     });
     
     return amount;
+  }
+  async getOwnedBackgrounds(uid: string): Promise<string[]> {
+    const userDoc = await this.firebaseAdmin
+      .firestore()
+      .collection("users")
+      .doc(uid)
+      .get();
+
+    if (!userDoc.exists) {
+      throw new Error("Utilisateur non trouvé");
+    }
+
+    const userData = userDoc.data();
+    return userData?.ownedBackgrounds || [];
+  }
+
+  async getSelectedBackground(uid: string): Promise<string> {
+    const userDoc = await this.firebaseAdmin
+      .firestore()
+      .collection("users")
+      .doc(uid)
+      .get();
+
+    if (!userDoc.exists) {
+      throw new Error("Utilisateur non trouvé");
+    }
+
+    const userData = userDoc.data();
+    return userData?.selectedBackground || "./assets/images/backgrounds/title_page_bgd17.jpg";
+  }
+
+  async selectBackground(uid: string, backgroundURL: string): Promise<void> {
+    const userDoc = await this.firebaseAdmin
+      .firestore()
+      .collection("users")
+      .doc(uid)
+      .get();
+
+    if (!userDoc.exists) {
+      throw new Error("Utilisateur non trouvé");
+    }
+
+    const userData = userDoc.data();
+    const ownedBackgrounds = userData?.ownedBackgrounds || [];
+
+    if (!ownedBackgrounds.includes(backgroundURL)) {
+      throw new Error("Vous ne possédez pas cet arrière-plan");
+    }
+
+    await this.firebaseAdmin
+      .firestore()
+      .collection("users")
+      .doc(uid)
+      .update({
+        selectedBackground: backgroundURL,
+      });
+  }
+
+  async purchaseBackground(
+    uid: string,
+    backgroundURL: string,
+    price: number
+  ): Promise<{ newBalance: number; ownedBackgrounds: string[] }> {
+    const userDocRef = this.firebaseAdmin
+      .firestore()
+      .collection("users")
+      .doc(uid);
+
+    // Use a transaction to ensure atomic balance update
+    const result = await this.firebaseAdmin.firestore().runTransaction(async (transaction) => {
+      const userDoc = await transaction.get(userDocRef);
+
+      if (!userDoc.exists) {
+        throw new Error("Utilisateur non trouvé");
+      }
+
+      const userData = userDoc.data();
+      const currentBalance = userData?.balance || 0;
+      const ownedBackgrounds = userData?.ownedBackgrounds || [];
+
+      // Check if already owned
+      if (ownedBackgrounds.includes(backgroundURL)) {
+        throw new Error("Vous possédez déjà cet arrière-plan");
+      }
+
+      // Check if sufficient balance
+      if (currentBalance < price) {
+        throw new Error("Solde insuffisant");
+      }
+
+      const newBalance = currentBalance - price;
+      const updatedOwnedBackgrounds = [...ownedBackgrounds, backgroundURL];
+
+      transaction.update(userDocRef, {
+        balance: newBalance,
+        ownedBackgrounds: updatedOwnedBackgrounds,
+      });
+
+      return {
+        newBalance,
+        ownedBackgrounds: updatedOwnedBackgrounds,
+      };
+    });
+
+    return result;
+  }
+
+  async getAvailableBackgrounds(uid: string): Promise<Array<{ url: string; price: number; owned: boolean }>> {
+    // Define your available backgrounds catalog
+    // This could also be stored in Firestore in a separate collection
+    const backgroundCatalog = [
+      { url: "./assets/images/backgrounds/title_page_bgd17.jpg", price: 0 },
+      { url: "./assets/images/backgrounds/title_page_bgd19.jpg", price: 100 },
+      { url: "./assets/images/backgrounds/title_page_bgd20.jpg", price: 150 },
+      { url: "./assets/images/backgrounds/title_page_bgd21.jpg", price: 200 },
+      { url: "./assets/images/backgrounds/title_page_bgd22.jpg", price: 250 },
+    ];
+
+    const userDoc = await this.firebaseAdmin
+      .firestore()
+      .collection("users")
+      .doc(uid)
+      .get();
+
+    if (!userDoc.exists) {
+      throw new Error("Utilisateur non trouvé");
+    }
+
+    const userData = userDoc.data();
+    const ownedBackgrounds = userData?.ownedBackgrounds || [];
+
+    return backgroundCatalog.map((bg) => ({
+      ...bg,
+      owned: ownedBackgrounds.includes(bg.url),
+    }));
+  }
+
+  async getBalance(uid: string): Promise<number> {
+    const userDoc = await this.firebaseAdmin
+      .firestore()
+      .collection("users")
+      .doc(uid)
+      .get();
+
+    if (!userDoc.exists) {
+      throw new Error("Utilisateur non trouvé");
+    }
+
+    const userData = userDoc.data();
+    return userData?.balance || 0;
   }
 }

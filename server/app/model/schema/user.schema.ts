@@ -30,6 +30,14 @@ export class User {
   @ApiProperty({ type: Number, required: false })
   @Prop({ type: Number, default: 0 })
   balance: number;
+
+  @ApiProperty({ type: String, required: false })
+  @Prop({ type: String, default: ["./assets/images/backgrounds/title_page_bgd17.jpg"] })
+  ownedBackgrounds: string[];
+
+  @ApiProperty({ type: String, required: false })
+  @Prop({ type: String, default: "./assets/images/backgrounds/title_page_bgd17.jpg" })
+  selectedBackground: string;
 }
 
 export const userSchema = SchemaFactory.createForClass(User);

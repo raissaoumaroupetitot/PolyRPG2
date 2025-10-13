@@ -1,5 +1,6 @@
 <div class="settings-page">
     <app-header [title]="'Réglages'"></app-header>
+
     <div class="settings-container">
         <div class="tabs">
             <div
@@ -21,6 +22,41 @@
         <main>
             @if(activeTab === 'visual') {
             <div class="content">
+                <div class="section">
+                    <h3 class="section-title">Fond d'écran</h3>
+                    <p class="section-subtitle">
+                        Sélectionnez un fond d'écran parmi vos fonds possédés
+                    </p>
+                    <div class="background-options">
+                        @for(backgroundUrl of
+                        backgroundService.ownedBackgrounds(); track
+                        backgroundUrl) {
+                        <div
+                            class="background-card"
+                            [class.selected]="
+                                isBackgroundSelected(backgroundUrl)
+                            "
+                            [class.clickable]="!isLoading"
+                            (click)="
+                                !isLoading && selectBackground(backgroundUrl)
+                            "
+                        >
+                            <img
+                                [src]="backgroundUrl"
+                                alt="Background"
+                                class="background-preview"
+                            />
+                        </div>
+                        } @if(backgroundService.ownedBackgrounds().length === 0
+                        && !isLoading) {
+                        <div class="no-backgrounds">
+                            <p>Vous ne possédez aucun fond d'écran.</p>
+                            <p>Visitez la boutique pour en acheter!</p>
+                        </div>
+                        }
+                    </div>
+                </div>
+
                 <div class="section">
                     <h3 class="section-title">Thème</h3>
                     <div class="theme-options">
@@ -44,32 +80,16 @@
                         </select>
                     </div>
                 </div>
-
-                <div class="section">
-                    <h3 class="section-title">Fond d'écran</h3>
-                    <div class="background-options">
-                        @for(backgroundUrl of backgrounds; track backgroundUrl){
-                            <div class="background-card">
-                                <img 
-                                    [src]="backgroundUrl" 
-                                    alt="Background" 
-                                    class="background-preview">
-                            </div>
-                        }
-                    </div>
-                </div>
             </div>
             } @else if(activeTab === 'account') {
             <div class="content">
                 @if(!isEditing){
-                    <div class="edit-controls">
-                        <button class="edit-button" (click)="toggleEdit()">
-                            Modifier le profil
-                        </button>
-                    </div>
-                }
-
-                @if(isEditing){
+                <div class="edit-controls">
+                    <button class="edit-button" (click)="toggleEdit()">
+                        Modifier le profil
+                    </button>
+                </div>
+                } @if(isEditing){
                 <div class="edit-controls save-discard">
                     <button class="save-button" (click)="saveChanges()">
                         Sauvegarder
@@ -91,19 +111,17 @@
                             >
                                 Télécharger une image
                             </button>
-                            <!-- <p class="upload-hint">
-                                ou choisissez un avatar ci-dessous
-                            </p> -->
                         </div>
                     </div>
                     <div class="avatar-grid">
                         @for(avatarUrl of avatars; track avatarUrl){
                         <div class="avatar-card">
-                            <img 
-                                [src]="avatarUrl" 
-                                alt="Avatar" 
-                                class="avatar-preview" 
-                                [class.disabled]="!isEditing">
+                            <img
+                                [src]="avatarUrl"
+                                alt="Avatar"
+                                class="avatar-preview"
+                                [class.disabled]="!isEditing"
+                            />
                         </div>
                         }
                     </div>
@@ -136,7 +154,9 @@
                     <div class="stats-grid">
                         <div class="stat-card">
                             <div class="stat-value">67</div>
-                            <div class="stat-label">Parties jouées (Classique)</div>
+                            <div class="stat-label">
+                                Parties jouées (Classique)
+                            </div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-value">67</div>
@@ -148,7 +168,9 @@
                         </div>
                         <div class="stat-card">
                             <div class="stat-value">67h</div>
-                            <div class="stat-label">Temps moyen d'une partie</div>
+                            <div class="stat-label">
+                                Temps moyen d'une partie
+                            </div>
                         </div>
                     </div>
                 </div>

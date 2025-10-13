@@ -9,4 +9,6 @@ export interface UserAccount {
   createdAt?: Date;
 
   balance?: number;
+  ownedBackgrounds?: string[];
+  selectedBackground?: string;
 }
