@@ -622,6 +622,8 @@ export class SocketGateway
     );
   }
 
+  
+
     handleDisconnect(client: Socket) {
         const room = this.roomService.getRoom(client);
         if (this.isAuthenticated(client)) {

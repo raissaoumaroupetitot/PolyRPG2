@@ -10,25 +10,46 @@ import { PostGameService } from '@app/services/post-game/post-game.service';
 import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { GlobalPostGameStat } from '@common/interfaces/global-post-game-stats';
+import { HeaderComponent } from "@app/components/header/header.component";
+import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
 
 @Component({
     selector: 'app-post-game-page',
     standalone: true,
-    imports: [PlayerStatisticsComponent, ChatBoxComponent, CommonModule, PostGameAttributeComponent, SingleGlobalStatComponent],
+    imports: [PlayerStatisticsComponent, ChatBoxComponent, CommonModule, PostGameAttributeComponent, SingleGlobalStatComponent, HeaderComponent],
     templateUrl: './post-game-page.component.html',
     styleUrl: './post-game-page.component.scss',
 })
 export class PostGamePageComponent implements OnInit, OnDestroy {
     globalStats: GlobalPostGameStat[] = GLOBAL_STAT_TYPES;
+    balanceVariation: number = 0;
 
     constructor(
         private socketCommunicationService: SocketCommunicationService,
         public postGameService: PostGameService,
         private gameService: GameService,
+        private userAccountService: UserAccountService,
     ) {}
+
+    titre() {
+        return "Statistiques de fin de partie " + (this.postGameService.isFlagMode ? "CTF" : "Partie Classique");
+    }
+
+    get balanceUpdate(): number {
+       return this.balanceVariation;
+    }
 
     ngOnInit() {
         this.postGameService.computeStats();
+        this.computeBalanceVariation();
+    }
+
+    computeBalanceVariation() {
+        const isWinner = this.postGameService.isCurrentPlayerWinner();
+        const currentBalance = this.userAccountService.accountDetails()?.balance ?? 0;
+        this.balanceVariation = isWinner ? 100 : 20;
+        const newBalance = currentBalance + this.balanceVariation;
+        this.userAccountService.updateBalance(newBalance);
     }
 
     quitPostGameLobby() {

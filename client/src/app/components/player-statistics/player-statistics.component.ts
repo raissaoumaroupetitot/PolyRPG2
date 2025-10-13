@@ -3,7 +3,7 @@ import { Component, Input } from '@angular/core';
 import { SinglePlayerStatComponent } from '@app/components/single-player-stat/single-player-stat.component';
 import { ObjectType, PLAYER_STAT_TYPES, VICTORIES_FOR_WIN } from '@app/constants';
 import { PostGameService } from '@app/services/post-game/post-game.service';
-import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
+//import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { Player } from '@common/interfaces/player';
 import { PostGameStat } from '@common/interfaces/post-game-stat';
 @Component({
@@ -19,7 +19,7 @@ export class PlayerStatisticsComponent {
     playerStatTypes: PostGameStat[] = PLAYER_STAT_TYPES;
 
     constructor(
-        private socketCommunicationService: SocketCommunicationService,
+        //private socketCommunicationService: SocketCommunicationService,
         private postGameService: PostGameService,
     ) {}
 
@@ -35,6 +35,6 @@ export class PlayerStatisticsComponent {
     }
 
     getSocketId() {
-        return this.socketCommunicationService.socket?.id;
+        return this.postGameService.getSocketId();
     }
 }
