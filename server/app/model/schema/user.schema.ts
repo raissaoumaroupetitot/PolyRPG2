@@ -26,6 +26,10 @@ export class User {
 
   @ApiProperty({ type: String, required: false })
   blockedUsers: string[];
+
+  @ApiProperty({ type: Number, required: false })
+  @Prop({ type: Number, default: 0 })
+  balance: number;
 }
 
 export const userSchema = SchemaFactory.createForClass(User);

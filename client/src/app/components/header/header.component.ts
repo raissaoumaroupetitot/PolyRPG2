@@ -34,6 +34,9 @@ export class HeaderComponent {
   username = () =>
     this.accountDetails?.username || "John Smith";
   
+  balance = () =>
+    this.accountDetails?.balance ?? -1;
+  
   menuOpen = signal(false);
   friendsBarOpen = false;
   friendsBarActiveTab: 'friends' | 'chatRooms' = 'friends';
