@@ -17,6 +17,7 @@ import { provideAuth, getAuth } from "@angular/fire/auth";
 import { environment } from "./environments/environment";
 import { SigninPageComponent } from "@app/pages/signin-page/signin-page.component";
 import { SignupPageComponent } from "@app/pages/signup-page/signup-page.component";
+import { provideFirestore, getFirestore } from "@angular/fire/firestore";
 if (environment.production) {
   enableProdMode();
 }
@@ -41,5 +42,6 @@ bootstrapApplication(AppComponent, {
     provideRouter(routes, withHashLocation()),
     provideAnimations(),
     provideAuth(() => getAuth()),
+    provideFirestore(() => getFirestore()),
   ],
 });

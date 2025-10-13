@@ -32,12 +32,10 @@ export class UserSearchDialogComponent {
         const target = event.target as HTMLInputElement;
         this.searchTerm = target.value;
         
-        // Emit the search term to parent component
         this.searchUsers.emit(this.searchTerm);
     }
 
     onSearchInputKeydown(event: KeyboardEvent) {
-        // Handle Enter key press
         if (event.key === 'Enter') {
             event.preventDefault();
             this.searchUsers.emit(this.searchTerm);

@@ -13,11 +13,10 @@ class ChatService {
   final _controller = StreamController<ChatMessage>.broadcast();
   Stream<ChatMessage> get stream => _controller.stream;
 
-  bool _listening = false;
-
   Future<void> ensureListening() async {
     await SocketService.I.connect();
-    if (_listening) return;
+
+    SocketService.I.off('messageReceived');
 
     SocketService.I.on('messageReceived', (data) {
       try {
@@ -41,8 +40,6 @@ class ChatService {
         print("Erreur parsing message: $e");
       }
     });
-
-    _listening = true;
   }
 
   Future<List<ChatMessage>> fetchHistory(String roomCode) async {

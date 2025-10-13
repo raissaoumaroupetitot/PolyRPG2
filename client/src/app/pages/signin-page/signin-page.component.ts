@@ -43,7 +43,8 @@ export class SigninPageComponent {
   loading = false;
   error = "";
   form = this.fb.group({
-    email: ["", [Validators.required, Validators.email]],
+    // email: ["", [Validators.required, Validators.email]],
+    username: ["", [Validators.required, Validators.pattern(/^\S*$/)]],
     password: ["", [Validators.required, Validators.pattern(/^\S*$/)]],
   });
 
@@ -54,20 +55,20 @@ export class SigninPageComponent {
   async onSubmit() {
     this.error = "";
     this.loading = true;
-    const { email, password } = this.form.value;
-    console.log("userAccountService : signIn");
+    const { username, password } = this.form.value;
+    // console.log("userAccountService : signIn");
     try {
       await this.userAccountService
-        .signIn(email!, password!)
+        .signInWithUsernameAndPassword(username!, password!)
         .then(() => {
           this.router.navigate([PathRoute.Home]);
         })
         .catch((errorResponse: HttpErrorResponse) => {
           this.error = errorResponse.error;
-          throw errorResponse;
-        });
-    } catch (error) {
-      this.error ||= "Email ou mot de passe invalide ou incorrect";
+          throw new Error(errorResponse.error);
+        })
+    } catch (error: any) {
+      this.error ||= "Pseudonyme ou mot de passe invalide ou incorrect";
     }
     this.loading = false;
   }

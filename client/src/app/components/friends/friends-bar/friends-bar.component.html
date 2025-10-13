@@ -13,11 +13,10 @@
 </div>  
 
 <div class="friends-bar" [class.open]="isOpen" [class.with-chat]="selectedChannel">
-   
   <div class="tabs-container">     
     <button class="tab-btn" [class.active]="activeTab === 'friends'" (click)="setActiveTab('friends')">       
       Amis     
-    </button>     
+    </button>
     <button class="tab-btn" [class.active]="activeTab === 'chatRooms'" (click)="setActiveTab('chatRooms')">       
       Canaux     
     </button>   

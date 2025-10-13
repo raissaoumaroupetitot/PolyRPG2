@@ -23,7 +23,9 @@ class _SignInState extends State<SignIn> {
   final ErrorMessages _errors = ErrorMessages();
   late final UserAccountService _userAccountService;
 
-  String email = '';
+  // String email = '';
+  String username = '';
+  int maxPLength = 20;
   String password = '';
   int maxEmailLength = 100;
   int maxPasswordLength = 20;
@@ -81,7 +83,7 @@ class _SignInState extends State<SignIn> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
                     Image.asset(
-                      "assets/images/logo/Age_Of_Mythology.jpg",
+                      "assets/images/logo/Age_Of_Mythology.png",
                       width: 500,
                       height: 150,
                       fit: BoxFit.cover,
@@ -95,47 +97,53 @@ class _SignInState extends State<SignIn> {
                           CustomTextField(
                             autovalidateMode:
                                 AutovalidateMode.onUserInteraction,
-                            nMaxCharacter: maxEmailLength,
-                            hintText: 'Adresse courriel*',
-                            validator: (val) {
-                              if (val == null || val.isEmpty) {
-                                return 'Veuillez entrer une adresse courriel';
-                              }
-                              final RegExp emailRegex = RegExp(
-                                r'^[^@]+@[^@]+\.[^@]+',
-                              );
-                              if (!emailRegex.hasMatch(val)) {
-                                return 'Veuillez entrer une adresse valide';
-                              }
-                              return null;
-                            },
-                            onChanged: (value) {
-                              _errors.spaceEmailError = '';
-
+                            hintText: 'Pseudonyme*',
+                            nMaxCharacter: maxPLength,
+                            validator: (val) => TextFormValidator.validateInput(
+                              val,
+                              3,
+                              maxPLength,
+                              "pseudonyme",
+                            ),
+                            onChanged: (value) async {
                               setState(() {
                                 error = '';
-                                _errors.spaceEmailError = '';
+                                _errors.spacePseudoError = '';
+
                                 TextFormValidator.handleMaxLengthInput(
                                   value,
-                                  (err) => _errors.lengthEmailError = err,
-                                  maxEmailLength,
+                                  (err) => _errors.lengthPseudoError = err,
+                                  maxPLength,
                                 );
 
-                                email = value;
+                                username = value;
                               });
+
+                              if (value.isNotEmpty) {
+                                // TODO : TROUVER UNE SOLUTION POUR LE PSEUDONYME , VÉRIFIER DEJA COTÉ BACK-END
+                                // bool taken = await _auth.isPseudonymTaken(
+                                //   value,
+                                // );
+                                // setState(() {
+                                //   error = taken
+                                //       ? "Ce pseudonyme est déjà pris"
+                                //       : "";
+                                // });
+                              }
                             },
+
                             onSpaceTyped: () {
                               setState(() {
-                                _errors.spaceEmailError =
+                                _errors.spacePseudoError =
                                     "Espace détecté. Ce champ n'accepte pas les espaces.";
                               });
                             },
-                            focusNode: _emailFocusNode,
+                            focusNode: FocusNode(),
                           ),
-                          if (_errors.spaceEmailError.isNotEmpty)
-                            ErrorHandler(error: _errors.spaceEmailError),
-                          if (_errors.lengthEmailError.isNotEmpty)
-                            ErrorHandler(error: _errors.lengthEmailError),
+                          if (_errors.spacePseudoError.isNotEmpty)
+                            ErrorHandler(error: _errors.spacePseudoError),
+                          if (_errors.lengthPseudoError.isNotEmpty)
+                            ErrorHandler(error: _errors.lengthPseudoError),
                         ],
                       ),
                     ),
@@ -212,7 +220,10 @@ class _SignInState extends State<SignIn> {
                           });
                           if (_formKey.currentState!.validate()) {
                             try {
-                              await _userAccountService.signIn(email, password);
+                              await _userAccountService.signIn(
+                                username,
+                                password,
+                              );
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
@@ -228,7 +239,7 @@ class _SignInState extends State<SignIn> {
 
                                 error = msg.contains("Compte")
                                     ? msg
-                                    : "Courriel ou mot de passe invalide";
+                                    : "Pseudonyme ou mot de passe invalide";
 
                                 print('MESSAGE ERROR : $e');
                               });

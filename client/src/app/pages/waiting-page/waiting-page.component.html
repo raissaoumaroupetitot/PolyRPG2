@@ -1,40 +1,44 @@
 @if(isBotProfileVisible){
-    <div class="add-virtual-player-container">
-        <div class="close-button" (click)="toggleBotProfileVisibility()">
-            &times;
-        </div>
-        <div class="bot-title">
-            <p>Choisissez le profil du joueur virtuel</p>
-        </div>
-        <div class="bot-options">
-            <div class="defensive" (click)="addBot(false)"> 
-                <p class="profile-title">Défensif</p>
-                <img class="bot-profile-img" draggable="false" src="./assets/images/icones/defensive.png" alt="passive-img">
-                <div class="profile-description">
-                    <p>- Tendance à fuir d'un combat s'il est blessé</p>
-                    <p>- S'engage moins dans les combats et favorise les items donnant un avantage en défense et PV maximal</p>
-                </div>
+<div class="add-virtual-player-container">
+    <div class="close-button" (click)="toggleBotProfileVisibility()">
+        &times;
+    </div>
+    <div class="bot-title">
+        <p>Choisissez le profil du joueur virtuel</p>
+    </div>
+    <div class="bot-options">
+        <div class="defensive" (click)="addBot(false)">
+            <p class="profile-title">Défensif</p>
+            <img class="bot-profile-img" draggable="false" src="./assets/images/icones/defensive.png" alt="passive-img">
+            <div class="profile-description">
+                <p>- Tendance à fuir d'un combat s'il est blessé</p>
+                <p>- S'engage moins dans les combats et favorise les items donnant un avantage en défense et PV maximal
+                </p>
             </div>
-            <div class="aggressive" (click)="addBot(true)">
-                <p class="profile-title">Agressif</p>
-                <img class="bot-profile-img" draggable="false" src="./assets/images/icones/aggressive.png" alt="passive-img">
-                <div class="profile-description">
-                    <p>- Tendance à chercher la bataille et ne tentera jamais de se fuir</p>
-                    <p>- Favorise les confrontations ainsi que les items qui donne un avantage en attaque et rapidité</p>
-                </div>     
+        </div>
+        <div class="aggressive" (click)="addBot(true)">
+            <p class="profile-title">Agressif</p>
+            <img class="bot-profile-img" draggable="false" src="./assets/images/icones/aggressive.png"
+                alt="passive-img">
+            <div class="profile-description">
+                <p>- Tendance à chercher la bataille et ne tentera jamais de se fuir</p>
+                <p>- Favorise les confrontations ainsi que les items qui donne un avantage en attaque et rapidité</p>
             </div>
         </div>
     </div>
+</div>
 }
 
 <div id="waiting-page" [ngClass]="{ 'disabled': isBotProfileVisible }">
     <div class="disabled-overlay"></div>
+    <!-- <app-header title="Page d'attente"></app-header> -->
     <header>
         @if(chosenGame){
-            <div class="elem-container">
-                <p class="elem-title">Nom de la carte:</p>
-                <h3 class="elem-content condensed-txt"> {{ chosenGame.name }}</h3>
-            </div>
+        <div class="elem-container">
+            <p class="elem-title">Nom de la carte:</p>
+            <h3 class="elem-content condensed-txt"> {{ chosenGame.name }}</h3>
+            <p class="elem-title">{{ isFriendsOnly ? '(Amis seulement)' : '(Ouvert pour tous)' }}</p>
+        </div>
         }
         <div class="elem-container">
             <p class="elem-title">Code d'accès:</p>
@@ -47,7 +51,8 @@
     <main>
         <div id="players-container">
             @for (player of players; track player.id) {
-            <app-lobby-player class="medium" [lobbyPlayer]="players[$index]" [isPlayerAdmin]="isAdmin"></app-lobby-player>
+            <app-lobby-player class="medium" [lobbyPlayer]="players[$index]"
+                [isPlayerAdmin]="isAdmin"></app-lobby-player>
             }
         </div>
     </main>
@@ -58,20 +63,12 @@
                 <app-chat-box [isToggleable]="false"></app-chat-box>
             </div>
             <div id="start-container">
-                <button
-                    id="start"
-                    class="big-button"
-                    (click)="handleStartGame()"
-                    [disabled]="!isAdmin"
+                <button id="start" class="big-button" (click)="handleStartGame()" [disabled]="!isAdmin"
                     [ngClass]="{ disabled: !isAdmin}">
                     Lancer une partie
                 </button>
-                <button 
-                    id="quit-button" 
-                    (click)="handleExit(accessCode)" 
-                    [disabled]="isBotProfileVisible"
-                    [ngClass]="{ 'big-button': !isAdmin }"
-                >Quitter</button>
+                <button id="quit-button" (click)="handleExit(accessCode)" [disabled]="isBotProfileVisible"
+                    [ngClass]="{ 'big-button': !isAdmin }">Quitter</button>
             </div>
             <div id="lock-container">
                 <div [ngClass]="{ disabled: !isAdmin }">
@@ -79,15 +76,17 @@
                     <label class="switch">
                         @if(isMaxPlayersReached()){
                         <div class="tooltiptext">
-                            La salle d'attente a atteint le nombre maximum de joueurs. Vous ne pouvez pas déverrouiller la partie.
+                            La salle d'attente a atteint le nombre maximum de joueurs. Vous ne pouvez pas déverrouiller
+                            la partie.
                         </div>
                         }
-                        <input type="checkbox" [(ngModel)]="isLocked" (change)="onLockChange()" [disabled]="isMaxPlayersReached()" />
+                        <input type="checkbox" [(ngModel)]="isLocked" (change)="onLockChange()"
+                            [disabled]="isMaxPlayersReached()" />
                         <span class="slider"></span>
                     </label>
                 </div>
             </div>
         </div>
-    }
+        }
     </footer>
 </div>

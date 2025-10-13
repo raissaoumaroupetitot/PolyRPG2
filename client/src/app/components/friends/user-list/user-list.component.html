@@ -1,5 +1,8 @@
 @if(userListType === 'friends'){
 <div class="friends-list">
+    @if(users.length === 0){
+        <div class="no-friends-text">Vous n'avez pas d'amis</div>
+    }
     @for(friend of users; track friend.uid){
     <div class="friend">
         <img [src]="friend?.avatarURL" alt="{{ friend?.username || 'User' }}" />

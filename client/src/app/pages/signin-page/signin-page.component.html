@@ -3,31 +3,30 @@
   <mat-spinner diameter="60"></mat-spinner>
 </div>
 }
-<div class="background-image justified">
-  <div class="custom-form">
+
+<div class="background-image-wide justified">
+  <header></header>
+  <div class="custom-form sign-in">
     <h2 class="title">Se connecter</h2>
 
       <form
         [formGroup]="form"
         (ngSubmit)="onSubmit()"
-        (keydown.enter)="onSubmit()"
-      >
+        (keydown.enter)="onSubmit()"> 
         <mat-form-field appearance="outline" class="field">
-          <mat-label>Adresse courriel</mat-label>
+          <mat-label>Pseudonyme</mat-label>
           <input
-            placeholder="Adresse courriel"
+            placeholder="Pseudonyme"
             matInput
-            type="email"
-            formControlName="email"
+            formControlName="username"
             maxlength="100"
             required
           />
-          @if(form.get('email')?.hasError('required')){
-          <mat-error> L’email est requis </mat-error>}
-          @if(form.get('email')?.hasError('email')){
-          <mat-error> Format invalide </mat-error>}
+          @if(form.get('username')?.hasError('required')){
+          <mat-error> Pseudonyme est requis </mat-error>}
+          @else if(form.get('username')?.hasError('pattern')){
+          <mat-error> Pseudonyme ne doit pas contenir d’espaces. </mat-error>}
         </mat-form-field>
-
         <mat-form-field appearance="outline" class="field">
           <mat-label>Mot de passe</mat-label>
           <input

@@ -1,5 +1,3 @@
-//import { FieldValue } from "@google-cloud/firestore";
-
 export interface UserAccount {
   uid: string;
   email?: string;

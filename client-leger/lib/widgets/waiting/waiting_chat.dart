@@ -40,7 +40,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   String? _lastOwnMessage; // last message user sent
   StreamSubscription<UserAccelerometerEvent>? _accelSub;
   static const double _shakeThreshold = 1.0; // higher means stronger shake
-  static const int _shakeDebounceMs = 1000; // avoid repeated motions
+  static const int _shakeDebounceMs = 1300; // avoid repeated motions
   static const int _shakeBeforeReset = 5; // higher means longer motion
   static const double _splitFactor = 1.5; // higher means stricter X/Y motion
   static const double _reversalFactor = 0.7;
@@ -292,10 +292,10 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                   (_shakeBeforeReset * _reversalFactor).floor();
           if (dominantY) {
             _lastShakeTime = now;
-            _sendReaction();
+            _resendLastMessage();
           } else if (dominantX) {
             _lastShakeTime = now;
-            _resendLastMessage();
+            _sendReaction();
           }
         }
         _recentMaxX = 0;

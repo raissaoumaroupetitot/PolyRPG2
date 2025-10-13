@@ -1,5 +1,6 @@
 .custom-form {
-  background-color:rgba(12, 8, 27, 0.788);
+  // background-color:rgba(12, 8, 27, 0.788);
+  background-color:rgba(181, 162, 100, 0.2);
   font-family: "Papyrus", serif;
   font-weight: bold;
   color: white;
@@ -11,13 +12,13 @@
   display: flex;
   border-radius: 20px;
   flex-direction: column;
+  //margin-right: 30rem !important;
   > * {
     padding: 0 1rem;
   }
-  margin-top: 15%;
   .title {
     margin: 0;
-    padding: 1rem;
+    padding: 0.5rem;
     font-size: 1.8rem;
   }
 
@@ -25,7 +26,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 1rem;
+    padding: 2rem;
   }
 
   .field {
@@ -39,7 +40,7 @@
       color: white;
       border: 0.05rem solid rgb(135, 125, 79);
       border-radius: 0.75rem;
-      padding: 0rem 0.5rem;
+      padding: 0rem 0.3rem;
       font-family: Papyrus;
       font-weight: bold;
       font-size: 16px;
@@ -100,7 +101,6 @@
   background-color: linear-gradient(
     to bottom,
     #0d0d0d 0%,
-    /* très sombre mais pas tout à fait noir */ #000000 100% /* noir pur */
   );
   font-family: "Papyrus", serif;
   font-weight: bold;
@@ -131,6 +131,11 @@
 :host ::ng-deep .mat-error {
   margin: 0%;
 }
+
+.sign-in{
+  padding: 2rem ;
+}
+
 .signup {
   background-color: dark;
   font-family: "Papyrus", serif;
@@ -140,8 +145,8 @@
   overflow: hidden;
   width: 70%;
   max-width: 1000px;
+  height: 70vh;
   margin: auto;
-  margin-top: 10%;
   padding: 2rem;
   height: fit-content;
   form {
@@ -152,17 +157,16 @@
     overflow-y: auto;
 
     .form-section {
+      padding: 0.2rem;
       flex: 1;
     }
     .avatar-section {
-      //border: 1px solid red;
-      //margin-top: -1.2rem;
       flex: 1;
       padding: 0rem;
       
       .avatar-label {
         font-size: 1.1rem;
-        margin-bottom: 1rem;
+        margin-bottom: 0.5rem;
       }
 
       .avatar-grid {
@@ -192,12 +196,11 @@
         }
 
         &:hover {
-          // transform: scale(1.05);
           border-color: #f5e698;
         }
 
         &.selected {
-          border-color: black;
+          border-color: white;
           background: linear-gradient(
             to right,
             rgb(245, 230, 152),
@@ -251,10 +254,13 @@
 
 .footer-item {
   text-align: center;
+  height: 8vh;
+  margin: 0;
 }
 
 .footer-item p {
   color: white;
+  margin: 0;
 }
 .fullscreen-spinner {
   position: fixed;
@@ -269,3 +275,62 @@
   z-index: 9999;
   margin-right: 200px;
 }
+
+header {
+  display: flex;
+  height: 8vh;
+}
+
+.sign-up-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: rgba(186, 173, 111, 0.8);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Override Material input hover states */
+:host ::ng-deep .mat-mdc-form-field:hover .mat-mdc-input-element {
+  color: white !important;
+}
+
+:host ::ng-deep .mat-mdc-form-field:hover .mat-mdc-text-field-wrapper {
+  border-color: rgb(135, 125, 79) !important;
+}
+
+:host ::ng-deep .mat-mdc-form-field:hover .mdc-notched-outline .mdc-notched-outline__leading,
+:host ::ng-deep .mat-mdc-form-field:hover .mdc-notched-outline .mdc-notched-outline__notch,
+:host ::ng-deep .mat-mdc-form-field:hover .mdc-notched-outline .mdc-notched-outline__trailing {
+  border-color: rgb(135, 125, 79) !important;
+}
+
+/* Override Material label hover state */
+:host ::ng-deep .mat-mdc-form-field:hover .mat-mdc-floating-label {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Override focused state as well if needed */
+:host ::ng-deep .mat-mdc-form-field.mat-focused .mdc-notched-outline .mdc-notched-outline__leading,
+:host ::ng-deep .mat-mdc-form-field.mat-focused .mdc-notched-outline .mdc-notched-outline__notch,
+:host ::ng-deep .mat-mdc-form-field.mat-focused .mdc-notched-outline .mdc-notched-outline__trailing {
+  border-color: rgb(255, 237, 191) !important;
+}
+
+:host ::ng-deep .mat-mdc-form-field.mat-focused .mat-mdc-floating-label {
+  color: rgb(255, 237, 191) !important;
+}
+
+

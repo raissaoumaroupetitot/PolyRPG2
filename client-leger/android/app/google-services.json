@@ -1,36 +1,26 @@
 {
   "project_info": {
-    "project_number": "629583799467",
-    "project_id": "projet-3-8a91d",
-    "storage_bucket": "projet-3-8a91d.firebasestorage.app"
+    "project_number": "950539880219",
+    "project_id": "projet3-backup",
+    "storage_bucket": "projet3-backup.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:629583799467:android:dbcff16628feea03f783ee",
+        "mobilesdk_app_id": "1:950539880219:android:421124439945abfef535be",
         "android_client_info": {
           "package_name": "com.example.client_leger"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "629583799467-o9hvn3th2eqgkc0fkko93qt1hh47bniu.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBThyjWXTVnA89TqTVNelM9RuENI4FVMs0"
+          "current_key": "AIzaSyB3wT4n4y7VN9u67rfHqOzLBjfe6AC9UyY"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "629583799467-o9hvn3th2eqgkc0fkko93qt1hh47bniu.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

@@ -81,7 +81,7 @@ class _RegisterState extends State<Register> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
                         Image.asset(
-                          "assets/images/logo/Age_Of_Mythology.jpg",
+                          "assets/images/logo/Age_Of_Mythology.png",
                           width: 500,
                           height: 150,
                           fit: BoxFit.cover,
