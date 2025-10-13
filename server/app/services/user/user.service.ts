@@ -2,6 +2,7 @@ import { Injectable, Inject } from "@nestjs/common";
 import * as admin from "firebase-admin";
 import { UserAccount } from "@common/interfaces/user-account";
 import { UserAccountValidator } from "@app/classes/user/user-account-validator/user-account-validator";
+import { BACKGROUNDS_CATALOG } from "@app/constants";
 @Injectable()
 export class UserService {
   activeUsers: Set<string> = new Set();
@@ -83,8 +84,8 @@ export class UserService {
         avatarURL: avatarURL ?? null,
         createdAt: createdAt as any,
         balance: 0,
-        ownedBackgrounds: ["./assets/images/backgrounds/title_page_bgd17.jpg"],
-        selectedBackground: "./assets/images/backgrounds/title_page_bgd17.jpg",
+        ownedBackgrounds: ["./assets/images/backgrounds/title_page_bgd16.jpg"],
+        selectedBackground: "./assets/images/backgrounds/title_page_bgd16.jpg",
       };
       await this.firebaseAdmin.firestore().collection("users").doc(firebaseUser.uid).set(userDocument);
       const token = await this.firebaseAdmin.auth().createCustomToken(firebaseUser.uid);
@@ -504,15 +505,7 @@ export class UserService {
   }
 
   async getAvailableBackgrounds(uid: string): Promise<Array<{ url: string; price: number; owned: boolean }>> {
-    // Define your available backgrounds catalog
-    // This could also be stored in Firestore in a separate collection
-    const backgroundCatalog = [
-      { url: "./assets/images/backgrounds/title_page_bgd17.jpg", price: 0 },
-      { url: "./assets/images/backgrounds/title_page_bgd19.jpg", price: 100 },
-      { url: "./assets/images/backgrounds/title_page_bgd20.jpg", price: 150 },
-      { url: "./assets/images/backgrounds/title_page_bgd21.jpg", price: 200 },
-      { url: "./assets/images/backgrounds/title_page_bgd22.jpg", price: 250 },
-    ];
+    const backgroundCatalog = BACKGROUNDS_CATALOG;
 
     const userDoc = await this.firebaseAdmin
       .firestore()

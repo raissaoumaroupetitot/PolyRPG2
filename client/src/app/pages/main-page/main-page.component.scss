@@ -119,4 +119,13 @@ app-global-chat-box {
 
 .button-container:hover .hover-arrow {
        opacity: 1;
-   }
+}
+
+.background-image {
+    background-color: #000; 
+    height: 100vh;
+    width: 100vw;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}

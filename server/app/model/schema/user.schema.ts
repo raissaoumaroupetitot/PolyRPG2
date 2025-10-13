@@ -32,11 +32,11 @@ export class User {
   balance: number;
 
   @ApiProperty({ type: String, required: false })
-  @Prop({ type: String, default: ["./assets/images/backgrounds/title_page_bgd17.jpg"] })
+  @Prop({ type: String, default: ["./assets/images/backgrounds/title_page_bgd16.jpg"] })
   ownedBackgrounds: string[];
 
   @ApiProperty({ type: String, required: false })
-  @Prop({ type: String, default: "./assets/images/backgrounds/title_page_bgd17.jpg" })
+  @Prop({ type: String, default: "./assets/images/backgrounds/title_page_bgd16.jpg" })
   selectedBackground: string;
 }
 

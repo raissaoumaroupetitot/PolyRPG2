@@ -22,7 +22,7 @@ import { Subscription } from 'rxjs';
     standalone: true,
     imports: [GameListComponent, RouterLink, CharacterCreatorComponent, CommonModule, HeaderComponent],
     templateUrl: './create-game-page.component.html',
-    styleUrl: '../../../common/css/game-list-page.scss',
+    styleUrls: ['../../../common/css/game-list-page.scss', './create-game-page.component.scss'],
 })
 export class CreateGamePageComponent implements OnDestroy {
     isCharacterFormVisible: boolean = false;

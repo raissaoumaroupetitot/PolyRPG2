@@ -230,7 +230,7 @@ export class StorePageComponent implements OnInit {
 
     getBackgroundTitle(url: string): string {
         const titles: { [key: string]: string } = {
-            "title_page_bgd17.jpg": "Fond d'écran Classique",
+            "title_page_bgd16.jpg": "Fond d'écran Classique",
             "title_page_bgd19.jpg": "Guerrier Spartan",
             "title_page_bgd20.jpg": "Dionysus",
             "title_page_bgd21.jpg": "Hades",

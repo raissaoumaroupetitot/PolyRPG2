@@ -20,16 +20,12 @@
             
             <!-- TEMP -->
             <button class="tab" (click)="addFunds()">
-                Add funds
+                Deviens riche (refresh)
             </button>
             <!-- END TEMP -->
         </div>
 
         <div class="store-content">
-            @if(isLoading) {
-                <div class="loading">Chargement...</div>
-            }
-
             @if(activeTab === 'avatars') {
                 <section class="store-section">
                     <h2 class="section-title">Icônes d'Avatar</h2>

@@ -104,3 +104,11 @@ export const INVENTORY_SIZE = 2;
 export const DEFAULT_COMBAT_RESULT = { attackValues: { diceValue: 0, total: 0 }, defenseValues: { diceValue: 0, total: 0 } };
 
 export const MODES = ['CTF', 'classique'];
+
+export const BACKGROUNDS_CATALOG = [
+    { url: "./assets/images/backgrounds/title_page_bgd16.jpg", price: 0 },
+    { url: "./assets/images/backgrounds/title_page_bgd19.jpg", price: 1 },
+    { url: "./assets/images/backgrounds/title_page_bgd20.jpg", price: 2 },
+    { url: "./assets/images/backgrounds/title_page_bgd21.jpg", price: 3 },
+    { url: "./assets/images/backgrounds/title_page_bgd22.jpg", price: 4 },
+];
