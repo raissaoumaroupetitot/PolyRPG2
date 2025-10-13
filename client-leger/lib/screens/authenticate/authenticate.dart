@@ -15,10 +15,12 @@ class _Authenticate extends State<Authenticate> {
 
   @override
   Widget build(BuildContext context) {
-    if (showSignIn) {
-      return SignIn(toggleView: toggleView);
-    } else {
-      return Register(toggleView: toggleView);
-    }
+    return IndexedStack(
+      index: showSignIn ? 0 : 1,
+      children: [
+        SignIn(toggleView: toggleView),
+        Register(toggleView: toggleView),
+      ],
+    );
   }
 }

@@ -1,12 +1,16 @@
+// import 'dart:io';
+
 import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/services/forms/text_form_validtor.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/user-account/user-account.dart';
+import 'package:client_leger/utils/constants/assets/background-images.dart';
 import 'package:client_leger/utils/constants/error/error_messages.dart';
 import 'package:client_leger/widgets/forms/error-handler.dart';
 import 'package:client_leger/widgets/forms/text-form-fields.dart';
 import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+// import 'package:file_support/file_support.dart';
 import 'package:flutter/material.dart';
 
 class SignIn extends StatefulWidget {
@@ -52,7 +56,7 @@ class _SignInState extends State<SignIn> {
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
-          image: AssetImage("assets/images/backgrounds/title_page_bgd18.jpg"),
+          image: BackgroundImages.background,
           fit: BoxFit.cover,
         ),
       ),
@@ -220,10 +224,16 @@ class _SignInState extends State<SignIn> {
                           });
                           if (_formKey.currentState!.validate()) {
                             try {
+                              final startSignIn = DateTime.now();
                               await _userAccountService.signIn(
                                 username,
                                 password,
                               );
+                              final endSignIn = DateTime.now();
+                              print(
+                                "Durée signIn: ${endSignIn.difference(startSignIn).inMilliseconds} ms",
+                              );
+
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(

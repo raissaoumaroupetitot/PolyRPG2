@@ -3,6 +3,7 @@ import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/services/forms/text_form_validtor.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/user-account/user-account.dart';
+import 'package:client_leger/utils/constants/assets/background-images.dart';
 import 'package:client_leger/utils/constants/error/error_messages.dart';
 import 'package:client_leger/widgets/forms/error-handler.dart';
 import 'package:client_leger/widgets/forms/text-form-fields.dart';
@@ -47,7 +48,7 @@ class _RegisterState extends State<Register> {
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
-          image: AssetImage("assets/images/backgrounds/title_page_bgd18.jpg"),
+          image: BackgroundImages.background,
           fit: BoxFit.cover,
         ),
       ),
@@ -277,11 +278,17 @@ class _RegisterState extends State<Register> {
                               });
                               if (_formKey.currentState!.validate()) {
                                 try {
+                                  final startRegister = DateTime.now();
                                   await _userAccountService.signUp(
                                     email: email,
                                     password: password,
                                     username: pseudonym,
                                     avatarURL: characters[selectedIndex],
+                                  );
+
+                                  final endRegister = DateTime.now();
+                                  print(
+                                    "Durée signIn: ${endRegister.difference(startRegister).inMilliseconds} ms",
                                   );
 
                                   Navigator.pushReplacement(
