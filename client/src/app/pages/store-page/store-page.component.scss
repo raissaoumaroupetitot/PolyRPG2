@@ -1,20 +1,53 @@
 .store-page {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    height: 100vh;
     background-image: linear-gradient(to bottom, rgb(19, 19, 18), rgb(54, 48, 48) 60%, #514c3e);
     color: white;
-    padding-bottom: 8rem;
+}
+
+.store-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    margin-bottom: 6rem;
+}
+
+.tabs {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    min-width: 250px;
+}
+
+.tab {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+    border-left: 4px solid transparent;
+    border-radius: 0.3rem;
+    transition: all 0.3s ease;
+    
+    &:hover {
+        background: rgba(255, 240, 167, 0.1);
+    }
+    
+    &.active {
+        background: rgba(255, 240, 167, 0.15);
+        border-left-color: rgba(255, 240, 167, 0.9);
+        color: rgba(255, 240, 167, 0.9);
+    }
 }
 
 .store-content {
     flex: 1;
-    //padding: 1rem;
-    width: 60vw;
-    margin: 0 auto;
+    padding: 0.5rem 1rem;
     overflow-y: auto;
-
-    //width: 100%;
 }
 
 .store-section {

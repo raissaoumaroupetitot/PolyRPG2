@@ -17,6 +17,12 @@ interface StoreItem {
   styleUrls: ['./store-page.component.scss', '../../../common/css/game-list-page.scss']
 })
 export class StorePageComponent {
+  activeTab: 'avatars' | 'backgrounds' = 'avatars';
+
+  setActiveTab(tab: 'avatars' | 'backgrounds') {
+    this.activeTab = tab;
+  }
+
   avatarIcons: StoreItem[] = [
     {
       id: 'avatar-1',
