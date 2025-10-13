@@ -36,9 +36,6 @@ export enum ClientToServerEvent {
     StartFight = 'startFight',
     StartTurn = 'startTurn',
     TeleportPlayer = 'teleportPlayer',
-
-    //
-
     GetAllUsers = 'getAllUsers',
     SendFriendRequest = 'sendFriendRequest',
     AcceptFriendRequest = 'acceptFriendRequest',
@@ -49,6 +46,10 @@ export enum ClientToServerEvent {
     SearchUsers = 'searchUsers',
     GetOnlineFriends = 'getOnlineFriends',
     GetAdminFriends = 'getAdminFriends',
+    
+    //
+
+    UpdateUserBalance = 'updateUserBalance',
 }
 
 export enum ServerToClientEvent {
@@ -136,4 +137,6 @@ export enum ServerToClientEvent {
     OnlineFriends = 'onlineFriends',
     FriendStatusChanged = 'friendStatusChanged',
     AdminFriends = 'adminFriends',
+
+    BalanceUpdated = 'balanceUpdated',
 }

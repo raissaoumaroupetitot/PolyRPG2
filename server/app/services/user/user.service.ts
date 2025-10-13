@@ -380,4 +380,19 @@ export class UserService {
       throw new Error("Failed to search users");
     }
   }
+
+  async updateUserBalance(uid: string, amount: number): Promise<number> {
+    const userRef = this.firebaseAdmin.firestore().collection("users").doc(uid);
+    
+    const userDoc = await userRef.get();
+    if (!userDoc.exists) {
+      throw new Error("User not found");
+    }
+    
+    await userRef.update({
+      balance: amount
+    });
+    
+    return amount;
+  }
 }

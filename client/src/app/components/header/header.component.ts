@@ -14,6 +14,7 @@ import {
     Store,
     Settings,
 } from "lucide-angular";
+
 @Component({
   selector: "app-header",
   standalone: true,
@@ -44,7 +45,7 @@ export class HeaderComponent {
   constructor(
     private dialog: MatDialog,
     private userAccountService: UserAccountService,
-    private router: Router
+    private router: Router,
   ) {
     effect(() => {
       const user = this.userAccountService.accountDetails();

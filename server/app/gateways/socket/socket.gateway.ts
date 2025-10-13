@@ -583,6 +583,29 @@ export class SocketGateway
         this.roomService.setServer(this.server);
     }
 
+    @SubscribeMessage(ClientToServerEvent.UpdateUserBalance)
+    async handleUpdateUserBalance(
+      client: Socket,
+      amount: number
+    ) {
+      try {
+        const uid = this.getUserId(client);
+        if (!uid) {
+          return { success: false, error: 'User not authenticated' };
+        }
+        
+        await this.userService.updateUserBalance(uid, amount);
+        
+        client.emit(ServerToClientEvent.BalanceUpdated, {
+          balance: amount
+        });
+        
+        return { success: true, balance: amount };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    }
+
   async handleConnection(client: Socket) {
     this.logger.log(`Client connected: ${client.id}`);
 
