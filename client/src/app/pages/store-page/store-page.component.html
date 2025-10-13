@@ -1,7 +1,47 @@
 <div class="store-page">
     <app-header [title]="'Boutique'"></app-header>
-    <p>store-page works!</p>
-            <div class="button-group footer">
-            <p class="button" routerLink="/">Retour</p>
-        </div>
+    
+    <div class="store-content">
+        <!-- Avatar Icons Section -->
+        <section class="store-section">
+            <h2 class="section-title">Icônes d'Avatar</h2>
+            <div class="items-grid">
+                @for (avatar of avatarIcons; track avatar.id) {
+                    <div class="store-item">
+                        <div class="item-image-container">
+                            <img [src]="avatar.imageUrl" [alt]="avatar.title" class="item-image">
+                        </div>
+                        <div class="item-details">
+                            <h3 class="item-title">{{ avatar.title }}</h3>
+                            <p class="item-price">{{ avatar.price }} <span class="currency">drachma</span></p>
+                            <button class="purchase-btn">Acheter</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <!-- Background Pictures Section -->
+        <section class="store-section">
+            <h2 class="section-title">Fonds d'Écran</h2>
+            <div class="items-grid backgrounds">
+                @for (background of backgroundPictures; track background.id) {
+                    <div class="store-item">
+                        <div class="item-image-container background-preview">
+                            <img [src]="background.imageUrl" [alt]="background.title" class="item-image">
+                        </div>
+                        <div class="item-details">
+                            <h3 class="item-title">{{ background.title }}</h3>
+                            <p class="item-price">{{ background.price }} <span class="currency">drachma</span></p>
+                            <button class="purchase-btn">Acheter</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="button-group footer">
+        <p class="button" routerLink="/">Retour</p>
+    </div>
 </div>

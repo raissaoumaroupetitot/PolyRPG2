@@ -1,17 +1,145 @@
 .store-page {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    min-height: 100vh;
     background-image: linear-gradient(to bottom, rgb(19, 19, 18), rgb(54, 48, 48) 60%, #514c3e);
     color: white;
+    padding-bottom: 8rem;
 }
 
+.store-content {
+    flex: 1;
+    //padding: 1rem;
+    width: 60vw;
+    margin: 0 auto;
+    overflow-y: auto;
+
+    //width: 100%;
+}
+
+.store-section {
+    margin-bottom: 3rem;
+}
+
+.section-title {
+    font-size: 1.2rem;
+    margin-bottom: 0.4rem;
+    text-align: center;
+    background: linear-gradient(to right, rgba(255, 240, 167, 0.9), rgba(255, 236, 140, 0.9));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: bold;
+    letter-spacing: 0.1rem;
+}
+
+.items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+
+    &.backgrounds {
+        grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    }
+}
+
+.store-item {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 1rem;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border: 2px solid rgba(255, 240, 167, 0.2);
+    
+    &:hover {
+        transform: translateY(-5px);
+        border-color: rgba(255, 240, 167, 0.6);
+        box-shadow: 0 10px 30px rgba(255, 240, 167, 0.3);
+    }
+}
+
+.item-image-container {
+    width: 100%;
+    height: 8rem;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &.background-preview {
+        height: 180px;
+    }
+}
+
+.item-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+
+    .store-item:hover & {
+        transform: scale(1.1);
+    }
+}
+
+.item-details {
+    padding: 0.5rem;
+    text-align: center;
+}
+
+.item-title {
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+    color: rgba(255, 240, 167, 0.95);
+    font-weight: 600;
+}
+
+.item-price {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    font-weight: bold;
+    color: #fff;
+
+    .currency {
+        font-size: 1rem;
+        color: rgba(255, 240, 167, 0.8);
+        font-weight: normal;
+    }
+}
+
+.purchase-btn {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    font-size: 0.6rem;
+    font-weight: 600;
+    background: linear-gradient(to right, rgba(255, 240, 167, 0.8), rgba(255, 236, 140, 0.8));
+    border: none;
+    border-radius: 0.5rem;
+    color: rgb(19, 19, 18);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+
+    &:hover {
+        background: linear-gradient(to right, rgba(255, 240, 167, 1), rgba(255, 236, 140, 1));
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(255, 240, 167, 0.4);
+    }
+
+    &:active {
+        transform: scale(0.98);
+    }
+}
 
 .footer {
     position: fixed;
     bottom: 0rem;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(-100%);
+    border-radius: 0.3rem 0.3rem 0 0;
+    z-index: 100;
 }
 
 .button:hover {
@@ -21,24 +149,62 @@
     cursor: pointer;
 }
 
-
 .button-group {
     display: flex;
     justify-content: space-around;
     align-items: center;
-    width: 75%;
+    width: auto;
     height: auto;
-    margin: 5rem auto 0;
+    margin: 0;
 }
 
 .button {
-    font-size: 2rem;
+    font-size: 1rem;
     display: inline-block;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 0.2rem 2rem;
+    transition: all 0.3s ease;
+}
 
-    padding-top: 0.2rem; 
-    padding-left: 4rem;
-    padding-right: 4rem;
+@media (max-width: 768px) {
+    .items-grid {
+        grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
+        gap: 1rem;
+
+        &.backgrounds {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .section-title {
+        font-size: 1rem;
+    }
+
+    .item-title {
+        font-size: 0.6rem;
+    }
+
+    .item-price {
+        font-size: 0.75rem;
+    }
+
+    .button {
+        font-size: 0.75rem;
+        padding: 0.2rem 1rem;
+    }
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: rgba(186, 173, 111, 0.8);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
 }
