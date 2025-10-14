@@ -56,8 +56,17 @@ class _SignInState extends State<SignIn> {
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
-          image: BackgroundImages.background,
+          image: ResizeImage(
+            BackgroundImages.background,
+            width:
+                ((MediaQuery.of(context).size.width) *
+                        MediaQuery.of(
+                          context,
+                        ).devicePixelRatio) // Try to get ahead by resizing manually. In order to speed up loading.
+                    .round(),
+          ),
           fit: BoxFit.cover,
+          filterQuality: FilterQuality.low,
         ),
       ),
       child: Scaffold(
