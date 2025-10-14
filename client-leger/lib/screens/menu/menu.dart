@@ -2,6 +2,7 @@ import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/user-account/user-account.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:flutter/material.dart';
+import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:client_leger/widgets/buttons/menu-action-button.dart';
 import 'package:client_leger/screens/create-game/create-game.dart';
@@ -55,8 +56,8 @@ class _MenuPageState extends State<MenuPage> {
         child: Stack(
           children: [
             Positioned.fill(
-              child: Image.asset(
-                'assets/images/backgrounds/title_page_bgd17.jpg',
+              child: Image(
+                image: AppMenuBackground.getOrCreate(context),
                 fit: BoxFit.cover,
               ),
             ),
@@ -133,6 +134,8 @@ class _MenuPageState extends State<MenuPage> {
                                   ),
                                 );
                                 if (!context.mounted) return;
+                                // Warm up the auth background before navigating back
+                                await AppBackground.precache(context);
                                 navigator.pushAndRemoveUntil(
                                   MaterialPageRoute(
                                     builder: (context) => Authenticate(),

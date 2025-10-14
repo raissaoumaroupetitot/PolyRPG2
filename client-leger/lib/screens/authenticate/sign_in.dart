@@ -229,7 +229,7 @@ class _SignInState extends State<SignIn> {
                               );
 
                               // Ensure menu background is cached at the same decode size before navigation
-                              await AppBackground.precache(context);
+                              await AppMenuBackground.precache(context);
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
