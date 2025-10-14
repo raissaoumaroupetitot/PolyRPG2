@@ -8,6 +8,7 @@ import { FireAuthService } from "../fire-auth/fire-auth.service";
 export interface Background {
     url: string;
     price: number;
+    title: string;
     owned: boolean;
 }
 

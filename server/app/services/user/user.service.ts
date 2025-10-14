@@ -504,7 +504,7 @@ export class UserService {
     return result;
   }
 
-  async getAvailableBackgrounds(uid: string): Promise<Array<{ url: string; price: number; owned: boolean }>> {
+  async getAvailableBackgrounds(uid: string): Promise<Array<{ url: string; price: number; title: string, owned: boolean }>> {
     const backgroundCatalog = BACKGROUNDS_CATALOG;
 
     const userDoc = await this.firebaseAdmin
