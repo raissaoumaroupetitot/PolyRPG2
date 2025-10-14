@@ -1,5 +1,5 @@
 import 'package:client_leger/screens/authenticate/authenticate.dart';
-import 'package:client_leger/utils/constants/assets/background-images.dart';
+import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -34,8 +34,8 @@ class _AppState extends State<_App> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      // Parallel preloading and first-frame release
-      await Future.wait([precacheImage(BackgroundImages.background, context)]);
+      // Precache the shared background once at the target decode size
+      await AppBackground.precache(context);
       widget.binding.allowFirstFrame();
     });
   }

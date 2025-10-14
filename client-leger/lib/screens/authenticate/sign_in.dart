@@ -4,7 +4,7 @@ import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/services/forms/text_form_validtor.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/user-account/user-account.dart';
-import 'package:client_leger/utils/constants/assets/background-images.dart';
+import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:client_leger/utils/constants/error/error_messages.dart';
 import 'package:client_leger/widgets/forms/error-handler.dart';
 import 'package:client_leger/widgets/forms/text-form-fields.dart';
@@ -54,21 +54,6 @@ class _SignInState extends State<SignIn> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        image: DecorationImage(
-          image: ResizeImage(
-            BackgroundImages.background,
-            width:
-                ((MediaQuery.of(context).size.width) *
-                        MediaQuery.of(
-                          context,
-                        ).devicePixelRatio) // Try to get ahead by resizing manually. In order to speed up loading.
-                    .round(),
-          ),
-          fit: BoxFit.cover,
-          filterQuality: FilterQuality.low,
-        ),
-      ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -243,6 +228,8 @@ class _SignInState extends State<SignIn> {
                                 "Durée signIn: ${endSignIn.difference(startSignIn).inMilliseconds} ms",
                               );
 
+                              // Ensure menu background is cached at the same decode size before navigation
+                              await AppBackground.precache(context);
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(

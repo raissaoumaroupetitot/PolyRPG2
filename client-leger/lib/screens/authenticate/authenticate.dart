@@ -1,7 +1,7 @@
 import 'package:client_leger/screens/authenticate/register.dart';
 import 'package:client_leger/screens/authenticate/sign_in.dart';
 import 'package:flutter/material.dart';
-import 'package:client_leger/utils/constants/assets/background-images.dart';
+import 'package:client_leger/utils/images/background_manager.dart';
 
 class Authenticate extends StatefulWidget {
   @override
@@ -21,23 +21,10 @@ class _Authenticate extends State<Authenticate> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final pxWidth =
-        (MediaQuery.of(context).size.width *
-                MediaQuery.of(context).devicePixelRatio)
-            .round(); // Speed up loading by pre-resizing the image.
-
-    final provider = ResizeImage(BackgroundImages.background, width: pxWidth);
-
-    if (_bgProvider == null) {
+    final provider = AppBackground.getOrCreate(context);
+    if (_bgProvider != provider) {
       _bgProvider = provider;
       precacheImage(_bgProvider!, context);
-    } else {
-      // If orientation or size changes, update and precache the new variant
-      if (_bgProvider is ResizeImage &&
-          ((_bgProvider as ResizeImage).width != pxWidth)) {
-        _bgProvider = provider;
-        precacheImage(_bgProvider!, context);
-      }
     }
   }
 
