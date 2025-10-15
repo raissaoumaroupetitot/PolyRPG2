@@ -38,6 +38,33 @@ export const OBJECT_COUNT_MAP: { [key: string]: number } = {
 // Constants for initial count of game objects
 export const ITEM_COUNT = 1;
 
+// export enum ObjectType {
+//     Trident = 1,
+//     Armor = 2,
+//     Sandal = 3,
+//     Lightning = 4,
+//     Xiphos = 5,
+//     Kunee = 6,
+//     Random = 7,
+//     Spawn = 8,
+//     Hestia = 9,
+//     Zeus = 10,
+//     Hera = 11,
+//     Poseidon = 12,
+//     Artemis = 13,
+//     Demeter = 14,
+//     Hermes = 15,
+//     Athena = 16,
+//     Hephaestus = 17,
+//     Apollo = 18,
+//     Ares = 19,
+//     Aphrodite = 20,
+//     Persephone = 21,
+//     Hades = 22,
+//     Dyonysus = 23,
+//     Flag = 24,
+// }
+
 export enum ObjectType {
     Trident = 1,
     Armor = 2,
@@ -60,6 +87,9 @@ export enum ObjectType {
     Ares = 19,
     Aphrodite = 20,
     Flag = 21,
+    Dionysus = 22,
+    Hades = 23,
+    Persephone = 24,
 }
 
 // For no object in grid

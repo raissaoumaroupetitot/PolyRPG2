@@ -25,6 +25,7 @@ import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { TileService } from '@app/services/tile/tile.service';
 import { ToolService } from '@app/services/tool/tool.service';
+import { ObjectType } from '@common/constants';
 import { Player, Position } from '@common/interfaces/player';
 import { Room } from '@common/interfaces/room';
 import { ActionData } from '@common/interfaces/socket-data.interface';
@@ -71,6 +72,8 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
     private socketCommunicationService = inject(SocketCommunicationService);
     private gameService = inject(GameService);
 
+    public ObjectType = ObjectType;
+    
     constructor(
         private mapValidatorService: MapValidatorService,
         private tileService: TileService,

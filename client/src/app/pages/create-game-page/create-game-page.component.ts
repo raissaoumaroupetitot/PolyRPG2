@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { CharacterCreatorComponent } from '@app/components/character-creator/character-creator.component';
@@ -9,9 +9,10 @@ import { MESSAGE_DURATION_CHARACTER_FORM } from '@app/constants';
 import { GameListService } from '@app/services/game-list/game-list.service';
 import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
-import { avatars } from '@common/avatars-info';
+import { AvatarsPurchaseService } from '@app/services/user-account/avatars-purchase/avatars-purchase.service';
+//import { DEFAULT_AVATARS } from '@common/avatars-info';
 import { Game } from '@common/interfaces/game';
-import { Player } from '@common/interfaces/player';
+import { Player, Avatar } from '@common/interfaces/player';
 import { Room, GameAvailability } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
@@ -24,12 +25,12 @@ import { Subscription } from 'rxjs';
     templateUrl: './create-game-page.component.html',
     styleUrls: ['../../../common/css/game-list-page.scss', './create-game-page.component.scss'],
 })
-export class CreateGamePageComponent implements OnDestroy {
+export class CreateGamePageComponent implements OnInit, OnDestroy {
     isCharacterFormVisible: boolean = false;
     selectedGame: Game | null = null;
     roomCode: string;
     gameName: string;
-    availableAvatars = avatars;
+    availableAvatars: Avatar[] = [];
     selectedAvailability: GameAvailability = GameAvailability.Public;
 
     private subscription: Subscription = new Subscription();
@@ -40,12 +41,17 @@ export class CreateGamePageComponent implements OnDestroy {
         private socketCommunicationService: SocketCommunicationService,
         private gameService: GameService,
         private router: Router,
+        private avatarsPurchaseService: AvatarsPurchaseService,
     ) {
         this.subscription.add(
             this.gameListService.selectedGameSubject.subscribe((game: Game | null) => {
                 this.selectedGame = game;
             }),
         );
+    }
+
+    async ngOnInit(): Promise<void> {
+        this.availableAvatars = await this.avatarsPurchaseService.loadAvatars();
     }
 
     showCharacterForm() {

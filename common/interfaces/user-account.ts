@@ -11,4 +11,5 @@ export interface UserAccount {
   balance?: number;
   ownedBackgrounds?: string[];
   selectedBackground?: string;
+  ownedPurchasableAvatars?: string[];
 }

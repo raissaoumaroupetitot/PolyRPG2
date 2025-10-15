@@ -1,9 +1,9 @@
 import { Timer } from "@app/classes/timer/timer";
-import { ACCESS_CODE_LENGTH, MAX_ACCESS_CODE_VALUE } from "@app/constants";
+import { ACCESS_CODE_LENGTH, MAX_ACCESS_CODE_VALUE, PURCHASABLE_AVATARS } from "@app/constants";
 import { GameTimers } from "@app/interfaces/game-timers";
 import { defaultGlobalStats } from "@app/mocks/default-global-stats";
 import { ChatService } from "@app/services/chat/chat.service";
-import { avatars } from "@common/avatars-info";
+import { DEFAULT_AVATARS } from "@common/avatars-info";
 import { Game } from "@common/interfaces/game";
 import { GameStatus, Room, GameAvailability } from "@common/interfaces/room";
 import { ServerToClientEvent } from "@common/socket.events";
@@ -33,11 +33,12 @@ export class RoomService {
 
   createRoom(socket: Socket, game: Game, gameAvailability: GameAvailability): Room {
     const roomCode: string = this.getNewRoomCode();
+    const ALL_AVATARS = [...DEFAULT_AVATARS, ...PURCHASABLE_AVATARS]
     const room: Room = {
       gameMap: game,
       roomId: roomCode,
       listPlayers: [],
-      availableAvatars: avatars.map((avatar) => ({
+      availableAvatars: ALL_AVATARS.map((avatar) => ({
         ...avatar,
         isTaken: false,
       })),

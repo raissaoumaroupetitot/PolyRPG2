@@ -46,7 +46,7 @@ export class UserAccountService {
     friendRequestRejected$ = this.friendRequestRejectedSource.asObservable();
     friendRequestRejectedByUser$ = this.friendRequestRejectedByUserSource.asObservable();
     balanceUpdated$ = this.balanceUpdatedSource.asObservable();
-
+    
     get friends(): UserAccount[] {
         return this.friendsSource.value;
     }

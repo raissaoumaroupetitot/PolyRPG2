@@ -1,4 +1,4 @@
-import { avatars } from '@common/avatars-info';
+import { DEFAULT_AVATARS } from '@common/avatars-info';
 import { Attributes, Behavior, Player, PostGameStats, Status } from '@common/interfaces/player';
 import { gameObjects } from '@common/objects-info';
 
@@ -35,7 +35,7 @@ export const mockPlayers: Player[] = [
     {
         id: 'admin1234',
         attributes: mockAttributes,
-        avatar: avatars[0],
+        avatar: DEFAULT_AVATARS[0],
         isActive: true,
         name: 'mobile',
         status: Status.Player,
@@ -63,7 +63,7 @@ export const mockPlayers: Player[] = [
     {
         id: 'bot',
         attributes: mockAttributes,
-        avatar: avatars[0],
+        avatar: DEFAULT_AVATARS[0],
         isActive: false,
         name: 'loly',
         status: Status.Bot,
@@ -92,7 +92,7 @@ export const mockNavigationPlayers: Player[] = [
             defDiceMax: 1,
             evasion: 2,
         },
-        avatar: { id: 20, name: 'a', src: 'a.img', isSelected: true, isTaken: true },
+        avatar: { id: 20, name: 'a', src: 'a.img', isSelected: true, isTaken: true, price: 0 },
         isActive: true,
         name: 'Hestia',
         status: Status.Player,
@@ -118,7 +118,7 @@ export const mockNavigationPlayers: Player[] = [
             defDiceMax: 1,
             evasion: 2,
         },
-        avatar: { id: 21, name: 'a', src: 'a.img', isSelected: true, isTaken: true },
+        avatar: { id: 21, name: 'a', src: 'a.img', isSelected: true, isTaken: true, price: 0 },
         isActive: true,
         name: 'Zeus',
         status: Status.Player,
@@ -133,7 +133,7 @@ export const mockNavigationPlayers: Player[] = [
 
 export const baseBot: Player = {
     id: '0',
-    avatar: avatars[0],
+    avatar: DEFAULT_AVATARS[0],
     status: Status.Bot,
     name: 'Joueur virtuel',
     postGameStats: defaultPostGameStats,
