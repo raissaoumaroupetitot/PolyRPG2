@@ -87,6 +87,9 @@ export enum ObjectType {
     Ares = 19,
     Aphrodite = 20,
     Flag = 21,
+    Dionysus = 22,
+    Hades = 23,
+    Persephone = 24,
 }
 
 // For no object in grid
