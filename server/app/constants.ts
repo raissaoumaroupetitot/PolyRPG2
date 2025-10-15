@@ -190,3 +190,22 @@ export const BACKGROUNDS_CATALOG = [
         title: "Fond d'écran Ares",
     },
 ];
+
+
+export const PURCHASABLE_AVATARS = [
+    {
+        url: "./assets/images/characters/Dionysus.webp",
+        price: 20,
+        title: "Avatar Dionysus",
+    },
+    {
+        url: "./assets/images/characters/Hades.webp",
+        price: 20,
+        title: "Avatar Hades",
+    },
+    {
+        url: "./assets/images/characters/Persephone.webp",
+        price: 20,
+        title: "Avatar Persephone",
+    },
+];

@@ -7,15 +7,11 @@ import {
     BackgroundService,
     Background,
 } from "@app/services/user-account/background/background.service";
+import {
+    AvatarsPurchaseService,
+    Avatar,
+} from "@app/services/user-account/avatars-purchase/avatars-purchase.service";
 import { CommonModule } from "@angular/common";
-
-interface StoreItem {
-    id: string;
-    title: string;
-    price: number;
-    imageUrl: string;
-    owned?: boolean;
-}
 
 @Component({
     selector: "app-store-page",
@@ -35,7 +31,8 @@ export class StorePageComponent implements OnInit {
     constructor(
         private socketService: SocketCommunicationService,
         private userAccountService: UserAccountService,
-        public backgroundService: BackgroundService
+        public backgroundService: BackgroundService,
+        public avatarService: AvatarsPurchaseService
     ) {}
 
     async ngOnInit() {
@@ -45,10 +42,15 @@ export class StorePageComponent implements OnInit {
 
         console.log("Store ngOnInit - Loading data...");
         await this.loadBackgrounds();
+        await this.loadAvatars();
         await this.loadBalance();
         console.log(
             "Available backgrounds:",
             this.backgroundService.availableBackgrounds()
+        );
+        console.log(
+            "Available avatars:",
+            this.avatarService.availableAvatars()
         );
     }
 
@@ -72,6 +74,30 @@ export class StorePageComponent implements OnInit {
         } catch (error) {
             console.error("Error loading backgrounds:", error);
             this.errorMessage = "Impossible de charger les fonds d'écran";
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    async loadAvatars() {
+        try {
+            this.isLoading = true;
+            console.log("Fetching available avatars...");
+            const avatars = await this.avatarService.getAvailableAvatars();
+            console.log("Received avatars:", avatars);
+            console.log(
+                "Signal value:",
+                this.avatarService.availableAvatars()
+            );
+
+            await this.avatarService.getOwnedAvatars();
+            console.log(
+                "Owned avatars:",
+                this.avatarService.ownedPurchasableAvatars()
+            );
+        } catch (error) {
+            console.error("Error loading avatars:", error);
+            this.errorMessage = "Impossible de charger les avatars";
         } finally {
             this.isLoading = false;
         }
@@ -130,24 +156,36 @@ export class StorePageComponent implements OnInit {
         }
     }
 
-    avatarIcons: StoreItem[] = [
-        {
-            id: "avatar-1",
-            title: "Dionysus Avatar",
-            price: 1,
-            imageUrl: "assets/images/characters/Dionysus.webp",
-        },
-        {
-            id: "avatar-2",
-            title: "Hades Avatar",
-            price: 2,
-            imageUrl: "assets/images/characters/Hades.webp",
-        },
-        {
-            id: "avatar-3",
-            title: "Persephone Avatar",
-            price: 3,
-            imageUrl: "assets/images/characters/Persephone.webp",
-        },
-    ];
+    async purchaseAvatar(avatar: Avatar) {
+        if (avatar.owned) {
+            this.errorMessage = "Vous possédez déjà cet avatar";
+            return;
+        }
+
+        if (this.backgroundService.balance() < avatar.price) {
+            this.errorMessage = "Solde insuffisant";
+            return;
+        }
+
+        try {
+            this.isLoading = true;
+            this.errorMessage = "";
+
+            const result = await this.avatarService.purchaseAvatar(
+                avatar.url,
+                avatar.price
+            );
+
+            // Update user account balance
+            this.userAccountService.updateBalance(result.newBalance);
+
+            // Reload avatars to update owned status
+            await this.loadAvatars();
+        } catch (error) {
+            console.error("Error purchasing avatar:", error);
+            this.errorMessage = "Échec de l'achat. Veuillez réessayer.";
+        } finally {
+            this.isLoading = false;
+        }
+    }
 }

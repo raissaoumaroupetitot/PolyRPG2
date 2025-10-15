@@ -29,16 +29,34 @@
             @if(activeTab === 'avatars') {
                 <section class="store-section">
                     <h2 class="section-title">Icônes d'Avatar</h2>
-                    <div class="items-grid">
-                        @for (avatar of avatarIcons; track avatar.id) {
-                            <div class="store-item">
-                                <div class="item-image-container">
-                                    <img [src]="avatar.imageUrl" [alt]="avatar.title" class="item-image">
+
+                    <div class="items-grid avatars">
+                        @for (avatar of avatarService.availableAvatars(); track avatar.url) {
+                            <div class="store-item" [class.owned]="avatar.owned">
+                                <div class="item-image-container avatar-preview">
+                                    <img [src]="avatar.url" [alt]="avatar.title" class="item-image">
+                                    @if(avatar.owned) {
+                                        <div class="owned-badge">Possédé</div>
+                                    }
                                 </div>
                                 <div class="item-details">
                                     <h3 class="item-title">{{ avatar.title }}</h3>
                                     <p class="item-price">{{ avatar.price }} <span class="currency">drachma</span></p>
-                                    <button class="purchase-btn">Acheter</button>
+                                    @if(avatar.owned) {
+                                        <button class="purchase-btn owned" disabled>Possédé</button>
+                                    } @else {
+                                        <button 
+                                            class="purchase-btn" 
+                                            (click)="purchaseAvatar(avatar)"
+                                            [disabled]="isLoading || backgroundService.balance() < avatar.price"
+                                        >
+                                            @if(backgroundService.balance() < avatar.price) {
+                                                Solde insuffisant
+                                            } @else {
+                                                Acheter
+                                            }
+                                        </button>
+                                    }
                                 </div>
                             </div>
                         }
