@@ -1,18 +1,46 @@
-// import 'package:client_leger/screens/authenticate/authenticate.dart';
 import 'package:client_leger/screens/authenticate/authenticate.dart';
-// import 'package:client_leger/screens/menu/menu.dart';
+import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  await dotenv.load(fileName: ".env");
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  binding.deferFirstFrame();
+
+  // Run independent tasks in parallel
+  await Future.wait([Firebase.initializeApp(), dotenv.load(fileName: ".env")]);
+
+  // Lock to landscape
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
-  runApp(MaterialApp(home: Authenticate(), debugShowCheckedModeBanner: false));
+
+  runApp(_App(binding: binding));
+}
+
+class _App extends StatefulWidget {
+  const _App({required this.binding});
+  final WidgetsBinding binding;
+
+  @override
+  State<_App> createState() => _AppState();
+}
+
+class _AppState extends State<_App> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Precache the shared background once at the target decode size
+      await AppBackground.precache(context);
+      widget.binding.allowFirstFrame();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      MaterialApp(debugShowCheckedModeBanner: false, home: Authenticate());
 }
