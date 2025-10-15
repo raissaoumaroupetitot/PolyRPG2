@@ -1,3 +1,4 @@
+import "package:client_leger/utils/constants/assets/background-images.dart";
 import "package:client_leger/utils/constants/assets/character-assets.dart";
 import "package:client_leger/utils/constants/assets/leaves-assets.dart";
 
@@ -21,4 +22,6 @@ class AppAssets {
     LeafAssets.LEFT_LEAF_LIGHT,
     LeafAssets.RIGHT_LEAF_LIGHT,
   ];
+
+  static const backgroundImages = [BackgroundImages.BACKGROUND_IMAGE];
 }
