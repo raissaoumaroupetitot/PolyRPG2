@@ -6,7 +6,7 @@ import { ErrorMessages, MESSAGE_DURATION_VALIDATION_ERROR } from '@app/constants
 import { defaultPostGameStats } from '@app/default-attributes';
 import { AttributesService } from '@app/services/attributes/attributes.service';
 import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
-import { avatars } from '@common/avatars-info';
+import { DEFAULT_AVATARS } from '@common/avatars-info';
 import { Attributes, Avatar, Behavior, Player, Status } from '@common/interfaces/player';
 import { GameAvailability } from '@common/interfaces/room';
 
@@ -24,7 +24,7 @@ export class CharacterCreatorComponent implements OnDestroy {
     @Output() confirmCharacterSelection = new EventEmitter<{player: Player, availability: GameAvailability}>();
     @Output() selectCharacter = new EventEmitter<Avatar>();
 
-    avatars: Avatar[] = avatars;
+    avatars: Avatar[] = DEFAULT_AVATARS;
     clickedAvatar: Avatar | undefined;
     characterName: string = this.userAccountService.accountDetails()?.username || "John Smith";
     selectedAvailability: GameAvailability = GameAvailability.Public; // Default to public

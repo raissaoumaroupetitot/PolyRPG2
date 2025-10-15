@@ -9,8 +9,8 @@ import {
 } from "@app/services/user-account/background/background.service";
 import {
     AvatarsPurchaseService,
-    Avatar,
 } from "@app/services/user-account/avatars-purchase/avatars-purchase.service";
+import { Avatar } from "@common/interfaces/player";
 import { CommonModule } from "@angular/common";
 
 @Component({
@@ -143,10 +143,7 @@ export class StorePageComponent implements OnInit {
                 background.price
             );
 
-            // Update user account balance
             this.userAccountService.updateBalance(result.newBalance);
-
-            // Reload backgrounds to update owned status
             await this.loadBackgrounds();
         } catch (error) {
             console.error("Error purchasing background:", error);
@@ -172,14 +169,11 @@ export class StorePageComponent implements OnInit {
             this.errorMessage = "";
 
             const result = await this.avatarService.purchaseAvatar(
-                avatar.url,
+                avatar.src,
                 avatar.price
             );
 
-            // Update user account balance
             this.userAccountService.updateBalance(result.newBalance);
-
-            // Reload avatars to update owned status
             await this.loadAvatars();
         } catch (error) {
             console.error("Error purchasing avatar:", error);

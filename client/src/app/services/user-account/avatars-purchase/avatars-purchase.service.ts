@@ -4,13 +4,8 @@ import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { firstValueFrom } from "rxjs";
 import { environment } from "src/environments/environment";
 import { FireAuthService } from "../fire-auth/fire-auth.service";
-
-export interface Avatar {
-    url: string;
-    price: number;
-    title: string;
-    owned: boolean;
-}
+import { Avatar } from "@common/interfaces/player";
+import { DEFAULT_AVATARS } from "@common/avatars-info";
 
 export interface AvatarPurchaseResponse {
     message: string;
@@ -26,6 +21,7 @@ export class AvatarsPurchaseService {
 
     ownedPurchasableAvatars = signal<string[]>([]);
     availableAvatars = signal<Avatar[]>([]);
+    avatars: Avatar[] = [];
     balance = signal<number>(0);
 
     constructor(
@@ -155,4 +151,34 @@ export class AvatarsPurchaseService {
             throw error;
         }
     }
+
+    async loadAvatars(): Promise<Avatar[]> {
+        try {
+            const ownedAvatarURLs = (await this.getOwnedAvatars()) ?? [];
+
+            // If user owns no purchasable avatars, only show defaults
+            if (ownedAvatarURLs.length === 0) {
+                this.avatars = DEFAULT_AVATARS;
+                console.log('User owns no purchasable avatars — loading defaults only.');
+                return this.avatars;
+            }
+
+            const availableAvatars = await this.getAvailableAvatars();
+
+            // Only include avatars the user actually owns
+            const ownedPurchasableAvatars = availableAvatars.filter((avatar: Avatar) =>
+                ownedAvatarURLs.includes(avatar.src)
+            );
+
+            this.avatars = [...DEFAULT_AVATARS, ...ownedPurchasableAvatars];
+            console.log('Loaded avatars:', this.avatars.length);
+
+            return this.avatars;
+        } catch (error) {
+            console.error('Failed to load avatars:', error);
+            this.avatars = DEFAULT_AVATARS;
+            return this.avatars;
+        }
+    }
+
 }

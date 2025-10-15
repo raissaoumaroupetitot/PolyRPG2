@@ -37,10 +37,13 @@ import { ActionData } from "@common/interfaces/socket-data.interface";
 import { ServerToClientEvent } from "@common/socket.events";
 import { Injectable } from "@nestjs/common";
 import { Socket } from "socket.io";
+import { Logger } from "@nestjs/common/services/logger.service";
 
 /* eslint-disable max-lines */
 @Injectable()
 export class GameService {
+    private readonly logger = new Logger(GameService.name);
+
     private isMoving: boolean = false;
     private isTurnSkipped: boolean = false;
     private isPlayerFell: boolean = false;

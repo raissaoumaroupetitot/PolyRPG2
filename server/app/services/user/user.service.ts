@@ -676,7 +676,7 @@ export class UserService {
     async getAvailableAvatars(
         uid: string
     ): Promise<
-        Array<{ url: string; price: number; title: string; owned: boolean }>
+        Array<{ src: string; price: number; title: string; owned: boolean }>
     > {
         const avatarCatalog = PURCHASABLE_AVATARS;
 
@@ -695,7 +695,7 @@ export class UserService {
 
         return avatarCatalog.map((avatar) => ({
             ...avatar,
-            owned: ownedPurchasableAvatars.includes(avatar.url),
+            owned: ownedPurchasableAvatars.includes(avatar.src),
         }));
     }
 

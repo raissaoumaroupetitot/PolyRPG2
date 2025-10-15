@@ -12,6 +12,7 @@ export enum TileType {
     OpenDoor = 6,
 }
 
+
 export const GENERATE_COUNT = 5;
 export const BASE_36 = 36;
 export const TILE_COUNT = 6;
@@ -194,18 +195,27 @@ export const BACKGROUNDS_CATALOG = [
 
 export const PURCHASABLE_AVATARS = [
     {
-        url: "./assets/images/characters/Dionysus.webp",
+        id: 21,
+        name: "Dionysus",
+        src: "./assets/images/characters/Dionysus.webp",
         price: 20,
         title: "Avatar Dionysus",
+        isTaken: false,
     },
     {
-        url: "./assets/images/characters/Hades.webp",
+        id: 22,
+        name: "Hades",
+        src: "./assets/images/characters/Hades.webp",
         price: 20,
         title: "Avatar Hades",
+        isTaken: false,
     },
     {
-        url: "./assets/images/characters/Persephone.webp",
+        id: 23,
+        name: "Persephone",
+        src: "./assets/images/characters/Persephone.webp",
         price: 20,
         title: "Avatar Persephone",
+        isTaken: false,
     },
 ];
