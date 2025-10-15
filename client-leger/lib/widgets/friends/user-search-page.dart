@@ -1,4 +1,5 @@
-import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/services/friends/friends-service.dart';
+// import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/friends/user-card.dart';
@@ -11,31 +12,50 @@ class UserSearchPage extends StatefulWidget {
 }
 
 class _UserSearchPageState extends State<UserSearchPage> {
-  final socket = SocketService.I;
+  List<Map<String, dynamic>> allUsers = [];
   List<Map<String, dynamic>> users = [];
+  final FriendService friend = FriendService();
+  final TextEditingController searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    socket.connect().then((_) {
-      socket.emit("getAllUsers");
-    });
 
-    socket.on("allUsers", (data) {
-      {
+    friend.socket.connect().then((_) {
+      friend.socket.emit("getAllUsers");
+      friend.socket.on("allUsers", (data) {
+        final fetched = List<Map<String, dynamic>>.from(data);
         setState(() {
-          users = List<Map<String, dynamic>>.from(data);
+          allUsers = fetched;
+          users = fetched;
         });
+      });
+    });
+  }
+
+  void _filterUsers(String query) {
+    final userSearch = query.trim().toLowerCase();
+    setState(() {
+      if (userSearch.isEmpty) {
+        users = allUsers;
+      } else {
+        users = allUsers
+            .where(
+              (u) => (u["username"] ?? "").toLowerCase().contains(userSearch),
+            )
+            .toList();
       }
     });
   }
 
   @override
   void dispose() {
-    socket.off("allUsers");
+    friend.socket.off("allUsers");
+    searchController.dispose();
     super.dispose();
   }
 
+  @override
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(15),
@@ -67,6 +87,8 @@ class _UserSearchPageState extends State<UserSearchPage> {
                   child: SizedBox(
                     width: 500,
                     child: TextField(
+                      controller: searchController,
+                      onChanged: _filterUsers,
                       maxLength: 20,
                       decoration: InputDecoration(
                         counterText: "",
@@ -125,11 +147,10 @@ class _UserSearchPageState extends State<UserSearchPage> {
                       username: user["username"] ?? "Inconnu",
                       avatarUrl: user["avatarURL"] ?? AppAssets.characters[3],
                       onAddFriend: () {
-                        // logique add
+                        friend.sendFriendRequest(user["uid"]);
+                        friend.onFriendRequestReceived();
                       },
-                      onBlock: () {
-                        // logique block
-                      },
+                      onBlock: () {},
                     );
                   },
                 ),

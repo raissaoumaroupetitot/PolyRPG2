@@ -4,15 +4,19 @@ import 'package:flutter/material.dart';
 class UserCard extends StatelessWidget {
   final String username;
   final String avatarUrl;
-  final VoidCallback onAddFriend;
-  final VoidCallback onBlock;
+  final VoidCallback? onAddFriend;
+  final VoidCallback? onBlock;
+  final VoidCallback? onAccept;
+  final VoidCallback? onReject;
 
   const UserCard({
     super.key,
     required this.username,
     required this.avatarUrl,
-    required this.onAddFriend,
-    required this.onBlock,
+    this.onAddFriend,
+    this.onBlock,
+    this.onAccept,
+    this.onReject,
   });
 
   @override
@@ -41,19 +45,34 @@ class UserCard extends StatelessWidget {
                 ),
               ),
             ),
-
-            IconButton(
-              icon: const Icon(
-                Icons.person_add_outlined,
-                color: Colors.white,
-                size: 30,
+            if (this.onAddFriend != null)
+              IconButton(
+                icon: const Icon(
+                  Icons.person_add_outlined,
+                  color: Colors.white,
+                  size: 30,
+                ),
+                onPressed: onAddFriend,
               ),
-              onPressed: onAddFriend,
-            ),
-            IconButton(
-              icon: const Icon(Icons.block, color: Colors.white, size: 30),
-              onPressed: onBlock,
-            ),
+            if (this.onBlock != null)
+              IconButton(
+                icon: const Icon(Icons.block, color: Colors.white, size: 30),
+                onPressed: onBlock,
+              ),
+            if (this.onAccept != null)
+              IconButton(
+                icon: const Icon(Icons.check, color: Colors.white, size: 30),
+                onPressed: onAddFriend,
+              ),
+            if (this.onReject != null)
+              IconButton(
+                icon: const Icon(
+                  Icons.clear_sharp,
+                  color: Colors.white,
+                  size: 30,
+                ),
+                onPressed: onBlock,
+              ),
           ],
         ),
       ),

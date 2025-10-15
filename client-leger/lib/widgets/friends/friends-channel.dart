@@ -1,5 +1,6 @@
 import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:client_leger/widgets/friends/friends-request-dialog.dart';
 import 'package:client_leger/widgets/friends/user-card.dart';
 import 'package:client_leger/widgets/friends/user-search-page.dart';
 import 'package:flutter/material.dart';
@@ -51,7 +52,24 @@ class FriendsChannelState extends State<FriendsChannel> {
             child: Row(
               children: [
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      barrierDismissible: true,
+
+                      builder: (context) {
+                        return Dialog(
+                          insetPadding: const EdgeInsets.all(20),
+                          backgroundColor: Colors.transparent,
+                          child: SizedBox(
+                            width: 900,
+                            height: 600,
+                            child: FriendsRequestDialog(),
+                          ),
+                        );
+                      },
+                    );
+                  },
                   child: Text(
                     "Demandes d'amis",
                     style: TextStyle(
