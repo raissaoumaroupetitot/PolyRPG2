@@ -5,6 +5,7 @@ import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/friends/user-card.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class UserSearchPage extends StatefulWidget {
   const UserSearchPage({super.key});
@@ -21,6 +22,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
   bool _listenersBound = false;
   Timer? _pollTimer;
   Set<String> _friendIds = <String>{};
+  String _selfUid = '';
 
   // Keep references to our own socket handlers so we can remove only ours
   void Function(dynamic)? _onConnect;
@@ -33,6 +35,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
   @override
   void initState() {
     super.initState();
+    _selfUid = FirebaseAuth.instance.currentUser?.uid ?? '';
 
     // Connect and bind listeners once the socket is ready
     friend.socket.connect().then((_) {
@@ -65,6 +68,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
         if (q.isEmpty) {
           users = fetched
               .where((u) => !_friendIds.contains((u['uid'] ?? '').toString()))
+              .where((u) => (u['uid'] ?? '').toString() != _selfUid)
               .toList();
         } else {
           users = fetched
@@ -73,6 +77,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
                   q.toLowerCase(),
                 ),
               )
+              .where((u) => (u['uid'] ?? '').toString() != _selfUid)
               .toList();
         }
       });
@@ -236,12 +241,14 @@ class _UserSearchPageState extends State<UserSearchPage> {
       if (userSearch.isEmpty) {
         users = allUsers
             .where((u) => !_friendIds.contains((u['uid'] ?? '').toString()))
+            .where((u) => (u['uid'] ?? '').toString() != _selfUid)
             .toList();
       } else {
         users = allUsers
             .where(
               (u) => (u["username"] ?? "").toLowerCase().contains(userSearch),
             )
+            .where((u) => (u['uid'] ?? '').toString() != _selfUid)
             .toList();
       }
     });
@@ -285,6 +292,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
     // Final guard: exclude friends at render time as well
     final visibleUsers = users
         .where((u) => !_friendIds.contains((u['uid'] ?? '').toString()))
+        .where((u) => (u['uid'] ?? '').toString() != _selfUid)
         .toList();
     return ClipRRect(
       borderRadius: BorderRadius.circular(15),
