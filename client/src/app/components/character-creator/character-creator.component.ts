@@ -9,11 +9,12 @@ import { UserAccountService } from '@app/services/user-account/user-account/user
 import { DEFAULT_AVATARS } from '@common/avatars-info';
 import { Attributes, Avatar, Behavior, Player, Status } from '@common/interfaces/player';
 import { GameAvailability } from '@common/interfaces/room';
+import { A11yModule } from "@angular/cdk/a11y";
 
 @Component({
     selector: 'app-character-creator',
     standalone: true,
-    imports: [ReactiveFormsModule, CommonModule, FormsModule],
+    imports: [ReactiveFormsModule, CommonModule, FormsModule, A11yModule],
     templateUrl: './character-creator.component.html',
     styleUrl: './character-creator.component.scss',
 })
