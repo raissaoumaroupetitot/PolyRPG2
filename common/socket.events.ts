@@ -50,6 +50,7 @@ export enum ClientToServerEvent {
     //
 
     UpdateUserBalance = 'updateUserBalance',
+    ForceEndGame = 'forceEndGame',
 }
 
 export enum ServerToClientEvent {

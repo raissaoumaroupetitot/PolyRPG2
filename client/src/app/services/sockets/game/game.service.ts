@@ -157,15 +157,10 @@ export class GameService {
         });
     }
 
-    handleDrawGame() {
+    handleLastRemainingPlayer() {
         this.socketCommunicationService.on(ServerToClientEvent.DrawGame, () => {
-            this.socketCommunicationService.disconnect();
-            this.navigateToHome();
-            this.openTempDialog({
-                title: DialogTitle.DrawGame,
-                message: DialogMessages.DrawGame,
-                duration: INFO_DIALOG_TIME,
-            });
+            console.log("YOU WINNNNN");
+            this.socketCommunicationService.send(ClientToServerEvent.ForceEndGame);
         });
     }
 
@@ -337,7 +332,7 @@ export class GameService {
     addGamePageListeners() {
         this.handleEndGame();
         this.handleOpenItemSwitchModal();
-        this.handleDrawGame();
+        this.handleLastRemainingPlayer();
         this.handlePlayerFell();
     }
 

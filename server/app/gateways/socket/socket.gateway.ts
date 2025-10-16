@@ -10,7 +10,7 @@ import {
     JoinPrivateRoomDto,
 } from "@app/services/private-room/private-room.service";
 import { Game } from "@common/interfaces/game";
-import { Avatar, Behavior, Player, Position } from "@common/interfaces/player";
+import { Avatar, Behavior, Player, Position, Status } from "@common/interfaces/player";
 import { ActionData } from "@common/interfaces/socket-data.interface";
 import {
     ClientToServerEvent,
@@ -646,6 +646,21 @@ export class SocketGateway
       } catch (error) {
         return { success: false, error: error.message };
       }
+    }
+
+    @SubscribeMessage(ClientToServerEvent.ForceEndGame)
+    handleForceEndGame(client: Socket) {
+        const room = this.roomService.getRoom(client);
+        if (!room) return;
+
+        const activePlayers = room.listPlayers.filter(player => 
+            player.status !== Status.Disconnected
+        );
+        
+        if (activePlayers.length === 1) {
+            const winner = activePlayers[0];
+            this.gameService.onEndGame(winner, room);
+        }
     }
 
   async handleConnection(client: Socket) {
