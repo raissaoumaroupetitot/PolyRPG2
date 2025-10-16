@@ -104,7 +104,7 @@ export class SocketGateway
                     return;
                 }
   
-                await this.userService.updateUserBalance(uid, -room.entryFee);
+                await this.userService.adjustBalance(uid, -room.entryFee);
                 client.emit(ServerToClientEvent.BalanceUpdated, {
                     balance: userAccount.balance - room.entryFee
                 });

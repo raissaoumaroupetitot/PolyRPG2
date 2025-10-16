@@ -1,4 +1,4 @@
-import { Injectable, Inject } from "@nestjs/common";
+import { Injectable, Inject, Logger } from "@nestjs/common";
 import * as admin from "firebase-admin";
 import { UserAccount } from "@common/interfaces/user-account";
 import { UserAccountValidator } from "@app/classes/user/user-account-validator/user-account-validator";
@@ -6,6 +6,7 @@ import { BACKGROUNDS_CATALOG, PURCHASABLE_AVATARS } from "@app/constants";
 @Injectable()
 export class UserService {
     activeUsers: Set<string> = new Set();
+    private readonly logger = new Logger(UserService.name);
 
     constructor(
         @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin
@@ -459,8 +460,13 @@ export class UserService {
             balance: amount,
         });
 
+        this.logger.log(`User balance updated to ${amount}`);
+
         return amount;
     }
+
+
+
     async getOwnedBackgrounds(uid: string): Promise<string[]> {
         const userDoc = await this.firebaseAdmin
             .firestore()
@@ -712,5 +718,29 @@ export class UserService {
 
         const userData = userDoc.data();
         return userData?.balance || 0;
+    }
+
+    async adjustBalance(uid: string, amount: number): Promise<number> {
+        const userRef = this.firebaseAdmin
+            .firestore()
+            .collection("users")
+            .doc(uid);
+
+        const userDoc = await userRef.get();
+        if (!userDoc.exists) {
+            throw new Error("User not found");
+        }
+
+        const userData = userDoc.data();
+        const currentBalance = userData?.balance || 0;
+        const newBalance = currentBalance + amount;
+
+        await userRef.update({
+            balance: newBalance,
+        });
+
+        this.logger.log(`User balance adjusted by ${amount}. New balance: ${newBalance}`);
+
+        return newBalance;
     }
 }
