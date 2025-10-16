@@ -138,7 +138,7 @@ export class GameService {
         }
 
         if (isAdmin) {
-            this.handleAdminDisconnection(room, socket);
+            await this.handleAdminDisconnection(room, socket);
         }
         if (room.gameStatus === GameStatus.Started) {
             this.gameLogsService.sendPlayerLog(
@@ -1101,7 +1101,7 @@ export class GameService {
         );
     }
 
-    private handleAdminDisconnection(room: Room, socket: Socket) {
+    private async handleAdminDisconnection(room: Room, socket: Socket) {
         if (room.isDebug && room.gameStatus === GameStatus.Started) {
             room.isDebug = false;
             this.emitEventToRoom(
@@ -1110,7 +1110,26 @@ export class GameService {
                 false
             );
         } else if (room.gameStatus === GameStatus.Lobby) {
+            await this.refundAllPlayers(room, socket);
             this.roomService.deleteRoom(room.roomId, socket);
+        }
+    }
+
+    private async refundAllPlayers(room: Room, adminSocket: Socket) {
+        for (const player of room.listPlayers) {
+            if (player.id === adminSocket.id) {
+                continue;
+            }
+
+            const playerSocket = this.getServer().sockets.sockets.get(player.id);
+            if (playerSocket) {
+                const uid = this.getUserId(playerSocket);
+                if (uid) {
+                    await this.userService.adjustBalance(uid, room.entryFee);
+                    const balance = await this.userService.getBalance(uid); // This is unique per player
+                    playerSocket.emit(ServerToClientEvent.BalanceUpdated, { balance });
+                }
+            }
         }
     }
 
