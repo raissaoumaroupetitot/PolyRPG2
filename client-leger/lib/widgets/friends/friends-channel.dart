@@ -1,4 +1,5 @@
 import 'package:client_leger/utils/constants/assets/assets.dart';
+import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/services/friends/friends-service.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/friends/friends-request-dialog.dart';
@@ -19,6 +20,8 @@ class FriendsChannelState extends State<FriendsChannel> {
 
   final FriendService _friend = FriendService();
   bool _listenersBound = false;
+  bool _isPressedRequests = false;
+  bool _isPressedSearch = false;
 
   @override
   void initState() {
@@ -151,103 +154,178 @@ class FriendsChannelState extends State<FriendsChannel> {
         elevation: 0,
       ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 55, left: 40),
-            child: Row(
-              children: [
-                TextButton(
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      barrierDismissible: true,
-
-                      builder: (context) {
-                        return Dialog(
-                          insetPadding: const EdgeInsets.all(20),
-                          backgroundColor: Colors.transparent,
-                          child: SizedBox(
-                            width: 900,
-                            height: 600,
-                            child: FriendsRequestDialog(),
+            padding: const EdgeInsets.only(top: 55, left: 40, right: 24),
+            child: SizedBox(
+              width: 380,
+              height: 60,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  InkWell(
+                    borderRadius: BorderRadius.circular(100),
+                    onHighlightChanged: (v) =>
+                        setState(() => _isPressedRequests = v),
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        barrierDismissible: true,
+                        builder: (context) {
+                          return Dialog(
+                            insetPadding: const EdgeInsets.all(20),
+                            backgroundColor: Colors.transparent,
+                            child: SizedBox(
+                              width: 900,
+                              height: 600,
+                              child: FriendsRequestDialog(),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                    child: AnimatedScale(
+                      duration: const Duration(milliseconds: 120),
+                      curve: Curves.easeOutCubic,
+                      scale: _isPressedRequests ? 0.94 : 1.0,
+                      child: Stack(
+                        children: [
+                          Container(
+                            decoration: kButtonDecoration,
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            alignment: Alignment.center,
+                            child: const Text(
+                              "Demandes d'amis",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: FontFamily.PAPYRUS,
+                                color: Colors.black87,
+                                fontSize: 23,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
                           ),
-                        );
-                      },
-                    );
-                  },
-                  child: Text(
-                    "Demandes d'amis",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontFamily: FontFamily.PAPYRUS,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 23,
+                          if (_isPressedRequests)
+                            Positioned.fill(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withOpacity(0.08),
+                                  borderRadius: BorderRadius.circular(100),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(width: 120),
-                nFriendRequest == null
-                    ? const SizedBox(
-                        width: 40,
-                        height: 40,
-                        child: CircularProgressIndicator(
-                          color: Colors.red,
-                          strokeWidth: 3,
-                        ),
-                      )
-                    : FloatingActionButton(
-                        mini: true,
-                        backgroundColor: Colors.red,
-                        foregroundColor: Colors.white,
-                        onPressed: () {},
-                        child: Text(
-                          '$nFriendRequest',
-                          style: const TextStyle(
-                            fontFamily: FontFamily.PAPYRUS,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 27,
-                          ),
-                        ),
-                      ),
-              ],
+                  Positioned(
+                    right: -8,
+                    top: -8,
+                    child: nFriendRequest == null
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.red,
+                            ),
+                          )
+                        : (nFriendRequest ?? 0) > 0
+                        ? Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.red,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Colors.black54,
+                                  blurRadius: 4,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Text(
+                              '${nFriendRequest ?? 0}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontFamily: FontFamily.PAPYRUS,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 20, left: 40),
-            child: TextButton(
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  barrierDismissible: true,
-
-                  builder: (context) {
-                    return Dialog(
-                      insetPadding: const EdgeInsets.all(20),
-                      backgroundColor: Colors.transparent,
-                      child: SizedBox(
-                        width: 900,
-                        height: 600,
-                        child: UserSearchPage(),
+            padding: const EdgeInsets.only(top: 20, left: 40, right: 24),
+            child: SizedBox(
+              width: 380,
+              height: 60,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(100),
+                onHighlightChanged: (v) => setState(() => _isPressedSearch = v),
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    barrierDismissible: true,
+                    builder: (context) {
+                      return Dialog(
+                        insetPadding: const EdgeInsets.all(20),
+                        backgroundColor: Colors.transparent,
+                        child: SizedBox(
+                          width: 900,
+                          height: 600,
+                          child: UserSearchPage(),
+                        ),
+                      );
+                    },
+                  );
+                },
+                child: AnimatedScale(
+                  duration: const Duration(milliseconds: 120),
+                  curve: Curves.easeOutCubic,
+                  scale: _isPressedSearch ? 0.94 : 1.0,
+                  child: Stack(
+                    children: [
+                      Container(
+                        decoration: kButtonDecoration,
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        alignment: Alignment.center,
+                        child: const Text(
+                          "Recherche d'usagers",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: FontFamily.PAPYRUS,
+                            color: Colors.black87,
+                            fontSize: 23,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
                       ),
-                    );
-                  },
-                );
-              },
-              child: Row(
-                children: [
-                  Text(
-                    "Recherche d'usagers",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontFamily: FontFamily.PAPYRUS,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 23,
-                    ),
+                      if (_isPressedSearch)
+                        Positioned.fill(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.08),
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-
-                  SizedBox(width: 105),
-                  Icon(Icons.search, size: 40, color: Colors.white),
-                ],
+                ),
               ),
             ),
           ),
