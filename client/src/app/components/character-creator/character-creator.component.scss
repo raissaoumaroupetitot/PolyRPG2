@@ -51,8 +51,9 @@
 }
 
 .choices {
-    max-width: 50%;
+    max-width: 40%;
     height: 100%;
+    margin-left: 5%;
 }
 
 .character-info {
@@ -102,7 +103,9 @@
     flex-wrap: wrap;
     position: relative;
     max-width: 100%;
+    max-height: 80vh;
     margin-left: 5%;
+    overflow-y: auto;
 }
 
 .icon {
@@ -314,3 +317,15 @@ button {
     }
 }
 
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: rgba(186, 173, 111, 0.8);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
