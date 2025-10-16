@@ -20,6 +20,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
 
   bool _listenersBound = false;
   Timer? _pollTimer;
+  Set<String> _friendIds = <String>{};
 
   @override
   void initState() {
@@ -30,12 +31,14 @@ class _UserSearchPageState extends State<UserSearchPage> {
       if (!_listenersBound) _bindSocketListeners();
       // Fetch users immediately after first connect
       friend.socket.emit("getAllUsers");
+      friend.getFriends();
       _startPolling();
     });
 
     // On subsequent reconnects, just re-fetch users
     friend.socket.on("connect", (_) {
       friend.socket.emit("getAllUsers");
+      friend.getFriends();
       _startPolling();
     });
   }
@@ -51,7 +54,9 @@ class _UserSearchPageState extends State<UserSearchPage> {
         allUsers = fetched;
         final q = searchController.text.trim();
         if (q.isEmpty) {
-          users = fetched;
+          users = fetched
+              .where((u) => !_friendIds.contains((u['uid'] ?? '').toString()))
+              .toList();
         } else {
           users = fetched
               .where(
@@ -64,6 +69,32 @@ class _UserSearchPageState extends State<UserSearchPage> {
       });
     });
 
+    // Keep friends list in sync to filter them out from search results
+    friend.socket.on("friends", (data) {
+      if (!mounted) return;
+      try {
+        final list = List<Map<String, dynamic>>.from(
+          (data as List).map((e) => Map<String, dynamic>.from(e)),
+        );
+        setState(() {
+          _friendIds = list.map((e) => (e['uid'] ?? '').toString()).toSet();
+          // Reapply current filter against updated friends set
+          _filterUsers(searchController.text);
+        });
+      } catch (_) {}
+    });
+    friend.socket.on("friendsUpdated", (data) {
+      if (!mounted) return;
+      try {
+        final list = List<Map<String, dynamic>>.from(
+          (data as List).map((e) => Map<String, dynamic>.from(e)),
+        );
+        setState(() {
+          _friendIds = list.map((e) => (e['uid'] ?? '').toString()).toSet();
+          _filterUsers(searchController.text);
+        });
+      } catch (_) {}
+    });
     friend.socket.on("friendRequestSent", (data) {
       if (!mounted) return;
       _showSnackBarSuccess("Votre demande d'ami a été envoyée.");
@@ -187,7 +218,9 @@ class _UserSearchPageState extends State<UserSearchPage> {
     final userSearch = query.trim().toLowerCase();
     setState(() {
       if (userSearch.isEmpty) {
-        users = allUsers;
+        users = allUsers
+            .where((u) => !_friendIds.contains((u['uid'] ?? '').toString()))
+            .toList();
       } else {
         users = allUsers
             .where(
@@ -212,6 +245,8 @@ class _UserSearchPageState extends State<UserSearchPage> {
     friend.socket.off("friendRequestSent");
     friend.socket.off("errorMessage");
     friend.socket.off("connect");
+    friend.socket.off("friends");
+    friend.socket.off("friendsUpdated");
     _pollTimer?.cancel();
     searchController.dispose();
     super.dispose();
@@ -219,6 +254,10 @@ class _UserSearchPageState extends State<UserSearchPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Final guard: exclude friends at render time as well
+    final visibleUsers = users
+        .where((u) => !_friendIds.contains((u['uid'] ?? '').toString()))
+        .toList();
     return ClipRRect(
       borderRadius: BorderRadius.circular(15),
       child: Scaffold(
@@ -295,7 +334,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
                 ),
               ),
               Expanded(
-                child: users.isEmpty
+                child: visibleUsers.isEmpty
                     ? Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -326,9 +365,9 @@ class _UserSearchPageState extends State<UserSearchPage> {
                               mainAxisSpacing: 10,
                               childAspectRatio: 3.5,
                             ),
-                        itemCount: users.length,
+                        itemCount: visibleUsers.length,
                         itemBuilder: (context, index) {
-                          final user = users[index];
+                          final user = visibleUsers[index];
                           return UserCard(
                             username: user["username"] ?? "Inconnu",
                             avatarUrl:
