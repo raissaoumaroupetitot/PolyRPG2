@@ -24,7 +24,7 @@ import { CommonModule } from "@angular/common";
     ],
 })
 export class StorePageComponent implements OnInit {
-    activeTab: "avatars" | "backgrounds" = "avatars";
+    activeTab: "avatars" | "backgrounds" | "themes" = "avatars";
     isLoading = false;
     errorMessage = "";
 
@@ -88,7 +88,11 @@ export class StorePageComponent implements OnInit {
         this.userAccountService.adjustBalance(100);
     }
 
-    setActiveTab(tab: "avatars" | "backgrounds") {
+    deductFunds() {
+        this.userAccountService.adjustBalance(-100);
+    }
+
+    setActiveTab(tab: "avatars" | "backgrounds" | "themes") {
         this.activeTab = tab;
     }
 

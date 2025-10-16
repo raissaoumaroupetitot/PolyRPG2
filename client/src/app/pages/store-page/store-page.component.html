@@ -17,10 +17,19 @@
             >
                 <span>Fonds d'Écran</span>
             </div>
-            
+            <div
+                class="tab"
+                [class.active]="activeTab === 'themes'"
+                (click)="setActiveTab('themes')"
+            >
+                <span>Thèmes visuels</span>
+            </div>
             <!-- TEMP -->
             <button class="tab" (click)="addFunds()">
                 Deviens riche (refresh)
+            </button>
+            <button class="tab" (click)="deductFunds()">
+                Deviens pauvre (refresh)
             </button>
             <!-- END TEMP -->
         </div>
@@ -104,6 +113,11 @@
                             </div>
                         }
                     </div>
+                </section>
+            }  @else if(activeTab === 'themes') {
+                <section class="store-section">
+                    <h2 class="section-title">Thèmes visuels</h2>
+                    <h3>A venir</h3>
                 </section>
             }
         </div>
