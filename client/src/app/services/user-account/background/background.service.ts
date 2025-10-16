@@ -34,16 +34,10 @@ export class BackgroundService {
     constructor(
         private http: HttpClient,
         private authService: FireAuthService
-    ) {
-        console.log(
-            "BackgroundService initialized with baseUrl:",
-            this.baseUrl
-        );
-    }
+    ) {}
 
     private async getAuthHeaders(): Promise<HttpHeaders> {
         const token = await this.authService.getToken();
-        console.log("Token exists:", !!token);
         return new HttpHeaders({
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
@@ -53,10 +47,6 @@ export class BackgroundService {
     // GET /user/backgrounds/owned
     async getOwnedBackgrounds(): Promise<string[]> {
         try {
-            console.log(
-                "Fetching owned backgrounds from:",
-                `${this.baseUrl}/backgrounds/owned`
-            );
             const headers = await this.getAuthHeaders();
             const response = await firstValueFrom(
                 this.http.get<{ ownedBackgrounds: string[] }>(
@@ -64,7 +54,6 @@ export class BackgroundService {
                     { headers }
                 )
             );
-            console.log("Owned backgrounds response:", response);
             this.ownedBackgrounds.set(response.ownedBackgrounds);
             return response.ownedBackgrounds;
         } catch (error) {
@@ -76,10 +65,6 @@ export class BackgroundService {
     // GET /user/backgrounds/selected
     async getSelectedBackground(): Promise<string> {
         try {
-            console.log(
-                "Fetching selected background from:",
-                `${this.baseUrl}/backgrounds/selected`
-            );
             const headers = await this.getAuthHeaders();
             const response = await firstValueFrom(
                 this.http.get<{ selectedBackground: string }>(
@@ -87,7 +72,6 @@ export class BackgroundService {
                     { headers }
                 )
             );
-            console.log("Selected background response:", response);
             this.selectedBackground.set(response.selectedBackground);
             return response.selectedBackground;
         } catch (error) {
@@ -99,7 +83,6 @@ export class BackgroundService {
     // POST /user/backgrounds/select
     async selectBackground(backgroundURL: string): Promise<void> {
         try {
-            console.log("Selecting background:", backgroundURL);
             const headers = await this.getAuthHeaders();
             await firstValueFrom(
                 this.http.post<{ message: string; selectedBackground: string }>(
@@ -109,7 +92,6 @@ export class BackgroundService {
                 )
             );
             this.selectedBackground.set(backgroundURL);
-            console.log("Background selected successfully");
         } catch (error) {
             console.error("Failed to select background:", error);
             throw error;
@@ -122,7 +104,6 @@ export class BackgroundService {
         price: number
     ): Promise<PurchaseResponse> {
         try {
-            console.log("Purchasing background:", { backgroundURL, price });
             const headers = await this.getAuthHeaders();
             const response = await firstValueFrom(
                 this.http.post<PurchaseResponse>(
@@ -132,7 +113,6 @@ export class BackgroundService {
                 )
             );
 
-            console.log("Purchase response:", response);
             this.ownedBackgrounds.set(response.ownedBackgrounds);
             this.balance.set(response.newBalance);
 
@@ -146,21 +126,12 @@ export class BackgroundService {
     // GET /user/backgrounds/available
     async getAvailableBackgrounds(): Promise<Background[]> {
         try {
-            console.log(
-                "Fetching available backgrounds from:",
-                `${this.baseUrl}/backgrounds/available`
-            );
             const headers = await this.getAuthHeaders();
             const response = await firstValueFrom(
                 this.http.get<{ availableBackgrounds: Background[] }>(
                     `${this.baseUrl}/backgrounds/available`,
                     { headers }
                 )
-            );
-            console.log("Available backgrounds response:", response);
-            console.log(
-                "Number of backgrounds:",
-                response.availableBackgrounds?.length
             );
 
             if (
@@ -171,10 +142,7 @@ export class BackgroundService {
             }
 
             this.availableBackgrounds.set(response.availableBackgrounds || []);
-            console.log(
-                "Signal updated. Current value:",
-                this.availableBackgrounds()
-            );
+
             return response.availableBackgrounds || [];
         } catch (error) {
             console.error("Failed to get available backgrounds:", error);
@@ -186,14 +154,12 @@ export class BackgroundService {
     // GET /user/balance
     async getBalance(): Promise<number> {
         try {
-            console.log("Fetching balance from:", `${this.baseUrl}/balance`);
             const headers = await this.getAuthHeaders();
             const response = await firstValueFrom(
                 this.http.get<{ balance: number }>(`${this.baseUrl}/balance`, {
                     headers,
                 })
             );
-            console.log("Balance response:", response);
             this.balance.set(response.balance);
             return response.balance;
         } catch (error) {

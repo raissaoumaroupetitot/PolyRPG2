@@ -40,37 +40,19 @@ export class StorePageComponent implements OnInit {
             await this.socketService.connect();
         }
 
-        console.log("Store ngOnInit - Loading data...");
         await this.loadBackgrounds();
         await this.loadAvatars();
         await this.loadBalance();
-        console.log(
-            "Available backgrounds:",
-            this.backgroundService.availableBackgrounds()
-        );
-        console.log(
-            "Available avatars:",
-            this.avatarService.availableAvatars()
-        );
     }
 
     async loadBackgrounds() {
         try {
             this.isLoading = true;
-            console.log("Fetching available backgrounds...");
             const backgrounds =
                 await this.backgroundService.getAvailableBackgrounds();
             console.log("Received backgrounds:", backgrounds);
-            console.log(
-                "Signal value:",
-                this.backgroundService.availableBackgrounds()
-            );
 
             await this.backgroundService.getOwnedBackgrounds();
-            console.log(
-                "Owned backgrounds:",
-                this.backgroundService.ownedBackgrounds()
-            );
         } catch (error) {
             console.error("Error loading backgrounds:", error);
             this.errorMessage = "Impossible de charger les fonds d'écran";
@@ -82,19 +64,9 @@ export class StorePageComponent implements OnInit {
     async loadAvatars() {
         try {
             this.isLoading = true;
-            console.log("Fetching available avatars...");
             const avatars = await this.avatarService.getAvailableAvatars();
             console.log("Received avatars:", avatars);
-            console.log(
-                "Signal value:",
-                this.avatarService.availableAvatars()
-            );
-
             await this.avatarService.getOwnedAvatars();
-            console.log(
-                "Owned avatars:",
-                this.avatarService.ownedPurchasableAvatars()
-            );
         } catch (error) {
             console.error("Error loading avatars:", error);
             this.errorMessage = "Impossible de charger les avatars";

@@ -63,7 +63,6 @@ export class GameService {
         this.socketCommunicationService.send(ClientToServerEvent.JoinRoom, roomCode);
 
         this.socketCommunicationService.on(ServerToClientEvent.JoinedRoom, (roomInfo: Room) => {
-            // console.log("Room Info: " + roomInfo.gameAvailability);
             this.isJoined = true;
             this.roomId = roomInfo.roomId;
             this.selectedGame = roomInfo.gameMap;

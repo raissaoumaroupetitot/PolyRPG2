@@ -36,7 +36,7 @@ export class WaitingPageComponent implements OnInit {
     entryFee: number;
 
     private router = inject(Router);
-    private gameService = inject(GameService);
+    public gameService = inject(GameService);
 
     get isFriendsOnly(): boolean {
         return this.gameService.gameAvailability === GameAvailability.FriendsOnly;
@@ -55,7 +55,6 @@ export class WaitingPageComponent implements OnInit {
         });
         this.accessCode = this.gameService.roomId;
         this.chosenGame = this.gameService.selectedGame;
-        this.entryFee = this.gameService.entryFee;
     }
 
     ngOnInit() {

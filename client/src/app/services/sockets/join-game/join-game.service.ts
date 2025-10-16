@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { SimpleDialogComponent } from '@app/components/simple-dialog/simple-dialog.component';
 import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
-//import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
 import { Player } from '@common/interfaces/player';
 import { Room, GameAvailability } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
@@ -27,7 +26,6 @@ export class JoinGameService {
         private dialog: MatDialog,
         private router: Router,
         private gameService: GameService,
-        //private userAccountService: UserAccountService,
     ) {}
 
     async connect() {
@@ -46,8 +44,6 @@ export class JoinGameService {
         this.gameService.selectedGame = roomInfo.gameMap;
         this.gameService.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
         this.gameService.entryFee = roomInfo.entryFee || 0;
-
-        //this.userAccountService.updateBalance(-this.gameService.entryFee);
     }
 
     joinLobby(player: Player) {
