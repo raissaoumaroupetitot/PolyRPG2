@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:client_leger/services/friends/friends-service.dart';
 import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
@@ -14,39 +12,15 @@ class FriendsRequestDialog extends StatefulWidget {
 class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
   final FriendService friendService = FriendService();
   List<Map<String, dynamic>> friendRequests = [];
-  late StreamSubscription<Map<String, dynamic>> _subscription;
 
   void initState() {
     super.initState();
-
-    friendService.socket.connect().then((_) {
-      print("✅ Socket connected FRIEND REQUEST!");
-
-      friendService.socket.on("friendRequestReceived", (data) {
-        print("Event friendRequestReceived reçu !");
-
-        // _friendRequestReceivedController.add(Map<String, dynamic>.from(data));
-
-        // getFriendRequests();
-      });
-      // friendService.onFriendRequestReceived();
-    });
-
-    _subscription = friendService.friendRequestReceivedStream.listen((
-      requestData,
-    ) {
-      setState(() {
-        friendRequests.add(requestData);
-      });
-    });
   }
 
   void ensureListening() {}
 
   @override
   void dispose() {
-    _subscription.cancel();
-    friendService.socket.off("friendRequestReceived");
     super.dispose();
   }
 

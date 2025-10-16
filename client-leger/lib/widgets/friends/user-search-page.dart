@@ -17,20 +17,155 @@ class _UserSearchPageState extends State<UserSearchPage> {
   final FriendService friend = FriendService();
   final TextEditingController searchController = TextEditingController();
 
+  bool _listenersBound = false;
+
   @override
   void initState() {
     super.initState();
 
+    // Connect and bind listeners once the socket is ready
     friend.socket.connect().then((_) {
+      if (!_listenersBound) _bindSocketListeners();
+      // Fetch users immediately after first connect
       friend.socket.emit("getAllUsers");
-      friend.socket.on("allUsers", (data) {
-        final fetched = List<Map<String, dynamic>>.from(data);
-        setState(() {
-          allUsers = fetched;
-          users = fetched;
-        });
+    });
+
+    // On subsequent reconnects, just re-fetch users
+    friend.socket.on("connect", (_) {
+      friend.socket.emit("getAllUsers");
+    });
+  }
+
+  void _bindSocketListeners() {
+    if (_listenersBound) return;
+    _listenersBound = true;
+
+    friend.socket.on("allUsers", (data) {
+      final fetched = List<Map<String, dynamic>>.from(data);
+      if (!mounted) return;
+      setState(() {
+        allUsers = fetched;
+        users = fetched;
       });
     });
+
+    friend.socket.on("friendRequestSent", (data) {
+      if (!mounted) return;
+      _showSnackBarSuccess("Votre demande d'ami a été envoyée.");
+    });
+
+    // Centralized error channel from server
+    friend.socket.on("errorMessage", (data) {
+      if (!mounted) return;
+      final raw = data?.toString() ?? '';
+      final msg = _mapFriendRequestError(raw);
+      if (msg != null) {
+        _showSnackBarError(msg);
+      }
+    });
+  }
+
+  void _showSnackBarSuccess(String message) {
+    const accent = Color.fromARGB(255, 186, 173, 111);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: SizedBox.shrink(),
+          duration: Duration(milliseconds: 1),
+        ),
+      );
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: accent,
+          content: Row(
+            children: [
+              const Icon(Icons.check_circle, color: Colors.black87),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontFamily: FontFamily.PAPYRUS,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+  }
+
+  void _showSnackBarError(String message) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.red.shade700,
+          content: Row(
+            children: [
+              const Icon(Icons.error_outline, color: Colors.white),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontFamily: FontFamily.PAPYRUS,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          duration: const Duration(seconds: 4),
+        ),
+      );
+  }
+
+  String? _mapFriendRequestError(String serverMsg) {
+    final lower = serverMsg.toLowerCase();
+
+    final isFriendRequestContext =
+        lower.contains("envoi de la demande d'ami") ||
+        lower.contains("friend request");
+    if (!isFriendRequestContext) return null;
+
+    if (lower.contains("cannot send friend request to yourself")) {
+      return "Vous ne pouvez pas vous envoyer une demande d'ami.";
+    }
+    if (lower.contains("sender not found")) {
+      return "Expéditeur introuvable.";
+    }
+    if (lower.contains("receiver not found")) {
+      return "Destinataire introuvable.";
+    }
+    if (lower.contains("users are already friends")) {
+      return "Vous êtes déjà amis.";
+    }
+    if (lower.contains("cannot send friend request to this user")) {
+      return "Vous ne pouvez pas envoyer une demande à cet utilisateur.";
+    }
+    if (lower.contains("cannot send friend request to blocked user")) {
+      return "Vous ne pouvez pas envoyer une demande à un utilisateur que vous avez bloqué.";
+    }
+    if (lower.contains("friend request already sent")) {
+      return "Demande d'ami déjà envoyée.";
+    }
+    if (lower.contains("this user has already sent you a friend request")) {
+      return "Cet utilisateur vous a déjà envoyé une demande d'ami.";
+    }
+
+    return "Impossible d'envoyer la demande d'ami.";
   }
 
   void _filterUsers(String query) {
@@ -51,6 +186,9 @@ class _UserSearchPageState extends State<UserSearchPage> {
   @override
   void dispose() {
     friend.socket.off("allUsers");
+    friend.socket.off("friendRequestSent");
+    friend.socket.off("errorMessage");
+    friend.socket.off("connect");
     searchController.dispose();
     super.dispose();
   }
@@ -106,7 +244,8 @@ class _UserSearchPageState extends State<UserSearchPage> {
                           horizontal: 20,
                           vertical: 14,
                         ),
-                        filled: false,
+                        filled: true,
+                        fillColor: const Color(0xFF2F2A22),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(30),
                           borderSide: const BorderSide(
@@ -132,28 +271,51 @@ class _UserSearchPageState extends State<UserSearchPage> {
                 ),
               ),
               Expanded(
-                child: GridView.builder(
-                  padding: const EdgeInsets.all(10),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    childAspectRatio: 3.5,
-                  ),
-                  itemCount: users.length,
-                  itemBuilder: (context, index) {
-                    final user = users[index];
-                    return UserCard(
-                      username: user["username"] ?? "Inconnu",
-                      avatarUrl: user["avatarURL"] ?? AppAssets.characters[3],
-                      onAddFriend: () {
-                        friend.sendFriendRequest(user["uid"]);
-                        friend.onFriendRequestReceived();
-                      },
-                      onBlock: () {},
-                    );
-                  },
-                ),
+                child: users.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: const [
+                            Icon(
+                              Icons.search_off,
+                              color: Colors.white70,
+                              size: 36,
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                              "Aucun utilisateur trouvé.",
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontFamily: FontFamily.PAPYRUS,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : GridView.builder(
+                        padding: const EdgeInsets.all(10),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 10,
+                              mainAxisSpacing: 10,
+                              childAspectRatio: 3.5,
+                            ),
+                        itemCount: users.length,
+                        itemBuilder: (context, index) {
+                          final user = users[index];
+                          return UserCard(
+                            username: user["username"] ?? "Inconnu",
+                            avatarUrl:
+                                user["avatarURL"] ?? AppAssets.characters[3],
+                            onAddFriend: () {
+                              friend.sendFriendRequest(user["uid"]);
+                            },
+                            onBlock: () {},
+                          );
+                        },
+                      ),
               ),
             ],
           ),

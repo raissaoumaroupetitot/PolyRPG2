@@ -1,4 +1,5 @@
 import 'package:client_leger/utils/constants/assets/assets.dart';
+import 'package:client_leger/services/friends/friends-service.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/friends/friends-request-dialog.dart';
 import 'package:client_leger/widgets/friends/user-card.dart';
@@ -14,7 +15,111 @@ class FriendsChannel extends StatefulWidget {
 }
 
 class FriendsChannelState extends State<FriendsChannel> {
-  int nFriendRequest = 0;
+  int? nFriendRequest;
+
+  final FriendService _friend = FriendService();
+  bool _listenersBound = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _friend.socket.connect().then((_) async {
+      if (!_listenersBound) _bindSocketListeners();
+      await Future.delayed(
+        const Duration(milliseconds: 100),
+      ); // I'm not sure why the socket is not immedialtely ready, but we need to wait a bit, if not the socket is not correctly initialized.
+      _friend.getFriendRequests();
+    });
+
+    _friend.socket.on('connect', (_) {
+      _friend.getFriendRequests();
+    });
+  }
+
+  void _bindSocketListeners() {
+    if (_listenersBound) return;
+    _listenersBound = true;
+
+    // Receive the full list of pending friend requests
+    _friend.socket.on('friendRequests', (data) {
+      if (!mounted) return;
+      try {
+        final list = List.from(data);
+        setState(() {
+          nFriendRequest = list.length;
+        });
+      } catch (_) {
+        setState(() {
+          nFriendRequest = 0;
+        });
+      }
+    });
+
+    // When a new request is received in real-time, refresh the list
+    _friend.socket.on('friendRequestReceived', (_) {
+      _friend.getFriendRequests();
+    });
+
+    // When a request is accepted or rejected, refresh the list
+    _friend.socket.on('friendRequestAcceptedByUser', (_) {
+      _friend.getFriendRequests();
+    });
+    _friend.socket.on('friendRequestRejectedByUser', (_) {
+      _friend.getFriendRequests();
+    });
+
+    // Optional: show errors coming from the server related to friend requests
+    _friend.socket.on('errorMessage', (msg) {
+      if (!mounted) return;
+      final text = msg?.toString() ?? '';
+      if (text.toLowerCase().contains("demandes d'ami") ||
+          text.toLowerCase().contains('friend request')) {
+        _showErrorSnackBar(text);
+      }
+    });
+  }
+
+  void _showErrorSnackBar(String message) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.red.shade700,
+          content: Row(
+            children: [
+              const Icon(Icons.error_outline, color: Colors.white),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontFamily: FontFamily.PAPYRUS,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          duration: const Duration(seconds: 4),
+        ),
+      );
+  }
+
+  @override
+  void dispose() {
+    _friend.socket.off('friendRequests');
+    _friend.socket.off('friendRequestReceived');
+    _friend.socket.off('friendRequestAcceptedByUser');
+    _friend.socket.off('friendRequestRejectedByUser');
+    _friend.socket.off('errorMessage');
+    _friend.socket.off('connect');
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -81,20 +186,29 @@ class FriendsChannelState extends State<FriendsChannel> {
                   ),
                 ),
                 SizedBox(width: 120),
-                FloatingActionButton(
-                  mini: true,
-                  backgroundColor: Colors.red,
-                  foregroundColor: Colors.white,
-                  onPressed: () {},
-                  child: Text(
-                    '$nFriendRequest',
-                    style: TextStyle(
-                      fontFamily: FontFamily.PAPYRUS,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 27,
-                    ),
-                  ),
-                ),
+                nFriendRequest == null
+                    ? const SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: CircularProgressIndicator(
+                          color: Colors.red,
+                          strokeWidth: 3,
+                        ),
+                      )
+                    : FloatingActionButton(
+                        mini: true,
+                        backgroundColor: Colors.red,
+                        foregroundColor: Colors.white,
+                        onPressed: () {},
+                        child: Text(
+                          '$nFriendRequest',
+                          style: const TextStyle(
+                            fontFamily: FontFamily.PAPYRUS,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 27,
+                          ),
+                        ),
+                      ),
               ],
             ),
           ),
