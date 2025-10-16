@@ -42,6 +42,7 @@ export class JoinGameService {
         this.gameService.setRoomId(roomInfo.roomId);
         this.gameService.selectedGame = roomInfo.gameMap;
         this.gameService.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
+        this.gameService.entryFee = roomInfo.entryFee || 0;
     }
 
     joinLobby(player: Player) {

@@ -52,12 +52,13 @@ export class SocketGateway
     @SubscribeMessage(ClientToServerEvent.CreateRoom)
     handleCreateRoom(
         client: Socket,
-        roomData: { game: Game; gameAvailability: GameAvailability }
+        roomData: { game: Game; gameAvailability: GameAvailability, entryFee: number }
     ): void {
         const room = this.roomService.createRoom(
             client,
             roomData.game,
-            roomData.gameAvailability
+            roomData.gameAvailability,
+            roomData.entryFee,
         );
         client.emit(ServerToClientEvent.RoomCreated, room);
         this.logger.log(`Room ${room.roomId} created by admin: ${client.id}`);
@@ -85,6 +86,8 @@ export class SocketGateway
                     return;
                 }
             }
+
+            // TODO: tell lil bro how much is the entry fee and deny if lil bro is too broke
 
             this.gameService.handleJoinGame(client, roomId);
             this.logger.debug(`client ${client.id} joined room ${roomId}`);

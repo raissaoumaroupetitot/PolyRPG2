@@ -45,6 +45,7 @@ export class GameService {
     playersTarget: Player[];
     doorsTarget: Position[];
     gameAvailability: GameAvailability;
+    entryFee: number;
 
     constructor(
         private socketCommunicationService: SocketCommunicationService,
@@ -67,6 +68,7 @@ export class GameService {
             this.roomId = roomInfo.roomId;
             this.selectedGame = roomInfo.gameMap;
             this.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
+            this.entryFee = roomInfo.entryFee || 0;
         });
     }
 

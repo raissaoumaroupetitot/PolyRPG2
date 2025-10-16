@@ -10,7 +10,6 @@ import { GameListService } from '@app/services/game-list/game-list.service';
 import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { AvatarsPurchaseService } from '@app/services/user-account/avatars-purchase/avatars-purchase.service';
-//import { DEFAULT_AVATARS } from '@common/avatars-info';
 import { Game } from '@common/interfaces/game';
 import { Player, Avatar } from '@common/interfaces/player';
 import { Room, GameAvailability } from '@common/interfaces/room';
@@ -32,6 +31,7 @@ export class CreateGamePageComponent implements OnInit, OnDestroy {
     gameName: string;
     availableAvatars: Avatar[] = [];
     selectedAvailability: GameAvailability = GameAvailability.Public;
+    entryFee: number = 0;
 
     private subscription: Subscription = new Subscription();
 
@@ -74,9 +74,9 @@ export class CreateGamePageComponent implements OnInit, OnDestroy {
         });
     }
 
-    joinLobby(event: {player: Player, availability: GameAvailability}) {
-        // Store the selected availability for room creation
+    joinLobby(event: {player: Player, availability: GameAvailability, entryFee: number}) {
         this.selectedAvailability = event.availability;
+        this.entryFee = event.entryFee;
         this.createRoom();
         this.socketCommunicationService.send(ClientToServerEvent.CreatePlayer, event.player);
     }
@@ -87,10 +87,10 @@ export class CreateGamePageComponent implements OnInit, OnDestroy {
     }
 
     createRoom() {
-        // Create room data with availability information
         const roomData = {
             game: this.selectedGame,
-            gameAvailability: this.selectedAvailability
+            gameAvailability: this.selectedAvailability,
+            entryFee: this.entryFee,
         };
         
         this.socketCommunicationService.send(ClientToServerEvent.CreateRoom, roomData);
@@ -107,4 +107,4 @@ export class CreateGamePageComponent implements OnInit, OnDestroy {
         this.gameListService.selectedGameSubject.next(null);
         this.subscription.unsubscribe();
     }
-}
+}   

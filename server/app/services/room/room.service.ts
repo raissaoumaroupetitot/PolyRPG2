@@ -7,11 +7,13 @@ import { DEFAULT_AVATARS } from "@common/avatars-info";
 import { Game } from "@common/interfaces/game";
 import { GameStatus, Room, GameAvailability } from "@common/interfaces/room";
 import { ServerToClientEvent } from "@common/socket.events";
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Server, Socket } from "socket.io";
 
 @Injectable()
 export class RoomService {
+  private readonly logger = new Logger(RoomService.name);
+  
   rooms = new Map<string, Room>();
   private gameTimers = new Map<string, GameTimers>();
 
@@ -31,7 +33,7 @@ export class RoomService {
     return this.io;
   }
 
-  createRoom(socket: Socket, game: Game, gameAvailability: GameAvailability): Room {
+  createRoom(socket: Socket, game: Game, gameAvailability: GameAvailability, entryFee: number): Room {
     const roomCode: string = this.getNewRoomCode();
     const ALL_AVATARS = [...DEFAULT_AVATARS, ...PURCHASABLE_AVATARS]
     const room: Room = {
@@ -46,8 +48,10 @@ export class RoomService {
       isLocked: false,
       gameStatus: GameStatus.Lobby,
       globalPostGameStats: defaultGlobalStats,
-      gameAvailability: gameAvailability
+      gameAvailability: gameAvailability,
+      entryFee: entryFee
     };
+    this.logger.log("Entry Fee: " + entryFee);
     this.rooms.set(roomCode, room);
     this.setRoomTimers(roomCode);
     this.adminList.push(socket.id);

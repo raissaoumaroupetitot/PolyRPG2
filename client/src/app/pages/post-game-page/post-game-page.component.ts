@@ -4,7 +4,7 @@ import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
 import { PlayerStatisticsComponent } from '@app/components/player-statistics/player-statistics.component';
 import { PostGameAttributeComponent } from '@app/components/post-game-attribute/post-game-attribute.component';
 import { SingleGlobalStatComponent } from '@app/components/single-global-stat/single-global-stat.component';
-import { GLOBAL_STAT_TYPES } from '@app/constants';
+import { GLOBAL_STAT_TYPES, LOSER_PRIZE, WINNER_PRIZE } from '@app/constants';
 import { defaultGlobalStats } from '@app/mocks/default-global-stats';
 import { PostGameService } from '@app/services/post-game/post-game.service';
 import { GameService } from '@app/services/sockets/game/game.service';
@@ -45,9 +45,24 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
     }
 
     computeBalanceVariation() {
+        const entryFee = this.postGameService.gameRoom.entryFee ?? 0;
+        const nbPlayers = this.postGameService.players.length;
+
+        const totalPrizePool = entryFee * nbPlayers;
         const isWinner = this.postGameService.isCurrentPlayerWinner();
         const currentBalance = this.userAccountService.accountDetails()?.balance ?? 0;
-        this.balanceVariation = isWinner ? 100 : 20;
+        
+        if(totalPrizePool === 0){
+            this.balanceVariation = isWinner ? WINNER_PRIZE : LOSER_PRIZE;
+        }
+        else{
+            // Assuming there is 1 winner
+            // this.balanceVariation = isWinner ? Math.floor(totalPrizePool * 2/3) : Math.floor((totalPrizePool * 1/3)/(nbPlayers-1));
+           
+            // TODO: CLARIFY ???
+            this.balanceVariation = isWinner ? Math.floor(totalPrizePool * 2/3) + WINNER_PRIZE: Math.floor((totalPrizePool * 1/3)/(nbPlayers-1)) + LOSER_PRIZE;
+        }
+
         const newBalance = currentBalance + this.balanceVariation;
         this.userAccountService.updateBalance(newBalance);
     }

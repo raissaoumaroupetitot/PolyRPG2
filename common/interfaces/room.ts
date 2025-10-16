@@ -28,6 +28,5 @@ export interface Room {
     isDebug?: boolean;
     stopwatch?: Stopwatch;
     gameAvailability?: GameAvailability;
-
     entryFee?: number;
 }

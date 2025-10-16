@@ -281,7 +281,6 @@ button {
     justify-content: center;
 
     .availability-buttons-container {
-        //margin-top: 0.25rem;
         display: flex;
         flex-direction: row;
         align-items: center;
@@ -320,6 +319,19 @@ button {
 .entry-fee-option {
     width: 4rem !important;
     text-align: center;
+    
+    &.button-selected {
+        background-color: rgb(255, 249, 144);
+        box-shadow: 0 0 10px rgba(255, 244, 122, 0.6);
+        color: black;
+        font-weight: bold;
+        transform: scale(1.05);
+    }
+
+    &:hover:not(.button-selected) {
+        background-color: rgb(95, 95, 95);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
 }
 
 ::-webkit-scrollbar {

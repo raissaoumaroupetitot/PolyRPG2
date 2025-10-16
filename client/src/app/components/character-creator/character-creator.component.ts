@@ -20,20 +20,21 @@ import { A11yModule } from "@angular/cdk/a11y";
 })
 export class CharacterCreatorComponent implements OnDestroy {
     @Input() availableAvatars: Avatar[] = [];
-    @Input() showAvailabilityOptions: boolean = false; // New input to control visibility
+    @Input() showAvailabilityOptions: boolean = false;
     @Output() closeCharacterCreator = new EventEmitter<void>();
-    @Output() confirmCharacterSelection = new EventEmitter<{player: Player, availability: GameAvailability}>();
+    @Output() confirmCharacterSelection = new EventEmitter<{player: Player, availability: GameAvailability, entryFee: number}>();
     @Output() selectCharacter = new EventEmitter<Avatar>();
 
     avatars: Avatar[] = DEFAULT_AVATARS;
     clickedAvatar: Avatar | undefined;
     characterName: string = this.userAccountService.accountDetails()?.username || "John Smith";
-    selectedAvailability: GameAvailability = GameAvailability.Public; // Default to public
+    selectedAvailability: GameAvailability = GameAvailability.Public;
     player: Player;
     attributes: Attributes;
 
-    // Expose enum to template
     GameAvailability = GameAvailability;
+    entryFee: number = 0;
+    entryFeeOptions: number[] = [0, 15, 30, 60, 120];
 
     constructor(
         private attributesService: AttributesService,
@@ -79,6 +80,14 @@ export class CharacterCreatorComponent implements OnDestroy {
         return this.selectedAvailability === availability;
     }
 
+    setEntryFee(fee: number) {
+        this.entryFee = fee;
+    }
+
+    isEntryFeeSelected(fee: number): boolean {
+        return this.entryFee === fee;
+    }
+
     isButtonSelected(buttonName: string) {
         return this.attributesService.isButtonSelected(buttonName);
     }
@@ -121,10 +130,10 @@ export class CharacterCreatorComponent implements OnDestroy {
         this.setAttributes();
         this.createPlayer();
         
-        // Emit both player and availability
         this.confirmCharacterSelection.emit({
             player: this.player,
-            availability: this.selectedAvailability
+            availability: this.selectedAvailability,
+            entryFee: this.entryFee,
         });
     }
 
