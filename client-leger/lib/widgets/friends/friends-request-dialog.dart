@@ -15,6 +15,15 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
   bool _loading = true;
   bool _listenersBound = false;
 
+  // Keep references to handlers so we can remove only ours in dispose
+  void Function(dynamic)? _onFriendRequests;
+  void Function(dynamic)? _onFriendRequestReceived;
+  void Function(dynamic)? _onFriendRequestAcceptedByUser;
+  void Function(dynamic)? _onFriendRequestRejectedByUser;
+  void Function(dynamic)? _onFriendRequestAccepted;
+  void Function(dynamic)? _onFriendRequestRejected;
+  void Function(dynamic)? _onErrorMessage;
+
   void initState() {
     super.initState();
     _ensureConnectedAndLoad();
@@ -32,7 +41,7 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
     _listenersBound = true;
 
     // Get list of friend requests
-    friendService.socket.on('friendRequests', (data) {
+    _onFriendRequests = (data) {
       if (!mounted) return;
       try {
         final list = List<Map<String, dynamic>>.from(
@@ -48,32 +57,35 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
           _loading = false;
         });
       }
-    });
+    };
+    friendService.socket.on('friendRequests', _onFriendRequests!);
 
     // When a request is received/accepted/rejected elsewhere, refresh
-    friendService.socket.on('friendRequestReceived', (_) {
-      friendService.getFriendRequests();
-    });
-    friendService.socket.on('friendRequestAcceptedByUser', (_) {
-      friendService.getFriendRequests();
-    });
-    friendService.socket.on('friendRequestRejectedByUser', (_) {
-      friendService.getFriendRequests();
-    });
+    _onFriendRequestReceived = (_) => friendService.getFriendRequests();
+    _onFriendRequestAcceptedByUser = (_) => friendService.getFriendRequests();
+    _onFriendRequestRejectedByUser = (_) => friendService.getFriendRequests();
+    friendService.socket.on('friendRequestReceived', _onFriendRequestReceived!);
+    friendService.socket.on(
+      'friendRequestAcceptedByUser',
+      _onFriendRequestAcceptedByUser!,
+    );
+    friendService.socket.on(
+      'friendRequestRejectedByUser',
+      _onFriendRequestRejectedByUser!,
+    );
 
     // As the accepter/rejecter, we receive these confirmations
-    friendService.socket.on('friendRequestAccepted', (_) {
-      friendService.getFriendRequests();
-    });
-    friendService.socket.on('friendRequestRejected', (_) {
-      friendService.getFriendRequests();
-    });
+    _onFriendRequestAccepted = (_) => friendService.getFriendRequests();
+    _onFriendRequestRejected = (_) => friendService.getFriendRequests();
+    friendService.socket.on('friendRequestAccepted', _onFriendRequestAccepted!);
+    friendService.socket.on('friendRequestRejected', _onFriendRequestRejected!);
 
-    friendService.socket.on('errorMessage', (msg) {
+    _onErrorMessage = (msg) {
       if (!mounted) return;
       final text = msg?.toString() ?? '';
       _showSnack(text, isError: true);
-    });
+    };
+    friendService.socket.on('errorMessage', _onErrorMessage!);
   }
 
   void _showSnack(String message, {bool isError = false}) {
@@ -99,15 +111,49 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
       );
   }
 
+  // The problem by default is that when we dispose, we remove all listeners,
+  // which can include listeners added by other parts of the app.
+  // To avoid that, we keep references to our handlers and only remove those.
+  // These removals do not affect the ones in friends-channel.dart, when we close the dialog.
+
   @override
   void dispose() {
-    friendService.socket.off('friendRequests');
-    friendService.socket.off('friendRequestReceived');
-    friendService.socket.off('friendRequestAcceptedByUser');
-    friendService.socket.off('friendRequestRejectedByUser');
-    friendService.socket.off('friendRequestAccepted');
-    friendService.socket.off('friendRequestRejected');
-    friendService.socket.off('errorMessage');
+    if (_onFriendRequests != null) {
+      friendService.socket.offWithHandler('friendRequests', _onFriendRequests!);
+    }
+    if (_onFriendRequestReceived != null) {
+      friendService.socket.offWithHandler(
+        'friendRequestReceived',
+        _onFriendRequestReceived!,
+      );
+    }
+    if (_onFriendRequestAcceptedByUser != null) {
+      friendService.socket.offWithHandler(
+        'friendRequestAcceptedByUser',
+        _onFriendRequestAcceptedByUser!,
+      );
+    }
+    if (_onFriendRequestRejectedByUser != null) {
+      friendService.socket.offWithHandler(
+        'friendRequestRejectedByUser',
+        _onFriendRequestRejectedByUser!,
+      );
+    }
+    if (_onFriendRequestAccepted != null) {
+      friendService.socket.offWithHandler(
+        'friendRequestAccepted',
+        _onFriendRequestAccepted!,
+      );
+    }
+    if (_onFriendRequestRejected != null) {
+      friendService.socket.offWithHandler(
+        'friendRequestRejected',
+        _onFriendRequestRejected!,
+      );
+    }
+    if (_onErrorMessage != null) {
+      friendService.socket.offWithHandler('errorMessage', _onErrorMessage!);
+    }
     super.dispose();
   }
 
