@@ -67,116 +67,16 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.JoinRoom)
   async handleJoinRoom(client: Socket, roomId: string): Promise<void> {
       try {
-          const room = this.roomService.getRoom({
-              data: { roomCode: roomId },
-          } as Socket);
-          if (!room) {
-              client.emit(ServerToClientEvent.JoinError, "roomNotFound");
-              return;
-          }
-
-          if (room.gameAvailability === GameAvailability.FriendsOnly) {
-              const canJoin = await this.checkFriendsOnlyAccess(client, room);
-              if (!canJoin) {
-                  client.emit(
-                      ServerToClientEvent.JoinError,
-                      "friendsOnlyAccess"
-                  );
-                  return;
-              }
-          }
-
-          this.logger.log("Entry Fee at join: " + room.entryFee);
-          let userAccount;
-          const uid = this.getUserId(client);
-          
-          if (room.entryFee && room.entryFee > 0) {
-              if (!uid) {
-                  client.emit(ServerToClientEvent.JoinError, "serverError");
-                  return;
-              }
-              userAccount = await this.userService.getUserAccount(uid);
-              if (!userAccount) {
-                  client.emit(ServerToClientEvent.JoinError, "serverError");
-                  return;
-              }
-              if (userAccount.balance < room.entryFee) {
-                  client.emit(ServerToClientEvent.JoinError, "insufficientFunds");
-                  return;
-              }
-          }
-
-          const joinSuccessful = this.gameService.handleJoinGame(client, roomId);
-          if (!joinSuccessful) {
-              return;
-          }
-
-          if (room.entryFee && room.entryFee > 0 && userAccount) {
-              await this.userService.adjustBalance(uid, -room.entryFee);
-              client.emit(ServerToClientEvent.BalanceUpdated, {
-                  balance: userAccount.balance - room.entryFee
-              });
-          }
-
+        this.gameService.validateAndJoinRoom(client, roomId, this.server);
       } catch (error) {
           client.emit(ServerToClientEvent.JoinError, "serverError");
           this.logger.error(`Error joining room: ${error.message}`);
       }
   }
 
-    private async checkFriendsOnlyAccess(
-        client: Socket,
-        room: Room
-    ): Promise<boolean> {
-        try {
-            // Admin can always join their own room
-            if (room.adminId === client.id) {
-                return true;
-            }
-
-            // Get admin's socket to access their userId
-            const adminSocket = this.server.sockets.sockets.get(room.adminId);
-            if (!adminSocket || !adminSocket.data.userId) {
-                return false;
-            }
-
-            // Get joining user's userId
-            const joiningUserId = client.data.userId;
-            if (!joiningUserId) {
-                return false;
-            }
-
-            // Get admin's friends list
-            const adminFriends = await this.userService.getFriends(
-                adminSocket.data.userId
-            );
-
-            // Check if joining user is in admin's friends list
-            return adminFriends.some((friend) => friend.uid === joiningUserId);
-        } catch (error) {
-            this.logger.error(
-                `Error checking friends-only access: ${error.message}`
-            );
-            return false;
-        }
-    }
-
   @SubscribeMessage(ClientToServerEvent.LeaveRoom)
   async handleLeaveRoom(client: Socket, roomId: string): Promise<void> {
-      this.logger.debug(`client ${client.id} left room ${roomId}`);
-      
-      const uid = this.getUserId(client);
-      const room = this.roomService.getRoomById(roomId);
-      
-      if (uid && room) {
-          await this.userService.adjustBalance(uid, room.entryFee);
-          const balance = await this.userService.getBalance(uid);
-          client.emit(ServerToClientEvent.BalanceUpdated, { balance });          
-      } else {
-          this.logger.warn(`Cannot refund entry fee - uid: ${uid}, room found: ${!!room}`);
-      }
-      
-      this.gameService.leavePlayerFromGame(roomId, client);
+      await this.gameService.leavePlayerFromGame(roomId, client);
   }
 
     @SubscribeMessage(ClientToServerEvent.ChangeLockRoom)
@@ -650,17 +550,7 @@ export class SocketGateway
 
     @SubscribeMessage(ClientToServerEvent.ForceEndGame)
     handleForceEndGame(client: Socket) {
-        const room = this.roomService.getRoom(client);
-        if (!room) return;
-
-        const activePlayers = room.listPlayers.filter(player => 
-            player.status !== Status.Disconnected
-        );
-        
-        if (activePlayers.length === 1) {
-            const winner = activePlayers[0];
-            this.gameService.onEndGame(winner, room);
-        }
+        this.gameService.forceEndGame(client);
     }
 
   async handleConnection(client: Socket) {
