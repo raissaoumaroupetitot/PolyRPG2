@@ -91,7 +91,7 @@ export class JoinGameService {
 
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === 'left') {
-                this.socketCommunicationService.send(ClientToServerEvent.LeaveRoom, {roomId: this.gameService.roomId, giveBackEntryFee: false});
+                this.socketCommunicationService.send(ClientToServerEvent.LeaveRoom, this.gameService.roomId);
                 this.router.navigate([PathRoute.Home]);
             }
         });

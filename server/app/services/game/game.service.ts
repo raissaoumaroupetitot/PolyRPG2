@@ -56,16 +56,18 @@ export class GameService {
         private botService: BotService
     ) {}
 
-    handleJoinGame(client: Socket, roomId: string) {
+    handleJoinGame(client: Socket, roomId: string): boolean {
         const connectionRes = this.connectPlayerToGame(roomId);
         const room = this.roomService.rooms.get(roomId);
         this.roomService.joinRoom(client, roomId);
         if (connectionRes.errorType) {
             this.roomService.leaveRoom(roomId, client);
             client.emit(connectionRes.event, connectionRes.errorType);
-        } else {
-            client.emit(connectionRes.event, room);
-        }
+            return false;
+        } 
+
+        client.emit(connectionRes.event, room);
+        return true;
     }
 
     handleCreatePlayer(room: Room, player: Player, socket: Socket) {

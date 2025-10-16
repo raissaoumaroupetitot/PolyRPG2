@@ -208,7 +208,7 @@ export class GameService {
             confirm: true,
         }).subscribe((result) => {
             if (result.action === DialogResult.Left) {
-                this.socketCommunicationService.send(ClientToServerEvent.LeaveRoom, {roomId, giveBackEntryFee: true});
+                this.socketCommunicationService.send(ClientToServerEvent.LeaveRoom, roomId);
             }
         });
     }

@@ -64,61 +64,65 @@ export class SocketGateway
         this.logger.log(`Room ${room.roomId} created by admin: ${client.id}`);
     }
 
-    @SubscribeMessage(ClientToServerEvent.JoinRoom)
-    async handleJoinRoom(client: Socket, roomId: string): Promise<void> {
-        try {
-            const room = this.roomService.getRoom({
-                data: { roomCode: roomId },
-            } as Socket);
-            if (!room) {
-                client.emit(ServerToClientEvent.JoinError, "roomNotFound");
-                return;
-            }
+  @SubscribeMessage(ClientToServerEvent.JoinRoom)
+  async handleJoinRoom(client: Socket, roomId: string): Promise<void> {
+      try {
+          const room = this.roomService.getRoom({
+              data: { roomCode: roomId },
+          } as Socket);
+          if (!room) {
+              client.emit(ServerToClientEvent.JoinError, "roomNotFound");
+              return;
+          }
 
-            // Check if room is friends-only
-            if (room.gameAvailability === GameAvailability.FriendsOnly) {
-                const canJoin = await this.checkFriendsOnlyAccess(client, room);
-                if (!canJoin) {
-                    client.emit(
-                        ServerToClientEvent.JoinError,
-                        "friendsOnlyAccess"
-                    );
-                    return;
-                }
-            }
+          if (room.gameAvailability === GameAvailability.FriendsOnly) {
+              const canJoin = await this.checkFriendsOnlyAccess(client, room);
+              if (!canJoin) {
+                  client.emit(
+                      ServerToClientEvent.JoinError,
+                      "friendsOnlyAccess"
+                  );
+                  return;
+              }
+          }
 
-            // TODO: tell lil bro how much is the entry fee and deny if lil bro is too broke
-            this.logger.log("Entry Fee at join: " + room.entryFee);
-            if (room.entryFee && room.entryFee > 0) {
-                const uid = this.getUserId(client);
-                if (!uid) {
-                    client.emit(ServerToClientEvent.JoinError, "serverError");
-                    return;
-                }
-                const userAccount = await this.userService.getUserAccount(uid);
-                if (!userAccount) {
-                    client.emit(ServerToClientEvent.JoinError, "serverError");
-                    return;
-                }
-                if (userAccount.balance < room.entryFee) {
-                    client.emit(ServerToClientEvent.JoinError, "insufficientFunds");
-                    return;
-                }
-  
-                await this.userService.adjustBalance(uid, -room.entryFee);
-                client.emit(ServerToClientEvent.BalanceUpdated, {
-                    balance: userAccount.balance - room.entryFee
-                });
-            }
+          this.logger.log("Entry Fee at join: " + room.entryFee);
+          let userAccount;
+          const uid = this.getUserId(client);
+          
+          if (room.entryFee && room.entryFee > 0) {
+              if (!uid) {
+                  client.emit(ServerToClientEvent.JoinError, "serverError");
+                  return;
+              }
+              userAccount = await this.userService.getUserAccount(uid);
+              if (!userAccount) {
+                  client.emit(ServerToClientEvent.JoinError, "serverError");
+                  return;
+              }
+              if (userAccount.balance < room.entryFee) {
+                  client.emit(ServerToClientEvent.JoinError, "insufficientFunds");
+                  return;
+              }
+          }
 
+          const joinSuccessful = this.gameService.handleJoinGame(client, roomId);
+          if (!joinSuccessful) {
+              return;
+          }
 
-            this.gameService.handleJoinGame(client, roomId);
-            this.logger.debug(`client ${client.id} joined room ${roomId}`);
-        } catch (error) {
-            client.emit(ServerToClientEvent.JoinError, "serverError");
-            this.logger.error(`Error joining room: ${error.message}`);
-        }
-    }
+          if (room.entryFee && room.entryFee > 0 && userAccount) {
+              await this.userService.adjustBalance(uid, -room.entryFee);
+              client.emit(ServerToClientEvent.BalanceUpdated, {
+                  balance: userAccount.balance - room.entryFee
+              });
+          }
+
+      } catch (error) {
+          client.emit(ServerToClientEvent.JoinError, "serverError");
+          this.logger.error(`Error joining room: ${error.message}`);
+      }
+  }
 
     private async checkFriendsOnlyAccess(
         client: Socket,
@@ -158,22 +162,18 @@ export class SocketGateway
     }
 
   @SubscribeMessage(ClientToServerEvent.LeaveRoom)
-  async handleLeaveRoom(client: Socket, payload: { roomId: string; giveBackEntryFee: boolean }): Promise<void> {
-      const { roomId, giveBackEntryFee } = payload;
-      
+  async handleLeaveRoom(client: Socket, roomId: string): Promise<void> {
       this.logger.debug(`client ${client.id} left room ${roomId}`);
       
-      if (giveBackEntryFee) {
-          const uid = this.getUserId(client);
-          const room = this.roomService.getRoomById(roomId);
-          
-          if (uid && room) {
-              await this.userService.adjustBalance(uid, room.entryFee);
-              const balance = await this.userService.getBalance(uid);
-              client.emit(ServerToClientEvent.BalanceUpdated, { balance });          
-          } else {
-              this.logger.warn(`Cannot refund entry fee - uid: ${uid}, room found: ${!!room}`);
-          }
+      const uid = this.getUserId(client);
+      const room = this.roomService.getRoomById(roomId);
+      
+      if (uid && room) {
+          await this.userService.adjustBalance(uid, room.entryFee);
+          const balance = await this.userService.getBalance(uid);
+          client.emit(ServerToClientEvent.BalanceUpdated, { balance });          
+      } else {
+          this.logger.warn(`Cannot refund entry fee - uid: ${uid}, room found: ${!!room}`);
       }
       
       this.gameService.leavePlayerFromGame(roomId, client);
