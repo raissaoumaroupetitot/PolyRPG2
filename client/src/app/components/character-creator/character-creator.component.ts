@@ -22,6 +22,7 @@ import { A11yModule } from "@angular/cdk/a11y";
 export class CharacterCreatorComponent implements OnInit, OnDestroy {
     @Input() availableAvatars: Avatar[] = [];
     @Input() showAvailabilityOptions: boolean = false;
+    @Input() roomEntryFee?: number = 0;
     @Output() closeCharacterCreator = new EventEmitter<void>();
     @Output() confirmCharacterSelection = new EventEmitter<{player: Player, availability: GameAvailability, entryFee: number}>();
     @Output() selectCharacter = new EventEmitter<Avatar>();

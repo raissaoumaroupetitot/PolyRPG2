@@ -28,6 +28,7 @@
     <app-character-creator
         [availableAvatars]="availableAvatars"
         [showAvailabilityOptions]="false"
+        [roomEntryFee]="roomEntryFee"
         (confirmCharacterSelection)="joinLobby($event)"
         (closeCharacterCreator)="leaveGame(accessCode)"
         (selectCharacter)="selectedAvatar($event)"

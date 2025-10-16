@@ -46,7 +46,6 @@
                     </button>
                 </div>
             </div>
-
             <div class="availability-container">
                 <div>Prix d'entrée</div>
                 <div class="availability-buttons-container">
@@ -62,6 +61,8 @@
                     }
                 </div>
             </div>
+            } @else if(roomEntryFee && roomEntryFee> 0){
+                <div class="entry-fee-warning">Prix d'entrée: {{roomEntryFee}}$</div>
             }
             <div class="attributes-box">
                 <div class="arrows-container">

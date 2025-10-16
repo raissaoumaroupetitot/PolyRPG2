@@ -204,7 +204,7 @@ input::placeholder {
 
 .decoration {
     padding-top: 1rem;
-    width: 27%;
+    width: 22%;
     height: 80%;
 }
 .charactor-info img {
@@ -341,6 +341,14 @@ button {
         background-color: rgb(95, 95, 95);
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     }
+}
+
+.entry-fee-warning {
+    font-size: 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: rgb(255, 133, 133);
 }
 
 ::-webkit-scrollbar {
