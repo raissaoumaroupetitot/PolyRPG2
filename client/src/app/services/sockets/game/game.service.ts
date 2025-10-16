@@ -150,10 +150,8 @@ export class GameService {
             messages: [message],
             confirm: false,
             options: [DialogOptions.Close],
-        }).subscribe((result) => {
-            if (result === DialogResult.Close) {
-                this.navigateToHome();
-            }
+        }).subscribe(() => {
+            this.navigateToHome();
         });
     }
 
