@@ -62,7 +62,7 @@ class UserCard extends StatelessWidget {
             if (this.onAccept != null)
               IconButton(
                 icon: const Icon(Icons.check, color: Colors.white, size: 30),
-                onPressed: onAddFriend,
+                onPressed: onAccept,
               ),
             if (this.onReject != null)
               IconButton(
@@ -71,7 +71,7 @@ class UserCard extends StatelessWidget {
                   color: Colors.white,
                   size: 30,
                 ),
-                onPressed: onBlock,
+                onPressed: onReject,
               ),
           ],
         ),

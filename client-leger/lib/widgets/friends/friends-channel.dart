@@ -22,6 +22,8 @@ class FriendsChannelState extends State<FriendsChannel> {
   bool _listenersBound = false;
   bool _isPressedRequests = false;
   bool _isPressedSearch = false;
+  List<Map<String, dynamic>> _friends = [];
+  bool _friendsLoading = true;
 
   @override
   void initState() {
@@ -33,10 +35,12 @@ class FriendsChannelState extends State<FriendsChannel> {
         const Duration(milliseconds: 100),
       ); // I'm not sure why the socket is not immedialtely ready, but we need to wait a bit, if not the socket is not correctly initialized.
       _friend.getFriendRequests();
+      _friend.getFriends();
     });
 
     _friend.socket.on('connect', (_) {
       _friend.getFriendRequests();
+      _friend.getFriends();
     });
   }
 
@@ -70,6 +74,52 @@ class FriendsChannelState extends State<FriendsChannel> {
     });
     _friend.socket.on('friendRequestRejectedByUser', (_) {
       _friend.getFriendRequests();
+    });
+
+    // Receive full list of current friends
+    _friend.socket.on('friends', (data) {
+      if (!mounted) return;
+      try {
+        final list = List<Map<String, dynamic>>.from(
+          (data as List).map((e) => Map<String, dynamic>.from(e)),
+        );
+        setState(() {
+          _friends = list;
+          _friendsLoading = false;
+        });
+      } catch (_) {
+        setState(() {
+          _friends = [];
+          _friendsLoading = false;
+        });
+      }
+    });
+
+    // When the server notifies updates, update our list directly
+    _friend.socket.on('friendsUpdated', (data) {
+      if (!mounted) return;
+      try {
+        final list = List<Map<String, dynamic>>.from(
+          (data as List).map((e) => Map<String, dynamic>.from(e)),
+        );
+        setState(() {
+          _friends = list;
+          _friendsLoading = false;
+        });
+      } catch (_) {
+        setState(() {
+          _friends = [];
+          _friendsLoading = false;
+        });
+      }
+    });
+
+    // If a friend is removed (by us or by them), refresh from server
+    _friend.socket.on('friendRemoved', (_) {
+      _friend.getFriends();
+    });
+    _friend.socket.on('removedAsFriend', (_) {
+      _friend.getFriends();
     });
 
     // Optional: show errors coming from the server related to friend requests
@@ -119,6 +169,10 @@ class FriendsChannelState extends State<FriendsChannel> {
     _friend.socket.off('friendRequestAcceptedByUser');
     _friend.socket.off('friendRequestRejectedByUser');
     _friend.socket.off('errorMessage');
+    _friend.socket.off('friends');
+    _friend.socket.off('friendsUpdated');
+    _friend.socket.off('friendRemoved');
+    _friend.socket.off('removedAsFriend');
     _friend.socket.off('connect');
     super.dispose();
   }
@@ -329,24 +383,55 @@ class FriendsChannelState extends State<FriendsChannel> {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: 20, left: 5),
-            child: UserCard(
-              username: "Test",
-              avatarUrl: AppAssets.characters[0],
-              onAddFriend: () {},
-              onBlock: () {},
+          const Padding(
+            padding: EdgeInsets.only(top: 24, left: 24, right: 24),
+            child: Text(
+              'Mes amis',
+              style: TextStyle(
+                color: Colors.white70,
+                fontFamily: FontFamily.PAPYRUS,
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+              ),
             ),
           ),
-
-          Padding(
-            padding: const EdgeInsets.only(top: 10, left: 5),
-            child: UserCard(
-              username: "Test2",
-              avatarUrl: AppAssets.characters[4],
-              onAddFriend: () {},
-              onBlock: () {},
-            ),
+          Expanded(
+            child: _friendsLoading
+                ? const Center(
+                    child: CircularProgressIndicator(color: Colors.white70),
+                  )
+                : (_friends.isEmpty)
+                ? const Center(
+                    child: Text(
+                      'Aucun ami pour le moment',
+                      style: TextStyle(
+                        color: Colors.white54,
+                        fontFamily: FontFamily.PAPYRUS,
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 12,
+                    ),
+                    itemCount: _friends.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 6),
+                    itemBuilder: (context, index) {
+                      final f = _friends[index];
+                      final username = (f['username'] ?? 'Inconnu').toString();
+                      final avatarUrl =
+                          (f['avatarURL'] ?? AppAssets.characters[0])
+                              .toString();
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: UserCard(
+                          username: username,
+                          avatarUrl: avatarUrl,
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

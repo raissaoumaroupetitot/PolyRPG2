@@ -20,11 +20,13 @@ class FriendService {
   }
 
   void acceptFriendRequest(String requesterUid) {
-    socket.emit("acceptFriendRequest", {"uid": requesterUid});
+    // server expects payload key { requesterUid }
+    socket.emit("acceptFriendRequest", {"requesterUid": requesterUid});
   }
 
   void rejectFriendRequest(String requesterUid) {
-    socket.emit("rejectFriendRequest", {"uid": requesterUid});
+    // server expects payload key { requesterUid }
+    socket.emit("rejectFriendRequest", {"requesterUid": requesterUid});
   }
 
   void onFriendRequestReceived() {
@@ -37,5 +39,9 @@ class FriendService {
 
   void getFriendRequests() {
     socket.emit("getFriendRequests");
+  }
+
+  void getFriends() {
+    socket.emit("getFriends");
   }
 }
