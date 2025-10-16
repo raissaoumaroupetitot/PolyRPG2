@@ -123,6 +123,10 @@ export class RoomService {
     return this.rooms.get(roomCode);
   }
 
+  getRoomById(roomId: string): Room | undefined {
+    return this.rooms.get(roomId);
+  }
+
   getRoomMap(roomId: string): Game {
     return this.rooms.get(roomId).gameMap;
   }

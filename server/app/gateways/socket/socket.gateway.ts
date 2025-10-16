@@ -88,6 +88,7 @@ export class SocketGateway
             }
 
             // TODO: tell lil bro how much is the entry fee and deny if lil bro is too broke
+            this.logger.log("Entry Fee at join: " + room.entryFee);
             if (room.entryFee && room.entryFee > 0) {
                 const uid = this.getUserId(client);
                 if (!uid) {
@@ -156,11 +157,27 @@ export class SocketGateway
         }
     }
 
-    @SubscribeMessage(ClientToServerEvent.LeaveRoom)
-    handleLeaveRoom(client: Socket, roomId: string): void {
-        this.logger.debug(`client ${client.id} left room ${roomId}`);
-        this.gameService.leavePlayerFromGame(roomId, client);
-    }
+  @SubscribeMessage(ClientToServerEvent.LeaveRoom)
+  async handleLeaveRoom(client: Socket, payload: { roomId: string; giveBackEntryFee: boolean }): Promise<void> {
+      const { roomId, giveBackEntryFee } = payload;
+      
+      this.logger.debug(`client ${client.id} left room ${roomId}`);
+      
+      if (giveBackEntryFee) {
+          const uid = this.getUserId(client);
+          const room = this.roomService.getRoomById(roomId);
+          
+          if (uid && room) {
+              await this.userService.adjustBalance(uid, room.entryFee);
+              const balance = await this.userService.getBalance(uid);
+              client.emit(ServerToClientEvent.BalanceUpdated, { balance });          
+          } else {
+              this.logger.warn(`Cannot refund entry fee - uid: ${uid}, room found: ${!!room}`);
+          }
+      }
+      
+      this.gameService.leavePlayerFromGame(roomId, client);
+  }
 
     @SubscribeMessage(ClientToServerEvent.ChangeLockRoom)
     handleLockRoom(client: Socket, isLocked: boolean) {

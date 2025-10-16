@@ -81,7 +81,7 @@ export class JoinGameComponent implements OnInit {
 
     leaveGame(roomCode: string) {
         this.isCharacterFormVisible = false;
-        this.socketCommunicationService.send(ClientToServerEvent.LeaveRoom, roomCode);
+        this.socketCommunicationService.send(ClientToServerEvent.LeaveRoom, {roomId: roomCode, giveBackEntryFee: false});
         this.accessCode = '';
     }
 }
