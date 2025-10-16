@@ -5,6 +5,7 @@ class UserCard extends StatelessWidget {
   final String username;
   final String avatarUrl;
   final VoidCallback? onAddFriend;
+  final VoidCallback? onRemoveFriend;
   final VoidCallback? onBlock;
   final VoidCallback? onAccept;
   final VoidCallback? onReject;
@@ -14,6 +15,7 @@ class UserCard extends StatelessWidget {
     required this.username,
     required this.avatarUrl,
     this.onAddFriend,
+    this.onRemoveFriend,
     this.onBlock,
     this.onAccept,
     this.onReject,
@@ -53,6 +55,15 @@ class UserCard extends StatelessWidget {
                   size: 30,
                 ),
                 onPressed: onAddFriend,
+              ),
+            if (this.onRemoveFriend != null)
+              IconButton(
+                icon: const Icon(
+                  Icons.person_remove_alt_1_outlined,
+                  color: Colors.white,
+                  size: 30,
+                ),
+                onPressed: onRemoveFriend,
               ),
             if (this.onBlock != null)
               IconButton(

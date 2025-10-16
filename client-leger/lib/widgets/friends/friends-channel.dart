@@ -25,6 +25,64 @@ class FriendsChannelState extends State<FriendsChannel> {
   List<Map<String, dynamic>> _friends = [];
   bool _friendsLoading = true;
 
+  Future<bool> _confirmRemoveFriend(String username) async {
+    if (!mounted) return false;
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF3C352A),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text(
+            'Confirmation',
+            style: TextStyle(
+              fontFamily: FontFamily.PAPYRUS,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          content: Text(
+            "Voulez-vous retirer $username de votre liste d'amis?",
+            style: const TextStyle(
+              color: Colors.white70,
+              fontFamily: FontFamily.PAPYRUS,
+              fontSize: 24,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text(
+                'Annuler',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontFamily: FontFamily.PAPYRUS,
+                  fontSize: 18,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text(
+                'OK',
+                style: TextStyle(
+                  color: Colors.redAccent,
+                  fontFamily: FontFamily.PAPYRUS,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    return result ?? false;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -428,6 +486,26 @@ class FriendsChannelState extends State<FriendsChannel> {
                         child: UserCard(
                           username: username,
                           avatarUrl: avatarUrl,
+                          onRemoveFriend: () async {
+                            final uid = (f['uid'] ?? '').toString();
+                            if (uid.isEmpty) return;
+                            final confirmed = await _confirmRemoveFriend(
+                              username,
+                            );
+                            if (!confirmed) return;
+                            if (!mounted) return;
+                            setState(() {
+                              if (index >= 0 && index < _friends.length) {
+                                _friends.removeAt(index);
+                              } else {
+                                _friends.removeWhere(
+                                  (e) => (e['uid'] ?? '') == uid,
+                                );
+                              }
+                            });
+                            _friend.removeFriend(uid);
+                          },
+                          onBlock: () {},
                         ),
                       );
                     },

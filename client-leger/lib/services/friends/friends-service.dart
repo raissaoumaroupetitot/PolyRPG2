@@ -44,4 +44,8 @@ class FriendService {
   void getFriends() {
     socket.emit("getFriends");
   }
+
+  void removeFriend(String friendUid) {
+    socket.emit("removeFriend", {"friendUid": friendUid});
+  }
 }
