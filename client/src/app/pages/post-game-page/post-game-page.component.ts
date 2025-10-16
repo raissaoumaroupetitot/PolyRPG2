@@ -50,7 +50,7 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
 
         const totalPrizePool = entryFee * nbPlayers;
         const isWinner = this.postGameService.isCurrentPlayerWinner();
-        const currentBalance = this.userAccountService.accountDetails()?.balance ?? 0;
+        //const currentBalance = this.userAccountService.accountDetails()?.balance ?? 0;
         
         if(totalPrizePool === 0){
             this.balanceVariation = isWinner ? WINNER_PRIZE : LOSER_PRIZE;
@@ -63,8 +63,10 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
             this.balanceVariation = isWinner ? Math.floor(totalPrizePool * 2/3) + WINNER_PRIZE: Math.floor((totalPrizePool * 1/3)/(nbPlayers-1)) + LOSER_PRIZE;
         }
 
-        const newBalance = currentBalance + this.balanceVariation;
-        this.userAccountService.updateBalance(newBalance);
+        // const newBalance = currentBalance + this.balanceVariation;
+        // this.userAccountService.updateBalance(newBalance);
+
+        this.userAccountService.adjustBalance(this.balanceVariation);
     }
 
     quitPostGameLobby() {

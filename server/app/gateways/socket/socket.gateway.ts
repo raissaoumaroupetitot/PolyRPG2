@@ -88,6 +88,28 @@ export class SocketGateway
             }
 
             // TODO: tell lil bro how much is the entry fee and deny if lil bro is too broke
+            if (room.entryFee && room.entryFee > 0) {
+                const uid = this.getUserId(client);
+                if (!uid) {
+                    client.emit(ServerToClientEvent.JoinError, "serverError");
+                    return;
+                }
+                const userAccount = await this.userService.getUserAccount(uid);
+                if (!userAccount) {
+                    client.emit(ServerToClientEvent.JoinError, "serverError");
+                    return;
+                }
+                if (userAccount.balance < room.entryFee) {
+                    client.emit(ServerToClientEvent.JoinError, "insufficientFunds");
+                    return;
+                }
+  
+                await this.userService.updateUserBalance(uid, -room.entryFee);
+                client.emit(ServerToClientEvent.BalanceUpdated, {
+                    balance: userAccount.balance - room.entryFee
+                });
+            }
+
 
             this.gameService.handleJoinGame(client, roomId);
             this.logger.debug(`client ${client.id} joined room ${roomId}`);

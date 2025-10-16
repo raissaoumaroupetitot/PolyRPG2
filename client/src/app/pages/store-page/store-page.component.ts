@@ -113,10 +113,7 @@ export class StorePageComponent implements OnInit {
 
     // TODO: TEMPORARY
     addFunds() {
-        const currentBalance =
-            this.userAccountService.accountDetails()?.balance ?? 0;
-        const newBalance = currentBalance + 100;
-        this.userAccountService.updateBalance(newBalance);
+        this.userAccountService.adjustBalance(100);
     }
 
     setActiveTab(tab: "avatars" | "backgrounds") {
