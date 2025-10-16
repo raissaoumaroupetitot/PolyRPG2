@@ -10,7 +10,6 @@
     display: flex;
     align-items: center;
     justify-content: start !important;
-    // margin-left: 1rem;
   }
 
   .logo {
@@ -20,10 +19,11 @@
   }
 
   .title {
-    font-size: 1.4rem;
+    font-family: 'Franklin Gothic Medium';
+    font-size: 2.5rem;
     font-weight: bold;
-    text-shadow: 1px 1px 2px #000;
     color: white;
+    letter-spacing: 1px;
   }
 
   .right-section,

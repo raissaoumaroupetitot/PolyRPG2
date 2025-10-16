@@ -3,6 +3,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
+import { HeaderComponent } from '@app/components/header/header.component';
 import { LobbyPlayerComponent } from '@app/components/waiting-page/lobby-player/lobby-player.component';
 import { DialogMessages, DialogOptions, DialogResult, DialogTitle, MIN_NUMBER_PLAYER } from '@app/constants';
 import { GameCreationService } from '@app/services/game-creation/game-creation.service';
@@ -19,7 +20,7 @@ import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events'
 @Component({
     selector: 'app-waiting-page',
     standalone: true,
-    imports: [CommonModule, LobbyPlayerComponent, ChatBoxComponent, FormsModule],
+    imports: [CommonModule, LobbyPlayerComponent, ChatBoxComponent, FormsModule, HeaderComponent],
     templateUrl: './waiting-page.component.html',
     styleUrl: './waiting-page.component.scss',
 })
@@ -32,7 +33,8 @@ export class WaitingPageComponent implements OnInit {
     isBotProfileVisible: boolean = false;
     status: Status;
     behavior: Behavior;
-    
+    entryFee: number;
+
     private router = inject(Router);
     private gameService = inject(GameService);
 
@@ -53,6 +55,7 @@ export class WaitingPageComponent implements OnInit {
         });
         this.accessCode = this.gameService.roomId;
         this.chosenGame = this.gameService.selectedGame;
+        this.entryFee = this.gameService.entryFee;
     }
 
     ngOnInit() {

@@ -24,6 +24,7 @@ import {
 })
 export class HeaderComponent {
   @Input() title: string = "";
+  @Input() isWaitingRoom?: boolean = false;
   @ViewChild('friendsBar') friendsBar!: FriendsBarComponent;
   
   readonly Store = Store;
@@ -54,7 +55,7 @@ export class HeaderComponent {
       }
     });
   }
-
+  
   get accountDetails() {
     return this.userAccountService.accountDetails();
   }
