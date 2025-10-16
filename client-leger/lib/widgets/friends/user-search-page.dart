@@ -22,6 +22,14 @@ class _UserSearchPageState extends State<UserSearchPage> {
   Timer? _pollTimer;
   Set<String> _friendIds = <String>{};
 
+  // Keep references to our own socket handlers so we can remove only ours
+  void Function(dynamic)? _onConnect;
+  void Function(dynamic)? _onAllUsers;
+  void Function(dynamic)? _onFriends;
+  void Function(dynamic)? _onFriendsUpdated;
+  void Function(dynamic)? _onFriendRequestSent;
+  void Function(dynamic)? _onErrorMessage;
+
   @override
   void initState() {
     super.initState();
@@ -36,18 +44,19 @@ class _UserSearchPageState extends State<UserSearchPage> {
     });
 
     // On subsequent reconnects, just re-fetch users
-    friend.socket.on("connect", (_) {
+    _onConnect = (_) {
       friend.socket.emit("getAllUsers");
       friend.getFriends();
       _startPolling();
-    });
+    };
+    friend.socket.on("connect", _onConnect!);
   }
 
   void _bindSocketListeners() {
     if (_listenersBound) return;
     _listenersBound = true;
 
-    friend.socket.on("allUsers", (data) {
+    _onAllUsers = (data) {
       final fetched = List<Map<String, dynamic>>.from(data);
       if (!mounted) return;
       setState(() {
@@ -67,10 +76,11 @@ class _UserSearchPageState extends State<UserSearchPage> {
               .toList();
         }
       });
-    });
+    };
+    friend.socket.on("allUsers", _onAllUsers!);
 
     // Keep friends list in sync to filter them out from search results
-    friend.socket.on("friends", (data) {
+    _onFriends = (data) {
       if (!mounted) return;
       try {
         final list = List<Map<String, dynamic>>.from(
@@ -82,8 +92,10 @@ class _UserSearchPageState extends State<UserSearchPage> {
           _filterUsers(searchController.text);
         });
       } catch (_) {}
-    });
-    friend.socket.on("friendsUpdated", (data) {
+    };
+    friend.socket.on("friends", _onFriends!);
+
+    _onFriendsUpdated = (data) {
       if (!mounted) return;
       try {
         final list = List<Map<String, dynamic>>.from(
@@ -94,21 +106,25 @@ class _UserSearchPageState extends State<UserSearchPage> {
           _filterUsers(searchController.text);
         });
       } catch (_) {}
-    });
-    friend.socket.on("friendRequestSent", (data) {
+    };
+    friend.socket.on("friendsUpdated", _onFriendsUpdated!);
+
+    _onFriendRequestSent = (data) {
       if (!mounted) return;
       _showSnackBarSuccess("Votre demande d'ami a été envoyée.");
-    });
+    };
+    friend.socket.on("friendRequestSent", _onFriendRequestSent!);
 
     // Centralized error channel from server
-    friend.socket.on("errorMessage", (data) {
+    _onErrorMessage = (data) {
       if (!mounted) return;
       final raw = data?.toString() ?? '';
       final msg = _mapFriendRequestError(raw);
       if (msg != null) {
         _showSnackBarError(msg);
       }
-    });
+    };
+    friend.socket.on("errorMessage", _onErrorMessage!);
   }
 
   void _showSnackBarSuccess(String message) {
@@ -241,12 +257,24 @@ class _UserSearchPageState extends State<UserSearchPage> {
 
   @override
   void dispose() {
-    friend.socket.off("allUsers");
-    friend.socket.off("friendRequestSent");
-    friend.socket.off("errorMessage");
-    friend.socket.off("connect");
-    friend.socket.off("friends");
-    friend.socket.off("friendsUpdated");
+    if (_onAllUsers != null) {
+      friend.socket.offWithHandler("allUsers", _onAllUsers!);
+    }
+    if (_onFriendRequestSent != null) {
+      friend.socket.offWithHandler("friendRequestSent", _onFriendRequestSent!);
+    }
+    if (_onErrorMessage != null) {
+      friend.socket.offWithHandler("errorMessage", _onErrorMessage!);
+    }
+    if (_onConnect != null) {
+      friend.socket.offWithHandler("connect", _onConnect!);
+    }
+    if (_onFriends != null) {
+      friend.socket.offWithHandler("friends", _onFriends!);
+    }
+    if (_onFriendsUpdated != null) {
+      friend.socket.offWithHandler("friendsUpdated", _onFriendsUpdated!);
+    }
     _pollTimer?.cancel();
     searchController.dispose();
     super.dispose();
