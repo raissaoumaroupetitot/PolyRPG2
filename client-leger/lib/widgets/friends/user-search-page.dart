@@ -4,6 +4,7 @@ import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/friends/user-card.dart';
 import 'package:flutter/material.dart';
+import 'dart:async';
 
 class UserSearchPage extends StatefulWidget {
   const UserSearchPage({super.key});
@@ -18,6 +19,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
   final TextEditingController searchController = TextEditingController();
 
   bool _listenersBound = false;
+  Timer? _pollTimer;
 
   @override
   void initState() {
@@ -28,11 +30,13 @@ class _UserSearchPageState extends State<UserSearchPage> {
       if (!_listenersBound) _bindSocketListeners();
       // Fetch users immediately after first connect
       friend.socket.emit("getAllUsers");
+      _startPolling();
     });
 
     // On subsequent reconnects, just re-fetch users
     friend.socket.on("connect", (_) {
       friend.socket.emit("getAllUsers");
+      _startPolling();
     });
   }
 
@@ -45,7 +49,18 @@ class _UserSearchPageState extends State<UserSearchPage> {
       if (!mounted) return;
       setState(() {
         allUsers = fetched;
-        users = fetched;
+        final q = searchController.text.trim();
+        if (q.isEmpty) {
+          users = fetched;
+        } else {
+          users = fetched
+              .where(
+                (u) => (u["username"] ?? "").toString().toLowerCase().contains(
+                  q.toLowerCase(),
+                ),
+              )
+              .toList();
+        }
       });
     });
 
@@ -183,12 +198,21 @@ class _UserSearchPageState extends State<UserSearchPage> {
     });
   }
 
+  void _startPolling() {
+    _pollTimer?.cancel();
+    // Instead of listening for all potential events, just poll every 2 seconds.
+    _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      friend.socket.emit("getAllUsers");
+    });
+  }
+
   @override
   void dispose() {
     friend.socket.off("allUsers");
     friend.socket.off("friendRequestSent");
     friend.socket.off("errorMessage");
     friend.socket.off("connect");
+    _pollTimer?.cancel();
     searchController.dispose();
     super.dispose();
   }

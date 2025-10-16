@@ -6,6 +6,7 @@ import 'package:client_leger/widgets/friends/friends-request-dialog.dart';
 import 'package:client_leger/widgets/friends/user-card.dart';
 import 'package:client_leger/widgets/friends/user-search-page.dart';
 import 'package:flutter/material.dart';
+import 'dart:async';
 
 class FriendsChannel extends StatefulWidget {
   const FriendsChannel({super.key, this.onClose});
@@ -24,6 +25,17 @@ class FriendsChannelState extends State<FriendsChannel> {
   bool _isPressedSearch = false;
   List<Map<String, dynamic>> _friends = [];
   bool _friendsLoading = true;
+  Timer? _friendRequestsRefreshTimer;
+
+  // When we check if any requests are received, add a debounce so we don't get in race conditions.
+  void _scheduleFriendRequestsRefresh({
+    Duration delay = const Duration(milliseconds: 500),
+  }) {
+    _friendRequestsRefreshTimer?.cancel();
+    _friendRequestsRefreshTimer = Timer(delay, () {
+      _friend.getFriendRequests();
+    });
+  }
 
   Future<bool> _confirmRemoveFriend(String username) async {
     if (!mounted) return false;
@@ -123,15 +135,50 @@ class FriendsChannelState extends State<FriendsChannel> {
 
     // When a new request is received in real-time, refresh the list
     _friend.socket.on('friendRequestReceived', (_) {
-      _friend.getFriendRequests();
+      if (!mounted) return;
+      setState(() {
+        final current = nFriendRequest ?? 0;
+        nFriendRequest = current + 1;
+      });
+      _scheduleFriendRequestsRefresh();
     });
 
     // When a request is accepted or rejected, refresh the list
+    _friend.socket.on('friendRequestAccepted', (_) {
+      if (!mounted) return;
+      setState(() {
+        final current = nFriendRequest ?? 0;
+        nFriendRequest = current > 0 ? current - 1 : 0;
+      });
+      _scheduleFriendRequestsRefresh();
+    });
     _friend.socket.on('friendRequestAcceptedByUser', (_) {
-      _friend.getFriendRequests();
+      if (!mounted) return;
+      setState(() {
+        final current = nFriendRequest ?? 0;
+        nFriendRequest = current > 0 ? current - 1 : 0;
+      });
+      _scheduleFriendRequestsRefresh();
+    });
+    _friend.socket.on('friendRequestRejected', (_) {
+      if (!mounted) return;
+      setState(() {
+        final current = nFriendRequest ?? 0;
+        nFriendRequest = current > 0 ? current - 1 : 0;
+      });
+      _scheduleFriendRequestsRefresh();
     });
     _friend.socket.on('friendRequestRejectedByUser', (_) {
-      _friend.getFriendRequests();
+      if (!mounted) return;
+      setState(() {
+        final current = nFriendRequest ?? 0;
+        nFriendRequest = current > 0 ? current - 1 : 0;
+      });
+      _scheduleFriendRequestsRefresh();
+    });
+
+    _friend.socket.on('friendRequestSent', (_) {
+      _scheduleFriendRequestsRefresh();
     });
 
     // Receive full list of current friends
@@ -180,7 +227,6 @@ class FriendsChannelState extends State<FriendsChannel> {
       _friend.getFriends();
     });
 
-    // Optional: show errors coming from the server related to friend requests
     _friend.socket.on('errorMessage', (msg) {
       if (!mounted) return;
       final text = msg?.toString() ?? '';
@@ -224,14 +270,18 @@ class FriendsChannelState extends State<FriendsChannel> {
   void dispose() {
     _friend.socket.off('friendRequests');
     _friend.socket.off('friendRequestReceived');
+    _friend.socket.off('friendRequestAccepted');
     _friend.socket.off('friendRequestAcceptedByUser');
+    _friend.socket.off('friendRequestRejected');
     _friend.socket.off('friendRequestRejectedByUser');
+    _friend.socket.off('friendRequestSent');
     _friend.socket.off('errorMessage');
     _friend.socket.off('friends');
     _friend.socket.off('friendsUpdated');
     _friend.socket.off('friendRemoved');
     _friend.socket.off('removedAsFriend');
     _friend.socket.off('connect');
+    _friendRequestsRefreshTimer?.cancel();
     super.dispose();
   }
 
