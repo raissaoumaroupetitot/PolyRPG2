@@ -48,6 +48,7 @@ export enum UserListType {
 export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     @Input() isOpen = false;
     @Input() activeTab: "friends" | "chatRooms" = "friends";
+    @Input() hasChatOnly?: boolean = false;
     @Output() tabChanged = new EventEmitter<"friends" | "chatRooms">();
     @Output() barClosed = new EventEmitter<void>();
 

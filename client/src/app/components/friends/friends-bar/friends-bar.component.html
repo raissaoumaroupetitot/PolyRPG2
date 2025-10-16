@@ -13,10 +13,12 @@
 </div>  
 
 <div class="friends-bar" [class.open]="isOpen" [class.with-chat]="selectedChannel">
-  <div class="tabs-container">     
-    <button class="tab-btn" [class.active]="activeTab === 'friends'" (click)="setActiveTab('friends')">       
-      Amis     
-    </button>
+  <div class="tabs-container">
+    @if(!hasChatOnly) {
+      <button class="tab-btn" [class.active]="activeTab === 'friends'" (click)="setActiveTab('friends')">       
+        Amis     
+      </button>
+    }
     <button class="tab-btn" [class.active]="activeTab === 'chatRooms'" (click)="setActiveTab('chatRooms')">       
       Canaux     
     </button>   
