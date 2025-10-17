@@ -145,6 +145,7 @@ export class GameService {
     }
 
     openAdminQuitDialog(message: string) {
+        console.log("pipi");
         this.openDialog({
             title: DialogTitle.GameCanceled,
             messages: [message],
@@ -181,6 +182,7 @@ export class GameService {
     }
 
     handleRoomDeleted() {
+        this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
         this.socketCommunicationService.once(ServerToClientEvent.RoomDeleted, (message: string) => {
             this.openAdminQuitDialog(message);
         });
@@ -325,6 +327,7 @@ export class GameService {
         this.socketCommunicationService.off(ServerToClientEvent.StartedTurnTimer);
         this.socketCommunicationService.off(ServerToClientEvent.StartFight);
         this.socketCommunicationService.off(ServerToClientEvent.TurnEnded);
+        this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
     }
 
     addGamePageListeners() {
