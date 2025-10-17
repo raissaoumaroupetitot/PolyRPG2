@@ -210,13 +210,13 @@ main {
     width: 100px;
     height: 70px;
     border-radius: 0.3rem;
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    border: 3px solid var(--inverted-text-color);
     cursor: pointer;
     transition: all 0.3s ease;
 }
 
 .theme-preview.selected {
-    border: 2px solid var(--primary);
+    border: 3px solid var(--main-text-color);
     box-shadow: 0 0 15px var(--primary-box-shadow);
 }
 
@@ -248,14 +248,6 @@ main {
     background: linear-gradient(135deg, rgb(196, 181, 253), rgb(139, 92, 246));
 }
 
-.theme-preview.sapphire-light {
-    background: linear-gradient(135deg, rgb(191, 219, 254), rgb(96, 165, 250));
-}
-
-.theme-preview.crimson-light {
-    background: linear-gradient(135deg, rgb(254, 202, 202), rgb(248, 113, 113));
-}
-
 .theme-preview.obsidian {
     background: linear-gradient(135deg, rgb(75, 85, 99), rgb(31, 41, 55));
 }
@@ -264,16 +256,24 @@ main {
     background: linear-gradient(135deg, rgb(251, 191, 136), rgb(217, 119, 6));
 }
 
-.theme-preview.rose-quartz {
-    background: linear-gradient(135deg, rgb(251, 207, 232), rgb(244, 114, 182));
-}
-
 .theme-preview.cyberpunk {
     background: linear-gradient(135deg, rgb(236, 72, 153), rgb(59, 130, 246));
 }
 
 .theme-preview.arctic {
     background: linear-gradient(135deg, rgb(224, 242, 254), rgb(186, 230, 253));
+}
+
+.theme-preview.aqua {
+    background: linear-gradient(135deg, rgb(47, 203, 255), rgb(42, 253, 175));
+}
+
+.theme-preview.mcdonalds {
+    background: linear-gradient(135deg, rgb(255, 59, 55), rgb(244, 248, 23));
+}
+
+.theme-preview.magenta {
+    background: linear-gradient(135deg, rgb(255, 59, 206), rgb(244, 106, 249));
 }
 
 // Language selector

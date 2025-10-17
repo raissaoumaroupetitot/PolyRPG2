@@ -60,6 +60,7 @@
                 <div class="section">
                     <h3 class="section-title">Thème</h3>
                     <div class="theme-options">
+
                         @for(themeOption of themeOptions; track themeOption){
                             <div 
                             class="theme-card"
@@ -67,9 +68,9 @@
                             <div 
                                 class="theme-preview"
                                 [class]="'theme-preview ' + themeOption.colorClass"
+                                [class.selected]="currentTheme === themeOption.value"
                                 (click)="setTheme(themeOption.value)"
                                 [attr.aria-label]="'Sélectionner le thème ' + themeOption.label">
-                                <div class="checkmark" *ngIf="currentTheme === themeOption.value">✓</div>
                             </div>
                             <span class="theme-label">{{ themeOption.label }}</span>
                             </div>                       

@@ -255,8 +255,8 @@ body[data-theme="ruby"] {
   --secondary-dark: rgb(95,70,70);
   --secondary-very-dark: rgb(45,35,35);
 
-  --background-gradient: linear-gradient(to top, rgb(12,6,6), rgb(45,15,15) 50%, #7a1b1b);
-  --background-gradient-down: linear-gradient(to bottom, rgb(12,6,6), rgb(45,15,15) 60%, #7a1b1b);
+  --background-gradient: linear-gradient(to top, rgb(37, 19, 19), rgb(97, 34, 34) 50%, #7a1b1b);
+  --background-gradient-down: linear-gradient(to bottom, rgb(37, 18, 18), rgb(86, 29, 29) 60%, #7a1b1b);
 
   --menu-hover-button: linear-gradient(to right, rgba(255,180,180,0.9), rgba(235,140,140,0.8), rgba(0,0,0,0));
   --footer-nav-button: linear-gradient(to right, rgba(0,0,0,0), rgba(255,180,180,0.9) 25%, rgba(235,140,140,0.9) 75%, rgba(0,0,0,0));
@@ -265,7 +265,7 @@ body[data-theme="ruby"] {
 
   --basic-gradient: linear-gradient(to right, rgb(120,60,60), rgb(85,45,45));
   --dark-gradient: linear-gradient(to left, rgba(18,6,6,1), rgba(60,20,20,1));
-  --primary-gradient: linear-gradient(to right, rgb(140,35,35), rgb(235,70,70) 35%, rgb(190,55,55) 65%, rgb(120,30,30) 100%);
+  --primary-gradient: linear-gradient(to right, rgb(160, 40, 40), rgb(235,70,70) 35%, rgb(220, 64, 64) 65%, rgb(142, 36, 36) 100%);
   --secondary-gradient: linear-gradient(to right, rgb(40,25,25), rgb(80,45,45) 35%, rgb(120,70,70) 65%, rgb(40,18,18));
   --secondary-fade: linear-gradient(to right, rgba(0,0,0,0), rgba(230,180,180,0.18) 30%, rgba(190,140,140,0.18) 70%, rgba(0,0,0,0));
 
@@ -349,43 +349,6 @@ body[data-theme="sapphire-light"] {
   --warning-color: #d9534f;
 }
 
-/* =========================
-   Crimson Light Theme
-   ========================= */
-body[data-theme="crimson-light"] {
-  --main-text-color: black;
-  --inverted-text-color: white;
-
-  --primary-light: rgb(255,215,215);
-  --primary: rgb(240,150,150);
-  --primary-box-shadow: rgba(240,140,140,0.6);
-  --primary-dark: rgb(200,90,90);
-  --primary-very-dark: rgb(140,55,55);
-  --primary-very-very-dark: rgb(100,40,40);
-
-  --secondary-very-light: rgb(255,245,240);
-  --secondary-light: rgb(240,220,215);
-  --secondary: rgb(220,190,185);
-  --secondary-dark: rgb(190,150,145);
-  --secondary-very-dark: rgb(150,115,110);
-
-  --background-gradient: linear-gradient(to top, rgb(255,250,248), rgb(245,230,225) 60%, rgb(235,210,205));
-  --background-gradient-down: linear-gradient(to bottom, rgb(255,250,248), rgb(245,230,225) 60%, rgb(235,210,205));
-
-  --menu-hover-button: linear-gradient(to right, rgba(255,200,200,0.9), rgba(255,180,180,0.9), rgba(0,0,0,0));
-  --footer-nav-button: linear-gradient(to right, rgba(0,0,0,0), rgba(255,200,200,0.9) 25%, rgba(240,180,180,0.9) 75%, rgba(0,0,0,0));
-
-  --chat-box-color: linear-gradient(to bottom, rgba(255,245,242,1), rgba(250,235,232,0.93) 33%, rgba(240,220,218,0.86) 67%, rgba(220,200,198,0.79));
-
-  --basic-gradient: linear-gradient(to right, rgb(220,170,170), rgb(190,140,140));
-  --dark-gradient: linear-gradient(to left, rgba(245,225,225,1), rgba(215,185,185,1));
-  --primary-gradient: linear-gradient(to right, rgb(230,120,120), rgb(255,190,190) 35%, rgb(240,160,160) 65%, rgb(200,110,110));
-  --secondary-gradient: linear-gradient(to right, rgb(225,200,195), rgb(200,175,170) 35%, rgb(185,160,155) 65%, rgb(220,205,200));
-  --secondary-fade: linear-gradient(to right, rgba(0,0,0,0), rgba(240,210,210,0.18) 30%, rgba(210,170,170,0.18) 70%, rgba(0,0,0,0));
-
-  --map-overlay: linear-gradient(to bottom right, rgb(255,210,210), rgb(160,100,100));
-  --warning-color: #d9534f;
-}
 
 /* =========================
    Obsidian Theme
@@ -395,7 +358,7 @@ body[data-theme="obsidian"] {
   --inverted-text-color: black;
 
   --primary-light: rgb(190,200,210);
-  --primary: rgb(120,130,150);
+  --primary: rgb(161, 173, 199);
   --primary-box-shadow: rgba(110,120,140,0.6);
   --primary-dark: rgb(80,90,110);
   --primary-very-dark: rgb(40,45,55);
@@ -417,7 +380,7 @@ body[data-theme="obsidian"] {
 
   --basic-gradient: linear-gradient(to right, rgb(85,95,110), rgb(60,70,88));
   --dark-gradient: linear-gradient(to left, rgba(10,10,12,1), rgba(45,50,60,1));
-  --primary-gradient: linear-gradient(to right, rgb(60,70,90), rgb(120,130,150) 35%, rgb(100,110,130) 65%, rgb(70,80,95));
+  --primary-gradient: linear-gradient(to right, rgb(80, 94, 122), rgb(155, 167, 192) 35%, rgb(122, 134, 159) 65%, rgb(91, 104, 122));
   --secondary-gradient: linear-gradient(to right, rgb(18,20,24), rgb(45,50,60) 35%, rgb(70,80,95) 65%, rgb(25,28,36));
   --secondary-fade: linear-gradient(to right, rgba(0,0,0,0), rgba(170,180,190,0.12) 30%, rgba(130,140,160,0.12) 70%, rgba(0,0,0,0));
 
@@ -464,44 +427,6 @@ body[data-theme="copper"] {
 }
 
 /* =========================
-   Rose Quartz Theme
-   ========================= */
-body[data-theme="rose-quartz"] {
-  --main-text-color: black;
-  --inverted-text-color: white;
-
-  --primary-light: rgb(255,245,247);
-  --primary: rgb(250,205,220);
-  --primary-box-shadow: rgba(250,205,220,0.6);
-  --primary-dark: rgb(220,145,170);
-  --primary-very-dark: rgb(160,95,110);
-  --primary-very-very-dark: rgb(120,70,85);
-
-  --secondary-very-light: rgb(250,245,248);
-  --secondary-light: rgb(235,225,230);
-  --secondary: rgb(215,200,210);
-  --secondary-dark: rgb(185,160,170);
-  --secondary-very-dark: rgb(140,120,130);
-
-  --background-gradient: linear-gradient(to top, rgb(255,253,254), rgb(250,235,240) 60%, rgb(245,210,220));
-  --background-gradient-down: linear-gradient(to bottom, rgb(255,253,254), rgb(250,235,240) 60%, rgb(245,210,220));
-
-  --menu-hover-button: linear-gradient(to right, rgba(255,210,230,0.95), rgba(250,200,220,0.9), rgba(0,0,0,0));
-  --footer-nav-button: linear-gradient(to right, rgba(0,0,0,0), rgba(255,210,230,0.9) 25%, rgba(245,190,210,0.9) 75%, rgba(0,0,0,0));
-
-  --chat-box-color: linear-gradient(to bottom, rgba(255,250,252,1), rgba(250,240,245,0.93) 33%, rgba(245,230,240,0.86) 67%, rgba(235,215,225,0.79));
-
-  --basic-gradient: linear-gradient(to right, rgb(235,200,215), rgb(210,185,200));
-  --dark-gradient: linear-gradient(to left, rgba(255,250,252,1), rgba(235,225,235,1));
-  --primary-gradient: linear-gradient(to right, rgb(240,170,200), rgb(255,210,230) 35%, rgb(245,190,215) 65%, rgb(220,150,180));
-  --secondary-gradient: linear-gradient(to right, rgb(240,235,240), rgb(220,215,225) 35%, rgb(200,195,210) 65%, rgb(235,230,240));
-  --secondary-fade: linear-gradient(to right, rgba(0,0,0,0), rgba(250,220,235,0.12) 30%, rgba(230,195,210,0.12) 70%, rgba(0,0,0,0));
-
-  --map-overlay: linear-gradient(to bottom right, rgb(255,220,235), rgb(160,110,140));
-  --warning-color: #c94b43;
-}
-
-/* =========================
    Cyberpunk Theme
    ========================= */
 body[data-theme="cyberpunk"] {
@@ -524,14 +449,14 @@ body[data-theme="cyberpunk"] {
   --background-gradient: linear-gradient(to top, rgb(5,0,18), rgb(30,5,45) 50%, rgb(18,0,40));
   --background-gradient-down: linear-gradient(to bottom, rgb(5,0,18), rgb(30,5,45) 60%, rgb(18,0,40));
 
-  --menu-hover-button: linear-gradient(to right, rgba(255,80,200,0.9), rgba(160,255,255,0.85), rgba(0,0,0,0));
+  --menu-hover-button: linear-gradient(to right, rgba(255,80,200,0.9), rgba(255, 160, 255, 0.85), rgba(0,0,0,0));
   --footer-nav-button: linear-gradient(to right, rgba(0,0,0,0), rgba(255,80,200,0.9) 25%, rgba(160,255,255,0.9) 75%, rgba(0,0,0,0));
 
   --chat-box-color: linear-gradient(to bottom, rgba(8,6,18,1), rgba(28,16,40,0.94) 33%, rgba(48,30,70,0.86) 67%, rgba(90,60,120,0.78));
 
   --basic-gradient: linear-gradient(to right, rgb(80,40,90), rgb(40,20,60));
   --dark-gradient: linear-gradient(to left, rgba(6,3,18,1), rgba(50,18,60,1));
-  --primary-gradient: linear-gradient(to right, rgb(255,30,180), rgb(255,80,200) 35%, rgb(160,255,255) 65%, rgb(255,120,240));
+  --primary-gradient: linear-gradient(to right, rgb(255,30,180), rgb(255,80,200) 35%, rgb(255, 160, 244) 65%, rgb(255,120,240));
   --secondary-gradient: linear-gradient(to right, rgb(10,20,30), rgb(40,80,90) 35%, rgb(80,200,210) 65%, rgb(20,25,35));
   --secondary-fade: linear-gradient(to right, rgba(0,0,0,0), rgba(220,90,200,0.16) 30%, rgba(160,230,255,0.16) 70%, rgba(0,0,0,0));
 
@@ -544,10 +469,10 @@ body[data-theme="cyberpunk"] {
    ========================= */
 body[data-theme="arctic"] {
   --main-text-color: black;
-  --inverted-text-color: white;
+  --inverted-text-color: black;
 
   --primary-light: rgb(255,255,255);
-  --primary: rgb(220,245,255);
+  --primary: #8799a1;
   --primary-box-shadow: rgba(200,230,255,0.6);
   --primary-dark: rgb(160,200,230);
   --primary-very-dark: rgb(110,150,180);
@@ -575,4 +500,110 @@ body[data-theme="arctic"] {
 
   --map-overlay: linear-gradient(to bottom right, rgb(210,235,255), rgb(120,180,210));
   --warning-color: #d9534f;
+}
+
+
+body[data-theme="aqua"] {
+    --main-text-color: white;
+    --inverted-text-color: black;
+
+    --primary-light: rgb(196, 255, 245);
+    --primary: rgb(100, 230, 210);
+    --primary-box-shadow: rgba(88, 255, 220, 0.6);
+    --primary-dark: rgb(60, 170, 160);
+    --primary-very-dark: rgb(25, 90, 85);
+
+    --secondary-very-light: rgb(200, 240, 255);
+    --secondary-light: rgb(150, 210, 255);
+    --secondary: rgb(100, 170, 255);
+    --secondary-dark: rgb(60, 120, 200);
+    --secondary-very-dark: rgb(30, 70, 130);
+
+    --background-gradient: linear-gradient(to top, rgb(10, 25, 28), rgb(28, 56, 48) 50%, #3a665b);
+    --background-gradient-down: linear-gradient(to bottom, rgb(15, 35, 37), rgb(32, 63, 55) 60%, #3f7265);
+    --menu-hover-button: linear-gradient(to right, rgba(129, 255, 219, 0.9) 25%, rgba(82, 244, 191, 0.9) 75%, rgba(0, 0, 0, 0));
+    --footer-nav-button: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(117, 255, 222, 0.9) 25%, rgba(89, 243, 200, 0.9) 75%, rgba(0, 0, 0, 0));
+
+    --chat-box-color: linear-gradient(to bottom, rgba(20, 35, 40, 1), rgba(24, 45, 50, 0.93) 33%, rgba(38, 65, 70, 0.86) 67%, rgba(54, 90, 95, 0.79));
+
+    --basic-gradient: linear-gradient(to right, rgb(95, 130, 125), rgb(70, 100, 95));
+    --dark-gradient: linear-gradient(to left, rgb(25, 50, 45), rgb(45, 70, 65));
+    --primary-gradient: linear-gradient(to right, rgb(40, 140, 130), rgb(100, 240, 220) 35%, rgb(160, 255, 235) 65%, rgb(50, 180, 150));
+
+    --secondary-gradient: linear-gradient(to right, rgb(36, 52, 36), rgb(67, 96, 67) 35%, rgb(86, 125, 86) 65%, rgb(30, 60, 30));
+    --secondary-fade: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(120, 240, 170, 0.2) 30%, rgba(80, 210, 140, 0.2) 70%, rgba(0, 0, 0, 0));
+
+    --map-overlay: linear-gradient(to bottom right, rgb(80, 200, 170), rgb(30, 90, 70));
+    --warning-color: #f95e4d;
+}
+
+
+
+body[data-theme="mcdonalds"] {
+    --main-text-color: white;
+    --inverted-text-color: black;
+
+    --primary-light: rgb(255, 250, 150);
+    --primary: rgb(255, 235, 59);
+    --primary-box-shadow: rgba(255, 200, 0, 0.6);
+    --primary-dark: rgb(210, 160, 0);
+    --primary-very-dark: rgb(110, 80, 0);
+
+    --secondary-very-light: rgb(255, 190, 190);
+    --secondary-light: rgb(255, 130, 130);
+    --secondary: rgb(230, 50, 50);
+    --secondary-dark: rgb(160, 25, 25);
+    --secondary-very-dark: rgb(90, 15, 15);
+
+    --background-gradient: linear-gradient(to top, rgb(45, 15, 15), rgb(85, 25, 25) 50%, #b22a00);
+    --background-gradient-down: linear-gradient(to bottom, rgb(50, 20, 20), rgb(90, 30, 30) 60%, #c82c00);
+    --menu-hover-button: linear-gradient(to right, rgba(255, 230, 60, 0.9) 25%, rgba(255, 210, 40, 0.9) 75%, rgba(0, 0, 0, 0));
+    --footer-nav-button: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 240, 100, 0.9) 25%, rgba(255, 200, 60, 0.9) 75%, rgba(0, 0, 0, 0));
+
+    --chat-box-color: linear-gradient(to bottom, rgba(40, 20, 20, 1), rgba(70, 30, 30, 0.93) 33%, rgba(120, 50, 30, 0.86) 67%, rgba(170, 60, 30, 0.79));
+
+    --basic-gradient: linear-gradient(to right, rgb(150, 50, 20), rgb(120, 30, 15));
+    --dark-gradient: linear-gradient(to left, rgb(70, 30, 15), rgb(120, 50, 25));
+    --primary-gradient: linear-gradient(to right, rgb(255, 140, 0), rgb(255, 220, 40) 35%, rgb(255, 245, 100) 65%, rgb(255, 200, 30));
+
+    --secondary-gradient: linear-gradient(to right, rgb(50, 15, 15), rgb(100, 25, 25) 35%, rgb(140, 30, 30) 65%, rgb(70, 20, 20));
+    --secondary-fade: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 120, 120, 0.2) 30%, rgba(255, 80, 80, 0.2) 70%, rgba(0, 0, 0, 0));
+
+    --map-overlay: linear-gradient(to bottom right, rgb(255, 210, 80), rgb(255, 50, 50));
+    --warning-color: #ff5733;
+}
+
+
+body[data-theme="magenta"] {
+    --main-text-color: white;
+    --inverted-text-color: black;
+
+    --primary-light: rgb(255, 210, 245);
+    --primary: rgb(255, 110, 210);
+    --primary-box-shadow: rgba(255, 100, 200, 0.6);
+    --primary-dark: rgb(190, 60, 140);
+    --primary-very-dark: rgb(100, 30, 80);
+
+    --secondary-very-light: rgb(240, 190, 255);
+    --secondary-light: rgb(210, 120, 255);
+    --secondary: rgb(160, 60, 220);
+    --secondary-dark: rgb(110, 40, 150);
+    --secondary-very-dark: rgb(60, 20, 90);
+
+    --background-gradient: linear-gradient(to top, rgb(25, 15, 25), rgb(50, 25, 50) 50%, #73236e);
+    --background-gradient-down: linear-gradient(to bottom, rgb(35, 20, 35), rgb(65, 30, 65) 60%, #84287e);
+    --menu-hover-button: linear-gradient(to right, rgba(255, 130, 220, 0.9) 25%, rgba(255, 90, 190, 0.9) 75%, rgba(0, 0, 0, 0));
+    --footer-nav-button: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 140, 220, 0.9) 25%, rgba(255, 100, 200, 0.9) 75%, rgba(0, 0, 0, 0));
+
+    --chat-box-color: linear-gradient(to bottom, rgba(40, 25, 45, 1), rgba(55, 30, 60, 0.93) 33%, rgba(80, 40, 90, 0.86) 67%, rgba(110, 50, 120, 0.79));
+
+    --basic-gradient: linear-gradient(to right, rgb(130, 60, 120), rgb(100, 50, 90));
+    --dark-gradient: linear-gradient(to left, rgb(50, 25, 55), rgb(80, 40, 85));
+    --primary-gradient: linear-gradient(to right, rgb(150, 40, 100), rgb(255, 140, 210) 35%, rgb(255, 180, 230) 65%, rgb(190, 60, 150));
+
+    --secondary-gradient: linear-gradient(to right, rgb(45, 25, 50), rgb(80, 40, 90) 35%, rgb(110, 60, 120) 65%, rgb(55, 30, 70));
+    --secondary-fade: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(220, 150, 255, 0.2) 30%, rgba(190, 100, 255, 0.2) 70%, rgba(0, 0, 0, 0));
+
+    --map-overlay: linear-gradient(to bottom right, rgb(255, 140, 230), rgb(110, 30, 90));
+    --warning-color: #ff6090;
 }

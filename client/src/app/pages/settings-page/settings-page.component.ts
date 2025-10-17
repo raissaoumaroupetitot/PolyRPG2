@@ -3,7 +3,9 @@ import { RouterLink } from "@angular/router";
 import { CommonModule } from "@angular/common";
 import { HeaderComponent } from "@app/components/header/header.component";
 import { BackgroundService } from "@app/services/user-account/background/background.service";
-import { Theme, ThemeOption, ThemeService } from "@app/services/theme/theme.service";
+import { ThemeService } from "@app/services/theme/theme.service";
+import { Theme } from '@common/interfaces/theme';
+import { AVATARS, THEME_OPTIONS } from "@app/constants";
 
 @Component({
     selector: "app-settings-page",
@@ -18,37 +20,9 @@ export class SettingsPageComponent implements OnInit {
     isLoading = false;
     errorMessage = "";
     currentTheme: Theme = Theme.Gold;
-    public Theme = Theme
-
-    avatars: string[] = [
-        "./assets/images/characters/Aphrodite.webp",
-        "./assets/images/characters/Apollo.webp",
-        "./assets/images/characters/Ares.webp",
-        "./assets/images/characters/Artemis.webp",
-        "./assets/images/characters/Athena.webp",
-        "./assets/images/characters/Demeter.webp",
-        "./assets/images/characters/Hephaestus.webp",
-        "./assets/images/characters/Hera.webp",
-        "./assets/images/characters/Hermes.webp",
-        "./assets/images/characters/Hestia.webp",
-        "./assets/images/characters/Poseidon.webp",
-        "./assets/images/characters/Zeus.webp",
-    ];
-
-    themeOptions: ThemeOption[] = [
-        { value: Theme.Gold, label: 'Or (Par défaut)', colorClass: 'gold' },
-        { value: Theme.Blue, label: 'Bleu', colorClass: 'blue' },
-        { value: Theme.Emerald, label: 'Émeraude', colorClass: 'emerald' },
-        { value: Theme.Ruby, label: 'Rubis', colorClass: 'ruby' },
-        { value: Theme.Amethyst, label: 'Améthyste', colorClass: 'amethyst' },
-        { value: Theme.SapphireLight, label: 'Saphir Clair', colorClass: 'sapphire-light' },
-        { value: Theme.CrimsonLight, label: 'Cramoisi Clair', colorClass: 'crimson-light' },
-        { value: Theme.Obsidian, label: 'Obsidienne', colorClass: 'obsidian' },
-        { value: Theme.Copper, label: 'Cuivre', colorClass: 'copper' },
-        { value: Theme.RoseQuartz, label: 'Quartz Rose', colorClass: 'rose-quartz' },
-        { value: Theme.Cyberpunk, label: 'Cyberpunk', colorClass: 'cyberpunk' },
-        { value: Theme.Arctic, label: 'Arctique', colorClass: 'arctic' },
-    ];
+    public Theme = Theme;
+    themeOptions = THEME_OPTIONS;
+    avatars = AVATARS;
 
     constructor(public backgroundService: BackgroundService, private themeService: ThemeService) {}
 

@@ -1,27 +1,6 @@
-// theme.service.ts
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-
-export enum Theme {
-  Gold = 'gold',
-  Blue = 'blue',
-  Emerald = 'emerald',
-  Ruby = 'ruby',
-  Amethyst = 'amethyst',
-  SapphireLight = 'sapphire-light',
-  CrimsonLight = 'crimson-light',
-  Obsidian = 'obsidian',
-  Copper = 'copper',
-  RoseQuartz = 'rose-quartz',
-  Cyberpunk = 'cyberpunk',
-  Arctic = 'arctic',
-}
-
-export interface ThemeOption {
-  value: Theme;
-  label: string;
-  colorClass: string;
-}
+import { Theme } from '@common/interfaces/theme';
 
 @Injectable({
   providedIn: 'root'
@@ -40,7 +19,6 @@ export class ThemeService {
 
   private getSavedTheme(): Theme {
     const saved = localStorage.getItem(this.THEME_KEY) as Theme;
-    // Check if the saved theme is valid
     return Object.values(Theme).includes(saved) ? saved : Theme.Gold;
   }
 

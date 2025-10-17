@@ -1,5 +1,6 @@
 import { GlobalPostGameStat, GlobalStatType } from '@common/interfaces/global-post-game-stats';
 import { PlayerStatType, PostGameStat } from '@common/interfaces/post-game-stat';
+import { Theme, ThemeOption } from '@common/interfaces/theme';
 
 export const MAX_INVENTORY_ITEMS = 2;
 
@@ -369,3 +370,33 @@ export enum SortOrder {
 
 export const WINNER_PRIZE = 100;
 export const LOSER_PRIZE = 20;
+
+export const AVATARS: string[] = [
+    "./assets/images/characters/Aphrodite.webp",
+    "./assets/images/characters/Apollo.webp",
+    "./assets/images/characters/Ares.webp",
+    "./assets/images/characters/Artemis.webp",
+    "./assets/images/characters/Athena.webp",
+    "./assets/images/characters/Demeter.webp",
+    "./assets/images/characters/Hephaestus.webp",
+    "./assets/images/characters/Hera.webp",
+    "./assets/images/characters/Hermes.webp",
+    "./assets/images/characters/Hestia.webp",
+    "./assets/images/characters/Poseidon.webp",
+    "./assets/images/characters/Zeus.webp",
+];
+
+export const THEME_OPTIONS: ThemeOption[] = [
+    { value: Theme.Gold, label: 'Or (Par défaut)', colorClass: 'gold' },
+    { value: Theme.Blue, label: 'Saphir', colorClass: 'blue' },
+    { value: Theme.Emerald, label: 'Émeraude', colorClass: 'emerald' },
+    { value: Theme.Ruby, label: 'Rubis', colorClass: 'ruby' },
+    { value: Theme.Amethyst, label: 'Améthyste', colorClass: 'amethyst' },
+    { value: Theme.Obsidian, label: 'Obsidienne', colorClass: 'obsidian' },
+    { value: Theme.Copper, label: 'Cuivre', colorClass: 'copper' },
+    { value: Theme.Cyberpunk, label: 'Cyberpunk', colorClass: 'cyberpunk' },
+    { value: Theme.Arctic, label: 'Arctique', colorClass: 'arctic' },
+    { value: Theme.Aqua, label: 'Aqua', colorClass: 'aqua' },
+    { value: Theme.McDonalds, label: 'McDonalds', colorClass: 'mcdonalds' },
+    { value: Theme.Magenta, label: 'Magenta', colorClass: 'magenta' },
+];
