@@ -60,14 +60,20 @@
                 <div class="section">
                     <h3 class="section-title">Thème</h3>
                     <div class="theme-options">
-                        <div class="theme-card">
-                            <div class="theme-preview gold" (click)="setTheme(Theme.Gold)"></div>
-                            <span>Or (Par défaut)</span>
-                        </div>
-                        <div class="theme-card">
-                            <div class="theme-preview blue" (click)="setTheme(Theme.Blue)"></div>
-                            <span>Bleu</span>
-                        </div>
+                        @for(themeOption of themeOptions; track themeOption){
+                            <div 
+                            class="theme-card"
+                            [class.active]="currentTheme === themeOption.value">
+                            <div 
+                                class="theme-preview"
+                                [class]="'theme-preview ' + themeOption.colorClass"
+                                (click)="setTheme(themeOption.value)"
+                                [attr.aria-label]="'Sélectionner le thème ' + themeOption.label">
+                                <div class="checkmark" *ngIf="currentTheme === themeOption.value">✓</div>
+                            </div>
+                            <span class="theme-label">{{ themeOption.label }}</span>
+                            </div>                       
+                        }
                     </div>
                 </div>
 

@@ -5,6 +5,22 @@ import { BehaviorSubject, Observable } from 'rxjs';
 export enum Theme {
   Gold = 'gold',
   Blue = 'blue',
+  Emerald = 'emerald',
+  Ruby = 'ruby',
+  Amethyst = 'amethyst',
+  SapphireLight = 'sapphire-light',
+  CrimsonLight = 'crimson-light',
+  Obsidian = 'obsidian',
+  Copper = 'copper',
+  RoseQuartz = 'rose-quartz',
+  Cyberpunk = 'cyberpunk',
+  Arctic = 'arctic',
+}
+
+export interface ThemeOption {
+  value: Theme;
+  label: string;
+  colorClass: string;
 }
 
 @Injectable({
@@ -23,8 +39,9 @@ export class ThemeService {
   }
 
   private getSavedTheme(): Theme {
-    const saved = localStorage.getItem(this.THEME_KEY);
-    return (saved === Theme.Gold || saved === Theme.Blue) ? saved : Theme.Gold;
+    const saved = localStorage.getItem(this.THEME_KEY) as Theme;
+    // Check if the saved theme is valid
+    return Object.values(Theme).includes(saved) ? saved : Theme.Gold;
   }
 
   public setTheme(theme: Theme): void {
@@ -38,6 +55,17 @@ export class ThemeService {
   }
 
   private applyTheme(theme: Theme): void {
+    // Remove all theme attributes first
+    Object.values(Theme).forEach(t => {
+      document.body.classList.remove(`theme-${t}`);
+    });
+    
+    // Apply the new theme
     document.body.setAttribute('data-theme', theme);
+    document.body.classList.add(`theme-${theme}`);
+  }
+
+  public getAllThemes(): Theme[] {
+    return Object.values(Theme);
   }
 }

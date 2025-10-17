@@ -174,9 +174,20 @@ main {
     }
 }
 
-// Theme options
+.theme-selector-container {
+    padding: 1.5rem;
+}
+
+.theme-title {
+    color: var(--main-text-color);
+    margin-bottom: 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
 .theme-options {
     display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
 }
 
@@ -189,10 +200,10 @@ main {
     padding: 0.5rem;
     border-radius: 0.3rem;
     transition: background 0.2s ease;
+}
 
-    &:hover {
-        background: rgba(255, 255, 255, 0.1);
-    }
+.theme-card:hover {
+    background: rgba(255, 255, 255, 0.1);
 }
 
 .theme-preview {
@@ -200,18 +211,69 @@ main {
     height: 70px;
     border-radius: 0.3rem;
     border: 2px solid rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
 
-    &.gold {
-        background-color: rgb(255, 249, 144);
-    }
+.theme-preview.selected {
+    border: 2px solid var(--primary);
+    box-shadow: 0 0 15px var(--primary-box-shadow);
+}
 
-    &.blue {
-        background-color: rgb(140, 205, 255);
-    }
+.theme-label {
+    color: var(--main-text-color);
+    font-size: 0.85rem;
+    text-align: center;
+    font-weight: 500;
+}
 
-    &.auto {
-        background: linear-gradient(to right, #ffffff 50%, #1a1a1a 50%);
-    }
+/* Theme Preview Colors */
+.theme-preview.gold {
+    background-color: rgb(255, 249, 144);
+}
+
+.theme-preview.blue {
+    background-color: rgb(140, 205, 255);
+}
+
+.theme-preview.emerald {
+    background: linear-gradient(135deg, rgb(110, 231, 183), rgb(52, 211, 153));
+}
+
+.theme-preview.ruby {
+    background: linear-gradient(135deg, rgb(252, 129, 129), rgb(220, 38, 38));
+}
+
+.theme-preview.amethyst {
+    background: linear-gradient(135deg, rgb(196, 181, 253), rgb(139, 92, 246));
+}
+
+.theme-preview.sapphire-light {
+    background: linear-gradient(135deg, rgb(191, 219, 254), rgb(96, 165, 250));
+}
+
+.theme-preview.crimson-light {
+    background: linear-gradient(135deg, rgb(254, 202, 202), rgb(248, 113, 113));
+}
+
+.theme-preview.obsidian {
+    background: linear-gradient(135deg, rgb(75, 85, 99), rgb(31, 41, 55));
+}
+
+.theme-preview.copper {
+    background: linear-gradient(135deg, rgb(251, 191, 136), rgb(217, 119, 6));
+}
+
+.theme-preview.rose-quartz {
+    background: linear-gradient(135deg, rgb(251, 207, 232), rgb(244, 114, 182));
+}
+
+.theme-preview.cyberpunk {
+    background: linear-gradient(135deg, rgb(236, 72, 153), rgb(59, 130, 246));
+}
+
+.theme-preview.arctic {
+    background: linear-gradient(135deg, rgb(224, 242, 254), rgb(186, 230, 253));
 }
 
 // Language selector
