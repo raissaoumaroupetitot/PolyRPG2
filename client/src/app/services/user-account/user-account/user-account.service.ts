@@ -415,6 +415,13 @@ export class UserAccountService {
         this.socketService.send(ClientToServerEvent.UpdateUserBalance, amount);
     }
 
+    adjustBalance(delta: number) {
+        const currentBalance =
+            this.accountDetails()?.balance ?? 0;
+        const newBalance = currentBalance + delta;
+        this.updateBalance(newBalance);
+    }
+
 
     // private clearSocketState() {
     //     this.friendsSource.next([]);

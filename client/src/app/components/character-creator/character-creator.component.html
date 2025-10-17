@@ -46,27 +46,23 @@
                     </button>
                 </div>
             </div>
-
             <div class="availability-container">
                 <div>Prix d'entrée</div>
                 <div class="availability-buttons-container">
-                    <button class="entry-fee-option">
-                        0$
+                    @for(fee of entryFeeOptions; track fee) {
+                    <button 
+                        class="entry-fee-option"
+                        (click)="setEntryFee(fee)"
+                        [ngClass]="{ 'button-selected': isEntryFeeSelected(fee) }"
+                        [disabled]="isEntryFeeDisabled(fee)"
+                    >
+                        {{fee}}$
                     </button>
-                    <button class="entry-fee-option">
-                        15$
-                    </button>
-                    <button class="entry-fee-option">
-                        30$
-                    </button>
-                    <button class="entry-fee-option">
-                        60$
-                    </button>
-                    <button class="entry-fee-option">
-                        120$
-                    </button>
+                    }
                 </div>
             </div>
+            } @else if(roomEntryFee && roomEntryFee> 0){
+                <div class="entry-fee-warning">Prix d'entrée: {{roomEntryFee}}$</div>
             }
             <div class="attributes-box">
                 <div class="arrows-container">

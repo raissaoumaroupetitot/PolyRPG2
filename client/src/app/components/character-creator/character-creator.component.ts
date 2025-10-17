@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ErrorMessages, MESSAGE_DURATION_VALIDATION_ERROR } from '@app/constants';
 import { defaultPostGameStats } from '@app/default-attributes';
 import { AttributesService } from '@app/services/attributes/attributes.service';
 import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
+import { BackgroundService } from '@app/services/user-account/background/background.service';
 import { DEFAULT_AVATARS } from '@common/avatars-info';
 import { Attributes, Avatar, Behavior, Player, Status } from '@common/interfaces/player';
 import { GameAvailability } from '@common/interfaces/room';
@@ -18,29 +19,42 @@ import { A11yModule } from "@angular/cdk/a11y";
     templateUrl: './character-creator.component.html',
     styleUrl: './character-creator.component.scss',
 })
-export class CharacterCreatorComponent implements OnDestroy {
+export class CharacterCreatorComponent implements OnInit, OnDestroy {
     @Input() availableAvatars: Avatar[] = [];
-    @Input() showAvailabilityOptions: boolean = false; // New input to control visibility
+    @Input() showAvailabilityOptions: boolean = false;
+    @Input() roomEntryFee?: number = 0;
     @Output() closeCharacterCreator = new EventEmitter<void>();
-    @Output() confirmCharacterSelection = new EventEmitter<{player: Player, availability: GameAvailability}>();
+    @Output() confirmCharacterSelection = new EventEmitter<{player: Player, availability: GameAvailability, entryFee: number}>();
     @Output() selectCharacter = new EventEmitter<Avatar>();
 
     avatars: Avatar[] = DEFAULT_AVATARS;
     clickedAvatar: Avatar | undefined;
     characterName: string = this.userAccountService.accountDetails()?.username || "John Smith";
-    selectedAvailability: GameAvailability = GameAvailability.Public; // Default to public
+    selectedAvailability: GameAvailability = GameAvailability.Public;
     player: Player;
     attributes: Attributes;
+    userBalance: number = 0;
 
-    // Expose enum to template
     GameAvailability = GameAvailability;
+    entryFee: number = 0;
+    entryFeeOptions: number[] = [0, 15, 30, 60, 120];
 
     constructor(
         private attributesService: AttributesService,
         private snackBar: MatSnackBar,
-        private userAccountService: UserAccountService
+        private userAccountService: UserAccountService,
+        private backgroundService: BackgroundService,
     ) {
         this.attributesService.resetAttributes();
+    }
+
+    async ngOnInit(): Promise<void> {
+        try {
+            this.userBalance = await this.backgroundService.getBalance();
+        } catch (error) {
+            console.error('Failed to load user balance:', error);
+            this.userBalance = 0;
+        }
     }
 
     ngOnDestroy(): void {
@@ -77,6 +91,18 @@ export class CharacterCreatorComponent implements OnDestroy {
 
     isAvailabilitySelected(availability: GameAvailability): boolean {
         return this.selectedAvailability === availability;
+    }
+
+    setEntryFee(fee: number) {
+        this.entryFee = fee;
+    }
+
+    isEntryFeeSelected(fee: number): boolean {
+        return this.entryFee === fee;
+    }
+
+    isEntryFeeDisabled(fee: number): boolean {
+        return this.userBalance < fee;
     }
 
     isButtonSelected(buttonName: string) {
@@ -121,10 +147,10 @@ export class CharacterCreatorComponent implements OnDestroy {
         this.setAttributes();
         this.createPlayer();
         
-        // Emit both player and availability
         this.confirmCharacterSelection.emit({
             player: this.player,
-            availability: this.selectedAvailability
+            availability: this.selectedAvailability,
+            entryFee: this.entryFee,
         });
     }
 

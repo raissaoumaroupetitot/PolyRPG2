@@ -45,6 +45,7 @@ export class GameService {
     playersTarget: Player[];
     doorsTarget: Position[];
     gameAvailability: GameAvailability;
+    entryFee: number;
 
     constructor(
         private socketCommunicationService: SocketCommunicationService,
@@ -62,11 +63,11 @@ export class GameService {
         this.socketCommunicationService.send(ClientToServerEvent.JoinRoom, roomCode);
 
         this.socketCommunicationService.on(ServerToClientEvent.JoinedRoom, (roomInfo: Room) => {
-            // console.log("Room Info: " + roomInfo.gameAvailability);
             this.isJoined = true;
             this.roomId = roomInfo.roomId;
             this.selectedGame = roomInfo.gameMap;
             this.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
+            this.entryFee = roomInfo.entryFee || 0;
         });
     }
 
@@ -144,27 +145,21 @@ export class GameService {
     }
 
     openAdminQuitDialog(message: string) {
+        console.log("pipi");
         this.openDialog({
             title: DialogTitle.GameCanceled,
             messages: [message],
             confirm: false,
             options: [DialogOptions.Close],
-        }).subscribe((result) => {
-            if (result === DialogResult.Close) {
-                this.navigateToHome();
-            }
+        }).subscribe(() => {
+            this.navigateToHome();
         });
     }
 
-    handleDrawGame() {
+    handleLastRemainingPlayer() {
         this.socketCommunicationService.on(ServerToClientEvent.DrawGame, () => {
-            this.socketCommunicationService.disconnect();
-            this.navigateToHome();
-            this.openTempDialog({
-                title: DialogTitle.DrawGame,
-                message: DialogMessages.DrawGame,
-                duration: INFO_DIALOG_TIME,
-            });
+            console.log("YOU WINNNNN");
+            this.socketCommunicationService.send(ClientToServerEvent.ForceEndGame);
         });
     }
 
@@ -187,6 +182,7 @@ export class GameService {
     }
 
     handleRoomDeleted() {
+        this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
         this.socketCommunicationService.once(ServerToClientEvent.RoomDeleted, (message: string) => {
             this.openAdminQuitDialog(message);
         });
@@ -331,12 +327,13 @@ export class GameService {
         this.socketCommunicationService.off(ServerToClientEvent.StartedTurnTimer);
         this.socketCommunicationService.off(ServerToClientEvent.StartFight);
         this.socketCommunicationService.off(ServerToClientEvent.TurnEnded);
+        this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
     }
 
     addGamePageListeners() {
         this.handleEndGame();
         this.handleOpenItemSwitchModal();
-        this.handleDrawGame();
+        this.handleLastRemainingPlayer();
         this.handlePlayerFell();
     }
 

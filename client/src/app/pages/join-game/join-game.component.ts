@@ -24,6 +24,7 @@ export class JoinGameComponent implements OnInit {
     submitForm: boolean = false;
     availableAvatars: Avatar[] = [];
     userOwnedAvatars: Avatar[] = [];
+    roomEntryFee: number = 0;
 
     constructor(
         private socketCommunicationService: SocketCommunicationService,
@@ -47,6 +48,7 @@ export class JoinGameComponent implements OnInit {
         this.joinGameService.handleJoinGame(accessCode, (roomInfo: Room | null, message: string) => {
             if (roomInfo) {
                 this.isCharacterFormVisible = true;
+                this.roomEntryFee = roomInfo.entryFee ?? 0;
                 this.availableAvatars = this.mergeAvatars(roomInfo.availableAvatars, this.userOwnedAvatars);
             } else {
                 this.errorMessage = message;

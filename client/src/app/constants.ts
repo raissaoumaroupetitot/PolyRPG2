@@ -366,3 +366,6 @@ export enum SortOrder {
     Ascending = 'ascending',
     Descending = 'descending',
 }
+
+export const WINNER_PRIZE = 100;
+export const LOSER_PRIZE = 20;

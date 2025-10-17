@@ -56,7 +56,6 @@ export class UserListComponent implements OnInit {
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === "right") {
                 this.userAccountService.removeFriend(user.uid);
-                // console.log(`Friend removal request sent for ${user.username}`);
             }
         });
     }

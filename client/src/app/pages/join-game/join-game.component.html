@@ -25,9 +25,11 @@
         <button class="button" routerLink="/home">Retour</button>
     </div>
     @if (isCharacterFormVisible) {
+    <div class="overlay"></div>
     <app-character-creator
         [availableAvatars]="availableAvatars"
         [showAvailabilityOptions]="false"
+        [roomEntryFee]="roomEntryFee"
         (confirmCharacterSelection)="joinLobby($event)"
         (closeCharacterCreator)="leaveGame(accessCode)"
         (selectCharacter)="selectedAvatar($event)"

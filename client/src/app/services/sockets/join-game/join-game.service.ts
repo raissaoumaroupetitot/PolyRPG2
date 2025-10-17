@@ -18,6 +18,7 @@ export class JoinGameService {
         ['roomNotFound', 'La partie est inexistante'],
         ['roomLocked', 'La partie est verrouillée'],
         ['friendsOnlyAccess', 'Cette partie est réservée aux amis de l\'hôte'],
+        ['insufficientFunds', 'Fonds insuffisants pour entrer dans cette partie'],
     ]);
 
     constructor(
@@ -42,6 +43,7 @@ export class JoinGameService {
         this.gameService.setRoomId(roomInfo.roomId);
         this.gameService.selectedGame = roomInfo.gameMap;
         this.gameService.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
+        this.gameService.entryFee = roomInfo.entryFee || 0;
     }
 
     joinLobby(player: Player) {
