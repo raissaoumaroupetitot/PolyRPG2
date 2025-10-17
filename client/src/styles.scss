@@ -60,6 +60,7 @@ body {
     margin: 0;
     height: 100%;
     font-family: papyrus;
+    transition: background 0.3s ease;
 }
 
 .text {
@@ -83,4 +84,8 @@ body {
 
 .background-image-wide {
     background-image: url("./assets/images/backgrounds/title_page_bgd17.jpg");
+}
+
+* {
+    transition: background-color 0.3s ease, border-color 0.3s ease;
 }

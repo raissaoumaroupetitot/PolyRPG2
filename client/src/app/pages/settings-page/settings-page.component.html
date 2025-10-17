@@ -61,12 +61,12 @@
                     <h3 class="section-title">Thème</h3>
                     <div class="theme-options">
                         <div class="theme-card">
-                            <div class="theme-preview light"></div>
-                            <span>Clair</span>
+                            <div class="theme-preview gold" (click)="setTheme(Theme.Gold)"></div>
+                            <span>Or (Par défaut)</span>
                         </div>
                         <div class="theme-card">
-                            <div class="theme-preview dark"></div>
-                            <span>Sombre</span>
+                            <div class="theme-preview blue" (click)="setTheme(Theme.Blue)"></div>
+                            <span>Bleu</span>
                         </div>
                     </div>
                 </div>

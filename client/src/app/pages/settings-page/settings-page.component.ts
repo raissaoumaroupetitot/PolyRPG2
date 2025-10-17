@@ -3,6 +3,7 @@ import { RouterLink } from "@angular/router";
 import { CommonModule } from "@angular/common";
 import { HeaderComponent } from "@app/components/header/header.component";
 import { BackgroundService } from "@app/services/user-account/background/background.service";
+import { Theme, ThemeService } from "@app/services/theme/theme.service";
 
 @Component({
     selector: "app-settings-page",
@@ -16,6 +17,8 @@ export class SettingsPageComponent implements OnInit {
     isEditing = false;
     isLoading = false;
     errorMessage = "";
+    currentTheme: Theme = Theme.Gold;
+    public Theme = Theme
 
     avatars: string[] = [
         "./assets/images/characters/Aphrodite.webp",
@@ -32,10 +35,17 @@ export class SettingsPageComponent implements OnInit {
         "./assets/images/characters/Zeus.webp",
     ];
 
-    constructor(public backgroundService: BackgroundService) {}
+    constructor(public backgroundService: BackgroundService, private themeService: ThemeService) {}
 
     async ngOnInit() {
         await this.loadBackgroundData();
+        this.themeService.currentTheme$.subscribe(theme => {
+            this.currentTheme = theme;
+        });
+    }
+
+    setTheme(theme: Theme): void {
+        this.themeService.setTheme(theme);
     }
 
     async loadBackgroundData() {

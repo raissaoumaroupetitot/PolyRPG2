@@ -201,12 +201,12 @@ main {
     border-radius: 0.3rem;
     border: 2px solid rgba(255, 255, 255, 0.3);
 
-    &.light {
-        background: linear-gradient(to bottom, #ffffff, #f0f0f0);
+    &.gold {
+        background-color: rgb(255, 249, 144);
     }
 
-    &.dark {
-        background: linear-gradient(to bottom, #1a1a1a, #0a0a0a);
+    &.blue {
+        background-color: rgb(140, 205, 255);
     }
 
     &.auto {
