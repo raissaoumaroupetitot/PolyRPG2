@@ -399,4 +399,6 @@ export const THEME_OPTIONS: ThemeOption[] = [
     { value: Theme.Aqua, label: 'Aqua', colorClass: 'aqua' },
     { value: Theme.McDonalds, label: 'McDonalds', colorClass: 'mcdonalds' },
     { value: Theme.Magenta, label: 'Magenta', colorClass: 'magenta' },
+
+    { value: Theme.MyEyesBleed, label: 'Mes yeux saignent', colorClass: 'my-eyes-bleed' },
 ];

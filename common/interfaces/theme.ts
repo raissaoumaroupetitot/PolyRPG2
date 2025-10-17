@@ -11,6 +11,8 @@ export enum Theme {
   Aqua = 'aqua',
   McDonalds = 'mcdonalds',
   Magenta = 'magenta',
+
+  MyEyesBleed = 'my-eyes-bleed',
 }
 
 export interface ThemeOption {
