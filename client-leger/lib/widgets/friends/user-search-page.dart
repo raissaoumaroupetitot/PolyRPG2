@@ -1,5 +1,4 @@
 import 'package:client_leger/services/friends/friends-service.dart';
-// import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/friends/user-card.dart';
@@ -23,6 +22,9 @@ class _UserSearchPageState extends State<UserSearchPage> {
   Timer? _pollTimer;
   Set<String> _friendIds = <String>{};
   String _selfUid = '';
+
+  final GlobalKey<ScaffoldMessengerState> _messengerKey =
+      GlobalKey<ScaffoldMessengerState>();
 
   // Keep references to our own socket handlers so we can remove only ours
   void Function(dynamic)? _onConnect;
@@ -73,9 +75,10 @@ class _UserSearchPageState extends State<UserSearchPage> {
         } else {
           users = fetched
               .where(
-                (u) => (u["username"] ?? "").toString().toLowerCase().contains(
-                  q.toLowerCase(),
-                ),
+                (u) => (u["username"] ?? "")
+                    .toString()
+                    .toLowerCase()
+                    .startsWith(q.toLowerCase()),
               )
               .where((u) => (u['uid'] ?? '').toString() != _selfUid)
               .toList();
@@ -134,69 +137,57 @@ class _UserSearchPageState extends State<UserSearchPage> {
 
   void _showSnackBarSuccess(String message) {
     const accent = Color.fromARGB(255, 186, 173, 111);
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: SizedBox.shrink(),
-          duration: Duration(milliseconds: 1),
-        ),
-      );
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: accent,
-          content: Row(
-            children: [
-              const Icon(Icons.check_circle, color: Colors.black87),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  message,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontFamily: FontFamily.PAPYRUS,
-                    fontWeight: FontWeight.bold,
-                  ),
+    _messengerKey.currentState?.hideCurrentSnackBar();
+    _messengerKey.currentState?.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: accent,
+        content: Row(
+          children: [
+            const Icon(Icons.check_circle, color: Colors.black87),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontFamily: FontFamily.PAPYRUS,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-            ],
-          ),
-          duration: const Duration(seconds: 3),
+            ),
+          ],
         ),
-      );
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   void _showSnackBarError(String message) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Colors.red.shade700,
-          content: Row(
-            children: [
-              const Icon(Icons.error_outline, color: Colors.white),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  message,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontFamily: FontFamily.PAPYRUS,
-                    fontWeight: FontWeight.bold,
-                  ),
+    _messengerKey.currentState?.hideCurrentSnackBar();
+    _messengerKey.currentState?.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Colors.red.shade700,
+        content: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.white),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontFamily: FontFamily.PAPYRUS,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-            ],
-          ),
-          duration: const Duration(seconds: 4),
+            ),
+          ],
         ),
-      );
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   String? _mapFriendRequestError(String serverMsg) {
@@ -246,7 +237,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
       } else {
         users = allUsers
             .where(
-              (u) => (u["username"] ?? "").toLowerCase().contains(userSearch),
+              (u) => (u["username"] ?? "").toLowerCase().startsWith(userSearch),
             )
             .where((u) => (u['uid'] ?? '').toString() != _selfUid)
             .toList();
@@ -256,7 +247,6 @@ class _UserSearchPageState extends State<UserSearchPage> {
 
   void _startPolling() {
     _pollTimer?.cancel();
-    // Instead of listening for all potential events, just poll every 2 seconds.
     _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) {
       friend.socket.emit("getAllUsers");
     });
@@ -289,134 +279,137 @@ class _UserSearchPageState extends State<UserSearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Final guard: exclude friends at render time as well
     final visibleUsers = users
         .where((u) => !_friendIds.contains((u['uid'] ?? '').toString()))
         .where((u) => (u['uid'] ?? '').toString() != _selfUid)
         .toList();
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(15),
-      child: Scaffold(
-        backgroundColor: const Color(0xFF3C352A),
-        appBar: AppBar(
-          backgroundColor: const Color.fromARGB(255, 186, 173, 111),
-          elevation: 0,
-          centerTitle: true,
-          title: const Text(
-            "Recherche d'utilisateurs",
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              fontFamily: FontFamily.PAPYRUS,
-              color: Colors.black,
+      child: ScaffoldMessenger(
+        key: _messengerKey,
+        child: Scaffold(
+          backgroundColor: const Color(0xFF3C352A),
+          appBar: AppBar(
+            backgroundColor: const Color.fromARGB(255, 186, 173, 111),
+            elevation: 0,
+            centerTitle: true,
+            title: const Text(
+              "Recherche d'utilisateurs",
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                fontFamily: FontFamily.PAPYRUS,
+                color: Colors.black,
+              ),
             ),
           ),
-        ),
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 30,
-                ),
-                child: Center(
-                  child: SizedBox(
-                    width: 500,
-                    child: TextField(
-                      controller: searchController,
-                      onChanged: _filterUsers,
-                      maxLength: 20,
-                      decoration: InputDecoration(
-                        counterText: "",
-                        hintText: "Chercher un usager",
-                        hintStyle: const TextStyle(
-                          color: Colors.white70,
+          body: SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 30,
+                  ),
+                  child: Center(
+                    child: SizedBox(
+                      width: 500,
+                      child: TextField(
+                        controller: searchController,
+                        onChanged: _filterUsers,
+                        maxLength: 20,
+                        decoration: InputDecoration(
+                          counterText: "",
+                          hintText: "Chercher un usager",
+                          hintStyle: const TextStyle(
+                            color: Colors.white70,
+                            fontFamily: FontFamily.PAPYRUS,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.search,
+                            color: Colors.white,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 14,
+                          ),
+                          filled: true,
+                          fillColor: const Color(0xFF2F2A22),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: const BorderSide(
+                              color: Color.fromARGB(255, 186, 173, 111),
+                              width: 1.5,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: const BorderSide(
+                              color: Color.fromARGB(255, 186, 173, 111),
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                        style: const TextStyle(
+                          color: Colors.white,
                           fontFamily: FontFamily.PAPYRUS,
                           fontWeight: FontWeight.bold,
                         ),
-                        prefixIcon: const Icon(
-                          Icons.search,
-                          color: Colors.white,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 14,
-                        ),
-                        filled: true,
-                        fillColor: const Color(0xFF2F2A22),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: const BorderSide(
-                            color: Color.fromARGB(255, 186, 173, 111),
-                            width: 1.5,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: const BorderSide(
-                            color: Color.fromARGB(255, 186, 173, 111),
-                            width: 2,
-                          ),
-                        ),
-                      ),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontFamily: FontFamily.PAPYRUS,
-                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: visibleUsers.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: const [
-                            Icon(
-                              Icons.search_off,
-                              color: Colors.white70,
-                              size: 36,
-                            ),
-                            SizedBox(height: 8),
-                            Text(
-                              "Aucun utilisateur trouvé.",
-                              style: TextStyle(
+                Expanded(
+                  child: visibleUsers.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: const [
+                              Icon(
+                                Icons.search_off,
                                 color: Colors.white70,
-                                fontFamily: FontFamily.PAPYRUS,
-                                fontWeight: FontWeight.bold,
+                                size: 36,
                               ),
-                            ),
-                          ],
+                              SizedBox(height: 8),
+                              Text(
+                                "Aucun utilisateur trouvé.",
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontFamily: FontFamily.PAPYRUS,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : GridView.builder(
+                          padding: const EdgeInsets.all(10),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 10,
+                                mainAxisSpacing: 10,
+                                childAspectRatio: 3.5,
+                              ),
+                          itemCount: visibleUsers.length,
+                          itemBuilder: (context, index) {
+                            final user = visibleUsers[index];
+                            return UserCard(
+                              username: user["username"] ?? "Inconnu",
+                              avatarUrl:
+                                  user["avatarURL"] ?? AppAssets.characters[3],
+                              onAddFriend: () {
+                                friend.sendFriendRequest(user["uid"]);
+                              },
+                              onBlock: () {},
+                            );
+                          },
                         ),
-                      )
-                    : GridView.builder(
-                        padding: const EdgeInsets.all(10),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 10,
-                              mainAxisSpacing: 10,
-                              childAspectRatio: 3.5,
-                            ),
-                        itemCount: visibleUsers.length,
-                        itemBuilder: (context, index) {
-                          final user = visibleUsers[index];
-                          return UserCard(
-                            username: user["username"] ?? "Inconnu",
-                            avatarUrl:
-                                user["avatarURL"] ?? AppAssets.characters[3],
-                            onAddFriend: () {
-                              friend.sendFriendRequest(user["uid"]);
-                            },
-                            onBlock: () {},
-                          );
-                        },
-                      ),
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

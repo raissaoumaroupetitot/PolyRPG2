@@ -230,8 +230,7 @@ class FriendsChannelState extends State<FriendsChannel> {
     _friend.socket.on('errorMessage', (msg) {
       if (!mounted) return;
       final text = msg?.toString() ?? '';
-      if (text.toLowerCase().contains("demandes d'ami") ||
-          text.toLowerCase().contains('friend request')) {
+      if (text.toLowerCase().contains("demandes d'ami")) {
         _showErrorSnackBar(text);
       }
     });
@@ -261,7 +260,7 @@ class FriendsChannelState extends State<FriendsChannel> {
               ),
             ],
           ),
-          duration: const Duration(seconds: 4),
+          duration: const Duration(seconds: 2),
         ),
       );
   }

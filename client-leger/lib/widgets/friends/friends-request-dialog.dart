@@ -11,6 +11,8 @@ class FriendsRequestDialog extends StatefulWidget {
 
 class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
   final FriendService friendService = FriendService();
+  final GlobalKey<ScaffoldMessengerState> _messengerKey =
+      GlobalKey<ScaffoldMessengerState>();
   List<Map<String, dynamic>> friendRequests = [];
   bool _loading = true;
   bool _listenersBound = false;
@@ -89,26 +91,22 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
   }
 
   void _showSnack(String message, {bool isError = false}) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: isError
-              ? Colors.red.shade700
-              : Colors.green.shade700,
-          content: Text(
-            message,
-            style: const TextStyle(
-              color: Colors.white,
-              fontFamily: FontFamily.PAPYRUS,
-              fontWeight: FontWeight.bold,
-            ),
+    _messengerKey.currentState?.hideCurrentSnackBar();
+    _messengerKey.currentState?.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isError ? Colors.red.shade700 : Colors.green.shade700,
+        content: Text(
+          message,
+          style: const TextStyle(
+            color: Colors.white,
+            fontFamily: FontFamily.PAPYRUS,
+            fontWeight: FontWeight.bold,
           ),
-          duration: const Duration(seconds: 3),
         ),
-      );
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   // The problem by default is that when we dispose, we remove all listeners,
@@ -167,104 +165,115 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(15),
-      child: Scaffold(
-        backgroundColor: const Color(0xFF3C352A),
-        appBar: AppBar(
-          backgroundColor: const Color.fromARGB(255, 186, 173, 111),
-          elevation: 0,
-          centerTitle: true,
-          title: const Text(
-            "Demandes d'amis",
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              fontFamily: FontFamily.PAPYRUS,
-              color: Colors.black,
+      child: ScaffoldMessenger(
+        key: _messengerKey,
+        child: Scaffold(
+          backgroundColor: const Color(0xFF3C352A),
+          appBar: AppBar(
+            backgroundColor: const Color.fromARGB(255, 186, 173, 111),
+            elevation: 0,
+            centerTitle: true,
+            title: const Text(
+              "Demandes d'amis",
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                fontFamily: FontFamily.PAPYRUS,
+                color: Colors.black,
+              ),
             ),
           ),
-        ),
-        body: SafeArea(
-          child: _loading
-              ? const Center(
-                  child: CircularProgressIndicator(color: Colors.white),
-                )
-              : friendRequests.isEmpty
-              ? const Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24.0),
-                    child: Text(
-                      "Vous n'avez aucune demande d'ami",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontFamily: FontFamily.PAPYRUS,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
+          body: SafeArea(
+            child: _loading
+                ? const Center(
+                    child: CircularProgressIndicator(color: Colors.white),
+                  )
+                : friendRequests.isEmpty
+                ? const Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 24.0),
+                      child: Text(
+                        "Vous n'avez aucune demande d'ami",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontFamily: FontFamily.PAPYRUS,
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
+                  )
+                : Column(
+                    children: [
+                      const SizedBox(height: 20),
+                      Expanded(
+                        child: GridView.builder(
+                          padding: const EdgeInsets.all(10),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 10,
+                                mainAxisSpacing: 10,
+                                childAspectRatio: 3.5,
+                              ),
+                          itemCount: friendRequests.length,
+                          itemBuilder: (context, index) {
+                            final friendUser = friendRequests[index];
+                            return UserCard(
+                              username: friendUser["username"] ?? "Inconnu",
+                              avatarUrl:
+                                  friendUser["avatarURL"] ??
+                                  AppAssets.characters[3],
+                              onAccept: () {
+                                final requesterUid =
+                                    friendUser['uid'] as String?;
+                                if (requesterUid != null) {
+                                  setState(() {
+                                    final idx = index < friendRequests.length
+                                        ? index
+                                        : friendRequests.indexWhere(
+                                            (e) => e['uid'] == requesterUid,
+                                          );
+                                    if (idx >= 0 &&
+                                        idx < friendRequests.length) {
+                                      friendRequests.removeAt(idx);
+                                    }
+                                  });
+                                  friendService.acceptFriendRequest(
+                                    requesterUid,
+                                  );
+                                  _showSnack("Demande acceptée");
+                                }
+                              },
+                              onReject: () {
+                                final requesterUid =
+                                    friendUser['uid'] as String?;
+                                if (requesterUid != null) {
+                                  setState(() {
+                                    final idx = index < friendRequests.length
+                                        ? index
+                                        : friendRequests.indexWhere(
+                                            (e) => e['uid'] == requesterUid,
+                                          );
+                                    if (idx >= 0 &&
+                                        idx < friendRequests.length) {
+                                      friendRequests.removeAt(idx);
+                                    }
+                                  });
+                                  friendService.rejectFriendRequest(
+                                    requesterUid,
+                                  );
+                                  _showSnack("Demande refusée", isError: true);
+                                }
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
-                )
-              : Column(
-                  children: [
-                    const SizedBox(height: 20),
-                    Expanded(
-                      child: GridView.builder(
-                        padding: const EdgeInsets.all(10),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 10,
-                              mainAxisSpacing: 10,
-                              childAspectRatio: 3.5,
-                            ),
-                        itemCount: friendRequests.length,
-                        itemBuilder: (context, index) {
-                          final friendUser = friendRequests[index];
-                          return UserCard(
-                            username: friendUser["username"] ?? "Inconnu",
-                            avatarUrl:
-                                friendUser["avatarURL"] ??
-                                AppAssets.characters[3],
-                            onAccept: () {
-                              final requesterUid = friendUser['uid'] as String?;
-                              if (requesterUid != null) {
-                                setState(() {
-                                  final idx = index < friendRequests.length
-                                      ? index
-                                      : friendRequests.indexWhere(
-                                          (e) => e['uid'] == requesterUid,
-                                        );
-                                  if (idx >= 0 && idx < friendRequests.length) {
-                                    friendRequests.removeAt(idx);
-                                  }
-                                });
-                                friendService.acceptFriendRequest(requesterUid);
-                                _showSnack("Demande acceptée");
-                              }
-                            },
-                            onReject: () {
-                              final requesterUid = friendUser['uid'] as String?;
-                              if (requesterUid != null) {
-                                setState(() {
-                                  final idx = index < friendRequests.length
-                                      ? index
-                                      : friendRequests.indexWhere(
-                                          (e) => e['uid'] == requesterUid,
-                                        );
-                                  if (idx >= 0 && idx < friendRequests.length) {
-                                    friendRequests.removeAt(idx);
-                                  }
-                                });
-                                friendService.rejectFriendRequest(requesterUid);
-                                _showSnack("Demande refusée");
-                              }
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
+          ),
         ),
       ),
     );
