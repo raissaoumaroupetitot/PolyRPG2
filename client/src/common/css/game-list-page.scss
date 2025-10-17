@@ -1,7 +1,7 @@
 .create-game-page {
     font-family: Papyrus;
-    color: white;
-    font-weight: 900
+    color: var(--main-text-color);
+    font-weight: 900;
 }
 
 .title {
@@ -10,12 +10,11 @@
 }
 
 .button:hover {
-    background: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 240, 167, 0.9) 25%, rgba(255, 236, 140, 0.9) 75%, rgba(0, 0, 0, 0));
+    background: var(--footer-nav-button);
     border-radius: 0.3rem;
-    color: black;
+    color: var(--inverted-text-color);
     cursor: pointer;
 }
-
 
 .button-group {
     display: flex;
@@ -33,7 +32,7 @@
     align-items: center;
     justify-content: center;
 
-    padding-top: 0.2rem; 
+    padding-top: 0.2rem;
     padding-left: 4rem;
     padding-right: 4rem;
 }

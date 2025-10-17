@@ -1,199 +1,199 @@
 .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0px 10px;
-  background: none;
-  font-family: "papyrus";
-  height: 10vh;
-  .left-section {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: start !important;
-  }
-
-  .logo {
-    height: 60px;
-    margin-right: 15px;
-    cursor: pointer;
-  }
-
-  .title {
-    font-family: 'Franklin Gothic Medium';
-    font-size: 2.5rem;
-    font-weight: bold;
-    color: white;
-    letter-spacing: 1px;
-  }
-
-  .right-section,
-  .left-section {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    border-radius: 50%;
-    border-width: 10px;
-    border-color: white;
-    width: 16rem;
-    .btn {
-      padding: 10px 20px;
-      border-radius: 4px;
-      font-weight: bold;
-      cursor: pointer;
-      transition:
-        background-color 0.3s ease,
-        box-shadow 0.3s ease;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-      font-family: "papyrus";
-      text-align: left;
-      color: white;
-
-      position: relative;
-      display: inline-block;
-      z-index: 1;
-      transition: all 0.3s ease;
-      cursor: pointer;
-
-      &::after {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        transition: background-color 0.1s ease;
-        z-index: -1;
-      }
-
-      &:hover::after {
-        background: linear-gradient(
-          to right,
-          rgba(255, 242, 176, 0.9),
-          rgba(255, 242, 176, 0.7),
-          rgba(0, 0, 0, 0)
-        );
-        border-radius: 5px;
-      }
-
-      &:hover {
-        color: black;
-      }
+    padding: 0px 10px;
+    background: none;
+    font-family: "papyrus";
+    height: 10vh;
+    .left-section {
+        display: flex;
+        align-items: center;
+        justify-content: start !important;
     }
 
-    &:hover {
-      border-color: gold;
-      cursor: pointer;
+    .logo {
+        height: 60px;
+        margin-right: 15px;
+        cursor: pointer;
     }
 
-    .avatar {
-      width: 3rem;
-      height: 3rem;
-      border-radius: 50%;
-      padding: 0;
-      font-weight: bold;
+    .title {
+        font-family: "Franklin Gothic Medium";
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: var(--main-text-color);
+        letter-spacing: 1px;
     }
-  }
+
+    .right-section,
+    .left-section {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        border-radius: 50%;
+        border-width: 10px;
+        border-color: var(--main-text-color);
+        width: 16rem;
+        .btn {
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            transition:
+                background-color 0.3s ease,
+                box-shadow 0.3s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            font-family: "papyrus";
+            text-align: left;
+            color: var(--main-text-color);
+
+            position: relative;
+            display: inline-block;
+            z-index: 1;
+            transition: all 0.3s ease;
+            cursor: pointer;
+
+            &::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                transition: background-color 0.1s ease;
+                z-index: -1;
+            }
+
+            &:hover::after {
+                background: linear-gradient(
+                    to right,
+                    rgba(255, 242, 176, 0.9),
+                    rgba(255, 242, 176, 0.7),
+                    rgba(0, 0, 0, 0)
+                );
+                border-radius: 5px;
+            }
+
+            &:hover {
+                color: var(--inverted-text-color);
+            }
+        }
+
+        &:hover {
+            border-color: gold;
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            padding: 0;
+            font-weight: bold;
+        }
+    }
 }
 
 .menu-trigger {
-  margin-top: 0.75rem;
+    margin-top: 0.75rem;
 }
 
 .logout-button {
-  font-family: "Papyrus";
-  color: white;
-  border-radius: 100rem;
-  margin-top: 0.5rem;
-  margin-right: 0.5rem;
-  width: 3.5rem;
-  background-color: rgba(46, 46, 46, 0);
-  border-radius: 3rem;
-  color: white;
+    font-family: "Papyrus";
+    color: var(--main-text-color);
+    border-radius: 100rem;
+    margin-top: 0.5rem;
+    margin-right: 0.5rem;
+    width: 3.5rem;
+    background-color: var(--secondary-very-dark);
+    border-radius: 3rem;
+    color: var(--main-text-color);
 
-  &:hover {
-    background-color: rgb(71, 71, 71);
-  }
+    &:hover {
+        background-color: var(--secondary-dark);
+    }
 
-  mat-icon {
-    color: white;
-  }
+    mat-icon {
+        color: var(--main-text-color);
+    }
 
-  &:hover {
-    background: linear-gradient(to right, rgb(87, 87, 87), rgb(67, 67, 67));
-  }
+    &:hover {
+        background: var(--basic-gradient);
+    }
 }
 
 .username {
-  justify-content: center;
-  align-items: center;
-  margin-top: 0.5rem !important;
-  padding: 0;
+    justify-content: center;
+    align-items: center;
+    margin-top: 0.5rem !important;
+    padding: 0;
 }
 
 .user {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: 900;
-  font-size: 0.9rem;
-  color: white;
-  gap: 1rem;
-  margin-left: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 900;
+    font-size: 0.9rem;
+    color: var(--main-text-color);
+    gap: 1rem;
+    margin-left: 1rem;
 }
 
 .sidebar-button {
-  position: fixed;
-  bottom: 1rem;
-  background-color: rgb(46, 46, 46);
-  border-radius: 3rem;
-  padding: 0.5rem 1.5rem;
-  color: white;
+    position: fixed;
+    bottom: 1rem;
+    background-color: var(--secondary-very-dark);
+    border-radius: 3rem;
+    padding: 0.5rem 1.5rem;
+    color: var(--main-text-color);
 
-  &:hover {
-    background-color: rgb(71, 71, 71);
-  }
+    &:hover {
+        background-color: var(--secondary-dark);
+    }
 }
 
 .chat-button {
-  right: 2rem;
+    right: 2rem;
 }
 
 .friends-button {
-  right: 7rem;
+    right: 7rem;
 }
 
 .top-right-icons {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
-  display: flex;
-  gap: 0.5rem;
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    display: flex;
+    gap: 0.5rem;
 }
 
 .store-icon,
 .settings-icon {
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 1rem;
-  cursor: pointer;
-  padding: 0.5rem 1.5rem 0.2rem;
-  border-radius: 3rem;
-  background-color: rgb(46, 46, 46);
-  &:hover {
-    background: linear-gradient(to right, rgb(87, 87, 87), rgb(67, 67, 67));
-  }
+    align-items: center;
+    justify-content: center;
+    color: var(--main-text-color);
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0.5rem 1.5rem 0.2rem;
+    border-radius: 3rem;
+    background-color: var(--secondary-very-dark);
+    &:hover {
+        background-color: var(--secondary-dark);
+    }
 }
 
 .balance {
-  font-size: 1.2rem;
-  font-weight: bold;
-  align-items: center;
-  justify-content: center;
-  margin-right: 1rem;
-  padding: 0.5rem 1.5rem 0.2rem;
-  color: black;
-  border-radius: 3rem;
-  background-color: rgb(255, 244, 183);
+    font-size: 1.2rem;
+    font-weight: bold;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    padding: 0.5rem 1.5rem 0.2rem;
+    color: var(--inverted-text-color);
+    border-radius: 3rem;
+    background-color: var(--primary);
 }

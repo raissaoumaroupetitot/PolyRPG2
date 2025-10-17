@@ -1,16 +1,16 @@
 .dialog-box {
-    background: linear-gradient(to left, rgb(49, 45, 34), rgb(79, 73, 62));
-    color: white;
+    background: var(--dark-gradient);
+    color: var(--main-text-color);
 }
 
 #dialog-title {
     font-family: papyrus;
     font-weight: 900;
     text-align: center;
-    color: black;
+    color: var(--inverted-text-color);
     height: 1%;
     font-size: 20px;
-    background: linear-gradient(to left, rgb(138, 135, 93), rgb(164, 156, 113) 25%, rgb(224, 216, 173) 75%, rgb(124, 121, 83) 100%);
+    background: var(--primary-gradient);
     margin-top: -1%;
 }
 

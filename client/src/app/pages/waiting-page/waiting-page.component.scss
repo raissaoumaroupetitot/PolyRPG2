@@ -3,8 +3,8 @@
     flex-direction: column;
     height: 100vh;
     max-height: 100vh;
-    background-image: linear-gradient(to top, rgb(19, 19, 18), rgb(54, 48, 48) 60%, #514c3e);
-    color: white;
+    background: var(--background-gradient);
+    color: var(--main-text-color);
 }
 
 header {
@@ -20,7 +20,7 @@ header {
     font-size: 1rem;
     font-family: papyrus;
     font-weight: 900;
-    border-top: 2px solid gray;
+    border-top: 2px solid var(--secondary);
 }
 
 header > * {
@@ -76,9 +76,9 @@ app-lobby-player {
     padding: 4% 10% 3% 10%;
     margin-bottom: 2%;
     border-radius: 3rem;
-    border: 1px solid gray;
-    color: black;
-    background: linear-gradient(to right, rgb(110, 105, 45), rgba(163, 147, 71, 1) 35%, rgba(222, 207, 129, 1) 65%, rgb(107, 102, 43) 100%);
+    border: 1px solid var(--secondary);
+    color: var(--inverted-text-color);
+    background: var(--primary-gradient);
     font-family: papyrus;
     font-size: 1.2rem;
     font-weight: 900;
@@ -86,9 +86,9 @@ app-lobby-player {
 }
 
 .big-button:not(:disabled):hover {
-    color: white;
-    border: 1px solid gray;
-    background: linear-gradient(to right, rgb(36, 36, 36), rgb(67, 67, 67) 35%, rgb(96, 96, 96) 65%, rgb(45, 45, 45));
+    color: var(--main-text-color);
+    border: 1px solid var(--secondary);
+    background: var(--secondary-gradient);
 }
 
 .disabled {
@@ -104,25 +104,25 @@ app-lobby-player {
 }
 
 .add-bot-img {
-    background-image: url('../../../assets/images/icones/bot.png');
+    background-image: url("../../../assets/images/icones/bot.png");
     height: 2rem;
     width: 2rem;
 }
 
 #quit-button:not(.big-button) {
-    color: rgba(222, 207, 129, 1);
+    color: var(--primary);
     font-size: 0.8rem;
     background: none;
     padding: 1.5% 10%;
-    border: 2px solid rgba(222, 207, 129, 1);
+    border: 2px solid var(--primary);
     border-radius: 1.8rem;
     margin-top: 0;
     white-space: nowrap;
 }
 
 #quit-button:not(.big-button):hover {
-    background: linear-gradient(to right, rgba(187, 187, 187, 0.9), rgba(223, 223, 223, 0.9) 33%, rgba(162, 162, 162, 0.9) 67%, rgb(116, 116, 116));
-    color: black;
+    background-color: var(--secondary-very-light);
+    color: var(--inverted-text-color);
     border: 2px solid black;
 }
 
@@ -147,33 +147,33 @@ app-lobby-player {
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: #ccc;
+    background-color: var(--secondary-light);
     transition: 0.4s;
     border-radius: 2rem;
 }
 
 .slider:before {
     position: absolute;
-    content: '';
+    content: "";
     height: 2rem;
     width: 2rem;
     left: 4px;
     bottom: 4px;
-    background-color: white;
+    background-color: var(--main-text-color);
     transition: 0.4s;
     border-radius: 50%;
-    background-image: url('../../../assets/images/icones/unlocked.png');
+    background-image: url("../../../assets/images/icones/unlocked.png");
     background-size: 110%;
     background-position: center;
 }
 
 input:checked + .slider {
-    background: linear-gradient(to right, rgb(110, 105, 45), rgba(163, 147, 71, 1) 35%, rgba(222, 207, 129, 1) 65%, rgb(107, 102, 43) 100%);
+    background: var(--primary-gradient);
 }
 
 input:checked + .slider:before {
     transform: translateX(3.5rem);
-    background-image: url('../../../assets/images/icones/locked.png');
+    background-image: url("../../../assets/images/icones/locked.png");
     background-size: cover;
     background-position: center;
 }
@@ -182,7 +182,7 @@ input:checked + .slider:before {
     box-shadow: 0 0 1px #000;
 }
 
-input[type='checkbox']:disabled + .slider {
+input[type="checkbox"]:disabled + .slider {
     cursor: default;
 }
 
@@ -222,8 +222,8 @@ app-lobby-player {
 .switch .tooltiptext {
     visibility: hidden;
     width: 300%;
-    background-image: linear-gradient(to left, rgb(85, 88, 44), rgb(255, 249, 144) 30%, rgb(255, 252, 186));
-    color: black;
+    background: var(--primary);
+    color: var(--inverted-text-color);
     text-align: center;
     border-radius: 5px;
     padding: 5px;
@@ -239,8 +239,8 @@ app-lobby-player {
 }
 
 .add-bot {
-    color: white;
-    background-color: rgb(220, 220, 220);
+    color: var(--main-text-color);
+    background-color: var(--secondary-very-light);
     font-size: 0.8rem;
     border-radius: 2rem;
     width: 4rem;
@@ -259,9 +259,9 @@ app-lobby-player {
 }
 
 .add-bot:hover {
-    color: white;
+    color: var(--main-text-color);
     border: none;
-    background: linear-gradient(to right, rgb(52, 52, 52), rgb(67, 67, 67) 50%, rgb(96, 96, 96));
+    background: var(--basic-gradient);
 }
 
 .disabled-overlay {
@@ -284,7 +284,7 @@ app-lobby-player {
     position: fixed;
     width: 60%;
     height: 80%;
-    color: white;
+    color: var(--main-text-color);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -300,9 +300,9 @@ app-lobby-player {
 .bot-title {
     flex: 0 0 7%;
     width: 100%;
-    color: rgb(255, 239, 160);
+    color: var(--primary);
     font-size: 1.8rem;
-    font-family: 'Franklin Gothic Medium';
+    font-family: "Franklin Gothic Medium";
     font-weight: bold;
     text-align: center;
     justify-content: center;
@@ -331,19 +331,43 @@ app-lobby-player {
 }
 
 .aggressive {
-    background-image: linear-gradient(to top, rgb(83, 42, 42), rgb(57, 30, 30) 33%, rgb(45, 19, 19) 67%, rgb(33, 18, 18));
+    background-image: linear-gradient(
+        to top,
+        rgb(83, 42, 42),
+        rgb(57, 30, 30) 33%,
+        rgb(45, 19, 19) 67%,
+        rgb(33, 18, 18)
+    );
 }
 
 .defensive {
-    background-image: linear-gradient(to top, rgb(42, 51, 83), rgb(30, 34, 57) 33%, rgb(19, 22, 45) 67%, rgb(18, 23, 33));
+    background-image: linear-gradient(
+        to top,
+        rgb(42, 51, 83),
+        rgb(30, 34, 57) 33%,
+        rgb(19, 22, 45) 67%,
+        rgb(18, 23, 33)
+    );
 }
 
 .aggressive:hover {
-    background-image: linear-gradient(to top, rgb(80, 18, 18), rgb(91, 18, 18) 33%, rgb(107, 21, 21) 67%, rgb(54, 7, 7));
+    background-image: linear-gradient(
+        to top,
+        rgb(80, 18, 18),
+        rgb(91, 18, 18) 33%,
+        rgb(107, 21, 21) 67%,
+        rgb(54, 7, 7)
+    );
 }
 
 .defensive:hover {
-    background-image: linear-gradient(to top, rgb(21, 35, 83), rgb(20, 29, 80) 33%, rgb(30, 40, 120) 67%, rgb(10, 26, 57));
+    background-image: linear-gradient(
+        to top,
+        rgb(21, 35, 83),
+        rgb(20, 29, 80) 33%,
+        rgb(30, 40, 120) 67%,
+        rgb(10, 26, 57)
+    );
 }
 
 .bot-options > *:hover {
@@ -351,7 +375,7 @@ app-lobby-player {
 }
 
 .profile-title {
-    color: white;
+    color: var(--main-text-color);
     margin-top: 2rem;
     margin-bottom: 0;
     text-align: center;
@@ -376,7 +400,7 @@ app-lobby-player {
 }
 
 .profile-description {
-    color: white;
+    color: var(--main-text-color);
     font-size: 0.9rem;
     width: 80%;
     margin-left: 10%;
@@ -389,7 +413,7 @@ app-lobby-player {
     right: 1rem;
     font-size: 5rem;
     font-weight: bold;
-    color: white;
+    color: var(--main-text-color);
     cursor: pointer;
     background: none;
     border: none;
@@ -407,7 +431,7 @@ app-lobby-player {
     display: flex;
     flex-direction: row;
     margin: 0;
-    font-family: 'Franklin Gothic Medium';
+    font-family: "Franklin Gothic Medium";
     font-size: 2.5rem;
     letter-spacing: 0.2rem;
     text-align: center;
@@ -460,7 +484,7 @@ app-lobby-player {
 
 .dot-separator {
     font-size: 1rem;
-    color: #666;
+    color: var(--primary-very-dark);
 }
 
 .locktooltiptext {
@@ -468,8 +492,8 @@ app-lobby-player {
     visibility: hidden;
     opacity: 0;
     width: 12rem;
-    background-color: rgb(186, 186, 186);
-    color: black;
+    background-color: var(--secondary-very-light);
+    color: var(--inverted-text-color);
     text-align: center;
     border-radius: 10px;
     padding: 8px 5px;

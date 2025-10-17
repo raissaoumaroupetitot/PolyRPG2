@@ -17,7 +17,7 @@ import { A11yModule } from "@angular/cdk/a11y";
     standalone: true,
     imports: [ReactiveFormsModule, CommonModule, FormsModule, A11yModule],
     templateUrl: './character-creator.component.html',
-    styleUrl: './character-creator.component.scss',
+    styleUrls: ['./character-creator.component.scss'],
 })
 export class CharacterCreatorComponent implements OnInit, OnDestroy {
     @Input() availableAvatars: Avatar[] = [];

@@ -32,7 +32,7 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
     ) {}
 
     titre() {
-        return "Statistiques de fin de partie " + (this.postGameService.isFlagMode ? "CTF" : "Partie Classique");
+        return "Fin de partie " + (this.postGameService.isFlagMode ? "CTF" : "Partie Classique");
     }
 
     get balanceUpdate(): number {

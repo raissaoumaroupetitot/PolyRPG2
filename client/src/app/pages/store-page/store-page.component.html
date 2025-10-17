@@ -8,21 +8,21 @@
                 [class.active]="activeTab === 'avatars'"
                 (click)="setActiveTab('avatars')"
             >
-                <span>Icônes d'Avatar</span>
+                <span class="title-text">Icônes d'Avatar</span>
             </div>
             <div
                 class="tab"
                 [class.active]="activeTab === 'backgrounds'"
                 (click)="setActiveTab('backgrounds')"
             >
-                <span>Fonds d'Écran</span>
+                <span class="title-text">Fonds d'Écran</span>
             </div>
             <div
                 class="tab"
                 [class.active]="activeTab === 'themes'"
                 (click)="setActiveTab('themes')"
             >
-                <span>Thèmes visuels</span>
+                <span class="title-text">Thèmes visuels</span>
             </div>
             <!-- TEMP -->
             <button class="tab" (click)="addFunds()">

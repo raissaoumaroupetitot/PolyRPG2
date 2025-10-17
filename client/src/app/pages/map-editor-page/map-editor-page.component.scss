@@ -6,7 +6,7 @@
     background-size: cover;
     background-position: left;
     background-repeat: no-repeat;
-    background-image: linear-gradient(to bottom, rgb(19, 19, 18), rgb(54, 48, 48) 60%, #514c3e);
+    background: var(--background-gradient-down);
 }
 
 .buttons-container {
@@ -21,9 +21,9 @@
     margin: 0;
     padding: 4% 7% 2% 7%;
     text-align: center;
-    color: rgb(255, 255, 255);
+    color: var(--main-text-color);
     font-size: 1.4vw;
-    font-family: 'papyrus';
+    font-family: "papyrus";
     font-weight: bold;
     width: 70%;
     background: transparent;
@@ -35,7 +35,7 @@
 
 .button::after {
     background: transparent;
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: 0;
@@ -43,21 +43,21 @@
     height: 100%;
     transition: background-color 0.1s ease;
     z-index: -1;
-    color: black;
+    color: var(--inverted-text-color);
 }
 
 .button:hover {
-    color: black;
+    color: var(--inverted-text-color);
 }
 
 .button:hover::after {
-    background: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(222, 207, 129, 1) 30%, rgba(163, 147, 71, 1) 70%, rgba(0, 0, 0, 0) 100%);
+    background: var(--footer-nav-button);
 }
 
 .input-box {
     background: none;
-    color: white;
-    border: 0.05rem solid rgb(135, 125, 79);
+    color: var(--main-text-color);
+    border: 0.05rem solid var(--primary-dark);
     border-radius: 0.75rem;
     padding: 0.5rem;
     margin: 0;
@@ -67,7 +67,11 @@
 }
 
 .input-box:hover {
-    background: linear-gradient(to right, rgba(111, 109, 56, 0.4), rgba(177, 168, 131, 0.1));
+    background: linear-gradient(
+        to right,
+        rgba(111, 109, 56, 0.4),
+        rgba(177, 168, 131, 0.1)
+    );
 }
 
 #mapDescription {
@@ -80,7 +84,7 @@
 }
 
 label {
-    color: rgb(222, 207, 129);
+    color: var(--primary);
     font-weight: bold;
     margin-bottom: 3%;
     font-family: Papyrus;
@@ -114,7 +118,7 @@ label {
 .title {
     text-align: center;
     padding-left: 1.5rem;
-    color: white;
+    color: var(--main-text-color);
     margin: 10px;
     font-family: Papyrus;
     font-size: 24px;

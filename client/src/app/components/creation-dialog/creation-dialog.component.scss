@@ -1,8 +1,8 @@
 #pop-up {
-    background: linear-gradient(to left, rgba(49, 45, 34, 1), rgba(79, 73, 62, 1));
-    font-family: 'Papyrus';
+    background: var(--dark-gradient);
+    font-family: "Papyrus";
     font-weight: bold;
-    color: white;
+    color: var(--main-text-color);
     text-align: center;
     overflow: hidden;
     width: 100%;
@@ -12,16 +12,15 @@
     justify-content: space-around;
 }
 
-
 .dialog-content {
-    display: flex; 
+    display: flex;
     justify-content: center;
     flex-direction: column;
     align-items: center;
     text-align: center;
 }
 
-.size-container{
+.size-container {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -30,19 +29,18 @@
     border-radius: 100rem;
 }
 
-
-.title{
+.title {
     margin: 0;
-    margin-bottom: 0.5rem; 
+    margin-bottom: 0.5rem;
     font-size: 130%;
 }
 
 button {
-    font-family: 'Papyrus';
+    font-family: "Papyrus";
     font-size: 110%;
     font-weight: 900;
-    background: linear-gradient(to right,  rgb(122, 119, 107), rgb(85, 84, 76));
-    color: white;
+    background: var(--basic-gradient);
+    color: var(--main-text-color);
     border: 1px solid black;
     margin-top: 5%;
     margin-bottom: 1%;
@@ -63,33 +61,32 @@ button {
     margin: 0;
     background: none;
     border: none;
-    color: white;
+    color: var(--main-text-color);
     font-size: 1.5rem;
 }
 
 .option-button:hover {
-    color: black;
-    background: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 239, 159, 0.9) 25%, rgba(252, 233, 135, 0.9) 75%, rgba(0, 0, 0, 0));
-    }
+    color: var(--inverted-text-color);
+    background: var(--menu-hover-button);
+}
 
 button.selected {
     border: 2px solid black;
-    color: black;
+    color: var(--inverted-text-color);
     font-size: 110%;
     font-weight: 900;
-    background: linear-gradient(to right, rgb(245, 230, 152), rgb(255, 244, 122));
-    
+    background-color: var(--primary);
 }
 
 button.select {
     border: 2px solid black;
     font-weight: 900;
-    color: black;
-    background: linear-gradient(to right, rgb(245, 230, 152), rgb(255, 244, 122));
+    color: var(--inverted-text-color);
+    background-color: var(--primary);
     text-align: center;
 }
 
-.game-mode{
+.game-mode {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -99,7 +96,7 @@ button.select {
     text-align: center;
 }
 
-.game-size{
+.game-size {
     display: flex;
     flex-direction: column;
     width: 20%;
@@ -113,7 +110,7 @@ button.select {
     margin: 0;
 }
 
-button{
+button {
     cursor: pointer;
     text-align: center;
 }

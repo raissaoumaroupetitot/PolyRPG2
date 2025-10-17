@@ -11,17 +11,17 @@
 
 .clickable-icon {
     border-radius: 0.5rem;
-    color: white;
+    color: var(--main-text-color);
 
     .channel-item.selected & {
-        color: black;
+        color: var(--inverted-text-color);
     }
 }
 
 .channel-item.selected .clickable-icon:hover,
 .clickable-icon:hover {
     background: rgb(67, 67, 67);
-    color: white;
+    color: var(--main-text-color);
 }
 
 .channels-header {
@@ -30,7 +30,7 @@
     justify-content: space-around;
     padding: 0.5rem 0.2rem;
     font-weight: 700;
-    color: white;
+    color: var(--main-text-color);
     height: 2.5rem;
     gap: 1rem;
 }
@@ -41,7 +41,7 @@
     gap: 0.5rem;
     padding: 0.5rem 1rem;
     font-weight: 600;
-    color: white;
+    color: var(--main-text-color);
     height: 2rem;
     justify-content: center;
     align-items: center;
@@ -49,7 +49,7 @@
 }
 
 .search-channel:hover {
-    background-color: rgb(67, 67, 67);
+    background-color: var(--secondary);
     cursor: pointer;
 }
 
@@ -74,15 +74,15 @@
     justify-content: space-between;
     padding: 0.5rem 1rem;
     border-radius: 1rem;
-    background-color: rgb(65, 65, 62);
-    color: white;
+    background-color: var(--secondary-light);
+    color: var(--main-text-color);
     cursor: pointer;
     transition: background-color 0.2s ease;
     height: 2rem;
 }
 
 .channel-item:hover {
-    background-color: rgb(89, 89, 75);
+    background-color: var(--primary-very-dark);
 }
 
 .create-channel-actions {
@@ -100,12 +100,12 @@
 input {
     padding: 0.1rem 1rem;
     background: none;
-    border: 1px solid rgb(240, 227, 151);
+    border: 1px solid var(--primary);
     border-radius: 3rem;
     font-family: "Papyrus";
     font-weight: bold;
     font-size: 1rem;
-    color: white;
+    color: var(--main-text-color);
     width: 60%;
 }
 
@@ -121,9 +121,9 @@ input {
 
         .channel-item {
             &.selected {
-                background: #fff567;
+                background: var(--primary);
                 .channel-name {
-                    color: #000000;
+                    color: var(--inverted-text-color);
                     font-weight: 600;
                 }
 

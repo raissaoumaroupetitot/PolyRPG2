@@ -18,20 +18,20 @@
     width: 45vw;
     margin: 0 0 2% 0;
     position: relative;
-    background-image: linear-gradient(to right, rgb(255, 255, 255) 50%, rgb(229, 229, 229));
-    color: black;
+    background-color: var(--secondary-very-light);
+    color: var(--inverted-text-color);
     border-radius: 1rem;
     overflow: hidden;
 }
 
 .game:hover {
     transition: 0.3s;
-    background-image: linear-gradient(to right, rgba(217, 217, 217, 0.9), rgb(215, 215, 215));
+    background-color: var(--secondary-light);
 }
 
 .selected {
     transition: 0.3s;
-    background-image: linear-gradient(to right, rgba(255, 237, 149, 0.9), rgba(255, 238, 154, 1)) !important;
+    background-color: var(--primary) !important;
 }
 
 .game-name {
@@ -102,8 +102,8 @@
 
 .tooltip .tooltiptext {
     visibility: hidden;
-    background-image: linear-gradient(to left, rgb(85, 88, 44), rgb(255, 249, 144) 30%, rgb(255, 252, 186));
-    color: black;
+    background-color: var(--primary);
+    color: var(--inverted-text-color);
     text-align: center;
     border-radius: 5px;
     padding: 5px;
@@ -137,12 +137,16 @@
 
 /* Loading state shimmer effect (optional) */
 @keyframes shimmer {
-    0% { background-position: -200px 0; }
-    100% { background-position: calc(200px + 100%) 0; }
+    0% {
+        background-position: -200px 0;
+    }
+    100% {
+        background-position: calc(200px + 100%) 0;
+    }
 }
 
 .game.loading {
-    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-color: var(--secondary-very-light);
     background-size: 200px 100%;
     animation: shimmer 2s infinite;
 }

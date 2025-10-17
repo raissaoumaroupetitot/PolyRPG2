@@ -2,8 +2,8 @@
     display: flex;
     flex-direction: column;
     height: 100vh;
-    background-image: linear-gradient(to bottom, rgb(19, 19, 18), rgb(54, 48, 48) 60%, #514c3e);
-    color: white;
+    background: var(--background-gradient-down);
+    color: var(--main-text-color);
 }
 
 .footer {
@@ -14,9 +14,9 @@
 }
 
 .button:hover {
-    background: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 240, 167, 0.9) 25%, rgba(255, 236, 140, 0.9) 75%, rgba(0, 0, 0, 0));
+    background: var(--footer-nav-button);
     border-radius: 0.3rem;
-    color: black;
+    color: var(--inverted-text-color);
     cursor: pointer;
 }
 
@@ -35,7 +35,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-top: 0.2rem; 
+    padding-top: 0.2rem;
     padding-left: 4rem;
     padding-right: 4rem;
 }
@@ -66,16 +66,16 @@
     border-left: 4px solid transparent;
     border-radius: 0.3rem;
     transition: all 0.2s ease;
-    
+
     &:hover {
         background: rgba(255, 240, 167, 0.1);
     }
-    
+
     &.active {
         background: rgba(255, 240, 167, 0.15);
-        border-left-color: rgba(255, 240, 167, 0.9);
-        color: rgba(255, 240, 167, 0.9);
-        
+        border-left-color: var(--primary);
+        color: var(--primary);
+
         .tab-icon {
             transform: scale(1.2);
         }
@@ -103,7 +103,7 @@ main {
     background: rgba(255, 255, 255, 0.05);
     padding: 1.25rem;
     border-radius: 0.5rem;
-    
+
     &.danger-zone {
         background: rgba(255, 0, 0, 0.1);
         border: 1px solid rgba(255, 0, 0, 0.3);
@@ -113,14 +113,14 @@ main {
 .section-title {
     margin: 0 0 1rem 0;
     font-size: 1.3rem;
-    color: rgba(255, 240, 167, 0.9);
+    color: var(--primary);
 }
 
 // Edit controls
 .edit-controls {
     display: flex;
     gap: 1rem;
-    
+
     &.save-discard {
         justify-content: flex-end;
     }
@@ -130,12 +130,12 @@ main {
     padding: 0.75rem 1.5rem;
     font-size: 1rem;
     background: rgba(255, 240, 167, 0.2);
-    color: rgba(255, 240, 167, 0.9);
+    color: var(--primary);
     border: 1px solid rgba(255, 240, 167, 0.5);
     border-radius: 2rem;
     cursor: pointer;
     transition: all 0.2s ease;
-    
+
     &:hover {
         background: rgba(255, 240, 167, 0.3);
         transform: translateY(-2px);
@@ -146,12 +146,12 @@ main {
     padding: 0.75rem 1.5rem;
     font-size: 1rem;
     background: rgba(34, 197, 94, 0.8);
-    color: white;
+    color: var(--main-text-color);
     border: none;
     border-radius: 2rem;
     cursor: pointer;
     transition: all 0.2s ease;
-    
+
     &:hover {
         background: rgba(34, 197, 94, 1);
         transform: translateY(-2px);
@@ -162,12 +162,12 @@ main {
     padding: 0.75rem 1.5rem;
     font-size: 1rem;
     background: rgba(156, 163, 175, 0.5);
-    color: white;
+    color: var(--main-text-color);
     border: none;
     border-radius: 2rem;
     cursor: pointer;
     transition: all 0.2s ease;
-    
+
     &:hover {
         background: rgba(156, 163, 175, 0.8);
         transform: translateY(-2px);
@@ -189,7 +189,7 @@ main {
     padding: 0.5rem;
     border-radius: 0.3rem;
     transition: background 0.2s ease;
-    
+
     &:hover {
         background: rgba(255, 255, 255, 0.1);
     }
@@ -200,15 +200,15 @@ main {
     height: 70px;
     border-radius: 0.3rem;
     border: 2px solid rgba(255, 255, 255, 0.3);
-    
+
     &.light {
         background: linear-gradient(to bottom, #ffffff, #f0f0f0);
     }
-    
+
     &.dark {
         background: linear-gradient(to bottom, #1a1a1a, #0a0a0a);
     }
-    
+
     &.auto {
         background: linear-gradient(to right, #ffffff 50%, #1a1a1a 50%);
     }
@@ -225,18 +225,18 @@ main {
     padding: 0.75rem;
     font-size: 1rem;
     background: rgba(0, 0, 0, 0.3);
-    color: white;
+    color: var(--main-text-color);
     border: 1px solid rgba(255, 255, 255, 0.3);
     border-radius: 0.3rem;
     cursor: pointer;
-    
+
     option {
         background: rgb(54, 48, 48);
     }
-    
+
     &:focus {
         outline: none;
-        border-color: rgba(255, 240, 167, 0.9);
+        border-color: var(--primary);
     }
 }
 
@@ -246,7 +246,6 @@ main {
     grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
     gap: 1rem;
 }
-
 
 .background-preview {
     width: 100%;
@@ -267,18 +266,18 @@ main {
     padding: 0.75rem 1.5rem;
     font-size: 1rem;
     background: rgba(59, 130, 246, 0.8);
-    color: white;
+    color: var(--main-text-color);
     border: none;
     border-radius: 2rem;
     cursor: pointer;
     transition: all 0.2s ease;
     max-width: 250px;
-    
+
     &:hover:not(:disabled) {
         background: rgba(59, 130, 246, 1);
         transform: translateY(-2px);
     }
-    
+
     &:disabled {
         background: rgba(156, 163, 175, 0.3);
         cursor: not-allowed;
@@ -296,7 +295,7 @@ main {
 
 .upload-hint {
     font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--secondary);
     margin: 0;
 }
 
@@ -309,7 +308,7 @@ main {
 
 .avatar-card {
     transition: transform 0.2s ease;
-    
+
     &:hover .avatar-preview:not(.disabled) {
         transform: scale(1.1);
         cursor: pointer;
@@ -320,7 +319,11 @@ main {
     width: auto;
     height: 6rem;
     border-radius: 10%;
-    background: linear-gradient(135deg, rgba(255, 240, 167, 0.6), rgba(255, 236, 140, 0.4));
+    background: linear-gradient(
+        135deg,
+        rgba(255, 240, 167, 0.6),
+        rgba(255, 236, 140, 0.4)
+    );
     border: 1px solid rgba(255, 255, 255, 0.3);
     display: flex;
     align-items: center;
@@ -328,7 +331,7 @@ main {
     font-size: 1.5rem;
     font-weight: bold;
     transition: all 0.2s ease;
-    
+
     &.disabled {
         opacity: 0.7;
         cursor: not-allowed;
@@ -338,12 +341,12 @@ main {
 // Form elements
 .form-group {
     margin-bottom: 1rem;
-    
+
     label {
         display: block;
         margin-bottom: 0.5rem;
         font-size: 1rem;
-        color: rgba(255, 255, 255, 0.8);
+        color: var(--secondary-very-light);
     }
 }
 
@@ -353,19 +356,19 @@ main {
     padding: 0.75rem;
     font-size: 1rem;
     background: rgba(0, 0, 0, 0.3);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: var(--main-text-color);
+    border: 1px solid var(--secondary-light);
     border-radius: 0.3rem;
-    
+
     &::placeholder {
-        color: rgba(255, 255, 255, 0.4);
+        color: var(--secondary-light);
     }
-    
+
     &:focus {
         outline: none;
-        border-color: rgba(255, 240, 167, 0.9);
+        border-color: var(--primary);
     }
-    
+
     &:disabled {
         opacity: 0.6;
         cursor: not-allowed;
@@ -391,13 +394,13 @@ main {
 .stat-value {
     font-size: 2rem;
     font-weight: bold;
-    color: rgba(255, 240, 167, 0.9);
+    color: var(--primary);
     margin-bottom: 0.5rem;
 }
 
 .stat-label {
     font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--secondary-light);
 }
 
 // Delete button
@@ -405,12 +408,12 @@ main {
     padding: 0.75rem 2rem;
     font-size: 1rem;
     background: rgba(220, 38, 38, 0.8);
-    color: white;
+    color: var(--main-text-color);
     border: none;
     border-radius: 2rem;
     cursor: pointer;
     transition: all 0.2s ease;
-    
+
     &:hover {
         background: rgba(220, 38, 38, 1);
         transform: translateY(-2px);
@@ -422,7 +425,7 @@ main {
 }
 
 ::-webkit-scrollbar-thumb {
-    background-color: rgba(186, 173, 111, 0.8);
+    background-color: var(--primary-dark);
     border-radius: 4px;
 }
 
@@ -448,8 +451,8 @@ main {
     }
 
     &.selected {
-        border: 2px solid #fae98a;
-        box-shadow: 0 0 15px rgba(255, 238, 141, 0.7);
+        border: 2px solid var(--primary);
+        box-shadow: 0 0 15px var(--primary-box-shadow);
     }
 
     &:hover:not(.selected) {
@@ -466,7 +469,7 @@ main {
 
     p {
         margin: 0.5rem 0;
-        
+
         &:first-child {
             font-size: 1.1rem;
             font-weight: 600;

@@ -11,7 +11,7 @@
 
 .global-attribute:hover {
     transform: scale(1.05);
-    color: rgb(255, 240, 152);
+    color: var(--primary);
     background-color: rgba(255, 240, 152, 0.05);
 }
 
@@ -20,7 +20,7 @@
     align-items: center;
     justify-content: center;
     width: 60%;
-    color: #d2d2d2; 
+    color: var(--secondary-light); 
     text-align: center;
   }
   
@@ -30,6 +30,6 @@
     justify-content: center;
     width: 40%;
     font-size: 1.2rem;
-    color: #ffffff;
+    color: var(--main-text-color);
     text-align: center;
 }
