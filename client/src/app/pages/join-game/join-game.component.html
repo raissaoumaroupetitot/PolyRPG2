@@ -25,6 +25,7 @@
         <button class="button" routerLink="/home">Retour</button>
     </div>
     @if (isCharacterFormVisible) {
+    <div class="overlay"></div>
     <app-character-creator
         [availableAvatars]="availableAvatars"
         [showAvailabilityOptions]="false"

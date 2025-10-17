@@ -1126,7 +1126,7 @@ export class GameService {
                 const uid = this.getUserId(playerSocket);
                 if (uid) {
                     await this.userService.adjustBalance(uid, room.entryFee);
-                    const balance = await this.userService.getBalance(uid); // This is unique per player
+                    const balance = await this.userService.getBalance(uid);
                     playerSocket.emit(ServerToClientEvent.BalanceUpdated, { balance });
                 }
             }
@@ -1256,29 +1256,24 @@ export class GameService {
         server: Server
     ): Promise<boolean> {
         try {
-            // Admin can always join their own room
             if (room.adminId === client.id) {
                 return true;
             }
 
-            // Get admin's socket to access their userId
             const adminSocket = server.sockets.sockets.get(room.adminId);
             if (!adminSocket || !adminSocket.data.userId) {
                 return false;
             }
 
-            // Get joining user's userId
             const joiningUserId = client.data.userId;
             if (!joiningUserId) {
                 return false;
             }
 
-            // Get admin's friends list
             const adminFriends = await this.userService.getFriends(
                 adminSocket.data.userId
             );
 
-            // Check if joining user is in admin's friends list
             return adminFriends.some((friend) => friend.uid === joiningUserId);
         } catch (error) {
             this.logger.error(
