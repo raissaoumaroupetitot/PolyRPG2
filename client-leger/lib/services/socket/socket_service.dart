@@ -76,6 +76,9 @@ class SocketService {
       _socket?.once(event, handler);
   void off(String event) => _socket?.off(event);
 
+  void offWithHandler(String event, Function(dynamic) handler) =>
+      _socket?.off(event, handler);
+
   void _log(String msg) {
     if (kDebugMode) {
       print('[SocketService] $msg');
