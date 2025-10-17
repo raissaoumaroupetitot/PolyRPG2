@@ -6,7 +6,7 @@
                 <mat-icon>logout</mat-icon>
             </button>
             }
-            <div class="menu-trigger" [matMenuTriggerFor]="menu">
+            <div class="menu-trigger" [matMenuTriggerFor]="isWaitingRoom ? null : menu">
                 <img [src]="photoURL()" alt="User Avatar" class="avatar" />
             </div>
             <div className="username">
