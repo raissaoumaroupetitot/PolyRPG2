@@ -88,7 +88,7 @@
     font-weight: bold;
     margin-left: auto;
     color: var(--main-text-color);
-    background: var(--secondary);
+    background: var(--secondary-dark);
     border: none;
     border-radius: 1rem;
     width: 3rem;
@@ -293,7 +293,7 @@ button {
         gap: 1rem;
 
         button {
-            background-color: var(--secondary);
+            background-color: var(--secondary-dark);
             font-family: papyrus;
             font-weight: bold;
             color: var(--main-text-color);
@@ -305,7 +305,7 @@ button {
             transition: all 0.3s ease;
 
             &:hover {
-                background-color: var(--secondary-dark);
+                background-color: var(--secondary-very-dark);
                 box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
             }
 
