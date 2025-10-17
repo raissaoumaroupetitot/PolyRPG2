@@ -474,4 +474,175 @@ export class UserController {
             response.status(HttpStatus.BAD_REQUEST).send(error.message);
         }
     }
+
+    @Get("/themes/owned")
+@ApiOperation({ summary: "Get user's owned themes" })
+async getOwnedThemes(
+    @Headers("Authorization") authHeader: string,
+    @Res() response: Response
+) {
+    this.logger.log("Get owned themes started");
+    if (!authHeader?.startsWith("Bearer ")) {
+        this.logger.log("Get owned themes Auth error");
+        return response
+            .status(HttpStatus.UNAUTHORIZED)
+            .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+        const decodedToken = await this.userService.verifyUser(idToken);
+        const ownedThemes = await this.userService.getOwnedThemes(
+            decodedToken.uid
+        );
+
+        response.status(HttpStatus.OK).json({
+            ownedThemes,
+        });
+        this.logger.log("Get owned themes successfully completed");
+    } catch (error) {
+        this.logger.log("Get owned themes error");
+        this.logger.log(error.message);
+        response.status(HttpStatus.BAD_REQUEST).send(error.message);
+    }
+}
+
+@Get("/themes/selected")
+@ApiOperation({ summary: "Get user's selected theme" })
+async getSelectedTheme(
+    @Headers("Authorization") authHeader: string,
+    @Res() response: Response
+) {
+    this.logger.log("Get selected theme started");
+    if (!authHeader?.startsWith("Bearer ")) {
+        this.logger.log("Get selected theme Auth error");
+        return response
+            .status(HttpStatus.UNAUTHORIZED)
+            .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+        const decodedToken = await this.userService.verifyUser(idToken);
+        const selectedTheme = await this.userService.getSelectedTheme(
+            decodedToken.uid
+        );
+
+        response.status(HttpStatus.OK).json({
+            selectedTheme,
+        });
+        this.logger.log("Get selected theme successfully completed");
+    } catch (error) {
+        this.logger.log("Get selected theme error");
+        this.logger.log(error.message);
+        response.status(HttpStatus.BAD_REQUEST).send(error.message);
+    }
+}
+
+@Post("/themes/select")
+@ApiOperation({ summary: "Select a theme from owned themes" })
+async selectTheme(
+    @Headers("Authorization") authHeader: string,
+    @Body("theme") theme: string,
+    @Res() response: Response
+) {
+    this.logger.log("Select theme started");
+    if (!authHeader?.startsWith("Bearer ")) {
+        this.logger.log("Select theme Auth error");
+        return response
+            .status(HttpStatus.UNAUTHORIZED)
+            .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+        const decodedToken = await this.userService.verifyUser(idToken);
+        await this.userService.selectTheme(decodedToken.uid, theme);
+
+        response.status(HttpStatus.OK).json({
+            message: "Thème sélectionné avec succès",
+            selectedTheme: theme,
+        });
+        this.logger.log("Select theme successfully completed");
+    } catch (error) {
+        this.logger.log("Select theme error");
+        this.logger.log(error.message);
+        response.status(HttpStatus.BAD_REQUEST).send(error.message);
+    }
+}
+
+@Post("/themes/purchase")
+@ApiOperation({ summary: "Purchase a new theme" })
+async purchaseTheme(
+    @Headers("Authorization") authHeader: string,
+    @Body("theme") theme: string,
+    @Body("price") price: number,
+    @Res() response: Response
+) {
+    this.logger.log("Purchase theme started");
+    if (!authHeader?.startsWith("Bearer ")) {
+        this.logger.log("Purchase theme Auth error");
+        return response
+            .status(HttpStatus.UNAUTHORIZED)
+            .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+        const decodedToken = await this.userService.verifyUser(idToken);
+        const result = await this.userService.purchaseTheme(
+            decodedToken.uid,
+            theme,
+            price
+        );
+
+        response.status(HttpStatus.OK).json({
+            message: "Thème acheté avec succès",
+            newBalance: result.newBalance,
+            ownedThemes: result.ownedThemes,
+        });
+        this.logger.log("Purchase theme successfully completed");
+    } catch (error) {
+        this.logger.log("Purchase theme error");
+        this.logger.log(error.message);
+        response.status(HttpStatus.BAD_REQUEST).send(error.message);
+    }
+}
+
+@Get("/themes/available")
+@ApiOperation({ summary: "Get all available themes for purchase" })
+async getAvailableThemes(
+    @Headers("Authorization") authHeader: string,
+    @Res() response: Response
+) {
+    this.logger.log("Get available themes started");
+    if (!authHeader?.startsWith("Bearer ")) {
+        this.logger.log("Get available themes Auth error");
+        return response
+            .status(HttpStatus.UNAUTHORIZED)
+            .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+        const decodedToken = await this.userService.verifyUser(idToken);
+        const themes = await this.userService.getAvailableThemes(
+            decodedToken.uid
+        );
+
+        response.status(HttpStatus.OK).json({
+            availableThemes: themes,
+        });
+        this.logger.log("Get available themes successfully completed");
+    } catch (error) {
+        this.logger.log("Get available themes error");
+        this.logger.log(error.message);
+        response.status(HttpStatus.BAD_REQUEST).send(error.message);
+    }
+}
 }

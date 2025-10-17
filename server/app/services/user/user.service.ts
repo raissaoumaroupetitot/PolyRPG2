@@ -2,7 +2,8 @@ import { Injectable, Inject, Logger } from "@nestjs/common";
 import * as admin from "firebase-admin";
 import { UserAccount } from "@common/interfaces/user-account";
 import { UserAccountValidator } from "@app/classes/user/user-account-validator/user-account-validator";
-import { BACKGROUNDS_CATALOG, PURCHASABLE_AVATARS } from "@app/constants";
+import { BACKGROUNDS_CATALOG, PURCHASABLE_AVATARS, THEMES_CATALOG } from "@app/constants";
+import { Theme } from "@common/interfaces/theme";
 @Injectable()
 export class UserService {
     activeUsers: Set<string> = new Set();
@@ -95,6 +96,8 @@ export class UserService {
                 ],
                 selectedBackground:
                     "./assets/images/backgrounds/title_page_bgd16.jpg",
+                ownedThemes: [Theme.Gold, Theme.Blue],
+                selectedTheme: Theme.Gold,
             };
             await this.firebaseAdmin
                 .firestore()
@@ -743,4 +746,138 @@ export class UserService {
 
         return newBalance;
     }
+
+    async getSelectedTheme(uid: string): Promise<string> {
+        const userDoc = await this.firebaseAdmin
+            .firestore()
+            .collection("users")
+            .doc(uid)
+            .get();
+
+        if (!userDoc.exists) {
+            throw new Error("Utilisateur non trouvé");
+        }
+
+        const userData = userDoc.data();
+        return userData?.selectedTheme || Theme.Gold;
+    }
+
+    async selectTheme(uid: string, theme: string): Promise<void> {
+        const userDoc = await this.firebaseAdmin
+            .firestore()
+            .collection("users")
+            .doc(uid)
+            .get();
+
+        if (!userDoc.exists) {
+            throw new Error("Utilisateur non trouvé");
+        }
+
+        const userData = userDoc.data();
+        const ownedThemes = userData?.ownedThemes || [Theme.Gold];
+
+        if (!ownedThemes.includes(theme)) {
+            throw new Error("Vous ne possédez pas ce thème");
+        }
+
+        await this.firebaseAdmin
+            .firestore()
+            .collection("users")
+            .doc(uid)
+            .update({
+                selectedTheme: theme,
+            });
+    }
+
+    async purchaseTheme(
+        uid: string,
+        theme: string,
+        price: number
+    ): Promise<{ newBalance: number; ownedThemes: string[] }> {
+        const userDocRef = this.firebaseAdmin
+            .firestore()
+            .collection("users")
+            .doc(uid);
+
+        // Use a transaction to ensure atomic balance update
+        const result = await this.firebaseAdmin
+            .firestore()
+            .runTransaction(async (transaction) => {
+                const userDoc = await transaction.get(userDocRef);
+
+                if (!userDoc.exists) {
+                    throw new Error("Utilisateur non trouvé");
+                }
+
+                const userData = userDoc.data();
+                const currentBalance = userData?.balance || 0;
+                const ownedThemes = userData?.ownedThemes || [Theme.Gold];
+
+                // Check if already owned
+                if (ownedThemes.includes(theme)) {
+                    throw new Error("Vous possédez déjà ce thème");
+                }
+
+                // Check if sufficient balance
+                if (currentBalance < price) {
+                    throw new Error("Solde insuffisant");
+                }
+
+                const newBalance = currentBalance - price;
+                const updatedOwnedThemes = [...ownedThemes, theme];
+
+                transaction.update(userDocRef, {
+                    balance: newBalance,
+                    ownedThemes: updatedOwnedThemes,
+                });
+
+                return {
+                    newBalance,
+                    ownedThemes: updatedOwnedThemes,
+                };
+            });
+
+        return result;
+    }
+
+    async getAvailableThemes(
+        uid: string
+    ): Promise<Array<{ theme: string; price: number; title: string; owned: boolean }>> {
+        const themeCatalog = THEMES_CATALOG;
+
+        const userDoc = await this.firebaseAdmin
+            .firestore()
+            .collection("users")
+            .doc(uid)
+            .get();
+
+        if (!userDoc.exists) {
+            throw new Error("Utilisateur non trouvé");
+        }
+
+        const userData = userDoc.data();
+        const ownedThemes = userData?.ownedThemes || [Theme.Gold];
+
+        return themeCatalog.map((t) => ({
+            ...t,
+            owned: ownedThemes.includes(t.theme),
+        }));
+    }
+
+    async getOwnedThemes(uid: string): Promise<string[]> {
+        const userDoc = await this.firebaseAdmin
+            .firestore()
+            .collection("users")
+            .doc(uid)
+            .get();
+
+        if (!userDoc.exists) {
+            throw new Error("Utilisateur non trouvé");
+        }
+
+        const userData = userDoc.data();
+        return userData?.ownedThemes || [Theme.Gold];
+    }
+
+    // TODO: PLS, I NEED TO REFACTOR, THIS IS DIGUSTING
 }

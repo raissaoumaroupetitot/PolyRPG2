@@ -1,3 +1,5 @@
+import { Theme } from "@common/interfaces/theme";
+
 // Constants for waiting page access code generation
 export const ACCESS_CODE_LENGTH = 4;
 export const MAX_ACCESS_CODE_VALUE = 10000;
@@ -219,3 +221,67 @@ export const PURCHASABLE_AVATARS = [
         isTaken: false,
     },
 ];
+
+
+export const THEMES_CATALOG = [
+    {
+        theme: Theme.Gold,
+        price: 0,
+        title: "Or",
+    },
+    {
+        theme: Theme.Blue,
+        price: 0,
+        title: "Sapphire",
+    },
+    {
+        theme: Theme.Emerald,
+        price: 1,
+        title: "Émeraude",
+    },
+    {
+        theme: Theme.Ruby,
+        price: 2,
+        title: "Rubis",
+    },
+    {
+        theme: Theme.Amethyst,
+        price: 3,
+        title: "Améthyste",
+    },
+    {
+        theme: Theme.Obsidian,
+        price: 4,
+        title: "Obsidienne",
+    },
+    {
+        theme: Theme.Copper,
+        price: 5,
+        title: "Cuivre",
+    },
+    {
+        theme: Theme.Cyberpunk,
+        price: 6,
+        title: "Cyberpunk",
+    },
+    {
+        theme: Theme.Arctic,
+        price: 7,
+        title: "Arctique",
+    },
+    {
+        theme: Theme.Aqua,
+        price: 8,
+        title: "Aqua",
+    },
+    {
+        theme: Theme.McDonalds,
+        price: 9,
+        title: "McDonalds",
+    },
+    {
+        theme: Theme.Magenta,
+        price: 10,
+        title: "Magenta",
+    },
+]

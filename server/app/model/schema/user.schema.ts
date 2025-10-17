@@ -1,3 +1,4 @@
+import { Theme } from "@common/interfaces/theme";
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { ApiProperty } from "@nestjs/swagger";
 
@@ -42,6 +43,14 @@ export class User {
   @ApiProperty({ type: String, required: false })
   @Prop({ type: String, default: [] })
   ownedPurchasableAvatars: string[];
+
+  @ApiProperty({ type: String, required: false })
+  @Prop({ type: String, default: [Theme.Gold] })
+  ownedThemes: string[];
+
+  @ApiProperty({ type: String, required: false })
+  @Prop({ type: String, default: Theme.Gold})
+  selectedTheme: string;
 }
 
 export const userSchema = SchemaFactory.createForClass(User);
