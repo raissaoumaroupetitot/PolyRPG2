@@ -1243,9 +1243,10 @@ export class GameService {
         }
 
         if (room.entryFee && room.entryFee > 0 && userAccount) {
-            await this.userService.adjustBalance(uid, -room.entryFee);
+            const updatedBalance = await this.userService.adjustBalance(uid, -room.entryFee);
+            
             client.emit(ServerToClientEvent.BalanceUpdated, {
-                balance: userAccount.balance - room.entryFee,
+                balance: updatedBalance,
             });
         }
     }

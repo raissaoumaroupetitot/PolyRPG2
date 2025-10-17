@@ -145,7 +145,6 @@ export class GameService {
     }
 
     openAdminQuitDialog(message: string) {
-        console.log("pipi");
         this.openDialog({
             title: DialogTitle.GameCanceled,
             messages: [message],

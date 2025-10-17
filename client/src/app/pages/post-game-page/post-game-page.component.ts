@@ -55,7 +55,6 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
             this.balanceVariation = isWinner ? WINNER_PRIZE : LOSER_PRIZE;
         }
         else{
-            // TODO: CLARIFY ???
             this.balanceVariation = isWinner ? Math.floor(totalPrizePool * 2/3) + WINNER_PRIZE: Math.floor((totalPrizePool * 1/3)/(nbPlayers-1)) + LOSER_PRIZE;
         }
         this.userAccountService.adjustBalance(this.balanceVariation);
