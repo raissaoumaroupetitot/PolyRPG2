@@ -11,7 +11,9 @@ export enum Theme {
   Aqua = 'aqua',
   McDonalds = 'mcdonalds',
   Magenta = 'magenta',
-
+  Sapphire = 'sapphire',
+  SapphireCrimson = 'crimson-sapphire',
+  VerdantAmethyst = 'verdant-amethyst',
   MyEyesBleed = 'my-eyes-bleed',
 }
 

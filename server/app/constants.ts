@@ -226,7 +226,7 @@ export const PURCHASABLE_AVATARS = [
 
 export const THEMES_CATALOG: ThemeOption[] = [
     { id: 0, value: Theme.Gold, label: 'Or (Par défaut)', colorClass: 'gold', price: 10, owned: true },
-    { id: 1, value: Theme.Blue, label: 'Saphir', colorClass: 'blue', price: 10, owned: false },
+    { id: 1, value: Theme.Blue, label: 'Bleu ciel', colorClass: 'blue', price: 10, owned: false },
     { id: 2, value: Theme.Emerald, label: 'Émeraude', colorClass: 'emerald', price: 10, owned: false },
     { id: 3, value: Theme.Ruby, label: 'Rubis', colorClass: 'ruby', price: 10, owned: false },
     { id: 4, value: Theme.Amethyst, label: 'Améthyste', colorClass: 'amethyst', price: 10, owned: false },
@@ -237,5 +237,10 @@ export const THEMES_CATALOG: ThemeOption[] = [
     { id: 9, value: Theme.Aqua, label: 'Aqua', colorClass: 'aqua', price: 10, owned: false },
     { id: 10, value: Theme.McDonalds, label: 'McDonalds', colorClass: 'mcdonalds', price: 10, owned: false },
     { id: 11, value: Theme.Magenta, label: 'Magenta', colorClass: 'magenta', price: 10, owned: false },
+
     { id: 12, value: Theme.MyEyesBleed, label: 'Mes yeux saignent', colorClass: 'my-eyes-bleed', price: 10, owned: false },
+
+    { id: 13, value: Theme.Sapphire, label: 'Saphir', colorClass: 'sapphire', price: 10, owned: false },
+    { id: 14, value: Theme.SapphireCrimson, label: 'Saphir Cramoisi', colorClass: 'sapphire-crimson', price: 10, owned: false },
+    { id: 15, value: Theme.VerdantAmethyst, label: 'Améthyste verdoyante', colorClass: 'verdant-amethyst', price: 10, owned: false },
 ];
