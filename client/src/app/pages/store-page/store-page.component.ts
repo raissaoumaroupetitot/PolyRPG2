@@ -15,11 +15,12 @@ import { Avatar } from "@common/interfaces/player";
 import { CommonModule } from "@angular/common";
 import { ThemePurchaseService } from "@app/services/user-account/theme-purchase/theme-purchase.service";
 import { ThemeOption } from "@common/interfaces/theme";
+import { TranslateModule } from "@ngx-translate/core";
 
 @Component({
     selector: "app-store-page",
     standalone: true,
-    imports: [HeaderComponent, RouterLink, CommonModule],
+    imports: [HeaderComponent, RouterLink, CommonModule, TranslateModule],
     templateUrl: "./store-page.component.html",
     styleUrls: [
         "./store-page.component.scss",

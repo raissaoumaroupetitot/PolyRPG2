@@ -7,6 +7,7 @@ import { SocketCommunicationService } from '@app/services/sockets/socket-communi
 import { CombatPlayers, CombatResult, CombatResultDetails } from '@common/interfaces/combat-info';
 import { Player } from '@common/interfaces/player';
 import { ServerToClientEvent } from '@common/socket.events';
+import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject } from 'rxjs';
 @Injectable({
     providedIn: 'root',
@@ -35,6 +36,7 @@ export class CombatService {
     constructor(
         private socketCommunicationService: SocketCommunicationService,
         private dialog: MatDialog,
+        private translateService: TranslateService
     ) {
         this.activePlayerResult = { total: 0, diceValue: 1 };
         this.opponentResult = { total: 0, diceValue: 1 };
@@ -123,7 +125,7 @@ export class CombatService {
             disableClose: true,
             data: {
                 title: DialogTitle.DefaultFightWin,
-                message: DialogMessages.DefaultFightWin,
+                message: this.translateService.instant(DialogMessages.DefaultFightWin),
                 duration: INFO_DIALOG_TIME,
             },
         });
@@ -133,7 +135,7 @@ export class CombatService {
         if (this.isInCombat) {
             this.openTempDialog({
                 title: DialogTitle.EndFight,
-                message: DialogMessages.EndFight + winner?.name,
+                message: this.translateService.instant(DialogMessages.EndFight, { winner: winner?.name }),
                 duration: INFO_DIALOG_TIME,
             }).subscribe(() => {
                 this.isInCombat = false;

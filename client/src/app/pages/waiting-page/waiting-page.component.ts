@@ -16,6 +16,7 @@ import { Behavior, Player, Status } from '@common/interfaces/player';
 import { GameAvailability, Room } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-waiting-page',
@@ -47,6 +48,7 @@ export class WaitingPageComponent implements OnInit {
         private gameCreationService: GameCreationService,
         private socketCommunicationService: SocketCommunicationService,
         private gameListService: GameListService,
+        private translateService: TranslateService
     ) {
         this.gameListService.chosenGameSubject.subscribe((game: Game | null) => {
             if (game) {
@@ -116,7 +118,7 @@ export class WaitingPageComponent implements OnInit {
         if (this.players.length < MIN_NUMBER_PLAYER) {
             this.gameService.openDialog({
                 title: DialogTitle.StartGame,
-                messages: [DialogMessages.NotEnoughPlayers],
+                messages: [this.translateService.instant(DialogMessages.NotEnoughPlayers, { min: MIN_NUMBER_PLAYER })],
                 options: [DialogOptions.Close],
                 confirm: false,
             });
@@ -126,7 +128,7 @@ export class WaitingPageComponent implements OnInit {
         } else {
             this.gameService.openDialog({
                 title: DialogTitle.StartGame,
-                messages: [DialogMessages.RoomLocked],
+                messages: [this.translateService.instant(DialogMessages.RoomLocked)],
                 options: [DialogOptions.Close],
                 confirm: false,
             });
@@ -138,14 +140,14 @@ export class WaitingPageComponent implements OnInit {
             if (this.isMaxPlayersReached()) {
                 this.gameService.openDialog({
                     title: DialogTitle.MaxPlayers,
-                    messages: [DialogMessages.MaxPlayers],
+                    messages: [this.translateService.instant(DialogMessages.MaxPlayers)],
                     options: [DialogOptions.Close],
                     confirm: false,
                 });
             } else {
                 this.gameService.openDialog({
                     title: DialogTitle.AddBotWhenLocked,
-                    messages: [DialogMessages.AddBotWhenLocked],
+                    messages: [this.translateService.instant(DialogMessages.AddBotWhenLocked)],
                     options: [DialogOptions.Close],
                     confirm: false,
                 });
@@ -165,7 +167,7 @@ export class WaitingPageComponent implements OnInit {
         this.gameService
             .openDialog({
                 title: DialogTitle.StartGame,
-                messages: [DialogMessages.ConfirmStartGame],
+                messages: [this.translateService.instant(DialogMessages.ConfirmStartGame)],
                 options: [DialogOptions.Cancel, DialogOptions.Confirm],
                 confirm: true,
             })

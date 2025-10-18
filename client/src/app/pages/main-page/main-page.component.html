@@ -10,7 +10,7 @@
     />
     <section id="server-message" class="justified">
         <nav class="justified title-pg-links">
-            @for(item of menuItems; track item.label) {
+            @for(item of menuItems; track item.labelKey) {
             <div class="button-container">
                 <img
                     class="hover-arrow"
@@ -19,14 +19,14 @@
                     aria-hidden="true"
                 />
                 <div class="button" [routerLink]="item.route" type="button">
-                    {{ item.label }}
+                    {{ item.labelKey | translate}}
                 </div>
             </div>
             }
         </nav>
     </section>
     <footer class="footer-item">
-        <h4 class="team-name">Équipe 104</h4>
+        <h4 class="team-name">{{ 'FOOTER.TEAM' | translate }}</h4>
         <p>
             <span>Aziz Hidri</span>, <span>Joey Hasrouny</span>,
             <span>Éloic Côté</span>, <span>Raissa Oumarou Petitot</span>,

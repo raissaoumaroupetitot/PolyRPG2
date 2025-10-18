@@ -15,12 +15,13 @@ import { Player, Avatar } from '@common/interfaces/player';
 import { Room, GameAvailability } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-create-game-page',
     standalone: true,
-    imports: [GameListComponent, RouterLink, CharacterCreatorComponent, CommonModule, HeaderComponent],
+    imports: [GameListComponent, RouterLink, CharacterCreatorComponent, CommonModule, HeaderComponent, TranslateModule],
     templateUrl: './create-game-page.component.html',
     styleUrls: ['../../../common/css/game-list-page.scss', './create-game-page.component.scss'],
 })

@@ -1,0 +1,54 @@
+{
+    "PAGE_HEADER": {
+        "CREATE_GAME": "Créer une partie",
+        "MANAGE_GAME": "Administrer les jeux",
+        "JOIN_GAME": "Joindre une partie"
+    },
+    "FOOTER": {
+        "TEAM": "Équipe 104",
+        "CREATE": "Créer",
+        "CREATE_NEW_MAP": "Créer une carte",
+        "CREATE_NEW_GAME": "Créer une partie",
+        "RETURN": "Retour",
+        "CONFIRM": "Confirmer",
+        "RESET": "Réinitialiser",
+        "SAVE": "Sauvegarder"
+    },
+    "DIALOG": {
+        "CLOSE": "Fermer",
+        "CONFIRM": "Confirmer",
+        "CANCEL": "Annuler",
+        "QUIT": "Quitter",
+        "STAY": "Rester",
+        "TITLE": {
+            "START_GAME": "Débuter la partie",
+            "GAME_CANCELED": "Partie annulée",
+            "QUIT_GAME": "Abandonner la partie",
+            "KICKED_OUT": "Vous avez été exclu de la partie",
+            "DRAW_GAME": "Partie nulle",
+            "END_TURN": "Fin de votre tour",
+            "END_GAME": "Fin de la partie",
+            "END_FIGHT": "Fin du combat",
+            "DEFAULT_FIGHT_WIN": "Abandon de partie",
+            "SUCCESS_EVASION": "Évasion réussie",
+            "MAX_PLAYERS": "Nombre de joueurs maximal atteint",
+            "ADD_BOT_WHEN_LOCKED": "Partie vérrouillée",
+            "ITEM_EXCHANGE": "Échanger un objet",
+            "QUIT_POST_GAME_LOBBY": "Retourner à la page d'accueil"
+        },
+        "MESSAGE": {
+            "NOT_ENOUGH_PLAYERS": "Il faut au moins {{min}} joueurs pour commencer la partie",
+            "CONFIRM_START_GAME": "Êtes-vous certains de vouloir débuter la partie?",
+            "ROOM_LOCKED": "Il faut verrouiller la salle afin de commencer la partie",
+            "QUIT_GAME": "Voulez-vous quitter la partie ?",
+            "KICKED_OUT": "L'administrateur a décidé de vous retirer de la partie. Vous allez être redirigé vers l'accueil.",
+            "DRAW_GAME": "Tous les joueurs ont abandonné. Vous aller être redirigé vers l'accueil.",
+            "FELL": "Vous avez glissé sur la glace. Votre tour est terminé.",
+            "END_FIGHT": "Le combat est terminé. Le gagnant du combat est {{winner}}",
+            "DEFAULT_FIGHT_WIN": "L'adversaire a abandonné la partie. Vous gagnez par défaut le combat.",
+            "MAX_PLAYERS": "Vous ne pouvez plus d'ajouter de joueurs virtuels",
+            "ADD_BOT_WHEN_LOCKED": "Déverrouillez la salle d'attente avant d'ajouter un joueur virtuel",
+            "QUIT_POST_GAME_LOBBY": "Vous quitteriez la page de fin de partie"
+        }
+    }
+}

@@ -31,6 +31,7 @@ import { GameAvailability, Room } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { gameObjects } from '@common/objects-info';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+import { TranslateService } from '@ngx-translate/core';
 
 @Injectable({
     providedIn: 'root',
@@ -53,6 +54,7 @@ export class GameService {
         private router: Router,
         private postGameService: PostGameService,
         private navigationService: NavigationService,
+        private translateService: TranslateService
     ) {}
 
     setRoomId(room: string) {
@@ -196,7 +198,7 @@ export class GameService {
     openPlayerQuitDialog(roomId: string) {
         this.openDialog({
             title: DialogTitle.QuitGame,
-            messages: [DialogMessages.QuitGame],
+            messages: [this.translateService.instant(DialogMessages.QuitGame)],
             options: [DialogOptions.Quit, DialogOptions.Stay],
             confirm: true,
         }).subscribe((result) => {
@@ -209,7 +211,7 @@ export class GameService {
     openQuitPostGameLobby(roomId: string) {
         this.openDialog({
             title: DialogTitle.QuitPostGameLobby,
-            messages: [DialogMessages.QuitPostGameLobby],
+            messages: [this.translateService.instant(DialogMessages.QuitPostGameLobby)],
             options: [DialogOptions.Quit, DialogOptions.Stay],
             confirm: true,
         }).subscribe((result) => {
@@ -223,7 +225,7 @@ export class GameService {
     openPlayerKickoutDialog() {
         this.openDialog({
             title: DialogTitle.KickedOut,
-            messages: [DialogMessages.KickedOut],
+            messages: [this.translateService.instant(DialogMessages.KickedOut)],
             options: [DialogOptions.Close],
             confirm: false,
         }).subscribe((result) => {
@@ -254,7 +256,7 @@ export class GameService {
     handleExit(players: Player[]) {
         this.openDialog({
             title: DialogTitle.QuitGame,
-            messages: [DialogMessages.QuitGame],
+            messages: [this.translateService.instant(DialogMessages.QuitGame)],
             options: [DialogOptions.Quit, DialogOptions.Stay],
             confirm: true,
         }).subscribe((result) => {
@@ -271,7 +273,7 @@ export class GameService {
 
     handlePlayerFell() {
         this.socketCommunicationService.on(ServerToClientEvent.PlayerFell, () => {
-            this.openTempDialog({ title: DialogTitle.EndTurn, message: DialogMessages.Fell, duration: INFO_DIALOG_TIME }).subscribe(() => {
+            this.openTempDialog({ title: DialogTitle.EndTurn, message: this.translateService.instant(DialogMessages.Fell), duration: INFO_DIALOG_TIME }).subscribe(() => {
                 this.socketCommunicationService.send(ClientToServerEvent.EndTurn);
             });
         });

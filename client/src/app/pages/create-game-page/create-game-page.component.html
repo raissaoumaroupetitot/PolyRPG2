@@ -1,6 +1,6 @@
 <body class="background-image create-game-page">
     <div class="create-game-page">
-    <app-header title="Créer une nouvelle partie"></app-header>
+    <app-header title="{{ 'PAGE_HEADER.CREATE_GAME' | translate }}"></app-header>
         <app-game-list [usingPage]="'game-list'"> </app-game-list>
         <div class="button-group">
         @if (isCharacterFormVisible) {
@@ -13,8 +13,8 @@
             ></app-character-creator>
             } 
             @else {
-                <p class="button" routerLink="/">Retour</p>
-                <p class="button" (click)="showCharacterForm()">Créer</p>
+                <p class="button" routerLink="/">{{'FOOTER.RETURN' | translate}}</p>
+                <p class="button" (click)="showCharacterForm()">{{'FOOTER.CREATE_NEW_GAME' | translate}}</p>
             }
         </div>
     </div>

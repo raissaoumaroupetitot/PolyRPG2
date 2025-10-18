@@ -11,11 +11,12 @@ import { DEFAULT_AVATARS } from '@common/avatars-info';
 import { Attributes, Avatar, Behavior, Player, Status } from '@common/interfaces/player';
 import { GameAvailability } from '@common/interfaces/room';
 import { A11yModule } from "@angular/cdk/a11y";
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-character-creator',
     standalone: true,
-    imports: [ReactiveFormsModule, CommonModule, FormsModule, A11yModule],
+    imports: [ReactiveFormsModule, CommonModule, FormsModule, A11yModule, TranslateModule],
     templateUrl: './character-creator.component.html',
     styleUrls: ['./character-creator.component.scss'],
 })

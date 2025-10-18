@@ -1,5 +1,5 @@
-import { provideHttpClient } from "@angular/common/http";
-import { enableProdMode } from "@angular/core";
+import { provideHttpClient, HttpClient } from "@angular/common/http";
+import { enableProdMode, importProvidersFrom  } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { provideAnimations } from "@angular/platform-browser/animations";
 import { Routes, provideRouter, withHashLocation } from "@angular/router";
@@ -20,6 +20,20 @@ import { SignupPageComponent } from "@app/pages/signup-page/signup-page.componen
 import { provideFirestore, getFirestore } from "@angular/fire/firestore";
 import { SettingsPageComponent } from "@app/pages/settings-page/settings-page.component";
 import { StorePageComponent } from "@app/pages/store-page/store-page.component";
+import { TranslateLoader, TranslateModule } from "@ngx-translate/core";
+import { Observable } from "rxjs";
+
+export class CustomTranslateLoader implements TranslateLoader {
+  constructor(private http: HttpClient) {}
+
+  getTranslation(lang: string): Observable<any> {
+    return this.http.get(`./assets/i18n/${lang}.json`);
+  }
+}
+
+export function createTranslateLoader(http: HttpClient) {
+  return new CustomTranslateLoader(http);
+}
 
 if (environment.production) {
   enableProdMode();
@@ -48,5 +62,15 @@ bootstrapApplication(AppComponent, {
     provideAnimations(),
     provideAuth(() => getAuth()),
     provideFirestore(() => getFirestore()),
+    importProvidersFrom(
+      TranslateModule.forRoot({
+        defaultLanguage: 'en',
+        loader: {
+          provide: TranslateLoader,
+          useFactory: createTranslateLoader,
+          deps: [HttpClient]
+        }
+      })
+    )
   ],
 });

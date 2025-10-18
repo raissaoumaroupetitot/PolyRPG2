@@ -9,11 +9,12 @@ import { AvatarsPurchaseService } from '@app/services/user-account/avatars-purch
 import { Avatar, Player } from '@common/interfaces/player';
 import { Room, GameAvailability } from '@common/interfaces/room';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-join-game',
     standalone: true,
-    imports: [FormsModule, CharacterCreatorComponent, RouterLink, HeaderComponent],
+    imports: [FormsModule, CharacterCreatorComponent, RouterLink, HeaderComponent, TranslateModule],
     templateUrl: './join-game.component.html',
     styleUrl: './join-game.component.scss',
 })

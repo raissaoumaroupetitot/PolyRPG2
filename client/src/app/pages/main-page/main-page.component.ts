@@ -6,10 +6,11 @@ import { CommonModule } from "@angular/common";
 import { ThemeService } from "@app/services/theme/theme.service";
 import { ThemePurchaseService } from "@app/services/user-account/theme-purchase/theme-purchase.service";
 import { Theme } from "@common/interfaces/theme";
+import { TranslateModule } from "@ngx-translate/core";
 
 interface MenuItem {
   route: string;
-  label: string;
+  labelKey: string;
 }
 
 @Component({
@@ -21,21 +22,23 @@ interface MenuItem {
     CommonModule,
     RouterLink,
     HeaderComponent,
+    TranslateModule,
   ],
 })
 export class MainPageComponent implements OnInit {
+
   backgroundImageUrl = '';
 
   readonly menuItems: MenuItem[] = [
-    { route: '/game-creation', label: 'Créer une partie' },
-    { route: '/administration', label: 'Administrer les jeux' },
-    { route: '/join-game', label: 'Joindre une partie' }
+    { route: '/game-creation', labelKey: 'PAGE_HEADER.CREATE_GAME' },
+    { route: '/administration', labelKey: 'PAGE_HEADER.MANAGE_GAME' },
+    { route: '/join-game', labelKey: 'PAGE_HEADER.JOIN_GAME' }
   ];
 
   constructor(
     private backgroundService: BackgroundService, 
     private themeService: ThemeService, 
-    private themePurchaseService: ThemePurchaseService
+    private themePurchaseService: ThemePurchaseService,
   ) { }
 
   async ngOnInit(): Promise<void> {

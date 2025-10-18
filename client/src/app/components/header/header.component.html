@@ -25,6 +25,20 @@
         </mat-menu>
     </div>
     <div class="top-right-icons">
+        <!-- TODO: TEMPORARY-->
+        <div class="language-switcher">
+            <button
+                (click)="switchLanguage('en')"
+            >
+                English
+            </button>
+
+            <button
+                (click)="switchLanguage('fr')"
+            >
+                Français
+            </button>
+        </div>
         <div class="balance">{{ balance() }} $</div>
         @if(!isWaitingRoom){
         <lucide-icon
@@ -46,7 +60,7 @@
         } 
     </div>
     @if(title) {
-    <h1 class="title">{{ title }}</h1>
+    <h1 class="title">{{ title | translate}}</h1>
     } @if(accountDetails) {
     <div class="right-section">
         @if(!isWaitingRoom){

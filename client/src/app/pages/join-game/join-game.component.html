@@ -1,5 +1,5 @@
 <div class="background-image join-game-page">
-    <app-header title="Joindre une partie"></app-header>
+    <app-header title="{{ 'PAGE_HEADER.JOIN_GAME' | translate }}"></app-header>
     <div class="page-container">
         <div class="submit-container">
             <p>Entrez le code de la partie</p>
@@ -22,7 +22,7 @@
             </div>
             <button class="join-game" (click)="joinGame(accessCode)">Joindre</button>
         </div>
-        <button class="button" routerLink="/home">Retour</button>
+        <button class="button" routerLink="/home">{{'FOOTER.RETURN' | translate}}</button>
     </div>
     @if (isCharacterFormVisible) {
     <div class="overlay"></div>

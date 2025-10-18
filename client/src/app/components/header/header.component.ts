@@ -14,11 +14,12 @@ import {
     Store,
     Settings,
 } from "lucide-angular";
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
 
 @Component({
   selector: "app-header",
   standalone: true,
-  imports: [CommonModule, MatMenuModule, MatIconModule, FriendsBarComponent, LucideAngularModule, RouterLink],
+  imports: [CommonModule, MatMenuModule, MatIconModule, FriendsBarComponent, LucideAngularModule, RouterLink, TranslateModule],
   templateUrl: "./header.component.html",
   styleUrls: ["./header.component.scss"],
 })
@@ -47,6 +48,7 @@ export class HeaderComponent {
     private dialog: MatDialog,
     private userAccountService: UserAccountService,
     private router: Router,
+    private translateService: TranslateService
   ) {
     effect(() => {
       const user = this.userAccountService.accountDetails();
@@ -119,5 +121,12 @@ export class HeaderComponent {
         this.menuOpen.set(false);
       }
     });
+  }
+
+    // TEMP
+
+  switchLanguage(lang: string) {
+    this.translateService.use(lang);
+    localStorage.setItem('language', lang);
   }
 }

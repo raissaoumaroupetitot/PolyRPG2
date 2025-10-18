@@ -1,0 +1,54 @@
+{
+    "PAGE_HEADER": {
+        "CREATE_GAME": "Create Game",
+        "MANAGE_GAME": "Manage Games",
+        "JOIN_GAME": "Join Game"
+    },
+    "FOOTER": {
+        "TEAM": "Team 104",
+        "CREATE": "Create",
+        "CREATE_NEW_MAP": "Create New Map",
+        "CREATE_NEW_GAME": "Create New Game",
+        "RETURN": "Return",
+        "CONFIRM": "Confirm",
+        "RESET": "Reset Changes",
+        "SAVE": "Save Changes"
+    },
+    "DIALOG": {
+        "CLOSE": "Close",
+        "CONFIRM": "Confirm",
+        "CANCEL": "Cancel",
+        "QUIT": "Quit",
+        "STAY": "Stay",
+        "TITLE": {
+            "START_GAME": "Start Game",
+            "GAME_CANCELED": "Game Canceled",
+            "QUIT_GAME": "Quit Game",
+            "KICKED_OUT": "You have been kicked from the game",
+            "DRAW_GAME": "Draw Game",
+            "END_TURN": "End of your turn",
+            "END_GAME": "End of Game",
+            "END_FIGHT": "End of Fight",
+            "DEFAULT_FIGHT_WIN": "Game Abandoned",
+            "SUCCESS_EVASION": "Successful Evasion",
+            "MAX_PLAYERS": "Maximum number of players reached",
+            "ADD_BOT_WHEN_LOCKED": "Room Locked",
+            "ITEM_EXCHANGE": "Exchange Item",
+            "QUIT_POST_GAME_LOBBY": "Return to Home"
+        },
+        "MESSAGE": {
+            "NOT_ENOUGH_PLAYERS": "At least {{min}} players are required to start the game",
+            "CONFIRM_START_GAME": "Are you sure you want to start the game?",
+            "ROOM_LOCKED": "You must lock the room to start the game",
+            "QUIT_GAME": "Do you want to quit the game?",
+            "KICKED_OUT": "The administrator has decided to remove you from the game. You will be redirected to the home page.",
+            "DRAW_GAME": "All players have abandoned. You will be redirected to the home page.",
+            "FELL": "You slipped on the ice. Your turn is over.",
+            "END_FIGHT": "The fight is over. The winner of the fight is {{winner}}",
+            "DEFAULT_FIGHT_WIN": "The opponent abandoned the game. You win the fight by default.",
+            "MAX_PLAYERS": "You cannot add more virtual players",
+            "ADD_BOT_WHEN_LOCKED": "Unlock the waiting room before adding a virtual player",
+            "QUIT_POST_GAME_LOBBY": "You would leave the end game page"
+        }
+    }
+}
