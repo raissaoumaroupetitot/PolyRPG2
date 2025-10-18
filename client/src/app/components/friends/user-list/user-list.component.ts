@@ -12,11 +12,12 @@ import { MatDialog } from "@angular/material/dialog";
 import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
 import { UserAccount } from "@common/interfaces/user-account";
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
 
 @Component({
     selector: "app-user-list",
     standalone: true,
-    imports: [LucideAngularModule],
+    imports: [LucideAngularModule, TranslateModule],
     templateUrl: "./user-list.component.html",
     styleUrl: "./user-list.component.scss",
 })
@@ -26,8 +27,9 @@ export class UserListComponent implements OnInit {
 
     constructor(
         private dialog: MatDialog,
-        private userAccountService: UserAccountService
-    ) { }
+        private userAccountService: UserAccountService,
+        private translate: TranslateService
+    ) {}
 
     readonly UserRoundPlus = UserRoundPlus;
     readonly UserRoundMinus = UserRoundMinus;
@@ -44,11 +46,16 @@ export class UserListComponent implements OnInit {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
-                title: "Retirer un ami",
+                title: this.translate.instant("FRIENDS.REMOVE_FRIEND_TITLE"),
                 messages: [
-                    `Voulez-vous retirer ${user.username} de votre liste d'amis?`,
+                    this.translate.instant("FRIENDS.REMOVE_FRIEND_MESSAGE", {
+                        username: user.username,
+                    }),
                 ],
-                options: ["Annuler", "Retirer l'ami"],
+                options: [
+                    this.translate.instant("FRIENDS.REMOVE_FRIEND_CANCEL"),
+                    this.translate.instant("FRIENDS.REMOVE_FRIEND_CONFIRM"),
+                ],
                 confirm: true,
             },
         });
@@ -61,27 +68,34 @@ export class UserListComponent implements OnInit {
     }
 
     blockPlayer(isFriend: boolean, user: UserAccount) {
-        const messages = isFriend
-            ? [`Bloquer ${user.username}? Cette action le retirera aussi de vos amis.`]
-            : [`Bloquer ${user.username}?`];
+        const messageKey = isFriend
+            ? "FRIENDS.BLOCK_USER_MESSAGE_FRIEND"
+            : "FRIENDS.BLOCK_USER_MESSAGE_OTHER";
 
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
-                title: "Bloquer un utilisateur",
-                messages,
-                options: ["Annuler", "Bloquer l'utilisateur"],
+                title: this.translate.instant("FRIENDS.BLOCK_USER_TITLE"),
+                messages: [
+                    this.translate.instant(messageKey, {
+                        username: user.username,
+                    }),
+                ],
+                options: [
+                    this.translate.instant("FRIENDS.BLOCK_USER_CANCEL"),
+                    this.translate.instant("FRIENDS.BLOCK_USER_CONFIRM"),
+                ],
                 confirm: true,
             },
         });
 
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === "right") {
-                // console.log(`User ${user.username} blocked`);
-                // TODO: Implement actual block logic with socket
                 this.openFeedbackDialog(
-                    "Utilisateur bloqué",
-                    `${user.username} a été bloqué`
+                    this.translate.instant("FRIENDS.USER_BLOCKED_TITLE"),
+                    this.translate.instant("FRIENDS.USER_BLOCKED_MESSAGE", {
+                        username: user.username,
+                    })
                 );
             }
         });
@@ -95,33 +109,39 @@ export class UserListComponent implements OnInit {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
-                title: "Demande d'amis acceptée",
-                messages: [user.username + " est maintenant votre ami"],
-                options: ["Fermer"],
+                title: this.translate.instant("FRIENDS.FRIEND_REQUEST_ACCEPTED_TITLE"),
+                messages: [
+                    this.translate.instant("FRIENDS.FRIEND_REQUEST_ACCEPTED_MESSAGE", {
+                        username: user.username,
+                    }),
+                ],
+                options: [this.translate.instant("FRIENDS.CLOSE")],
                 confirm: false,
             },
         });
 
-        dialogRef.afterClosed().subscribe((result) => {
+        dialogRef.afterClosed().subscribe(() => {
             this.userAccountService.acceptFriendRequest(user.uid);
-            // console.log(`Friend request accepted for ${user.username}`);
         });
     }
 
     rejectFriendRequest(user: UserAccount) {
-            const dialogRef = this.dialog.open(SimpleDialogComponent, {
+        const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
-                title: "Demande d'amis refusée",
-                messages: ["Vous avez refusée la demande d'amis de " + user.username],
-                options: ["Fermer"],
+                title: this.translate.instant("FRIENDS.FRIEND_REQUEST_REJECTED_TITLE"),
+                messages: [
+                    this.translate.instant("FRIENDS.FRIEND_REQUEST_REJECTED_MESSAGE", {
+                        username: user.username,
+                    }),
+                ],
+                options: [this.translate.instant("FRIENDS.CLOSE")],
                 confirm: false,
             },
         });
 
-        dialogRef.afterClosed().subscribe((result) => {
+        dialogRef.afterClosed().subscribe(() => {
             this.userAccountService.rejectFriendRequest(user.uid);
-            // console.log(`Friend request rejected for ${user.username}`);
         });
     }
 
@@ -129,16 +149,19 @@ export class UserListComponent implements OnInit {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
-                title: "Demande envoyée",
-                messages: [`Vous avez envoyé une demande d'amis à ${user.username}`],
-                options: ["Fermer"],
+                title: this.translate.instant("FRIENDS.FRIEND_REQUEST_SENT_TITLE"),
+                messages: [
+                    this.translate.instant("FRIENDS.FRIEND_REQUEST_SENT_MESSAGE", {
+                        username: user.username,
+                    }),
+                ],
+                options: [this.translate.instant("FRIENDS.CLOSE")],
                 confirm: false,
             },
         });
 
-        dialogRef.afterClosed().subscribe(async (result) => {
+        dialogRef.afterClosed().subscribe(async () => {
             await this.sendFriendRequest(user);
-            // console.log("The dialog was closed");
         });
     }
 
@@ -146,16 +169,14 @@ export class UserListComponent implements OnInit {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
-                title: title,
+                title,
                 messages: [message],
-                options: ["Fermer"],
+                options: [this.translate.instant("FRIENDS.CLOSE")],
                 confirm: false,
             },
         });
 
-        dialogRef.afterClosed().subscribe((result) => {
-            // console.log("The dialog was closed");
-        });
+        dialogRef.afterClosed().subscribe();
     }
 
     shouldShowAddFriendButton(user: UserAccount): boolean {

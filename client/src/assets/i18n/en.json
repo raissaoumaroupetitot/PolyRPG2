@@ -157,5 +157,50 @@
             "COMBAT_RESULT": "Attack result: {{attack}} + {{attackDice}} (dice) = {{attackTotal}}\nDefense result: {{defense}} + {{defenseDice}} (dice) = {{defenseTotal}}",
             "UNKNOWN": "Unknown log message."
         }
+    },
+    "CHANNELS":{
+        "TITLE": "Channels",
+        "PLACEHOLDER": "Global Chat",
+        "SEARCH": "Search a channel",
+        "SEARCH_2": "Channel Search",
+        "NAME_PLACEHOLDER": "Name of channel"
+    },
+    "FRIENDS":{
+        "TITLE": "Friends",
+        "FRIEND_REQUEST": "Friend Requests",
+        "SEARCH": "Search a user",
+        "SEARCH_2": "User Search",
+
+        "NO_FRIENDS": "You have no friends",
+        "NO_FRIEND_REQUESTS": "You have no friend requests",
+
+        "REMOVE_FRIEND_TITLE": "Remove a friend",
+        "REMOVE_FRIEND_MESSAGE": "Do you want to remove {{username}} from your friend list ?",
+        "REMOVE_FRIEND_CANCEL": "Cancel",
+        "REMOVE_FRIEND_CONFIRM": "Remove friend",
+
+        "BLOCK_USER_TITLE": "Block user",
+        "BLOCK_USER_MESSAGE_FRIEND": "Do you want to block {{username}} ? This will remove him from your friend list.",
+        "BLOCK_USER_MESSAGE_OTHER": "Block {{username}} ?",
+        "BLOCK_USER_CANCEL": "Cancel",
+        "BLOCK_USER_CONFIRM": "Block",
+
+        "USER_BLOCKED_TITLE": "User blocked",
+        "USER_BLOCKED_MESSAGE": "{{username}} has been blocked",
+
+        "FRIEND_REQUEST_SENT_TITLE": "Friend request sent",
+        "FRIEND_REQUEST_SENT_MESSAGE": "You sent a friend request to {{username}}",
+
+        "FRIEND_REQUEST_ACCEPTED_TITLE": "Friend request accepted",
+        "FRIEND_REQUEST_ACCEPTED_MESSAGE": "{{username}} is now your friend",
+
+        "FRIEND_REQUEST_REJECTED_TITLE": "Friend request rejected",
+        "FRIEND_REQUEST_REJECTED_MESSAGE": "You rejected a friend request from {{username}}",
+
+        "NOTIF_REQUEST_RECEIVED": "{{username}} sent you a friend request",
+        "NOTIF_REQUEST_ACCEPTED": "{{username}} accepted your friend request",
+        "NOTIF_REMOVED": "{{username}} removed you from their friends",
+
+        "CLOSE": "Close"
     }
 }

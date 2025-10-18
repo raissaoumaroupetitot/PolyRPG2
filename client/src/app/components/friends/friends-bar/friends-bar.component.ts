@@ -22,6 +22,7 @@ import { UserAccount } from "@common/interfaces/user-account";
 import { Subscription } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { MatSnackBar } from "@angular/material/snack-bar";
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
 
 export enum UserListType {
     Friends = "friends",
@@ -41,6 +42,7 @@ export enum UserListType {
         LucideAngularModule,
         ChannelListComponent,
         GlobalChatBoxComponent,
+        TranslateModule
     ],
     templateUrl: "./friends-bar.component.html",
     styleUrls: ["./friends-bar.component.scss"],
@@ -126,7 +128,8 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     constructor(
         private elRef: ElementRef,
         private userAccountService: UserAccountService,
-        private snackBar: MatSnackBar
+        private snackBar: MatSnackBar,
+        private translate: TranslateService
     ) {}
 
     ngOnInit() {
@@ -200,25 +203,31 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     private setupNotificationListeners() {
         this.subscriptions.push(
             this.userAccountService.friendRequestReceived$.subscribe((data) => {
-                this.snackBar.open(`${data.senderInfo.username} vous a envoyé une demande d'ami`, 'Fermer', {
-                    duration: 1500,
-                });
+                this.snackBar.open(
+                    this.translate.instant('FRIENDS.NOTIF_REQUEST_RECEIVED', { username: data.senderInfo.username }),
+                    this.translate.instant('FRIENDS.CLOSE'),
+                    { duration: 1500 }
+                );
             })
         );
 
         this.subscriptions.push(
             this.userAccountService.friendRequestAccepted$.subscribe((data) => {
-                this.snackBar.open(`${data.accepterInfo.username} a accepté votre demande d'ami`, 'Fermer', {
-                    duration: 1500,
-                });
+                this.snackBar.open(
+                    this.translate.instant('FRIENDS.NOTIF_REQUEST_ACCEPTED', { username: data.accepterInfo.username }),
+                    this.translate.instant('FRIENDS.CLOSE'),
+                    { duration: 1500 }
+                );
             })
         );
 
         this.subscriptions.push(
             this.userAccountService.friendRemoved$.subscribe((data) => {
-                this.snackBar.open(`${data.removedByInfo.username} vous a retiré de ses amis`, 'Fermer', {
-                    duration: 1500,
-                });
+                this.snackBar.open(
+                    this.translate.instant('FRIENDS.NOTIF_REMOVED', { username: data.removedByInfo.username }),
+                    this.translate.instant('FRIENDS.CLOSE'),
+                    { duration: 1500 }
+                );
             })
         );
     }
