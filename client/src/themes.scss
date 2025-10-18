@@ -403,7 +403,7 @@ body[data-theme="cyberpunk"] {
 
   --secondary-very-light: rgb(120,255,255);
   --secondary-light: rgb(85,240,255);
-  --secondary: rgb(60,200,220);
+  --secondary: rgb(74, 184, 201);
   --secondary-dark: rgb(30,120,140);
   --secondary-very-dark: rgb(15,65,75);
 
@@ -411,13 +411,13 @@ body[data-theme="cyberpunk"] {
   --background-gradient-down: linear-gradient(to bottom, rgb(5,0,18), rgb(30,5,45) 60%, rgb(18,0,40));
 
   --menu-hover-button: linear-gradient(to right, rgba(255,80,200,0.9), rgba(255, 160, 255, 0.85), rgba(0,0,0,0));
-  --footer-nav-button: linear-gradient(to right, rgba(0,0,0,0), rgba(255,80,200,0.9) 25%, rgba(160,255,255,0.9) 75%, rgba(0,0,0,0));
+  --footer-nav-button: linear-gradient(to right, rgba(0,0,0,0), rgba(255,80,200,0.9) 25%, rgba(255, 160, 234, 0.9) 75%, rgba(0,0,0,0));
 
   --chat-box-color: linear-gradient(to bottom, rgba(8,6,18,1), rgba(28,16,40,0.94) 33%, rgba(48,30,70,0.86) 67%, rgba(90,60,120,0.78));
 
   --basic-gradient: linear-gradient(to right, rgb(80,40,90), rgb(40,20,60));
   --dark-gradient: linear-gradient(to left, rgba(6,3,18,1), rgba(50,18,60,1));
-  --primary-gradient: linear-gradient(to right, rgb(255,30,180), rgb(255,80,200) 35%, rgb(255, 160, 244) 65%, rgb(255,120,240));
+  --primary-gradient: linear-gradient(to right, rgb(255,30,180), rgb(255,80,200) 35%, rgb(255, 104, 237) 65%, rgb(255,120,240));
   --secondary-gradient: linear-gradient(to right, rgb(10,20,30), rgb(40,80,90) 35%, rgb(80,200,210) 65%, rgb(20,25,35));
   --secondary-fade: linear-gradient(to right, rgba(0,0,0,0), rgba(220,90,200,0.16) 30%, rgba(160,230,255,0.16) 70%, rgba(0,0,0,0));
 
@@ -477,8 +477,8 @@ body[data-theme="aqua"] {
     --secondary-very-light: rgb(200, 240, 255);
     --secondary-light: rgb(150, 210, 255);
     --secondary: rgb(100, 170, 255);
-    --secondary-dark: rgb(60, 120, 200);
-    --secondary-very-dark: rgb(30, 70, 130);
+    --secondary-dark: rgb(38, 95, 170);
+    --secondary-very-dark: rgb(27, 68, 129);
 
     --background-gradient: linear-gradient(to top, rgb(10, 25, 28), rgb(28, 56, 48) 50%, #3a665b);
     --background-gradient-down: linear-gradient(to bottom, rgb(15, 35, 37), rgb(32, 63, 55) 60%, #3f7265);
@@ -489,7 +489,7 @@ body[data-theme="aqua"] {
 
     --basic-gradient: linear-gradient(to right, rgb(95, 130, 125), rgb(70, 100, 95));
     --dark-gradient: linear-gradient(to left, rgb(25, 50, 45), rgb(45, 70, 65));
-    --primary-gradient: linear-gradient(to right, rgb(40, 140, 130), rgb(100, 240, 220) 35%, rgb(160, 255, 235) 65%, rgb(50, 180, 150));
+    --primary-gradient: linear-gradient(to right, rgb(40, 140, 130), rgb(100, 240, 220) 35%, rgb(127, 252, 225) 65%, rgb(50, 180, 150));
 
     --secondary-gradient: linear-gradient(to right, rgb(36, 52, 36), rgb(67, 96, 67) 35%, rgb(86, 125, 86) 65%, rgb(30, 60, 30));
     --secondary-fade: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(120, 240, 170, 0.2) 30%, rgba(80, 210, 140, 0.2) 70%, rgba(0, 0, 0, 0));
@@ -631,7 +631,7 @@ body[data-theme="crimson-sapphire"] {
 
     --basic-gradient: linear-gradient(to right, rgb(75, 35, 65), rgb(40, 25, 60));
     --dark-gradient: linear-gradient(to left, rgba(25, 20, 45, 1), rgba(55, 35, 65, 1));
-    --primary-gradient: linear-gradient(to right, rgb(120, 35, 55), rgb(255, 85, 110) 35%, rgb(255, 150, 170) 65%, rgb(55, 95, 190));
+    --primary-gradient: linear-gradient(to right, rgb(120, 35, 55), rgb(255, 85, 110) 35%, rgb(255, 85, 110) 65%, rgb(120, 35, 55));
     --secondary-gradient: linear-gradient(to right, rgb(35, 35, 70), rgb(75, 55, 100) 35%, rgb(110, 65, 120) 65%, rgb(45, 35, 85));
 
     --secondary-fade: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 150, 200, 0.2) 30%, rgba(150, 170, 255, 0.2) 70%, rgba(0, 0, 0, 0));
