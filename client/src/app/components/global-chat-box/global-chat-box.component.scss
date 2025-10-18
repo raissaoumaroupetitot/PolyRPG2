@@ -1,7 +1,7 @@
 #chat-input {
     background: none;
     color: var(--main-text-color);
-    border: 0.075rem solid rgb(135, 125, 79);
+    border: 0.075rem solid var(--primary);
     border-radius: 3rem;
     padding: 0.5rem 1rem;
     margin: 0.6rem;
@@ -98,6 +98,6 @@
 }
 
 input::placeholder {
-    color: var(--primary-dark);
+    color: var(--primary);
     opacity: 1;
 }
