@@ -16,12 +16,12 @@ import { Behavior, Player, Status } from '@common/interfaces/player';
 import { GameAvailability, Room } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-waiting-page',
     standalone: true,
-    imports: [CommonModule, LobbyPlayerComponent, ChatBoxComponent, FormsModule, HeaderComponent],
+    imports: [CommonModule, LobbyPlayerComponent, ChatBoxComponent, FormsModule, HeaderComponent, TranslateModule],
     templateUrl: './waiting-page.component.html',
     styleUrl: './waiting-page.component.scss',
 })

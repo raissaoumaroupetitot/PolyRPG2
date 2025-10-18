@@ -35,7 +35,7 @@
                 <div class="evasion-point"></div>
                 }
             </div>
-            <p class="evasion-text">Points d'évasion restantes : {{ combatService.evasionsActivePlayer.length }}</p>
+            <p class="evasion-text">{{ 'GAME.COMBAT.EVADE_POINTS_REMAINING' | translate }} : {{ combatService.evasionsActivePlayer.length }}</p>
         </div>
         <div class="dice-container">
             <div class="stats-and-dice-value">
@@ -64,23 +64,27 @@
                 <div class="evasion-point"></div>
                 }
             </div>
-            <p class="evasion-text">Points d'évasion restantes : {{ combatService.evasionsOpponent.length }}</p>
+            <p class="evasion-text">{{ 'GAME.COMBAT.EVADE_POINTS_REMAINING' | translate }} {{ combatService.evasionsOpponent.length }}</p>
         </div>
     </div>
     <div class="bottom-section">
         <div class="evasion-container">
             <div>
-                <p class="action-text">Évader</p>
+                <p class="action-text">{{ 'GAME.COMBAT.EVADE' | translate }}</p>
                 <div [class.disabled]="!canEvade()" class="button-outer end-outer" (click)="triggerEvade()">
                     <div class="evade-button"></div>
                 </div>
             </div>
         </div>
-        <div class="display">
+        <!-- TODO: SHOULD I COMMENT LOGS?-->
+        <!-- <div class="display">
             <div class="display-text">{{ combatService.combatStatus }}</div>
+        </div> -->
+        <div>
+            
         </div>
         <div>
-            <p class="action-text">Attaquer</p>
+            <p class="action-text">{{ 'GAME.COMBAT.ATTACK' | translate }}</p>
             <div [class.disabled]="!canAttack()" class="button-outer end-outer" (click)="triggerAttack()">
                 <div class="attack-button"></div>
             </div>

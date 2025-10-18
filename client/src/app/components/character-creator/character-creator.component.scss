@@ -147,20 +147,56 @@
     display: inline-block;
 }
 
-.attribute .tooltiptext {
-    visibility: hidden;
-    width: 20%;
-    background-color: var(--primary);
-    color: var(--inverted-text-color);
-    text-align: center;
-    border-radius: 5px;
-    padding: 5px;
-    position: absolute;
-    z-index: 1;
-    top: -80%;
-    left: 30%;
-    transform: translateX(-50%);
-    margin-left: 0;
+.attribute {
+    position: relative;
+    cursor: help;
+    
+    .tooltiptext {
+        visibility: hidden;
+        opacity: 0;
+        width: 250px;
+        min-width: 200px;
+        max-width: 300px;
+        background-color: var(--primary-light);
+        color: var(--inverted-text-color);
+        text-align: left;
+        border-radius: 8px;
+        padding: 12px;
+        position: absolute;
+        z-index: 1000;
+        
+        bottom: 125%;
+        left: 50%;
+        transform: translateX(-50%);
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: var(--primary) transparent transparent transparent;
+        }
+        
+        // Smooth transition
+        transition: opacity 0.3s, visibility 0.3s;
+        
+        // Better text styling
+        font-size: 14px;
+        line-height: 1.4;
+        white-space: normal;
+        word-wrap: break-word;
+        
+        // Add subtle shadow for depth
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    &:hover .tooltiptext {
+        visibility: visible;
+        opacity: 1;
+    }
 }
 
 .attribute:hover .tooltiptext {
@@ -168,9 +204,11 @@
     opacity: 1;
 }
 
-.arrows-container button {
-    max-width: 30%;
+.arrows-container {
+    position: relative;
+    overflow: visible;
 }
+
 .name-container {
     display: flex;
     justify-content: center;

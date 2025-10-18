@@ -4,11 +4,13 @@
         &times;
     </div>
     <div class="bot-title">
-        <p>Choisissez le profil du joueur virtuel</p>
+        <p>{{ "WAITING_PAGE.BOT_PROFILE_POPUP_TITLE" | translate }}</p>
     </div>
     <div class="bot-options">
         <div class="defensive" (click)="addBot(false)">
-            <p class="profile-title">Défensif</p>
+            <p class="profile-title">
+                {{ "WAITING_PAGE.BOT_PROFILES.DEFENSIVE.TITLE" | translate }}
+            </p>
             <img
                 class="bot-profile-img"
                 draggable="false"
@@ -16,15 +18,24 @@
                 alt="passive-img"
             />
             <div class="profile-description">
-                <p>- Tendance à fuir d'un combat s'il est blessé</p>
                 <p>
-                    - S'engage moins dans les combats et favorise les items
-                    donnant un avantage en défense et PV maximal
+                    {{
+                        "WAITING_PAGE.BOT_PROFILES.DEFENSIVE.DESCRIPTION_1"
+                            | translate
+                    }}
+                </p>
+                <p>
+                    {{
+                        "WAITING_PAGE.BOT_PROFILES.DEFENSIVE.DESCRIPTION_2"
+                            | translate
+                    }}
                 </p>
             </div>
         </div>
         <div class="aggressive" (click)="addBot(true)">
-            <p class="profile-title">Agressif</p>
+            <p class="profile-title">
+                {{ "WAITING_PAGE.BOT_PROFILES.AGGRESSIVE.TITLE" | translate }}
+            </p>
             <img
                 class="bot-profile-img"
                 draggable="false"
@@ -33,12 +44,16 @@
             />
             <div class="profile-description">
                 <p>
-                    - Tendance à chercher la bataille et ne tentera jamais de se
-                    fuir
+                    {{
+                        "WAITING_PAGE.BOT_PROFILES.AGGRESSIVE.DESCRIPTION_1"
+                            | translate
+                    }}
                 </p>
                 <p>
-                    - Favorise les confrontations ainsi que les items qui donne
-                    un avantage en attaque et rapidité
+                    {{
+                        "WAITING_PAGE.BOT_PROFILES.AGGRESSIVE.DESCRIPTION_2"
+                            | translate
+                    }}
                 </p>
             </div>
         </div>
@@ -48,10 +63,7 @@
 
 <div id="waiting-page" [ngClass]="{ disabled: isBotProfileVisible }">
     <div class="disabled-overlay"></div>
-    <app-header
-        title="{{ accessCode }}"
-        [isWaitingRoom]="true"
-    ></app-header>
+    <app-header title="{{ accessCode }}" [isWaitingRoom]="true"></app-header>
     <header>
         <div id="game-info-container">
             @if(chosenGame){
@@ -60,10 +72,17 @@
             <p class="elem-title">{{ chosenGame.mode }}</p>
             <span class="dot-separator">•</span>
             <p class="elem-title">
-                {{ isFriendsOnly ? "Amis seulement" : "Ouvert pour tous" }}
+                {{
+                    isFriendsOnly
+                        ? ("GAME_CREATION.FRIENDS_ONLY" | translate)
+                        : ("GAME_CREATION.EVERYONE" | translate)
+                }}
             </p>
             <span class="dot-separator">•</span>
-            <p class="elem-title">Prix d'entrée: {{ gameService.entryFee }} $</p>
+            <p class="elem-title">
+                {{ "GAME_CREATION.ENTRY_FEE" | translate }}:
+                {{ gameService.entryFee }} $
+            </p>
             }
         </div>
         <div class="top-right-container">
@@ -72,16 +91,24 @@
                 (click)="toggleBotProfileVisibility()"
                 [ngClass]="{ invisible: !isAdmin }"
             >
-                <img src="./assets/images/icones/bot-2.png" alt="bot" class="add-bot-img" />
-                <div class="locktooltiptext">Ajouter un joueur virtuel</div>
+                <img
+                    src="./assets/images/icones/bot-2.png"
+                    alt="bot"
+                    class="add-bot-img"
+                />
+                <div class="locktooltiptext">
+                    {{ "WAITING_PAGE.ADD_BOT" | translate }}
+                </div>
             </div>
             <div id="lock-container">
                 <div [ngClass]="{ disabled: !isAdmin }">
                     <label class="switch">
                         @if(isMaxPlayersReached()){
                         <div class="tooltiptext">
-                            La salle d'attente a atteint le nombre maximum de
-                            joueurs. Vous ne pouvez pas déverrouiller la partie.
+                            {{
+                                "WAITING_PAGE.MAX_PLAYERS_CANT_UNLOCK"
+                                    | translate
+                            }}
                         </div>
                         }
                         <input
@@ -91,7 +118,9 @@
                             [disabled]="isMaxPlayersReached()"
                         />
                         <span class="slider"></span>
-                        <div class="locktooltiptext">Verrouiller la partie</div>
+                        <div class="locktooltiptext">
+                            {{ "WAITING_PAGE.LOCK" | translate }}
+                        </div>
                     </label>
                 </div>
             </div>
@@ -122,7 +151,7 @@
                     [disabled]="!isAdmin"
                     [ngClass]="{ disabled: !isAdmin }"
                 >
-                    Lancer une partie
+                    {{ "WAITING_PAGE.START_GAME" | translate }}
                 </button>
                 <button
                     id="quit-button"
@@ -130,7 +159,7 @@
                     [disabled]="isBotProfileVisible"
                     [ngClass]="{ 'big-button': !isAdmin }"
                 >
-                    Quitter
+                    {{ "FOOTER.QUIT" | translate }}
                 </button>
             </div>
             <div class="gap">.</div>

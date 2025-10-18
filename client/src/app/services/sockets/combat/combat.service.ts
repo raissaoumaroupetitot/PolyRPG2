@@ -1,16 +1,25 @@
-import { Injectable } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { TemporaryDialogComponent } from '@app/components/temporary-dialog/temporary-dialog.component';
-import { ATTACK_TIME, DialogMessages, DialogTitle, INFO_DIALOG_TIME } from '@app/constants';
-import { TempDialogData } from '@app/interfaces/temp-dialog-data';
-import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
-import { CombatPlayers, CombatResult, CombatResultDetails } from '@common/interfaces/combat-info';
-import { Player } from '@common/interfaces/player';
-import { ServerToClientEvent } from '@common/socket.events';
-import { TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject } from 'rxjs';
+import { Injectable } from "@angular/core";
+import { MatDialog } from "@angular/material/dialog";
+import { TemporaryDialogComponent } from "@app/components/temporary-dialog/temporary-dialog.component";
+import {
+    ATTACK_TIME,
+    DialogMessages,
+    DialogTitle,
+    INFO_DIALOG_TIME,
+} from "@app/constants";
+import { TempDialogData } from "@app/interfaces/temp-dialog-data";
+import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
+import {
+    CombatPlayers,
+    CombatResult,
+    CombatResultDetails,
+} from "@common/interfaces/combat-info";
+import { Player } from "@common/interfaces/player";
+import { ServerToClientEvent } from "@common/socket.events";
+import { TranslateService } from "@ngx-translate/core";
+import { BehaviorSubject } from "rxjs";
 @Injectable({
-    providedIn: 'root',
+    providedIn: "root",
 })
 export class CombatService {
     /* eslint-disable @typescript-eslint/member-ordering */
@@ -21,7 +30,7 @@ export class CombatService {
     opponent: Player;
     attacker: Player;
     defender: Player;
-    combatStatus: string = '';
+    combatStatus: string = "";
     turnMessage: string;
     activePlayerResult: CombatResult;
     opponentResult: CombatResult;
@@ -42,13 +51,20 @@ export class CombatService {
         this.opponentResult = { total: 0, diceValue: 1 };
     }
 
-    initializeCombat(combatPlayers: CombatPlayers, isActivePlayerAttacker: boolean) {
-        this.activePlayer = isActivePlayerAttacker ? combatPlayers.attacker : combatPlayers.defender;
-        this.opponent = isActivePlayerAttacker ? combatPlayers.defender : combatPlayers.attacker;
+    initializeCombat(
+        combatPlayers: CombatPlayers,
+        isActivePlayerAttacker: boolean
+    ) {
+        this.activePlayer = isActivePlayerAttacker
+            ? combatPlayers.attacker
+            : combatPlayers.defender;
+        this.opponent = isActivePlayerAttacker
+            ? combatPlayers.defender
+            : combatPlayers.attacker;
         this.attacker = combatPlayers.attacker;
         this.defender = combatPlayers.defender;
         this.isInCombat = true;
-        this.combatStatus = '';
+        this.combatStatus = "";
         this.canAttackOrEvade = true;
         this.evasionsActivePlayer = new Array(2).fill(1);
         this.evasionsOpponent = new Array(2).fill(1);
@@ -56,53 +72,87 @@ export class CombatService {
     }
 
     initSocketListeners() {
-        this.socketCommunicationService.on(ServerToClientEvent.CombatTime, (timeRemaining: number) => {
-            this.combatTurnTimeSource.next(timeRemaining);
-        });
-
-        this.socketCommunicationService.on(ServerToClientEvent.AttackValues, (combatResultDetails: CombatResultDetails) => {
-            this.onAttackValues(combatResultDetails);
-        });
-
-        this.socketCommunicationService.on(ServerToClientEvent.AttackSuccess, (player: Player) => {
-            this.onAttackSuccess(player);
-        });
-
-        this.socketCommunicationService.on(ServerToClientEvent.AttackFail, (data: { attacker: Player; shouldDamageSelf: boolean }) => {
-            this.combatStatus = data.attacker.name + ' a échoué son attaque.';
-            if (data.shouldDamageSelf) {
-                this.onAttackFailWithArmor();
+        this.socketCommunicationService.on(
+            ServerToClientEvent.CombatTime,
+            (timeRemaining: number) => {
+                this.combatTurnTimeSource.next(timeRemaining);
             }
-        });
+        );
 
-        this.socketCommunicationService.on(ServerToClientEvent.EvasionSuccess, (data: { listPlayers: Player[]; player: Player }) => {
-            this.onEvasion(data.player);
-        });
-
-        this.socketCommunicationService.on(ServerToClientEvent.EvasionFail, (player: Player) => {
-            this.combatStatus = player.name + " n'a pas réussi à s'évader.";
-            const evasionsLeft = this.isAttacker(this.activePlayer) ? this.evasionsActivePlayer : this.evasionsOpponent;
-            evasionsLeft.pop();
-        });
-
-        this.socketCommunicationService.on(ServerToClientEvent.CombatTurnEnded, (data: { combatPlayers: CombatPlayers; failEvasion: boolean }) => {
-            this.onCombatTurnEnded(data.combatPlayers, data.failEvasion);
-        });
-
-        this.socketCommunicationService.on(ServerToClientEvent.DefaultCombatWin, () => {
-            this.onPlayerDisconnected();
-            this.isInCombat = false;
-        });
-
-        this.socketCommunicationService.on(ServerToClientEvent.UpdateStats, (combatPlayers: CombatPlayers) => {
-            if (this.isAttacker(this.activePlayer)) {
-                this.activePlayer.attributes.attack = combatPlayers.attacker.attributes.attack;
-                this.opponent.attributes.defense = combatPlayers.defender.attributes.defense;
-            } else {
-                this.activePlayer.attributes.defense = combatPlayers.defender.attributes.defense;
-                this.opponent.attributes.attack = combatPlayers.attacker.attributes.attack;
+        this.socketCommunicationService.on(
+            ServerToClientEvent.AttackValues,
+            (combatResultDetails: CombatResultDetails) => {
+                this.onAttackValues(combatResultDetails);
             }
-        });
+        );
+
+        this.socketCommunicationService.on(
+            ServerToClientEvent.AttackSuccess,
+            (player: Player) => {
+                this.onAttackSuccess(player);
+            }
+        );
+
+        this.socketCommunicationService.on(
+            ServerToClientEvent.AttackFail,
+            (data: { attacker: Player; shouldDamageSelf: boolean }) => {
+                this.combatStatus =
+                    data.attacker.name + " a échoué son attaque.";
+                if (data.shouldDamageSelf) {
+                    this.onAttackFailWithArmor();
+                }
+            }
+        );
+
+        this.socketCommunicationService.on(
+            ServerToClientEvent.EvasionSuccess,
+            (data: { listPlayers: Player[]; player: Player }) => {
+                this.onEvasion(data.player);
+            }
+        );
+
+        this.socketCommunicationService.on(
+            ServerToClientEvent.EvasionFail,
+            (player: Player) => {
+                this.combatStatus = player.name + " n'a pas réussi à s'évader.";
+                const evasionsLeft = this.isAttacker(this.activePlayer)
+                    ? this.evasionsActivePlayer
+                    : this.evasionsOpponent;
+                evasionsLeft.pop();
+            }
+        );
+
+        this.socketCommunicationService.on(
+            ServerToClientEvent.CombatTurnEnded,
+            (data: { combatPlayers: CombatPlayers; failEvasion: boolean }) => {
+                this.onCombatTurnEnded(data.combatPlayers, data.failEvasion);
+            }
+        );
+
+        this.socketCommunicationService.on(
+            ServerToClientEvent.DefaultCombatWin,
+            () => {
+                this.onPlayerDisconnected();
+                this.isInCombat = false;
+            }
+        );
+
+        this.socketCommunicationService.on(
+            ServerToClientEvent.UpdateStats,
+            (combatPlayers: CombatPlayers) => {
+                if (this.isAttacker(this.activePlayer)) {
+                    this.activePlayer.attributes.attack =
+                        combatPlayers.attacker.attributes.attack;
+                    this.opponent.attributes.defense =
+                        combatPlayers.defender.attributes.defense;
+                } else {
+                    this.activePlayer.attributes.defense =
+                        combatPlayers.defender.attributes.defense;
+                    this.opponent.attributes.attack =
+                        combatPlayers.attacker.attributes.attack;
+                }
+            }
+        );
     }
 
     removeListeners() {
@@ -111,12 +161,18 @@ export class CombatService {
         this.socketCommunicationService.off(ServerToClientEvent.AttackSuccess);
         this.socketCommunicationService.off(ServerToClientEvent.AttackFail);
         this.socketCommunicationService.off(ServerToClientEvent.EvasionFail);
-        this.socketCommunicationService.off(ServerToClientEvent.CombatTurnEnded);
-        this.socketCommunicationService.off(ServerToClientEvent.DefaultCombatWin);
+        this.socketCommunicationService.off(
+            ServerToClientEvent.CombatTurnEnded
+        );
+        this.socketCommunicationService.off(
+            ServerToClientEvent.DefaultCombatWin
+        );
     }
 
     evasionLeft() {
-        const evasionsLeft = this.isAttacker(this.activePlayer) ? this.evasionsActivePlayer : this.evasionsOpponent;
+        const evasionsLeft = this.isAttacker(this.activePlayer)
+            ? this.evasionsActivePlayer
+            : this.evasionsOpponent;
         return evasionsLeft.length > 0;
     }
 
@@ -125,7 +181,9 @@ export class CombatService {
             disableClose: true,
             data: {
                 title: DialogTitle.DefaultFightWin,
-                message: this.translateService.instant(DialogMessages.DefaultFightWin),
+                message: this.translateService.instant(
+                    DialogMessages.DefaultFightWin
+                ),
                 duration: INFO_DIALOG_TIME,
             },
         });
@@ -135,7 +193,10 @@ export class CombatService {
         if (this.isInCombat) {
             this.openTempDialog({
                 title: DialogTitle.EndFight,
-                message: this.translateService.instant(DialogMessages.EndFight, { winner: winner?.name }),
+                message: this.translateService.instant(
+                    DialogMessages.EndFight,
+                    { winner: winner?.name }
+                ),
                 duration: INFO_DIALOG_TIME,
             }).subscribe(() => {
                 this.isInCombat = false;
@@ -170,7 +231,7 @@ export class CombatService {
         } else {
             this.activePlayer.attributes.currentHp--;
         }
-        this.combatStatus = player.name + ' a réussi son attaque.';
+        this.combatStatus = player.name + " a réussi son attaque.";
     }
 
     onAttackFailWithArmor() {
@@ -217,6 +278,8 @@ export class CombatService {
     }
 
     setTurnMessage() {
-        this.turnMessage = this.isCurrentTurn() ? "C'est votre tour" : "C'est le tour de votre adversaire";
+        this.turnMessage = this.isCurrentTurn()
+            ? this.translateService.instant("GAME.COMBAT.YOUR_TURN_START")
+            : this.translateService.instant("GAME.COMBAT.OPPONENT_TURN_START");
     }
 }

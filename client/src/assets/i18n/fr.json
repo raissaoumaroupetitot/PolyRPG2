@@ -11,6 +11,7 @@
         "CREATE_NEW_GAME": "Créer une partie",
         "RETURN": "Retour",
         "CONFIRM": "Confirmer",
+        "QUIT": "Quitter",
         "RESET": "Réinitialiser",
         "SAVE": "Sauvegarder"
     },
@@ -49,6 +50,112 @@
             "MAX_PLAYERS": "Vous ne pouvez plus d'ajouter de joueurs virtuels",
             "ADD_BOT_WHEN_LOCKED": "Déverrouillez la salle d'attente avant d'ajouter un joueur virtuel",
             "QUIT_POST_GAME_LOBBY": "Vous quitteriez la page de fin de partie"
+        }
+    },
+    "GAME_CREATION": {
+        "AVAILABILITY": "Disponibilité",
+        "EVERYONE": "Tout le monde",
+        "FRIENDS_ONLY": "Amis seulement",
+        "ENTRY_FEE": "Prix d'entrée"
+    },
+    "ATTRIBUTES": {
+        "HEALTH": "Vie",
+        "SPEED": "Rapidité",
+        "ATTACK": "Attaque",
+        "DEFENSE": "Défense",
+        "TOOLTIP": {
+            "HEALTH": "Les points de vie du personnage correspond à cet attribut. Augmentez la valeur de l'attribut vie ou rapidité de +2.",
+            "SPEED": "Les point de rapidité servent à déterminer l'ordre des tours et correspond aussi aux points de mouvement par tour d'un personnage. Augmentez la valeur de l'attribut vie ou rapidité de +2.",
+            "ATTACK": "Les points d'attaque representent la force avec laquelle une attaque est faite sur l'adversaire. Choisissez un des attributs attaque ou défense pour recevoir un bonus basé sur un dé à 6 faces ou à 4 faces.",
+            "DEFENSE": "Les points de défense représente la capacité à bloquer l'attaque d'un adversaire. Choisissez un des attributs attaque ou défense pour recevoir un bonus basé sur un dé à 6 faces ou à 4 faces."
+        }
+    },
+    "WAITING_PAGE": {
+        "START_GAME": "Lancer une partie",
+        "LOCK": "Vérouiller la partie",
+        "MAX_PLAYERS_CANT_UNLOCK": "La salle d'attente a atteint le nombre maximum de joueurs. Vous ne pouvez pas déverrouiller la partie.",
+        "ADD_BOT": "Ajouter un joueur virtuel",
+
+        "BOT_PROFILE_POPUP_TITLE": "Choisissez le profil du joueur virtuel",
+
+        "BOT_PROFILES": {
+            "DEFENSIVE": {
+                "TITLE": "Défensif",
+                "DESCRIPTION_1": "Tendance à fuir d'un combat s'il est blessé",
+                "DESCRIPTION_2": "S'engage moins dans les combats et favorise les items donnant un avantage en défense et PV maximal"
+            },
+            "AGGRESSIVE": {
+                "TITLE": "Agressif",
+                "DESCRIPTION_1": "Tendance à chercher la bataille et ne tentera jamais de fuir",
+                "DESCRIPTION_2": "Favorise les confrontations ainsi que les items qui donnent un avantage en attaque et rapidité"
+            }
+        }
+    },
+    "JOIN_PAGE": {
+        "ENTER_CODE": "Entrez le code de la partie",
+        "JOIN": "Joindre",
+        "ERRORS": {
+            "INVALID_FORMAT": "Le code doit être composé de 4 chiffres",
+            "ROOM_NOT_FOUND": "La partie est inexistante",
+            "ROOM_LOCKED": "La partie est verrouillée",
+            "FRIENDS_ONLY_ACCESS": "Cette partie est réservée aux amis de l'hôte",
+            "INSUFFICIENT_FUNDS": "Fonds insuffisants pour entrer dans cette partie"
+        }
+    },
+    "CHAT": {
+        "TITLE": "Messagerie",
+        "UNFILTERED_JOURNAL": "Journal de jeu non filtré",
+        "FILTERED_JOURNAL": "Journal de jeu filtré"
+    },
+    "GAME": {
+        "QUIT_GAME": "Abandonner la partie",
+        "PLAYERS": "Joueurs",
+        "TURN_START_WARNING": "Votre tour commence dans",
+        "TURN_OF": "Le tour de",
+        "TURN_WILL_START": "va commencer",
+        "IN_COMBAT": "Combat en cours",
+        "DEBUG_MODE": "Mode débogage",
+        "GRID_SIZE": "Taille de la grille",
+        "MAP_NAME": "Nom de la carte",
+        "PLAYER_COUNT": "Nombre de joueurs",
+        "ACTIONS": {
+            "DOOR": "Porte",
+            "ATTACK": "Attaquer",
+            "END_TURN": "Fin de tour"
+        },
+        "CHAT": "Messagerie",
+        "INVENTORY": "Inventaire",
+        "TIMER": "Minuteur",
+        "MOVEMENTS": "Mouvements",
+        "ACTION_POINTS": "Action",
+        "SPD": "Rap",
+        "ATK": "Att",
+        "DEF": "Def",
+        "COMBAT": {
+            "EVADE_POINTS_REMAINING": "Points d'évasion restantes :",
+            "ATTACK": "Attaquer",
+            "EVADE": "Évader",
+            "YOUR_TURN_START": "C'est votre tour",
+            "OPPONENT_TURN_START": "C'est le tour de votre adversaire"
+        },
+        "LOGS": {
+            "DEBUG_START": "Début du mode débogage.",
+            "DEBUG_END": "Fin du mode débogage.",
+            "START_TURN": "Début du tour du joueur {{playerName}}.",
+            "GIVE_UP": "{{playerName}} a abandonné la partie.",
+            "OPEN_DOOR": "{{playerName}} a ouvert une porte.",
+            "CLOSE_DOOR": "{{playerName}} a fermé une porte.",
+            "WIN_COMBAT": "{{playerName}} a gagné le combat. Le combat est terminé !",
+            "EVADE_COMBAT_FAIL": "{{playerName}} a échoué son évasion.",
+            "EVADE_COMBAT_SUCCESS": "{{playerName}} s'est évadé avec succès.",
+            "NO_WINNER_COMBAT": "Combat terminé sans gagnant entre {{playerName}} et {{defenderName}}.",
+            "START_COMBAT": "{{playerName}} et {{defenderName}} sont entrés en combat.",
+            "ATTACK_FAIL": "{{playerName}} a échoué son attaque.",
+            "ATTACK_SUCCESS": "{{playerName}} a réussi son attaque.",
+            "END_GAME": "Fin de partie : {{playerNames}}",
+            "ITEM_PICKED_UP": "{{playerName}} a ramassé {{itemName}}",
+            "COMBAT_RESULT": "Résultat de l'attaque : {{attack}} + {{attackDice}} (dé) = {{attackTotal}}\nRésultat de la défense : {{defense}} + {{defenseDice}} (dé) = {{defenseTotal}}",
+            "UNKNOWN": "Message de log inconnu."
         }
     }
 }

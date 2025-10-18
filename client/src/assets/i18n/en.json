@@ -11,6 +11,7 @@
         "CREATE_NEW_GAME": "Create New Game",
         "RETURN": "Return",
         "CONFIRM": "Confirm",
+        "QUIT": "Quit",
         "RESET": "Reset Changes",
         "SAVE": "Save Changes"
     },
@@ -49,6 +50,112 @@
             "MAX_PLAYERS": "You cannot add more virtual players",
             "ADD_BOT_WHEN_LOCKED": "Unlock the waiting room before adding a virtual player",
             "QUIT_POST_GAME_LOBBY": "You would leave the end game page"
+        }
+    },
+    "GAME_CREATION": {
+        "AVAILABILITY": "Lobby Access",
+        "EVERYONE": "Everyone",
+        "FRIENDS_ONLY": "Friends Only",
+        "ENTRY_FEE": "Entry Fee"
+    },
+    "ATTRIBUTES": {
+        "HEALTH": "Health",
+        "SPEED": "Speed",
+        "ATTACK": "Attack",
+        "DEFENSE": "Defense",
+        "TOOLTIP": {
+            "HEALTH": "Character health points correspond to this attribute. Increase the health or speed attribute value by +2.",
+            "SPEED": "Speed points determine turn order and also correspond to movement points per turn for a character. Increase the health or speed attribute value by +2.",
+            "ATTACK": "Attack points represent the force with which an attack is made on the opponent. Choose one of the attack or defense attributes to receive a bonus based on a 6-sided or 4-sided die.",
+            "DEFENSE": "Defense points represent the ability to block an opponent's attack. Choose one of the attack or defense attributes to receive a bonus based on a 6-sided or 4-sided die."
+        }
+    },
+    "WAITING_PAGE": {
+        "START_GAME": "Start Game",
+        "LOCK": "Lock Game",
+        "MAX_PLAYERS_CANT_UNLOCK": "The waiting room has reached the maximum number of players. You cannot unlock the game.",
+        "ADD_BOT": "Add Virtual Player",
+
+        "BOT_PROFILE_POPUP_TITLE": "Choose the virtual player's profile",
+
+        "BOT_PROFILES": {
+            "DEFENSIVE": {
+                "TITLE": "Defensive",
+                "DESCRIPTION_1": "Tends to flee from battle if injured",
+                "DESCRIPTION_2": "Engages less in combat and favors items that provide defense and maximum HP advantages"
+            },
+            "AGGRESSIVE": {
+                "TITLE": "Aggressive",
+                "DESCRIPTION_1": "Tends to seek battle and will never try to flee",
+                "DESCRIPTION_2": "Favors confrontations and items that provide attack and speed advantages"
+            }
+        }
+    },
+    "JOIN_PAGE": {
+        "ENTER_CODE": "Please entrer room code",
+        "JOIN": "Join",
+        "ERRORS": {
+            "INVALID_FORMAT": "The code must consist of 4 digits",
+            "ROOM_NOT_FOUND": "The game does not exist",
+            "ROOM_LOCKED": "The game is locked",
+            "FRIENDS_ONLY_ACCESS": "This game is reserved for the host's friends",
+            "INSUFFICIENT_FUNDS": "Insufficient funds to enter this game"
+        }
+    },
+    "CHAT": {
+        "TITLE": "Chat",
+        "UNFILTERED_JOURNAL": "Unfiltered Game Log",
+        "FILTERED_JOURNAL": "Filtered Game Log"
+    },
+    "GAME": {
+        "QUIT_GAME": "Quit Game",
+        "PLAYERS": "Players",
+        "TURN_START_WARNING": "Your turn starts in",
+        "TURN_OF": "The turn of",
+        "TURN_WILL_START": "is about to start",
+        "IN_COMBAT": "Combat in progress",
+        "DEBUG_MODE": "Debug Mode",
+        "GRID_SIZE": "Grid Size",
+        "MAP_NAME": "Map Name",
+        "PLAYER_COUNT": "Player Count",
+        "ACTIONS": {
+            "DOOR": "Door",
+            "ATTACK": "Attack",
+            "END_TURN": "End Turn"
+        },
+        "CHAT": "Chat",
+        "INVENTORY": "Inventory",
+        "TIMER": "Timer",
+        "MOVEMENTS": "Movements",
+        "ACTION_POINTS": "Action",
+        "SPD": "Spd",
+        "ATK": "Atk",
+        "DEF": "Def",
+        "COMBAT": {
+            "EVADE_POINTS_REMAINING": "Remaining evasion points:",
+            "ATTACK": "Attack",
+            "EVADE": "Flee",
+            "YOUR_TURN_START": "It's your turn",
+            "OPPONENT_TURN_START": "It's your opponent's turn"
+        },
+        "LOGS": {
+            "DEBUG_START": "Debug mode started.",
+            "DEBUG_END": "Debug mode ended.",
+            "START_TURN": "Player {{playerName}}'s turn has started.",
+            "GIVE_UP": "{{playerName}} has abandoned the game.",
+            "OPEN_DOOR": "{{playerName}} opened a door.",
+            "CLOSE_DOOR": "{{playerName}} closed a door.",
+            "WIN_COMBAT": "{{playerName}} won the combat. The combat is over!",
+            "EVADE_COMBAT_FAIL": "{{playerName}} failed to escape.",
+            "EVADE_COMBAT_SUCCESS": "{{playerName}} successfully escaped.",
+            "NO_WINNER_COMBAT": "Combat ended with no winner between {{playerName}} and {{defenderName}}.",
+            "START_COMBAT": "{{playerName}} and {{defenderName}} entered combat.",
+            "ATTACK_FAIL": "{{playerName}} failed their attack.",
+            "ATTACK_SUCCESS": "{{playerName}} succeeded in their attack.",
+            "END_GAME": "Game over: {{playerNames}}",
+            "ITEM_PICKED_UP": "{{playerName}} picked up {{itemName}}",
+            "COMBAT_RESULT": "Attack result: {{attack}} + {{attackDice}} (dice) = {{attackTotal}}\nDefense result: {{defense}} + {{defenseDice}} (dice) = {{defenseTotal}}",
+            "UNKNOWN": "Unknown log message."
         }
     }
 }
