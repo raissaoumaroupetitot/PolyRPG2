@@ -16,11 +16,11 @@
         <mat-menu #menu="matMenu" class="menu">
             <button mat-menu-item (click)="signOut()">
                 <mat-icon>logout</mat-icon>
-                <span>Se deconnecter</span>
+                <span>{{ 'USER.LOG_OUT' | translate }}</span>
             </button>
             <button mat-menu-item (click)="deleteUserAccount()">
                 <mat-icon>delete</mat-icon>
-                <span>Supprimer le compte</span>
+                <span>{{ 'USER.DELETE' | translate }}</span>
             </button>
         </mat-menu>
     </div>

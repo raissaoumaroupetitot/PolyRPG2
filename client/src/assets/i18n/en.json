@@ -202,5 +202,13 @@
         "NOTIF_REMOVED": "{{username}} removed you from their friends",
 
         "CLOSE": "Close"
+    },
+     "USER":{
+        "LOG_OUT": "Log Out",
+        "LOG_OUT_MESSAGE": "Are you sure you want to log out?",
+        "LOG_OUT_CANCEL": "Cancel",
+        "LOG_OUT_CONFIRM": "Log Out",
+        "DELETE": "Delete Account",
+        "DELETE_MESSAGE": "Are you sure you want to delete your account? This action is irreversible."
     }
 }

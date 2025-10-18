@@ -199,7 +199,15 @@
         "NOTIF_REQUEST_RECEIVED": "{{username}} vous a envoyé une demande d'ami",
         "NOTIF_REQUEST_ACCEPTED": "{{username}} a accepté votre demande d'ami",
         "NOTIF_REMOVED": "{{username}} vous a retiré de ses amis",
-        
+
         "CLOSE": "Fermer"
+    },
+    "USER":{
+        "LOG_OUT": "Déconnexion",
+        "LOG_OUT_MESSAGE": "Voulez-vous vraiement vous deconnecter?",
+        "LOG_OUT_CANCEL": "Annuler",
+        "LOG_OUT_CONFIRM": "Se deconnecter",
+        "DELETE": "Supprimer le compte",
+        "DELETE_MESSAGE": "Voulez-vous vraiment supprimer ce compte? Cet action est irréversible."
     }
 }
