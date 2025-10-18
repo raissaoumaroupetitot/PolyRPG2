@@ -165,20 +165,6 @@ class _MenuPageState extends State<MenuPage> {
                                 );
                               }
                             },
-                            child: const Icon(
-                              Icons.logout,
-                              color: Colors.white,
-                            ),
-
-                            // label: const Text(
-                            //   'Se déconnecter',
-                            //   style: TextStyle(
-                            //     color: Colors.white,
-                            //     fontFamily: FontFamily.PAPYRUS,
-                            //     fontWeight: FontWeight.bold,
-                            //     fontSize: 16,
-                            //   ),
-                            // ),
                             style: OutlinedButton.styleFrom(
                               backgroundColor: Colors.black,
                               side: const BorderSide(
@@ -190,6 +176,10 @@ class _MenuPageState extends State<MenuPage> {
                                 horizontal: 12,
                                 vertical: 8,
                               ),
+                            ),
+                            child: const Icon(
+                              Icons.logout,
+                              color: Colors.white,
                             ),
                           ),
                         ),
@@ -428,56 +418,3 @@ class _UserProfileSummary extends StatelessWidget {
     );
   }
 }
-
-// class _MenuChat extends StatelessWidget {
-//   const _MenuChat({this.openFullScreenOnFocus = false});
-
-//   final bool openFullScreenOnFocus;
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final user = FirebaseAuth.instance.currentUser;
-//     return FutureBuilder<UserProfile?>(
-//       future: AuthService().getCurrentUserProfile(),
-//       builder: (context, snapshot) {
-//         if (snapshot.connectionState == ConnectionState.waiting) {
-//           return const Center(
-//             child: CircularProgressIndicator(
-//               strokeWidth: 2,
-//               color: Colors.white,
-//             ),
-//           );
-//         }
-//         final profile = snapshot.data;
-//         final username = profile?.username ?? user?.email ?? 'Utilisateur';
-//         return SizedBox(
-//           height: double.infinity,
-//           child: WaitingChat(
-//             roomCode: 'global',
-//             username: username,
-//             readOnly: openFullScreenOnFocus, // prevent focus in mini chat
-//             onInputTap: openFullScreenOnFocus
-//                 ? () {
-//                     FocusScope.of(context).unfocus();
-//                     Navigator.push(
-//                       context,
-//                       MaterialPageRoute(
-//                         builder: (_) => const MenuChatFullScreen(),
-//                       ),
-//                     ).then((_) async {
-//                       if (!context.mounted) return;
-//                       FocusScope.of(context).unfocus();
-//                       try {
-//                         await SystemChannels.textInput.invokeMethod(
-//                           'TextInput.hide',
-//                         );
-//                       } catch (_) {}
-//                     });
-//                   }
-//                 : null,
-//           ),
-//         );
-//       },
-//     );
-//   }
-// }
