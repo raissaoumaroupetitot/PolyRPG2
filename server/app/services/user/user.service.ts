@@ -842,7 +842,7 @@ export class UserService {
 
     async getAvailableThemes(
         uid: string
-    ): Promise<Array<{ theme: string; price: number; title: string; owned: boolean }>> {
+    ): Promise<Array<{ id: number; value: string; price: number; label: string; owned: boolean; colorClass: string }>> {
         const themeCatalog = THEMES_CATALOG;
 
         const userDoc = await this.firebaseAdmin
@@ -860,7 +860,7 @@ export class UserService {
 
         return themeCatalog.map((t) => ({
             ...t,
-            owned: ownedThemes.includes(t.theme),
+            owned: ownedThemes.includes(t.value),
         }));
     }
 
