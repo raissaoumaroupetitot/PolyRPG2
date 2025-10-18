@@ -18,6 +18,8 @@ export enum Theme {
   DarkFlat = 'dark-flat',
   GoldFlat = 'gold-flat',
   NavyFlat = 'navy-flat',
+  GreenFlat = 'green-flat',
+  RedFlat = 'red-flat',
   MyEyesBleed = 'my-eyes-bleed',
 }
 

@@ -246,5 +246,7 @@ export const THEMES_CATALOG: ThemeOption[] = [
 
     { id: 16, value: Theme.DarkFlat, label: 'Sombre Plat', colorClass: 'dark-flat', price: 10, owned: false },
     { id: 17, value: Theme.GoldFlat, label: 'Or Plat', colorClass: 'gold-flat', price: 10, owned: false },
-    { id: 18, value: Theme.Navy, label: 'Bleu Marine Plat', colorClass: 'navy-flat', price: 10, owned: false },
+    { id: 18, value: Theme.NavyFlat, label: 'Bleu Marine Plat', colorClass: 'navy-flat', price: 10, owned: false },
+    { id: 19, value: Theme.GreenFlat, label: 'Vert Plat', colorClass: 'green-flat', price: 10, owned: false },
+    { id: 20, value: Theme.RedFlat, label: 'Rouge Plat', colorClass: 'red-flat', price: 10, owned: false },
 ];

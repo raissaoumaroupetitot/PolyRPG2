@@ -44,8 +44,8 @@
 
     &.active {
         background: rgba(255, 240, 167, 0.15);
-        border-left-color: var(--primary);
-        color: var(--primary);
+        border-left-color: var(--primary-text);
+        color: var(--primary-text);
     }
 
     &.add-funds-btn {
@@ -74,7 +74,7 @@
     .balance-label {
         font-size: 0.9rem;
         font-weight: 600;
-        color: var(--primary);
+        color: var(--primary-text);
         text-transform: uppercase;
         letter-spacing: 0.05rem;
     }
@@ -82,12 +82,12 @@
     .balance-amount {
         font-size: 1.5rem;
         font-weight: bold;
-        color: var(--primary);
+        color: var(--primary-text);
 
         .currency {
             font-size: 1rem;
             font-style: italic;
-            color: var(--primary);
+            color: var(--primary-text);
             font-weight: normal;
         }
     }
@@ -321,6 +321,26 @@
         background: rgb(90, 215, 170);
     }
 
+    &.dark-flat {
+        background:  rgb(40, 45, 55);
+    }
+
+    &.gold-flat {
+        background: rgb(255, 249, 144);
+    }
+
+    &.navy-flat {
+        background: rgb(50, 70, 120);
+    }
+
+    &.green-flat {
+        background: rgb(80, 150, 90);
+    }
+
+    &.red-flat {
+        background: rgb(170, 50, 50);
+    }
+
     /* My Eyes Bleed Theme */
     &.my-eyes-bleed::before {
         background: linear-gradient(135deg, #00ff00, #ffff00);
@@ -363,7 +383,7 @@
 .item-title {
     font-size: 0.8rem;
     margin: 0.4rem;
-    color: var(--primary);
+    color: var(--primary-text);
     font-weight: 600;
 }
 
@@ -375,7 +395,7 @@
 
     .currency {
         font-size: 0.85rem;
-        color: var(--primary);
+        color: var(--primary-text);
         font-weight: normal;
         font-style: italic;
     }
@@ -432,13 +452,13 @@
     text-align: center;
     padding: 2rem;
     font-size: 1.2rem;
-    color: var(--primary);
+    color: var(--primary-text);
 }
 
 .no-items {
     text-align: center;
     padding: 3rem;
-    color: var(--primary-dark);
+    color: var(--primary-text);
     font-size: 1rem;
 }
 
@@ -521,7 +541,7 @@
 }
 
 .title-text {
-    color: var(--primary) !important;
+    color: var(--primary-text) !important;
 }
 
 ::-webkit-scrollbar {

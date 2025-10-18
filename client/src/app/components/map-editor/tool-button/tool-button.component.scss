@@ -7,8 +7,8 @@ button {
     height: 2.25rem;
 
     border: none;
-    border-bottom: 0.3rem solid black;
-    border-right: 0.3rem solid black;
+    border-bottom: 0.3rem solid var(--inverted-text-color);
+    border-right: 0.3rem solid var(--inverted-text-color);
 }
 
 .water {

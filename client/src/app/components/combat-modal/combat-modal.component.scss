@@ -65,7 +65,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 1px solid black;
+    border: 1px solid var(--inverted-text-color);
     width: 9rem;
     height: 9rem;
     border-radius: 50%;
@@ -85,7 +85,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 1px solid black;
+    border: 1px solid var(--inverted-text-color);
     width: 7rem;
     height: 7rem;
     border-radius: 50%;
@@ -101,7 +101,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 1px solid black;
+    border: 1px solid var(--inverted-text-color);
     width: 7rem;
     height: 7rem;
     border-radius: 50%;

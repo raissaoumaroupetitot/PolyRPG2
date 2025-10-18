@@ -3,7 +3,7 @@
     flex-direction: column;
     height: 100vh;
     max-height: 100vh;
-    background: var(--background-gradient);
+    background: var(--background-gradient-down);
     color: var(--main-text-color);
 }
 
@@ -110,11 +110,11 @@ app-lobby-player {
 }
 
 #quit-button:not(.big-button) {
-    color: var(--primary);
+    color: var(--primary-text);
     font-size: 0.8rem;
     background: none;
     padding: 1.5% 10%;
-    border: 2px solid var(--primary);
+    border: 2px solid var(--primary-text);
     border-radius: 1.8rem;
     margin-top: 0;
     white-space: nowrap;
@@ -123,7 +123,7 @@ app-lobby-player {
 #quit-button:not(.big-button):hover {
     background-color: var(--secondary-very-light);
     color: var(--inverted-text-color);
-    border: 2px solid black;
+    border: 2px solid var(--inverted-text-color);
 }
 
 .switch {
@@ -300,7 +300,7 @@ app-lobby-player {
 .bot-title {
     flex: 0 0 7%;
     width: 100%;
-    color: var(--primary);
+    color: var(--primary-text);
     font-size: 1.8rem;
     font-family: "Franklin Gothic Medium";
     font-weight: bold;

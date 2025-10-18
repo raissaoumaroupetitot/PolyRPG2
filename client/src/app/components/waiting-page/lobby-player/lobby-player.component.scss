@@ -65,9 +65,9 @@
     width: 100%;
     text-align: center;
     padding: 2%;
-    color: var(--main-text-color);
-    border-right: 0.15rem solid black;
-    border-bottom: 0.15rem solid black;
+    color: white;
+    border-right: 0.15rem solid var(--inverted-text-color);
+    border-bottom: 0.15rem solid var(--inverted-text-color);
     font-family: papyrus;
     font-weight: 900;
 
@@ -177,11 +177,11 @@ img {
 
 .player-img {
     margin-bottom: 10%;
-    border: 2px solid black;
+    border: 2px solid var(--inverted-text-color);
 }
 
 .player-img img {
-    border: 2px solid black;
+    border: 2px solid var(--inverted-text-color);
 }
 
 .bot {

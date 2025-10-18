@@ -41,7 +41,7 @@ button {
     font-weight: 900;
     background: var(--basic-gradient);
     color: var(--main-text-color);
-    border: 1px solid black;
+    border: 1px solid var(--inverted-text-color);
     margin-top: 5%;
     margin-bottom: 1%;
     height: 2.5rem;
@@ -71,7 +71,7 @@ button {
 }
 
 button.selected {
-    border: 2px solid black;
+    border: 2px solid var(--inverted-text-color);
     color: var(--inverted-text-color);
     font-size: 110%;
     font-weight: 900;
@@ -79,7 +79,7 @@ button.selected {
 }
 
 button.select {
-    border: 2px solid black;
+    border: 2px solid var(--inverted-text-color);
     font-weight: 900;
     color: var(--inverted-text-color);
     background-color: var(--primary);

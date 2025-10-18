@@ -37,7 +37,7 @@ button {
     font-weight: 900;
     background: var(--basic-gradient);
     color: var(--main-text-color);
-    border: 1px solid black;
+    border: 1px solid var(--inverted-text-color);
     margin-top: 5%;
     margin-bottom: 1%;
     height: 2.5rem;

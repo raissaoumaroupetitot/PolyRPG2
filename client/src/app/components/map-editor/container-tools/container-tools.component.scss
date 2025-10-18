@@ -11,8 +11,8 @@ img {
     font-family: "Franklin Gothic Medium";
     display: none;
     transition: opacity 0.3s ease;
-    border-bottom: solid 6px black;
-    border-right: solid 6px black;
+    border-bottom: solid 6px var(--inverted-text-color);
+    border-right: solid 6px var(--inverted-text-color);
     border-radius: 0.75rem;
     color: var(--inverted-text-color);
     padding: 1%;

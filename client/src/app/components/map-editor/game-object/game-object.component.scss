@@ -18,8 +18,8 @@
     object-fit: cover;
     border-radius: 1rem;
     border: none;
-    border-bottom: 0.25rem solid black;
-    border-right: 0.25rem solid black;
+    border-bottom: 0.25rem solid var(--inverted-text-color);
+    border-right: 0.25rem solid var(--inverted-text-color);
     z-index: 1;
     transition:
         transform 0.2s ease,
@@ -93,8 +93,8 @@
     font-family: "Franklin Gothic Medium";
     transition: opacity 0.3s ease;
     display: none;
-    border-bottom: solid 6px black;
-    border-right: solid 6px black;
+    border-bottom: solid 6px var(--inverted-text-color);
+    border-right: solid 6px var(--inverted-text-color);
     border-radius: 0.75rem;
     color: var(--inverted-text-color);
     padding: 10%;
@@ -118,8 +118,8 @@
 
 .disabled img:hover {
     transform: none;
-    border-bottom: 0.25rem solid black;
-    border-right: 0.25rem solid black;
+    border-bottom: 0.25rem solid var(--inverted-text-color);
+    border-right: 0.25rem solid var(--inverted-text-color);
     box-shadow: none;
 }
 

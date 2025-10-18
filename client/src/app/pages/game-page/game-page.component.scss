@@ -52,7 +52,7 @@ body {
     border-radius: 50%;
     height: 4.5rem;
     width: 4.5rem;
-    border: 0.15rem solid black;
+    border: 0.15rem solid var(--inverted-text-color);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -140,7 +140,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 1px solid black;
+    border: 1px solid var(--inverted-text-color);
     width: 5.5rem;
     height: 5.5rem;
     border-radius: 50%;
@@ -160,7 +160,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 1px solid black;
+    border: 1px solid var(--inverted-text-color);
     width: 5rem;
     height: 5rem;
     border-radius: 50%;
@@ -233,7 +233,7 @@ body {
 
 .player-name-modal {
     font-size: 2rem;
-    color: var(--primary);
+    color: var(--primary-text);
     font-weight: bold;
 }
 
