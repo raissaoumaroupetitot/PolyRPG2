@@ -16,7 +16,10 @@ export enum Theme {
 }
 
 export interface ThemeOption {
+  id: number;
   value: Theme;
   label: string;
   colorClass: string;
+  price: number;
+  owned: boolean;
 }

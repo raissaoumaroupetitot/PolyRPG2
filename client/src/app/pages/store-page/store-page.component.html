@@ -93,7 +93,7 @@
                                 </div>
                                 <div class="item-details">
                                     <h3 class="item-title">{{ background.title }}</h3>
-                                    <p class="item-price">{{ background.price }} <span class="currency">$</span></p>
+                                    <p class="item-price">{{ background.price }} <span class="currency">drachma</span></p>
                                     @if(background.owned) {
                                         <button class="purchase-btn owned" disabled>Possédé</button>
                                     } @else {
@@ -114,10 +114,41 @@
                         }
                     </div>
                 </section>
-            }  @else if(activeTab === 'themes') {
+            } @else if(activeTab === 'themes') {
                 <section class="store-section">
                     <h2 class="section-title">Thèmes visuels</h2>
-                    <h3>A venir</h3>
+                    
+                    <div class="items-grid themes">
+                        @for (theme of themePurchaseService.availableThemes(); track theme.value) {
+                            <div class="store-item" [class.owned]="theme.owned">
+                                <div class="item-image-container theme-preview">
+                                    <div class="theme-color-display" [class]="theme.colorClass"></div>
+                                    @if(theme.owned) {
+                                        <div class="owned-badge">Possédé</div>
+                                    }
+                                </div>
+                                <div class="item-details">
+                                    <h3 class="item-title">{{ theme.value }}</h3>
+                                    <p class="item-price">{{ theme.price }} <span class="currency">drachma</span></p>
+                                    @if(theme.owned) {
+                                        <button class="purchase-btn owned" disabled>Possédé</button>
+                                    } @else {
+                                        <button 
+                                            class="purchase-btn" 
+                                            (click)="purchaseTheme(theme)"
+                                            [disabled]="isLoading || backgroundService.balance() < theme.price"
+                                        >
+                                            @if(backgroundService.balance() < theme.price) {
+                                                Solde insuffisant
+                                            } @else {
+                                                Acheter
+                                            }
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
                 </section>
             }
         </div>

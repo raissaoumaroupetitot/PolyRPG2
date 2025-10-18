@@ -1,3 +1,4 @@
+// settings-page.component.ts - Updated with theme loading
 import { Component, OnInit } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { CommonModule } from "@angular/common";
@@ -5,7 +6,8 @@ import { HeaderComponent } from "@app/components/header/header.component";
 import { BackgroundService } from "@app/services/user-account/background/background.service";
 import { ThemeService } from "@app/services/theme/theme.service";
 import { Theme } from '@common/interfaces/theme';
-import { AVATARS, THEME_OPTIONS } from "@app/constants";
+import { AVATARS } from "@app/constants";
+import { ThemePurchaseService } from "@app/services/user-account/theme-purchase/theme-purchase.service";
 
 @Component({
     selector: "app-settings-page",
@@ -21,20 +23,51 @@ export class SettingsPageComponent implements OnInit {
     errorMessage = "";
     currentTheme: Theme = Theme.Gold;
     public Theme = Theme;
-    themeOptions = THEME_OPTIONS;
     avatars = AVATARS;
 
-    constructor(public backgroundService: BackgroundService, private themeService: ThemeService) {}
+    constructor(
+        public backgroundService: BackgroundService,
+        private themeService: ThemeService,
+        public themePurchaseService: ThemePurchaseService
+    ) {}
 
     async ngOnInit() {
         await this.loadBackgroundData();
+        await this.loadThemeData();
+        
         this.themeService.currentTheme$.subscribe(theme => {
             this.currentTheme = theme;
         });
     }
 
-    setTheme(theme: Theme): void {
-        this.themeService.setTheme(theme);
+    async loadThemeData() {
+        try {
+            this.isLoading = true;
+            await this.themePurchaseService.getOwnedThemes();
+            await this.themePurchaseService.getSelectedTheme();
+        } catch (error) {
+            console.error("Error loading theme data:", error);
+            this.errorMessage = "Impossible de charger les thèmes";
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    async setTheme(theme: Theme): Promise<void> {
+        try {
+            this.themeService.setTheme(theme);
+            await this.themePurchaseService.selectTheme(theme);
+        } catch (error) {
+            console.error("Error setting theme:", error);
+            this.errorMessage = "Impossible de changer le thème";
+        }
+    }
+
+    get ownedThemeOptions() {
+        const ownedThemes = this.themePurchaseService.ownedThemes();
+        return this.themePurchaseService.availableThemes().filter(option => 
+            ownedThemes.includes(option.value)
+        );
     }
 
     async loadBackgroundData() {

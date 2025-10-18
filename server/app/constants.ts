@@ -1,4 +1,4 @@
-import { Theme } from "@common/interfaces/theme";
+import { Theme, ThemeOption } from "@common/interfaces/theme";
 
 // Constants for waiting page access code generation
 export const ACCESS_CODE_LENGTH = 4;
@@ -223,65 +223,19 @@ export const PURCHASABLE_AVATARS = [
 ];
 
 
-export const THEMES_CATALOG = [
-    {
-        theme: Theme.Gold,
-        price: 0,
-        title: "Or",
-    },
-    {
-        theme: Theme.Blue,
-        price: 0,
-        title: "Sapphire",
-    },
-    {
-        theme: Theme.Emerald,
-        price: 1,
-        title: "Émeraude",
-    },
-    {
-        theme: Theme.Ruby,
-        price: 2,
-        title: "Rubis",
-    },
-    {
-        theme: Theme.Amethyst,
-        price: 3,
-        title: "Améthyste",
-    },
-    {
-        theme: Theme.Obsidian,
-        price: 4,
-        title: "Obsidienne",
-    },
-    {
-        theme: Theme.Copper,
-        price: 5,
-        title: "Cuivre",
-    },
-    {
-        theme: Theme.Cyberpunk,
-        price: 6,
-        title: "Cyberpunk",
-    },
-    {
-        theme: Theme.Arctic,
-        price: 7,
-        title: "Arctique",
-    },
-    {
-        theme: Theme.Aqua,
-        price: 8,
-        title: "Aqua",
-    },
-    {
-        theme: Theme.McDonalds,
-        price: 9,
-        title: "McDonalds",
-    },
-    {
-        theme: Theme.Magenta,
-        price: 10,
-        title: "Magenta",
-    },
-]
+
+export const THEMES_CATALOG: ThemeOption[] = [
+    { id: 0, value: Theme.Gold, label: 'Or (Par défaut)', colorClass: 'gold', price: 10, owned: true },
+    { id: 1, value: Theme.Blue, label: 'Saphir', colorClass: 'blue', price: 10, owned: false },
+    { id: 2, value: Theme.Emerald, label: 'Émeraude', colorClass: 'emerald', price: 10, owned: false },
+    { id: 3, value: Theme.Ruby, label: 'Rubis', colorClass: 'ruby', price: 10, owned: false },
+    { id: 4, value: Theme.Amethyst, label: 'Améthyste', colorClass: 'amethyst', price: 10, owned: false },
+    { id: 5, value: Theme.Obsidian, label: 'Obsidienne', colorClass: 'obsidian', price: 10, owned: false },
+    { id: 6, value: Theme.Copper, label: 'Cuivre', colorClass: 'copper', price: 10, owned: false },
+    { id: 7, value: Theme.Cyberpunk, label: 'Cyberpunk', colorClass: 'cyberpunk', price: 10, owned: false },
+    { id: 8, value: Theme.Arctic, label: 'Arctique', colorClass: 'arctic', price: 10, owned: false },
+    { id: 9, value: Theme.Aqua, label: 'Aqua', colorClass: 'aqua', price: 10, owned: false },
+    { id: 10, value: Theme.McDonalds, label: 'McDonalds', colorClass: 'mcdonalds', price: 10, owned: false },
+    { id: 11, value: Theme.Magenta, label: 'Magenta', colorClass: 'magenta', price: 10, owned: false },
+    { id: 12, value: Theme.MyEyesBleed, label: 'Mes yeux saignent', colorClass: 'my-eyes-bleed', price: 10, owned: false },
+];

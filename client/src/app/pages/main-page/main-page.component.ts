@@ -3,6 +3,9 @@ import { RouterLink } from "@angular/router";
 import { HeaderComponent } from "@app/components/header/header.component";
 import { BackgroundService } from "@app/services/user-account/background/background.service";
 import { CommonModule } from "@angular/common";
+import { ThemeService } from "@app/services/theme/theme.service";
+import { ThemePurchaseService } from "@app/services/user-account/theme-purchase/theme-purchase.service";
+import { Theme } from "@common/interfaces/theme";
 
 interface MenuItem {
   route: string;
@@ -22,14 +25,18 @@ interface MenuItem {
 })
 export class MainPageComponent implements OnInit {
   backgroundImageUrl = '';
-  
+
   readonly menuItems: MenuItem[] = [
     { route: '/game-creation', label: 'Créer une partie' },
     { route: '/administration', label: 'Administrer les jeux' },
     { route: '/join-game', label: 'Joindre une partie' }
   ];
 
-  constructor(private backgroundService: BackgroundService) {}
+  constructor(
+    private backgroundService: BackgroundService, 
+    private themeService: ThemeService, 
+    private themePurchaseService: ThemePurchaseService
+  ) { }
 
   async ngOnInit(): Promise<void> {
     try {
@@ -38,6 +45,10 @@ export class MainPageComponent implements OnInit {
         await this.preloadImage(selectedBg);
         this.backgroundImageUrl = selectedBg;
       }
+
+      const selectedTheme = await this.themePurchaseService.getSelectedTheme();
+      this.themeService.setTheme(selectedTheme as Theme);
+
     } catch (error) {
       console.error('Failed to load background:', error);
     }

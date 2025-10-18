@@ -386,19 +386,18 @@ export const AVATARS: string[] = [
     "./assets/images/characters/Zeus.webp",
 ];
 
-export const THEME_OPTIONS: ThemeOption[] = [
-    { value: Theme.Gold, label: 'Or (Par défaut)', colorClass: 'gold' },
-    { value: Theme.Blue, label: 'Saphir', colorClass: 'blue' },
-    { value: Theme.Emerald, label: 'Émeraude', colorClass: 'emerald' },
-    { value: Theme.Ruby, label: 'Rubis', colorClass: 'ruby' },
-    { value: Theme.Amethyst, label: 'Améthyste', colorClass: 'amethyst' },
-    { value: Theme.Obsidian, label: 'Obsidienne', colorClass: 'obsidian' },
-    { value: Theme.Copper, label: 'Cuivre', colorClass: 'copper' },
-    { value: Theme.Cyberpunk, label: 'Cyberpunk', colorClass: 'cyberpunk' },
-    { value: Theme.Arctic, label: 'Arctique', colorClass: 'arctic' },
-    { value: Theme.Aqua, label: 'Aqua', colorClass: 'aqua' },
-    { value: Theme.McDonalds, label: 'McDonalds', colorClass: 'mcdonalds' },
-    { value: Theme.Magenta, label: 'Magenta', colorClass: 'magenta' },
-
-    { value: Theme.MyEyesBleed, label: 'Mes yeux saignent', colorClass: 'my-eyes-bleed' },
+export const THEMES_CATALOG: ThemeOption[] = [
+    { id: 0, value: Theme.Gold, label: 'Or (Par défaut)', colorClass: 'gold', price: 10, owned: true },
+    { id: 1, value: Theme.Blue, label: 'Saphir', colorClass: 'blue', price: 10, owned: false },
+    { id: 2, value: Theme.Emerald, label: 'Émeraude', colorClass: 'emerald', price: 10, owned: false },
+    { id: 3, value: Theme.Ruby, label: 'Rubis', colorClass: 'ruby', price: 10, owned: false },
+    { id: 4, value: Theme.Amethyst, label: 'Améthyste', colorClass: 'amethyst', price: 10, owned: false },
+    { id: 5, value: Theme.Obsidian, label: 'Obsidienne', colorClass: 'obsidian', price: 10, owned: false },
+    { id: 6, value: Theme.Copper, label: 'Cuivre', colorClass: 'copper', price: 10, owned: false },
+    { id: 7, value: Theme.Cyberpunk, label: 'Cyberpunk', colorClass: 'cyberpunk', price: 10, owned: false },
+    { id: 8, value: Theme.Arctic, label: 'Arctique', colorClass: 'arctic', price: 10, owned: false },
+    { id: 9, value: Theme.Aqua, label: 'Aqua', colorClass: 'aqua', price: 10, owned: false },
+    { id: 10, value: Theme.McDonalds, label: 'McDonalds', colorClass: 'mcdonalds', price: 10, owned: false },
+    { id: 11, value: Theme.Magenta, label: 'Magenta', colorClass: 'magenta', price: 10, owned: false },
+    { id: 12, value: Theme.MyEyesBleed, label: 'Mes yeux saignent', colorClass: 'my-eyes-bleed', price: 10, owned: false },
 ];

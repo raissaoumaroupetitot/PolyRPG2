@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Theme } from '@common/interfaces/theme';
+import { ThemePurchaseService } from '../user-account/theme-purchase/theme-purchase.service';
 
 @Injectable({
   providedIn: 'root'
@@ -10,7 +11,7 @@ export class ThemeService {
   private currentThemeSubject: BehaviorSubject<Theme>;
   public currentTheme$: Observable<Theme>;
 
-  constructor() {
+  constructor(private themePurchaseService: ThemePurchaseService) {
     const savedTheme = this.getSavedTheme();
     this.currentThemeSubject = new BehaviorSubject<Theme>(savedTheme);
     this.currentTheme$ = this.currentThemeSubject.asObservable();
@@ -26,6 +27,7 @@ export class ThemeService {
     this.currentThemeSubject.next(theme);
     localStorage.setItem(this.THEME_KEY, theme);
     this.applyTheme(theme);
+    this.themePurchaseService.selectTheme(theme);
   }
 
   public getCurrentTheme(): Theme {

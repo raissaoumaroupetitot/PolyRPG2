@@ -5,13 +5,8 @@ import { firstValueFrom } from "rxjs";
 import { environment } from "src/environments/environment";
 import { FireAuthService } from "../fire-auth/fire-auth.service";
 import { Theme } from '@common/interfaces/theme';
-
-export interface ThemeOption {
-    theme: string;
-    price: number;
-    title: string;
-    owned: boolean;
-}
+import { THEMES_CATALOG } from "@app/constants";
+import { ThemeOption } from "@common/interfaces/theme";
 
 export interface PurchaseThemeResponse {
     message: string;
@@ -22,7 +17,7 @@ export interface PurchaseThemeResponse {
 @Injectable({
     providedIn: "root",
 })
-export class ThemeService {
+export class ThemePurchaseService {
     private readonly baseUrl = `${environment.serverUrl}/user`;
 
     ownedThemes = signal<string[]>([Theme.Gold]);
@@ -33,7 +28,9 @@ export class ThemeService {
     constructor(
         private http: HttpClient,
         private authService: FireAuthService
-    ) {}
+    ) {
+        this.updateAvailableThemes();
+    }
 
     private async getAuthHeaders(): Promise<HttpHeaders> {
         const token = await this.authService.getToken();
@@ -41,6 +38,15 @@ export class ThemeService {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
         });
+    }
+
+    private updateAvailableThemes(): void {
+        const owned = this.ownedThemes();
+        const themes = THEMES_CATALOG.map(theme => ({
+            ...theme,
+            owned: owned.includes(theme.value)
+        }));
+        this.availableThemes.set(themes);
     }
 
     // GET /user/themes/owned
@@ -54,6 +60,7 @@ export class ThemeService {
                 )
             );
             this.ownedThemes.set(response.ownedThemes);
+            this.updateAvailableThemes();
             return response.ownedThemes;
         } catch (error) {
             console.error("Failed to get owned themes:", error);
@@ -114,6 +121,7 @@ export class ThemeService {
 
             this.ownedThemes.set(response.ownedThemes);
             this.balance.set(response.newBalance);
+            this.updateAvailableThemes();
 
             return response;
         } catch (error) {
@@ -125,27 +133,13 @@ export class ThemeService {
     // GET /user/themes/available
     async getAvailableThemes(): Promise<ThemeOption[]> {
         try {
-            const headers = await this.getAuthHeaders();
-            const response = await firstValueFrom(
-                this.http.get<{ availableThemes: ThemeOption[] }>(
-                    `${this.baseUrl}/themes/available`,
-                    { headers }
-                )
-            );
-
-            if (
-                !response.availableThemes ||
-                response.availableThemes.length === 0
-            ) {
-                console.warn("No themes returned from server!");
-            }
-
-            this.availableThemes.set(response.availableThemes || []);
-
-            return response.availableThemes || [];
+            // Fetch owned themes from server
+            await this.getOwnedThemes();
+            
+            // Return the catalog with ownership status
+            return this.availableThemes();
         } catch (error) {
             console.error("Failed to get available themes:", error);
-            console.error("Error details:", error);
             throw error;
         }
     }

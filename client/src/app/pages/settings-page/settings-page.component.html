@@ -61,8 +61,8 @@
                     <h3 class="section-title">Thème</h3>
                     <div class="theme-options">
 
-                        @for(themeOption of themeOptions; track themeOption){
-                            <div 
+                    @for(themeOption of ownedThemeOptions; track themeOption.value){
+                        <div 
                             class="theme-card"
                             [class.active]="currentTheme === themeOption.value">
                             <div 
@@ -73,8 +73,8 @@
                                 [attr.aria-label]="'Sélectionner le thème ' + themeOption.label">
                             </div>
                             <span class="theme-label">{{ themeOption.label }}</span>
-                            </div>                       
-                        }
+                        </div>                       
+                    }
                     </div>
                 </div>
 

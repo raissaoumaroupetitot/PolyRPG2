@@ -1,3 +1,4 @@
+// store-page.component.ts - Updated purchaseTheme method
 import { Component, OnInit } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { HeaderComponent } from "@app/components/header/header.component";
@@ -12,6 +13,8 @@ import {
 } from "@app/services/user-account/avatars-purchase/avatars-purchase.service";
 import { Avatar } from "@common/interfaces/player";
 import { CommonModule } from "@angular/common";
+import { ThemePurchaseService } from "@app/services/user-account/theme-purchase/theme-purchase.service";
+import { ThemeOption } from "@common/interfaces/theme";
 
 @Component({
     selector: "app-store-page",
@@ -32,7 +35,8 @@ export class StorePageComponent implements OnInit {
         private socketService: SocketCommunicationService,
         private userAccountService: UserAccountService,
         public backgroundService: BackgroundService,
-        public avatarService: AvatarsPurchaseService
+        public avatarService: AvatarsPurchaseService,
+        public themePurchaseService: ThemePurchaseService
     ) {}
 
     async ngOnInit() {
@@ -42,6 +46,7 @@ export class StorePageComponent implements OnInit {
 
         await this.loadBackgrounds();
         await this.loadAvatars();
+        await this.loadThemes();
         await this.loadBalance();
     }
 
@@ -70,6 +75,19 @@ export class StorePageComponent implements OnInit {
         } catch (error) {
             console.error("Error loading avatars:", error);
             this.errorMessage = "Impossible de charger les avatars";
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    async loadThemes() {
+        try {
+            this.isLoading = true;
+            const themes = await this.themePurchaseService.getAvailableThemes();
+            console.log("Received themes:", themes);
+        } catch (error) {
+            console.error("Error loading themes:", error);
+            this.errorMessage = "Impossible de charger les thèmes";
         } finally {
             this.isLoading = false;
         }
@@ -150,6 +168,36 @@ export class StorePageComponent implements OnInit {
             await this.loadAvatars();
         } catch (error) {
             console.error("Error purchasing avatar:", error);
+            this.errorMessage = "Échec de l'achat. Veuillez réessayer.";
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    async purchaseTheme(theme: ThemeOption) {
+        if (theme.owned) {
+            this.errorMessage = "Vous possédez déjà ce thème";
+            return;
+        }
+
+        if (this.backgroundService.balance() < theme.price) {
+            this.errorMessage = "Solde insuffisant";
+            return;
+        }
+
+        try {
+            this.isLoading = true;
+            this.errorMessage = "";
+
+            const result = await this.themePurchaseService.purchaseTheme(
+                theme.value,
+                theme.price
+            );
+
+            this.userAccountService.updateBalance(result.newBalance);
+            await this.loadThemes();
+        } catch (error) {
+            console.error("Error purchasing theme:", error);
             this.errorMessage = "Échec de l'achat. Veuillez réessayer.";
         } finally {
             this.isLoading = false;
