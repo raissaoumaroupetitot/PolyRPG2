@@ -158,14 +158,14 @@
             "UNKNOWN": "Message de log inconnu."
         }
     },
-    "CHANNELS":{
+    "CHANNELS": {
         "TITLE": "Canaux",
         "PLACEHOLDER": "Messagerie Global",
         "SEARCH": "Rechercher un canal",
         "SEARCH_2": "Recherche de canal",
         "NAME_PLACEHOLDER": "Nom du canal"
     },
-    "FRIENDS":{
+    "FRIENDS": {
         "TITLE": "Friends",
         "FRIEND_REQUEST": "Demandes d'amis",
         "SEARCH": "Rechercher un utilisateur",
@@ -202,12 +202,68 @@
 
         "CLOSE": "Fermer"
     },
-    "USER":{
+    "USER": {
         "LOG_OUT": "Déconnexion",
         "LOG_OUT_MESSAGE": "Voulez-vous vraiement vous deconnecter?",
         "LOG_OUT_CANCEL": "Annuler",
         "LOG_OUT_CONFIRM": "Se deconnecter",
         "DELETE": "Supprimer le compte",
         "DELETE_MESSAGE": "Voulez-vous vraiment supprimer ce compte? Cet action est irréversible."
+    },
+    "SHOP_PAGE": {
+        "TITLE": "Boutique",
+        "AVATARS": "Icônes d'Avatar",
+        "BACKGROUNDS": "Fonds d'Écran",
+        "THEMES": "Thèmes visuels",
+        "OWNED": "Possédé",
+        "INSUFFICIENT_BALANCE": "Solde insuffisant",
+        "BUY": "Acheter",
+        "NO_BACKGROUNDS": "Aucun fond d'écran disponible"
+    },
+    "SETTINGS_PAGE": {
+        "TITLE": "Réglages",
+        "TABS": {
+            "VISUAL": "Visuel et langages",
+            "ACCOUNT": "Paramètres de compte"
+        },
+        "SECTIONS": {
+            "BACKGROUND": {
+                "TITLE": "Fond d'écran",
+                "SUBTITLE": "Sélectionnez un fond d'écran parmi vos fonds possédés",
+                "NO_BACKGROUNDS": "Vous ne possédez aucun fond d'écran.",
+                "VISIT_STORE": "Visitez la boutique pour en acheter!"
+            },
+            "THEME": {
+                "TITLE": "Thème"
+            },
+            "LANGUAGE": {
+                "TITLE": "Langue"
+            },
+            "PROFILE_PICTURE": {
+                "TITLE": "Photo de profil",
+                "UPLOAD": "Télécharger une image"
+            },
+            "ACCOUNT_INFO": {
+                "USERNAME": "Nom d'utilisateur",
+                "USERNAME_PLACEHOLDER": "Votre nom d'utilisateur",
+                "EMAIL": "Adresse courriel",
+                "EMAIL_PLACEHOLDER": "votre.email@exemple.com"
+            },
+            "STATS": {
+                "TITLE": "Statistiques",
+                "GAMES_CLASSIC": "Parties jouées (Classique)",
+                "GAMES_CTF": "Parties jouées (CTF)",
+                "GAMES_WON": "Parties gagnées",
+                "AVG_GAME_TIME": "Temps moyen d'une partie"
+            },
+            "DANGER_ZONE": {
+                "TITLE": "Zone dangereuse",
+                "DELETE_ACCOUNT": "Supprimer le compte"
+            }
+        },
+        "EDIT_BUTTON": "Modifier le profil",
+        "SAVE_BUTTON": "Sauvegarder",
+        "DISCARD_BUTTON": "Annuler",
+        "FOOTER_RETURN": "Retour"
     }
 }

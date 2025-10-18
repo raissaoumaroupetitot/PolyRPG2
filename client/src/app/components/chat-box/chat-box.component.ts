@@ -42,7 +42,7 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     newMessage: string = "";
     newLog: string = "";
     areLogsFiltered: boolean = false;
-    chatType: string = this.translate.instant('CHAT.TITLE');
+    chatType: string = "Messagerie";
     toggleIconImage: string = "./assets/images/icones/chat-message.png";
     roomCode: string;
     private routeSub: Subscription;
@@ -87,6 +87,8 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     }
 
     ngOnInit() {
+        this.chatType = this.translate.instant('CHAT.TITLE');
+
         this.routeSub = this.route.queryParams.subscribe((params) => {
             this.roomCode = params["roomCode"];
             this.loadMessages();

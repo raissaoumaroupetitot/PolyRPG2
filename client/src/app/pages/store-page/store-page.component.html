@@ -1,5 +1,5 @@
 <div class="store-page">
-    <app-header [title]="'Boutique'"></app-header>
+    <app-header [title]="'SHOP_PAGE.TITLE' | translate"></app-header>
     
     <div class="store-container">
         <div class="tabs">
@@ -8,21 +8,21 @@
                 [class.active]="activeTab === 'avatars'"
                 (click)="setActiveTab('avatars')"
             >
-                <span class="title-text">Icônes d'Avatar</span>
+                <span class="title-text">{{ 'SHOP_PAGE.AVATARS' | translate }}</span>
             </div>
             <div
                 class="tab"
                 [class.active]="activeTab === 'backgrounds'"
                 (click)="setActiveTab('backgrounds')"
             >
-                <span class="title-text">Fonds d'Écran</span>
+                <span class="title-text">{{ 'SHOP_PAGE.BACKGROUNDS' | translate }}</span>
             </div>
             <div
                 class="tab"
                 [class.active]="activeTab === 'themes'"
                 (click)="setActiveTab('themes')"
             >
-                <span class="title-text">Thèmes visuels</span>
+                <span class="title-text">{{ 'SHOP_PAGE.THEMES' | translate }}</span>
             </div>
             <!-- TEMP -->
             <button class="tab" (click)="addFunds()">
@@ -37,7 +37,7 @@
         <div class="store-content">
             @if(activeTab === 'avatars') {
                 <section class="store-section">
-                    <h2 class="section-title">Icônes d'Avatar</h2>
+                    <h2 class="section-title">{{ 'SHOP_PAGE.AVATARS' | translate }}</h2>
 
                     <div class="items-grid avatars">
                         @for (avatar of avatarService.availableAvatars(); track avatar.id) {
@@ -45,14 +45,14 @@
                                 <div class="item-image-container avatar-preview">
                                     <img [src]="avatar.src" [alt]="avatar.title" class="item-image">
                                     @if(avatar.owned) {
-                                        <div class="owned-badge">Possédé</div>
+                                        <div class="owned-badge">{{ 'SHOP_PAGE.OWNED' | translate }}</div>
                                     }
                                 </div>
                                 <div class="item-details">
                                     <h3 class="item-title">{{ avatar.title }}</h3>
                                     <p class="item-price">{{ avatar.price }} <span class="currency">drachma</span></p>
                                     @if(avatar.owned) {
-                                        <button class="purchase-btn owned" disabled>Possédé</button>
+                                        <button class="purchase-btn owned" disabled>{{ 'SHOP_PAGE.OWNED' | translate }}</button>
                                     } @else {
                                         <button 
                                             class="purchase-btn" 
@@ -60,9 +60,9 @@
                                             [disabled]="isLoading || backgroundService.balance() < avatar.price"
                                         >
                                             @if(backgroundService.balance() < avatar.price) {
-                                                Solde insuffisant
+                                                {{ 'SHOP_PAGE.INSUFFICIENT_BALANCE' | translate }}
                                             } @else {
-                                                Acheter
+                                                {{ 'SHOP_PAGE.BUY' | translate }}
                                             }
                                         </button>
                                     }
@@ -73,12 +73,11 @@
                 </section>
             } @else if(activeTab === 'backgrounds') {
                 <section class="store-section">
-                    <h2 class="section-title">Fonds d'Écran</h2>
+                    <h2 class="section-title">{{ 'SHOP_PAGE.BACKGROUNDS' | translate }}</h2>
 
                     @if(backgroundService.availableBackgrounds().length === 0 && !isLoading) {
                         <div class="no-backgrounds">
                             <p>Aucun fond d'écran disponible</p>
-                            <p>Vérifiez la console pour les erreurs</p>
                         </div>
                     }
 
@@ -88,14 +87,14 @@
                                 <div class="item-image-container background-preview">
                                     <img [src]="background.url" [alt]="background.title" class="item-image">
                                     @if(background.owned) {
-                                        <div class="owned-badge">Possédé</div>
+                                        <div class="owned-badge">{{ 'SHOP_PAGE.OWNED' | translate }}</div>
                                     }
                                 </div>
                                 <div class="item-details">
                                     <h3 class="item-title">{{ background.title }}</h3>
                                     <p class="item-price">{{ background.price }} <span class="currency">drachma</span></p>
                                     @if(background.owned) {
-                                        <button class="purchase-btn owned" disabled>Possédé</button>
+                                        <button class="purchase-btn owned" disabled>{{ 'SHOP_PAGE.OWNED' | translate }}</button>
                                     } @else {
                                         <button 
                                             class="purchase-btn" 
@@ -103,9 +102,9 @@
                                             [disabled]="isLoading || backgroundService.balance() < background.price"
                                         >
                                             @if(backgroundService.balance() < background.price) {
-                                                Solde insuffisant
+                                                {{ 'SHOP_PAGE.INSUFFICIENT_BALANCE' | translate }}
                                             } @else {
-                                                Acheter
+                                                {{ 'SHOP_PAGE.BUY' | translate }}
                                             }
                                         </button>
                                     }
@@ -116,7 +115,7 @@
                 </section>
             } @else if(activeTab === 'themes') {
                 <section class="store-section">
-                    <h2 class="section-title">Thèmes visuels</h2>
+                    <h2 class="section-title">{{ 'SHOP_PAGE.THEMES' | translate }}</h2>
                     
                     <div class="items-grid themes">
                         @for (theme of themePurchaseService.availableThemes(); track theme.value) {
@@ -124,14 +123,14 @@
                                 <div class="item-image-container theme-preview">
                                     <div class="theme-color-display" [class]="theme.colorClass"></div>
                                     @if(theme.owned) {
-                                        <div class="owned-badge">Possédé</div>
+                                        <div class="owned-badge">{{ 'SHOP_PAGE.OWNED' | translate }}</div>
                                     }
                                 </div>
                                 <div class="item-details">
                                     <h3 class="item-title">{{ theme.label }}</h3>
                                     <p class="item-price">{{ theme.price }} <span class="currency">drachma</span></p>
                                     @if(theme.owned) {
-                                        <button class="purchase-btn owned" disabled>Possédé</button>
+                                        <button class="purchase-btn owned" disabled>{{ 'SHOP_PAGE.OWNED' | translate }}</button>
                                     } @else {
                                         <button 
                                             class="purchase-btn" 
@@ -139,9 +138,9 @@
                                             [disabled]="isLoading || backgroundService.balance() < theme.price"
                                         >
                                             @if(backgroundService.balance() < theme.price) {
-                                                Solde insuffisant
+                                                {{ 'SHOP_PAGE.INSUFFICIENT_BALANCE' | translate }}
                                             } @else {
-                                                Acheter
+                                                {{ 'SHOP_PAGE.BUY' | translate }}
                                             }
                                         </button>
                                     }

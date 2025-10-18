@@ -210,5 +210,62 @@
         "LOG_OUT_CONFIRM": "Log Out",
         "DELETE": "Delete Account",
         "DELETE_MESSAGE": "Are you sure you want to delete your account? This action is irreversible."
+    },
+    "SHOP_PAGE": {
+        "TITLE": "Store",
+        "AVATARS": "Avatar Icons",
+        "BACKGROUNDS": "Backgrounds",
+        "THEMES": "Visual Themes",
+        "OWNED": "Owned",
+        "INSUFFICIENT_BALANCE": "Insufficient Balance",
+        "BUY": "Buy",
+
+        "NO_BACKGROUNDS": "No backgrounds available"
+    },
+    "SETTINGS_PAGE": {
+        "TITLE": "Settings",
+        "TABS": {
+            "VISUAL": "Visual & Languages",
+            "ACCOUNT": "Account Settings"
+        },
+        "SECTIONS": {
+            "BACKGROUND": {
+            "TITLE": "Background",
+            "SUBTITLE": "Select a background from your owned ones",
+            "NO_BACKGROUNDS": "You do not own any backgrounds.",
+            "VISIT_STORE": "Visit the store to buy some!"
+            },
+            "THEME": {
+            "TITLE": "Theme"
+            },
+            "LANGUAGE": {
+            "TITLE": "Language"
+            },
+            "PROFILE_PICTURE": {
+            "TITLE": "Profile Picture",
+            "UPLOAD": "Upload Image"
+            },
+            "ACCOUNT_INFO": {
+            "USERNAME": "Username",
+            "USERNAME_PLACEHOLDER": "Your username",
+            "EMAIL": "Email Address",
+            "EMAIL_PLACEHOLDER": "your.email@example.com"
+            },
+            "STATS": {
+            "TITLE": "Statistics",
+            "GAMES_CLASSIC": "Games Played (Classic)",
+            "GAMES_CTF": "Games Played (CTF)",
+            "GAMES_WON": "Games Won",
+            "AVG_GAME_TIME": "Average Game Time"
+            },
+            "DANGER_ZONE": {
+            "TITLE": "Danger Zone",
+            "DELETE_ACCOUNT": "Delete Account"
+            }
+        },
+        "EDIT_BUTTON": "Edit Profile",
+        "SAVE_BUTTON": "Save",
+        "DISCARD_BUTTON": "Discard",
+        "FOOTER_RETURN": "Return"
     }
 }
