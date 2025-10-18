@@ -267,5 +267,11 @@
         "SAVE_BUTTON": "Save",
         "DISCARD_BUTTON": "Discard",
         "FOOTER_RETURN": "Return"
+    },
+    "POST_GAME_LOBBY": {
+        "TITLE": "Post Game Lobby",
+        "CTF": "CTF",
+        "CLASSIC": "Classic",
+        "REWARD": "Reward"
     }
 }

@@ -3,7 +3,7 @@
     <div class="middle-container">
         <div class="left-container">
             <div class="balance-variation">
-                Récompense: {{ balanceUpdate }} $
+                {{ 'POST_GAME_LOBBY.REWARD' | translate }}: {{ balanceUpdate }} $
             </div>
             <div class="global-stats">
                 @for(globalStat of globalStats; track globalStat.id){
@@ -29,6 +29,6 @@
         </div>
     </div>
     <div class="bottom-container">
-        <button class="quit" (click)="quitPostGameLobby()">Quitter</button>
+        <button class="quit" (click)="quitPostGameLobby()">{{ 'FOOTER.QUIT' | translate }}</button>
     </div>
 </div>

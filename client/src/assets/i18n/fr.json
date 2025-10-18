@@ -265,5 +265,26 @@
         "SAVE_BUTTON": "Sauvegarder",
         "DISCARD_BUTTON": "Annuler",
         "FOOTER_RETURN": "Retour"
+    },
+    "POST_GAME_LOBBY": {
+        "TITLE": "Fin de partie",
+        "CTF": "CTF",
+        "CLASSIC": "Classique",
+        "REWARD": "Récompense",
+        "STATS": {
+            "COMBATS": "Combats",
+            "VICTORIES": "V/É/D",
+            "DMG_DEALT": "Dégats infligés",
+            "DMG_TAKEN": "Dégats subis",
+            "OBJECTS_TAKEN": "Objets ramassés",
+            "PCT_TILES_VISITED": "%tuiles visités",
+
+            "GAME_LENGTH": "Durée de la partie",
+            "TURNS": "Nombre de tours",
+            "GLOBAL_TILES_VISITED": "% tuiles visitées global",
+            "PCT_DOORS_INTEREACTED": "% portes interagies",
+            "NB_FLAG_BEARERS": "détenteurs de drapeau"
+            
+        }
     }
 }
