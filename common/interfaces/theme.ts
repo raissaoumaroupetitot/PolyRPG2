@@ -14,6 +14,10 @@ export enum Theme {
   Sapphire = 'sapphire',
   SapphireCrimson = 'crimson-sapphire',
   VerdantAmethyst = 'verdant-amethyst',
+
+  DarkFlat = 'dark-flat',
+  GoldFlat = 'gold-flat',
+  NavyFlat = 'navy-flat',
   MyEyesBleed = 'my-eyes-bleed',
 }
 
