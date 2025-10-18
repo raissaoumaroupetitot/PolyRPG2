@@ -121,7 +121,7 @@
     padding: 1rem;
 
     &.avatars {
-        grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
     }
 
     &.backgrounds {
@@ -172,7 +172,7 @@
     justify-content: center;
 
     &.avatar-preview {
-        height: 8rem;
+        height: 9rem;
     }
 
     &.background-preview {
