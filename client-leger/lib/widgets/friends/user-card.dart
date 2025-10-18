@@ -1,0 +1,92 @@
+import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:flutter/material.dart';
+
+class UserCard extends StatelessWidget {
+  final String username;
+  final String avatarUrl;
+  final VoidCallback? onAddFriend;
+  final VoidCallback? onRemoveFriend;
+  final VoidCallback? onBlock;
+  final VoidCallback? onAccept;
+  final VoidCallback? onReject;
+
+  const UserCard({
+    super.key,
+    required this.username,
+    required this.avatarUrl,
+    this.onAddFriend,
+    this.onRemoveFriend,
+    this.onBlock,
+    this.onAccept,
+    this.onReject,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: const Color(0xFF827C5A),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          children: [
+            CircleAvatar(radius: 30, backgroundImage: AssetImage("$avatarUrl")),
+
+            const SizedBox(width: 20),
+
+            Expanded(
+              child: Text(
+                username,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontFamily: FontFamily.PAPYRUS,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                ),
+              ),
+            ),
+            if (this.onAddFriend != null)
+              IconButton(
+                icon: const Icon(
+                  Icons.person_add_outlined,
+                  color: Colors.white,
+                  size: 30,
+                ),
+                onPressed: onAddFriend,
+              ),
+            if (this.onRemoveFriend != null)
+              IconButton(
+                icon: const Icon(
+                  Icons.person_remove_alt_1_outlined,
+                  color: Colors.white,
+                  size: 30,
+                ),
+                onPressed: onRemoveFriend,
+              ),
+            if (this.onBlock != null)
+              IconButton(
+                icon: const Icon(Icons.block, color: Colors.white, size: 30),
+                onPressed: onBlock,
+              ),
+            if (this.onAccept != null)
+              IconButton(
+                icon: const Icon(Icons.check, color: Colors.white, size: 30),
+                onPressed: onAccept,
+              ),
+            if (this.onReject != null)
+              IconButton(
+                icon: const Icon(
+                  Icons.clear_sharp,
+                  color: Colors.white,
+                  size: 30,
+                ),
+                onPressed: onReject,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

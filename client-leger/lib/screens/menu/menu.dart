@@ -1,6 +1,8 @@
 import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/user-account/user-account.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:client_leger/widgets/buttons/build-action-button.dart';
+import 'package:client_leger/widgets/friends/friends-channel.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:flutter/services.dart';
@@ -30,6 +32,7 @@ class _MenuPageState extends State<MenuPage> {
   ];
 
   bool _showChat = false;
+  bool _showFriends = false;
 
   @override
   void dispose() {
@@ -61,20 +64,25 @@ class _MenuPageState extends State<MenuPage> {
                 fit: BoxFit.cover,
               ),
             ),
-            Positioned(
-              bottom: 50,
+            BuildPositionButton(
+              state: _showChat,
+              onPressed: () {
+                setState(() => _showChat = !_showChat);
+              },
+              defaultIcon: Icons.chat,
               right: 20,
-              child: FloatingActionButton(
-                backgroundColor: Colors.black,
-                onPressed: () {
-                  setState(() => _showChat = !_showChat);
-                },
-                child: Icon(
-                  _showChat ? Icons.close : Icons.chat,
-                  color: Colors.white,
-                ),
-              ),
+              bottom: 50,
             ),
+            BuildPositionButton(
+              state: _showFriends,
+              onPressed: () {
+                setState(() => _showFriends = !_showFriends);
+              },
+              defaultIcon: Icons.group,
+              right: 90,
+              bottom: 50,
+            ),
+
             SafeArea(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -318,6 +326,29 @@ class _MenuPageState extends State<MenuPage> {
                     child: MenuChatFullScreen(
                       onClose: () {
                         setState(() => _showChat = false);
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            if (_showFriends)
+              Positioned(
+                top: 0,
+                bottom: 0,
+                right: 0,
+                width: MediaQuery.of(context).size.width * 0.35,
+                child: WillPopScope(
+                  onWillPop: () async {
+                    setState(() {
+                      _showFriends = false;
+                    });
+                    return false;
+                  },
+                  child: Container(
+                    color: Colors.black.withOpacity(0.8),
+                    child: FriendsChannel(
+                      onClose: () {
+                        setState(() => _showFriends = false);
                       },
                     ),
                   ),
