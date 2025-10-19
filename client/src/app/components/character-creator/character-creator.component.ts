@@ -139,7 +139,7 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
         this.attributesService.setCharacterName(this.characterName);
         const saveStatus = this.attributesService.saveAttributesValue();
         if (!this.clickedAvatar) {
-            this.showSaveErroMessage(ErrorMessages.MissingAvatar);
+            this.showSaveErroMessage(this.translate.instant(ErrorMessages.MissingAvatar));
             return;
         }
         if (saveStatus.length > 1) {
@@ -180,7 +180,7 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
 
     preventSpace(event: KeyboardEvent) {
         if (event.key === ' ') {
-            this.showSaveErroMessage(ErrorMessages.NameWithSpace);
+            this.showSaveErroMessage(this.translate.instant(ErrorMessages.NameWithSpace));
             event.preventDefault();
         }
     }

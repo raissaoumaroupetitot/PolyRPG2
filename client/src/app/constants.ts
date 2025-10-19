@@ -107,23 +107,24 @@ export const MAX_FILE_SIZE_MB = 5;
 export const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * BYTES_PER_KILOBYTE * BYTES_PER_KILOBYTE;
 
 export enum ErrorMessages {
-    MissingAttributes = 'Veuillez sélectionner les valeurs des attributs souhaités',
-    MissingName = 'Veuillez entrer un nom de personnage',
-    MissingAvatar = 'Veuillez sélectionner un avatar',
-    NameWithSpace = 'Le nom ne peut pas contenir des espaces',
-    TitleInvalidLength = '- Le titre de la carte doit avoir une longueur entre 3 et 30 caractères et ne pas uniquement contenir des espaces',
-    NameAlreadyExists = '- Une carte avec le même nom existe déjà',
-    InvalidFile = '- Le fichier est invalide',
-    InvalidTilesDimensions = '- Les dimensions des tuiles sont invalides',
-    InvalidDimension = '- Les dimensions de la carte sont invalides',
-    InvalidTileType = '- Un ou plusieurs types de tuiles sont invalides',
-    InvalidObjectType = "- Un ou plusieurs types d'objets sont invalides",
-    InvalidNbFlags = '- Il doit y avoir exactement un drapeau sur la carte',
-    FileTooLarge = '- Le fichier est trop volumineux',
-    InvalidMode = '- Le mode de jeu est invalide',
-    InvalidNbPlayers = '- Le nombre de joueurs est invalide pour la taille de la carte sélectionnée',
-    InvalidNbObjects = "- Le nombre d'objets est invalide pour la taille de la carte sélectionnée",
+    MissingAttributes = 'ERROR.MISSING_ATTRIBUTES',
+    MissingName = 'ERROR.MISSING_NAME',
+    MissingAvatar = 'ERROR.MISSING_AVATAR',
+    NameWithSpace = 'ERROR.NAME_WITH_SPACE',
+    TitleInvalidLength = 'ERROR.TITLE_INVALID_LENGTH',
+    NameAlreadyExists = 'ERROR.NAME_ALREADY_EXISTS',
+    InvalidFile = 'ERROR.INVALID_FILE',
+    InvalidTilesDimensions = 'ERROR.INVALID_TILES_DIMENSIONS',
+    InvalidDimension = 'ERROR.INVALID_DIMENSION',
+    InvalidTileType = 'ERROR.INVALID_TILE_TYPE',
+    InvalidObjectType = 'ERROR.INVALID_OBJECT_TYPE',
+    InvalidNbFlags = 'ERROR.INVALID_NB_FLAGS',
+    FileTooLarge = 'ERROR.FILE_TOO_LARGE',
+    InvalidMode = 'ERROR.INVALID_MODE',
+    InvalidNbPlayers = 'ERROR.INVALID_NB_PLAYERS',
+    InvalidNbObjects = 'ERROR.INVALID_NB_OBJECTS',
 }
+
 
 // Constants for timer component
 export const TOTAL_TIME = 60;

@@ -465,5 +465,23 @@
         "DEFEATS": "Défaites: ",
         "DMG_DEALT": "Dégâts infligés: ",
         "DMG_TAKEN": "Dégâts subis: "
+    },
+    "ERROR": {
+        "MISSING_ATTRIBUTES": "Veuillez sélectionner les valeurs des attributs souhaités",
+        "MISSING_NAME": "Veuillez entrer un nom de personnage",
+        "MISSING_AVATAR": "Veuillez sélectionner un avatar",
+        "NAME_WITH_SPACE": "Le nom ne peut pas contenir des espaces",
+        "TITLE_INVALID_LENGTH": "- Le titre de la carte doit avoir une longueur entre 3 et 30 caractères et ne pas uniquement contenir des espaces",
+        "NAME_ALREADY_EXISTS": "- Une carte avec le même nom existe déjà",
+        "INVALID_FILE": "- Le fichier est invalide",
+        "INVALID_TILES_DIMENSIONS": "- Les dimensions des tuiles sont invalides",
+        "INVALID_DIMENSION": "- Les dimensions de la carte sont invalides",
+        "INVALID_TILE_TYPE": "- Un ou plusieurs types de tuiles sont invalides",
+        "INVALID_OBJECT_TYPE": "- Un ou plusieurs types d'objets sont invalides",
+        "INVALID_NB_FLAGS": "- Il doit y avoir exactement un drapeau sur la carte",
+        "FILE_TOO_LARGE": "- Le fichier est trop volumineux",
+        "INVALID_MODE": "- Le mode de jeu est invalide",
+        "INVALID_NB_PLAYERS": "- Le nombre de joueurs est invalide pour la taille de la carte sélectionnée",
+        "INVALID_NB_OBJECTS": "- Le nombre d'objets est invalide pour la taille de la carte sélectionnée"
     }
 }

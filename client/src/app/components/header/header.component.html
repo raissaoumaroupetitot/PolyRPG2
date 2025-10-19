@@ -26,19 +26,7 @@
     </div>
     <div class="top-right-icons">
         <!-- TODO: TEMPORARY-->
-        <div class="language-switcher">
-            <button
-                (click)="switchLanguage('en')"
-            >
-                English
-            </button>
-
-            <button
-                (click)="switchLanguage('fr')"
-            >
-                Français
-            </button>
-        </div>
+        <app-language-selector/>
         <div class="balance">{{ balance() }} $</div>
         @if(!isWaitingRoom){
         <lucide-icon

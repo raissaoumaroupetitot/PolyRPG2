@@ -464,5 +464,23 @@
         "DEFEATS": "Defeats: ",
         "DMG_DEALT": "Damage dealt: ",
         "DMG_TAKEN": "Damage taken: "
+    },
+    "ERROR": {
+        "MISSING_ATTRIBUTES": "Please select the desired attribute values",
+        "MISSING_NAME": "Please enter a character name",
+        "MISSING_AVATAR": "Please select an avatar",
+        "NAME_WITH_SPACE": "The name cannot contain spaces",
+        "TITLE_INVALID_LENGTH": "- The map title must be between 3 and 30 characters long and not contain only spaces",
+        "NAME_ALREADY_EXISTS": "- A map with the same name already exists",
+        "INVALID_FILE": "- The file is invalid",
+        "INVALID_TILES_DIMENSIONS": "- The tile dimensions are invalid",
+        "INVALID_DIMENSION": "- The map dimensions are invalid",
+        "INVALID_TILE_TYPE": "- One or more tile types are invalid",
+        "INVALID_OBJECT_TYPE": "- One or more object types are invalid",
+        "INVALID_NB_FLAGS": "- There must be exactly one flag on the map",
+        "FILE_TOO_LARGE": "- The file is too large",
+        "INVALID_MODE": "- The game mode is invalid",
+        "INVALID_NB_PLAYERS": "- The number of players is invalid for the selected map size",
+        "INVALID_NB_OBJECTS": "- The number of objects is invalid for the selected map size"
     }
 }

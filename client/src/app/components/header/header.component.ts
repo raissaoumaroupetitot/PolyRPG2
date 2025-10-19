@@ -11,6 +11,7 @@ import { FriendsBarComponent } from "../friends/friends-bar/friends-bar.componen
 import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component";
 import { LucideAngularModule, Store, Settings } from "lucide-angular";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { LanguageSelectorComponent } from "../language-selector/language-selector.component";
 
 @Component({
     selector: "app-header",
@@ -23,6 +24,7 @@ import { TranslateModule, TranslateService } from "@ngx-translate/core";
         LucideAngularModule,
         RouterLink,
         TranslateModule,
+        LanguageSelectorComponent
     ],
     templateUrl: "./header.component.html",
     styleUrls: ["./header.component.scss"],
@@ -132,12 +134,5 @@ export class HeaderComponent {
                 this.menuOpen.set(false);
             }
         });
-    }
-
-    // TEMP
-
-    switchLanguage(lang: string) {
-        this.translateService.use(lang);
-        localStorage.setItem("language", lang);
     }
 }

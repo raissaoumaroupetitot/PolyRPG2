@@ -9,11 +9,12 @@ import { Theme } from '@common/interfaces/theme';
 import { AVATARS } from "@app/constants";
 import { ThemePurchaseService } from "@app/services/user-account/theme-purchase/theme-purchase.service";
 import { TranslateModule } from "@ngx-translate/core";
+import { LanguageSelectorComponent } from "@app/components/language-selector/language-selector.component";
 
 @Component({
     selector: "app-settings-page",
     standalone: true,
-    imports: [HeaderComponent, RouterLink, CommonModule, TranslateModule],
+    imports: [HeaderComponent, RouterLink, CommonModule, TranslateModule, LanguageSelectorComponent],
     templateUrl: "./settings-page.component.html",
     styleUrl: "./settings-page.component.scss",
 })
