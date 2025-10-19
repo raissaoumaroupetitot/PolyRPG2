@@ -16,12 +16,12 @@
 
 .background-circle {
     fill: none;
-    stroke: #645959;
+    stroke: none;
 }
 
 .foreground-circle {
     fill: none;
-    stroke: #fff199;
+    stroke: var(--primary);
     stroke-linecap: round;
     transition: stroke-dashoffset 1s linear;
 }

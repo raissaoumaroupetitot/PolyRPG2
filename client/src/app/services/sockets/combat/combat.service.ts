@@ -192,7 +192,7 @@ export class CombatService {
     onCombatEnd(winner: Player) {
         if (this.isInCombat) {
             this.openTempDialog({
-                title: DialogTitle.EndFight,
+                title: this.translateService.instant(DialogTitle.EndFight),
                 message: this.translateService.instant(
                     DialogMessages.EndFight,
                     { winner: winner?.name }
