@@ -112,141 +112,54 @@ export const DEFAULT_COMBAT_RESULT = {
 export const MODES = ["CTF", "classique"];
 
 export const BACKGROUNDS_CATALOG = [
-    {
-        url: "./assets/images/backgrounds/title_page_bgd16.jpg",
-        price: 0,
-        title: "Fond d'écran Athena par défaut",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd19.jpg",
-        price: 1,
-        title: "Fond d'écran Guerrier Spartan",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd20.jpg",
-        price: 2,
-        title: "Fond d'écran Dionysus",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd21.jpg",
-        price: 3,
-        title: "Fond d'écran Hades",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd22.jpg",
-        price: 4,
-        title: "Fond d'écran Persephone",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd23.jpg",
-        price: 5,
-        title: "Fond d'écran Apollo",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd24.jpg",
-        price: 6,
-        title: "Fond d'écran Athena",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd25.jpg",
-        price: 7,
-        title: "Fond d'écran Hephaestus",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd26.jpg",
-        price: 8,
-        title: "Fond d'écran Hermes",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd27.jpg",
-        price: 9,
-        title: "Fond d'écran Demeter",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd28.jpg",
-        price: 10,
-        title: "Fond d'écran Artemis",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd29.jpg",
-        price: 11,
-        title: "Fond d'écran Poseidon",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd30.jpg",
-        price: 12,
-        title: "Fond d'écran Hera",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd31.jpg",
-        price: 13,
-        title: "Fond d'écran Zeus",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd32.jpg",
-        price: 14,
-        title: "Fond d'écran Hestia",
-    },
-    {
-        url: "./assets/images/backgrounds/title_page_bgd33.jpg",
-        price: 15,
-        title: "Fond d'écran Ares",
-    },
+    { url: "./assets/images/backgrounds/title_page_bgd16.jpg", price: 0, title: "BACKGROUND.DEFAULT_ATHENA" },
+    { url: "./assets/images/backgrounds/title_page_bgd19.jpg", price: 1, title: "BACKGROUND.SPARTAN_WARRIOR" },
+    { url: "./assets/images/backgrounds/title_page_bgd20.jpg", price: 2, title: "BACKGROUND.DIONYSUS" },
+    { url: "./assets/images/backgrounds/title_page_bgd21.jpg", price: 3, title: "BACKGROUND.HADES" },
+    { url: "./assets/images/backgrounds/title_page_bgd22.jpg", price: 4, title: "BACKGROUND.PERSEPHONE" },
+    { url: "./assets/images/backgrounds/title_page_bgd23.jpg", price: 5, title: "BACKGROUND.APOLLO" },
+    { url: "./assets/images/backgrounds/title_page_bgd24.jpg", price: 6, title: "BACKGROUND.ATHENA" },
+    { url: "./assets/images/backgrounds/title_page_bgd25.jpg", price: 7, title: "BACKGROUND.HEPHAESTUS" },
+    { url: "./assets/images/backgrounds/title_page_bgd26.jpg", price: 8, title: "BACKGROUND.HERMES" },
+    { url: "./assets/images/backgrounds/title_page_bgd27.jpg", price: 9, title: "BACKGROUND.DEMETER" },
+    { url: "./assets/images/backgrounds/title_page_bgd28.jpg", price: 10, title: "BACKGROUND.ARTEMIS" },
+    { url: "./assets/images/backgrounds/title_page_bgd29.jpg", price: 11, title: "BACKGROUND.POSEIDON" },
+    { url: "./assets/images/backgrounds/title_page_bgd30.jpg", price: 12, title: "BACKGROUND.HERA" },
+    { url: "./assets/images/backgrounds/title_page_bgd31.jpg", price: 13, title: "BACKGROUND.ZEUS" },
+    { url: "./assets/images/backgrounds/title_page_bgd32.jpg", price: 14, title: "BACKGROUND.HESTIA" },
+    { url: "./assets/images/backgrounds/title_page_bgd33.jpg", price: 15, title: "BACKGROUND.ARES" },
 ];
 
 
+
 export const PURCHASABLE_AVATARS = [
-    {
-        id: 21,
-        name: "Dionysus",
-        src: "./assets/images/characters/Dionysus.webp",
-        price: 20,
-        title: "Avatar Dionysus",
-        isTaken: false,
-    },
-    {
-        id: 22,
-        name: "Hades",
-        src: "./assets/images/characters/Hades.webp",
-        price: 20,
-        title: "Avatar Hades",
-        isTaken: false,
-    },
-    {
-        id: 23,
-        name: "Persephone",
-        src: "./assets/images/characters/Persephone.webp",
-        price: 20,
-        title: "Avatar Persephone",
-        isTaken: false,
-    },
+    { id: 21, name: "Dionysus", src: "./assets/images/characters/Dionysus.webp", price: 20, title: "AVATAR.DIONYSUS", isTaken: false },
+    { id: 22, name: "Hades", src: "./assets/images/characters/Hades.webp", price: 20, title: "AVATAR.HADES", isTaken: false },
+    { id: 23, name: "Persephone", src: "./assets/images/characters/Persephone.webp", price: 20, title: "AVATAR.PERSEPHONE", isTaken: false },
 ];
 
 
 
 export const THEMES_CATALOG: ThemeOption[] = [
-    { id: 0, value: Theme.Gold, label: 'Or (Par défaut)', colorClass: 'gold', price: 10, owned: true },
-    { id: 1, value: Theme.Blue, label: 'Bleu ciel', colorClass: 'blue', price: 10, owned: false },
-    { id: 2, value: Theme.Emerald, label: 'Émeraude', colorClass: 'emerald', price: 10, owned: false },
-    { id: 3, value: Theme.Ruby, label: 'Rubis', colorClass: 'ruby', price: 10, owned: false },
-    { id: 4, value: Theme.Amethyst, label: 'Améthyste', colorClass: 'amethyst', price: 10, owned: false },
-    { id: 5, value: Theme.Obsidian, label: 'Obsidienne', colorClass: 'obsidian', price: 10, owned: false },
-    { id: 6, value: Theme.Copper, label: 'Cuivre', colorClass: 'copper', price: 10, owned: false },
-    { id: 7, value: Theme.Cyberpunk, label: 'Cyberpunk', colorClass: 'cyberpunk', price: 10, owned: false },
-    { id: 8, value: Theme.Arctic, label: 'Arctique', colorClass: 'arctic', price: 10, owned: false },
-    { id: 9, value: Theme.Aqua, label: 'Aqua', colorClass: 'aqua', price: 10, owned: false },
-    { id: 10, value: Theme.McDonalds, label: 'McDonalds', colorClass: 'mcdonalds', price: 10, owned: false },
-    { id: 11, value: Theme.Magenta, label: 'Magenta', colorClass: 'magenta', price: 10, owned: false },
-
-    { id: 12, value: Theme.MyEyesBleed, label: 'Mes yeux saignent', colorClass: 'my-eyes-bleed', price: 10, owned: false },
-
-    { id: 13, value: Theme.Sapphire, label: 'Saphir', colorClass: 'sapphire', price: 10, owned: false },
-    { id: 14, value: Theme.SapphireCrimson, label: 'Saphir Cramoisi', colorClass: 'sapphire-crimson', price: 10, owned: false },
-    { id: 15, value: Theme.VerdantAmethyst, label: 'Améthyste verdoyante', colorClass: 'verdant-amethyst', price: 10, owned: false },
-
-    { id: 16, value: Theme.DarkFlat, label: 'Sombre Plat', colorClass: 'dark-flat', price: 10, owned: false },
-    { id: 17, value: Theme.GoldFlat, label: 'Or Plat', colorClass: 'gold-flat', price: 10, owned: false },
-    { id: 18, value: Theme.NavyFlat, label: 'Bleu Marine Plat', colorClass: 'navy-flat', price: 10, owned: false },
-    { id: 19, value: Theme.GreenFlat, label: 'Vert Plat', colorClass: 'green-flat', price: 10, owned: false },
-    { id: 20, value: Theme.RedFlat, label: 'Rouge Plat', colorClass: 'red-flat', price: 10, owned: false },
+    { id: 0, value: Theme.Gold, label: 'THEME.GOLD', colorClass: 'gold', price: 10, owned: true },
+    { id: 1, value: Theme.Blue, label: 'THEME.BLUE', colorClass: 'blue', price: 10, owned: false },
+    { id: 2, value: Theme.Emerald, label: 'THEME.EMERALD', colorClass: 'emerald', price: 10, owned: false },
+    { id: 3, value: Theme.Ruby, label: 'THEME.RUBY', colorClass: 'ruby', price: 10, owned: false },
+    { id: 4, value: Theme.Amethyst, label: 'THEME.AMETHYST', colorClass: 'amethyst', price: 10, owned: false },
+    { id: 5, value: Theme.Obsidian, label: 'THEME.OBSIDIAN', colorClass: 'obsidian', price: 10, owned: false },
+    { id: 6, value: Theme.Copper, label: 'THEME.COPPER', colorClass: 'copper', price: 10, owned: false },
+    { id: 7, value: Theme.Cyberpunk, label: 'THEME.CYBERPUNK', colorClass: 'cyberpunk', price: 10, owned: false },
+    { id: 8, value: Theme.Arctic, label: 'THEME.ARCTIC', colorClass: 'arctic', price: 10, owned: false },
+    { id: 9, value: Theme.Aqua, label: 'THEME.AQUA', colorClass: 'aqua', price: 10, owned: false },
+    { id: 10, value: Theme.McDonalds, label: 'THEME.MCDONALDS', colorClass: 'mcdonalds', price: 10, owned: false },
+    { id: 11, value: Theme.Magenta, label: 'THEME.MAGENTA', colorClass: 'magenta', price: 10, owned: false },
+    { id: 12, value: Theme.MyEyesBleed, label: 'THEME.MY_EYES_BLEED', colorClass: 'my-eyes-bleed', price: 10, owned: false },
+    { id: 13, value: Theme.Sapphire, label: 'THEME.SAPPHIRE', colorClass: 'sapphire', price: 10, owned: false },
+    { id: 14, value: Theme.SapphireCrimson, label: 'THEME.SAPPHIRE_CRIMSON', colorClass: 'sapphire-crimson', price: 10, owned: false },
+    { id: 15, value: Theme.VerdantAmethyst, label: 'THEME.VERDANT_AMETHYST', colorClass: 'verdant-amethyst', price: 10, owned: false },
+    { id: 16, value: Theme.DarkFlat, label: 'THEME.DARK_FLAT', colorClass: 'dark-flat', price: 10, owned: false },
+    { id: 17, value: Theme.GoldFlat, label: 'THEME.GOLD_FLAT', colorClass: 'gold-flat', price: 10, owned: false },
+    { id: 18, value: Theme.NavyFlat, label: 'THEME.NAVY_FLAT', colorClass: 'navy-flat', price: 10, owned: false },
+    { id: 19, value: Theme.GreenFlat, label: 'THEME.GREEN_FLAT', colorClass: 'green-flat', price: 10, owned: false },
+    { id: 20, value: Theme.RedFlat, label: 'THEME.RED_FLAT', colorClass: 'red-flat', price: 10, owned: false },
 ];

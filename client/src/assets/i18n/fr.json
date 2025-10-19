@@ -75,9 +75,7 @@
         "LOCK": "Vérouiller la partie",
         "MAX_PLAYERS_CANT_UNLOCK": "La salle d'attente a atteint le nombre maximum de joueurs. Vous ne pouvez pas déverrouiller la partie.",
         "ADD_BOT": "Ajouter un joueur virtuel",
-
         "BOT_PROFILE_POPUP_TITLE": "Choisissez le profil du joueur virtuel",
-
         "BOT_PROFILES": {
             "DEFENSIVE": {
                 "TITLE": "Défensif",
@@ -172,34 +170,26 @@
         "SEARCH_2": "Recherche d'utilisateurs",
         "NO_FRIENDS": "Vous n'avez pas d'amis",
         "NO_FRIEND_REQUESTS": "Vous n'avez aucune demande d'amis",
-
         "REMOVE_FRIEND_TITLE": "Retirer un ami",
         "REMOVE_FRIEND_MESSAGE": "Voulez-vous retirer {{username}} de votre liste d'amis ?",
         "REMOVE_FRIEND_CANCEL": "Annuler",
         "REMOVE_FRIEND_CONFIRM": "Retirer l'ami",
-
         "BLOCK_USER_TITLE": "Bloquer un utilisateur",
         "BLOCK_USER_MESSAGE_FRIEND": "Bloquer {{username}} ? Cette action le retirera aussi de vos amis.",
         "BLOCK_USER_MESSAGE_OTHER": "Bloquer {{username}} ?",
         "BLOCK_USER_CANCEL": "Annuler",
         "BLOCK_USER_CONFIRM": "Bloquer l'utilisateur",
-
         "USER_BLOCKED_TITLE": "Utilisateur bloqué",
         "USER_BLOCKED_MESSAGE": "{{username}} a été bloqué",
-
         "FRIEND_REQUEST_SENT_TITLE": "Demande envoyée",
         "FRIEND_REQUEST_SENT_MESSAGE": "Vous avez envoyé une demande d'amis à {{username}}",
-
         "FRIEND_REQUEST_ACCEPTED_TITLE": "Demande d'amis acceptée",
         "FRIEND_REQUEST_ACCEPTED_MESSAGE": "{{username}} est maintenant votre ami",
-
         "FRIEND_REQUEST_REJECTED_TITLE": "Demande d'amis refusée",
         "FRIEND_REQUEST_REJECTED_MESSAGE": "Vous avez refusé la demande d'amis de {{username}}",
-
         "NOTIF_REQUEST_RECEIVED": "{{username}} vous a envoyé une demande d'ami",
         "NOTIF_REQUEST_ACCEPTED": "{{username}} a accepté votre demande d'ami",
         "NOTIF_REMOVED": "{{username}} vous a retiré de ses amis",
-
         "CLOSE": "Fermer"
     },
     "USER": {
@@ -278,13 +268,57 @@
             "DMG_TAKEN": "Dégats subis",
             "OBJECTS_TAKEN": "Objets ramassés",
             "PCT_TILES_VISITED": "% Tuiles visités",
-
             "GAME_LENGTH": "Durée de la partie",
             "TURNS": "Nombre de tours",
             "GLOBAL_TILES_VISITED": "% Tuiles visitées global",
             "PCT_DOORS_INTEREACTED": "% Portes interagies",
             "NB_FLAG_BEARERS": "détenteurs de drapeau"
-            
         }
+    },
+    "THEME": {
+        "GOLD": "Or (Par défaut)",
+        "BLUE": "Bleu ciel",
+        "EMERALD": "Émeraude",
+        "RUBY": "Rubis",
+        "AMETHYST": "Améthyste",
+        "OBSIDIAN": "Obsidienne",
+        "COPPER": "Cuivre",
+        "CYBERPUNK": "Cyberpunk",
+        "ARCTIC": "Arctique",
+        "AQUA": "Aqua",
+        "MCDONALDS": "McDonalds",
+        "MAGENTA": "Magenta",
+        "MY_EYES_BLEED": "Mes yeux saignent",
+        "SAPPHIRE": "Saphir",
+        "SAPPHIRE_CRIMSON": "Saphir Cramoisi",
+        "VERDANT_AMETHYST": "Améthyste verdoyante",
+        "DARK_FLAT": "Sombre Plat",
+        "GOLD_FLAT": "Or Plat",
+        "NAVY_FLAT": "Bleu Marine Plat",
+        "GREEN_FLAT": "Vert Plat",
+        "RED_FLAT": "Rouge Plat"
+    },
+    "BACKGROUND": {
+        "DEFAULT_ATHENA": "Fond d'écran Athena par défaut",
+        "SPARTAN_WARRIOR": "Fond d'écran Guerrier Spartan",
+        "DIONYSUS": "Fond d'écran Dionysus",
+        "HADES": "Fond d'écran Hades",
+        "PERSEPHONE": "Fond d'écran Persephone",
+        "APOLLO": "Fond d'écran Apollo",
+        "ATHENA": "Fond d'écran Athena",
+        "HEPHAESTUS": "Fond d'écran Hephaestus",
+        "HERMES": "Fond d'écran Hermes",
+        "DEMETER": "Fond d'écran Demeter",
+        "ARTEMIS": "Fond d'écran Artemis",
+        "POSEIDON": "Fond d'écran Poseidon",
+        "HERA": "Fond d'écran Hera",
+        "ZEUS": "Fond d'écran Zeus",
+        "HESTIA": "Fond d'écran Hestia",
+        "ARES": "Fond d'écran Ares"
+    },
+    "AVATAR": {
+        "DIONYSUS": "Avatar Dionysus",
+        "HADES": "Avatar Hades",
+        "PERSEPHONE": "Avatar Persephone"
     }
 }

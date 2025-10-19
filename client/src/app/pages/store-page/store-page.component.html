@@ -49,7 +49,7 @@
                                     }
                                 </div>
                                 <div class="item-details">
-                                    <h3 class="item-title">{{ avatar.title }}</h3>
+                                    <h3 class="item-title">{{ avatar.title | translate }}</h3>
                                     <p class="item-price">{{ avatar.price }} <span class="currency">drachma</span></p>
                                     @if(avatar.owned) {
                                         <button class="purchase-btn owned" disabled>{{ 'SHOP_PAGE.OWNED' | translate }}</button>
@@ -91,7 +91,7 @@
                                     }
                                 </div>
                                 <div class="item-details">
-                                    <h3 class="item-title">{{ background.title }}</h3>
+                                    <h3 class="item-title">{{ background.title | translate }}</h3>
                                     <p class="item-price">{{ background.price }} <span class="currency">drachma</span></p>
                                     @if(background.owned) {
                                         <button class="purchase-btn owned" disabled>{{ 'SHOP_PAGE.OWNED' | translate }}</button>
@@ -127,7 +127,7 @@
                                     }
                                 </div>
                                 <div class="item-details">
-                                    <h3 class="item-title">{{ theme.label }}</h3>
+                                    <h3 class="item-title">{{ theme.label | translate }}</h3>
                                     <p class="item-price">{{ theme.price }} <span class="currency">drachma</span></p>
                                     @if(theme.owned) {
                                         <button class="purchase-btn owned" disabled>{{ 'SHOP_PAGE.OWNED' | translate }}</button>
