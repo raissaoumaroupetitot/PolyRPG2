@@ -96,8 +96,7 @@ export class CombatService {
         this.socketCommunicationService.on(
             ServerToClientEvent.AttackFail,
             (data: { attacker: Player; shouldDamageSelf: boolean }) => {
-                this.combatStatus =
-                    data.attacker.name + " a échoué son attaque.";
+                this.combatStatus = this.translateService.instant('GAME.LOGS.ATTACK_FAIL', { playerName: data.attacker?.name});
                 if (data.shouldDamageSelf) {
                     this.onAttackFailWithArmor();
                 }
@@ -114,7 +113,7 @@ export class CombatService {
         this.socketCommunicationService.on(
             ServerToClientEvent.EvasionFail,
             (player: Player) => {
-                this.combatStatus = player.name + " n'a pas réussi à s'évader.";
+                this.combatStatus = this.translateService.instant('GAME.LOGS.EVADE_COMBAT_FAIL', { playerName: player?.name});
                 const evasionsLeft = this.isAttacker(this.activePlayer)
                     ? this.evasionsActivePlayer
                     : this.evasionsOpponent;
@@ -218,7 +217,7 @@ export class CombatService {
     onEvasion(player: Player) {
         this.openTempDialog({
             title: DialogTitle.SuccessEvasion,
-            message: player?.name + " a réussi à s'évader !",
+            message: this.translateService.instant('GAME.LOGS.EVADE_COMBAT_SUCCESS', { playerName: player?.name}),
             duration: INFO_DIALOG_TIME,
         }).subscribe(() => {
             this.isInCombat = false;
@@ -231,7 +230,7 @@ export class CombatService {
         } else {
             this.activePlayer.attributes.currentHp--;
         }
-        this.combatStatus = player.name + " a réussi son attaque.";
+        this.combatStatus = this.translateService.instant('GAME.LOGS.ATTACK_SUCCESS', { playerName: player?.name});
     }
 
     onAttackFailWithArmor() {

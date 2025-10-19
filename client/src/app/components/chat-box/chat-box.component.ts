@@ -100,11 +100,15 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
         });
 
         this.chatService.onLogReceived((message: LogMessage) => {
+            // Translate the log message before adding it
+            const translatedMessage = this.translateLogMessage(message.message);
+            const translatedLog = { ...message, message: translatedMessage };
+            
             if (this.isPlayerInLog(message)) {
-                this.filteredLogs.push(message);
-                this.logs.push(message);
+                this.filteredLogs.push(translatedLog);
+                this.logs.push(translatedLog);
             } else {
-                this.logs.push(message);
+                this.logs.push(translatedLog);
             }
         });
         this.chatType = this.areLogsVisible ? 'CHAT.UNFILTERED_JOURNAL' : 'CHAT.TITLE';
@@ -141,6 +145,33 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
         this.chatType = this.translate.instant(
             this.areLogsFiltered ? 'CHAT.FILTERED_JOURNAL' : 'CHAT.UNFILTERED_JOURNAL'
         );
+    }
+
+    private translateLogMessage(message: string): string {
+        // Check if it's already a translated message (doesn't contain GAME.LOGS)
+        if (!message.includes('GAME.LOGS.')) {
+            return message;
+        }
+
+        // Parse the message format: "GAME.LOGS.LOG_TYPE|param1:value1|param2:value2"
+        const parts = message.split('|');
+        const translationKey = parts[0]; // e.g., "GAME.LOGS.START_TURN"
+        
+        // Extract parameters
+        const params: { [key: string]: string } = {};
+        for (let i = 1; i < parts.length; i++) {
+            const [key, value] = parts[i].split(':');
+            if (key && value) {
+                if (key === 'itemKey') {
+                    params['itemKey'] = this.translate.instant(value);
+                } else {
+                    params[key] = value;
+                }
+            }
+        }
+
+        // Translate with parameters
+        return this.translate.instant(translationKey, params);
     }
 
     private isPlayerInLog(message: LogMessage) {

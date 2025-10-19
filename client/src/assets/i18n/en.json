@@ -198,7 +198,7 @@
             "ATTACK_FAIL": "{{playerName}} failed their attack.",
             "ATTACK_SUCCESS": "{{playerName}} succeeded in their attack.",
             "END_GAME": "Game over: {{playerNames}}",
-            "ITEM_PICKED_UP": "{{playerName}} picked up {{itemName}}",
+            "ITEM_PICKED_UP": "{{playerName}} picked up {{itemKey}}",
             "COMBAT_RESULT": "Attack result: {{attack}} + {{attackDice}} (dice) = {{attackTotal}}\nDefense result: {{defense}} + {{defenseDice}} (dice) = {{defenseTotal}}",
             "UNKNOWN": "Unknown log message."
         }
@@ -465,5 +465,4 @@
         "DMG_DEALT": "Damage dealt: ",
         "DMG_TAKEN": "Damage taken: "
     }
-
 }
