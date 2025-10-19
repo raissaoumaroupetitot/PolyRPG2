@@ -13,8 +13,17 @@ export const environment = {
     storageBucket: "projet3-backup.firebasestorage.app",
     messagingSenderId: "950539880219",
     appId: "1:950539880219:web:1c9aad180b81a715f535be",
-    measurementId: "G-97539008QY"
+    measurementId: "G-97539008QY",
   },
+  // firebaseConfig: {
+  //   apiKey: "AIzaSyD87xmsl5sPIUY1TwYvLkcUXAC_olFfMFg",
+  //   authDomain: "projet3-backup.firebaseapp.com",
+  //   projectId: "projet3-backup",
+  //   storageBucket: "projet3-backup.firebasestorage.app",
+  //   messagingSenderId: "950539880219",
+  //   appId: "1:950539880219:web:1c9aad180b81a715f535be",
+  //   measurementId: "G-97539008QY"
+  // },
 };
 
 /*

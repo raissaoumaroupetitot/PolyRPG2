@@ -18,6 +18,7 @@ import { RoomService } from "./services/room/room.service";
 import { UserService } from "./services/user/user.service";
 import { UserModule } from "./modules/user/user.module";
 import { FirebaseAdminModule } from "./modules/firebase-admin/firebase-admin.module";
+import { FriendService } from "./services/friend/friend.service";
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -47,6 +48,7 @@ import { FirebaseAdminModule } from "./modules/firebase-admin/firebase-admin.mod
     BotService,
     PlayerInventoryService,
     MessageService,
+    FriendService,
   ],
 })
 export class AppModule {}

@@ -27,6 +27,7 @@
     @if (isCharacterFormVisible) {
     <app-character-creator
         [availableAvatars]="availableAvatars"
+        [showAvailabilityOptions]="false"
         (confirmCharacterSelection)="joinLobby($event)"
         (closeCharacterCreator)="leaveGame(accessCode)"
         (selectCharacter)="selectedAvatar($event)"

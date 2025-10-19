@@ -7,17 +7,46 @@ import {
   Post,
   Res,
   Headers,
+  Query,
+  Param,
+  Logger
 } from "@nestjs/common";
-import { ApiCreatedResponse, ApiBadRequestResponse } from "@nestjs/swagger";
+import { ApiCreatedResponse, ApiBadRequestResponse, ApiOperation } from "@nestjs/swagger";
 import * as admin from "firebase-admin";
 import { UserAccount } from "@common/interfaces/user-account";
 import { Response } from "express";
 import { User } from "@app/model/schema/user.schema";
 import { UserService } from "@app/services/user/user.service";
 
+import { ApiProperty } from '@nestjs/swagger';
+import { IsString, IsNotEmpty } from 'class-validator';
+
+export class FriendRequestDto {
+  @ApiProperty({
+    description: 'UID of the user to send friend request to',
+    example: 'abc123def456',
+    type: String,
+  })
+  @IsString()
+  @IsNotEmpty()
+  receiverUid: string;
+}
+
+export class FriendRequestActionDto {
+  @ApiProperty({
+    description: 'UID of the user who sent the friend request',
+    example: 'abc123def456',
+    type: String,
+  })
+  @IsString()
+  @IsNotEmpty()
+  requesterUid: string;
+}
+
 @Controller("user")
 export class UserController {
-  constructor(private userService: UserService) {}
+  constructor(private userService: UserService, private logger: Logger,
+  ) {}
 
   @ApiCreatedResponse({
     description: "User account successfully created",
@@ -31,8 +60,8 @@ export class UserController {
     @Body() newUserAccount: Partial<UserAccount>,
     @Res() response: Response
   ) {
-    console.log("Signup");
-    console.log(newUserAccount);
+    this.logger.log("Signup started");
+    this.logger.log(newUserAccount);
     try {
       const { user, token } = await this.userService.createNewUserAccount(
         newUserAccount
@@ -43,9 +72,10 @@ export class UserController {
         user,
         token,
       });
+    this.logger.log("Signup succesfully completed");
     } catch (error) {
-    console.log("Signup error");
-    console.log(error.message);
+    this.logger.log("Signup error");
+    this.logger.log(error.message);
       response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
   }
@@ -55,8 +85,9 @@ export class UserController {
     @Headers("Authorization") authHeader: string,
     @Res() response: Response
   ) {
-    console.log("signin");
+    this.logger.log("Signin started");
     if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Signin Auth error");
       return response
         .status(HttpStatus.UNAUTHORIZED)
         .send("Permission manquante");
@@ -67,7 +98,7 @@ export class UserController {
     try {
       const decodedToken = await this.userService.verifyUser(idToken);
       if (this.userService.hasUserSignedIn(decodedToken.uid)) {
-        throw new Error("Compte déja connecter, veuillez vous deconnecter avant de vous reconnecter");
+        throw new Error("Compte déjà connecté, veuillez vous déconnecter avant de vous reconnecter");
       }
       const user = await this.userService.getUserAccount(decodedToken.uid);
       this.userService.addActiveUser(decodedToken.uid);
@@ -75,9 +106,10 @@ export class UserController {
         message: "Compte connecté",
         user,
       });
+      this.logger.log("Signin successfully completed");
     } catch (error) {
-      console.log("Signin error");
-      console.log(error.message);
+      this.logger.log("Signin error");
+      this.logger.log(error.message);
       response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
   }
@@ -87,7 +119,9 @@ export class UserController {
     @Headers("Authorization") authHeader: string,
     @Res() response: Response
   ) {
+    this.logger.log("Signout started");
     if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Signout Auth error");
       return response
         .status(HttpStatus.UNAUTHORIZED)
         .send("Permission manquante");
@@ -101,7 +135,9 @@ export class UserController {
       await this.userService.signUserOut(decodedToken.uid);
       this.userService.removeActiveUser(decodedToken.uid);
       response.status(HttpStatus.NO_CONTENT).send();
+      this.logger.log("Signout successfully completed");
     } catch (error) {
+      this.logger.log("Signout error, sign out failed");
       response.status(HttpStatus.UNAUTHORIZED).send("Sign-out failed");
     }
   }
@@ -111,7 +147,9 @@ export class UserController {
     @Headers("Authorization") authHeader: string,
     @Res() response: Response
   ) {
+    this.logger.log("Delete account started");
     if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Delete account Auth error");
       return response
         .status(HttpStatus.UNAUTHORIZED)
         .send("Permission manquante");
@@ -127,12 +165,15 @@ export class UserController {
       );
 
       if (deleted) {
+        this.logger.log("Delete account successfully completed");
       this.userService.removeActiveUser(decodedToken.uid);
         response.status(HttpStatus.NO_CONTENT).send();
       } else {
+        this.logger.log("Delete account error, account not found");
         response.status(HttpStatus.NOT_FOUND).send("Compte non trouvé");
       }
     } catch (error) {
+      this.logger.log("Delete account error");
       response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(error.message);
     }
   }

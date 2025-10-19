@@ -22,6 +22,9 @@ export class User {
   friends: string[];
 
   @ApiProperty({ type: String, required: false })
+  friendsRequests: string[];
+
+  @ApiProperty({ type: String, required: false })
   blockedUsers: string[];
 }
 

@@ -13,7 +13,7 @@ import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component"
 @Component({
   selector: "app-header",
   standalone: true,
-  imports: [CommonModule, MatMenuModule, MatIconModule, FriendsBarComponent, SimpleDialogComponent],
+  imports: [CommonModule, MatMenuModule, MatIconModule, FriendsBarComponent],
   templateUrl: "./header.component.html",
   styleUrls: ["./header.component.scss"],
 })
@@ -39,7 +39,7 @@ export class HeaderComponent {
     effect(() => {
       const user = this.userAccountService.accountDetails();
       if (!user) {
-        this.router.navigate([PathRoute.Auth]);
+        this.router.navigate([PathRoute.SignIn]);
       }
     });
   }

@@ -13,26 +13,25 @@ class ChatService {
   final _controller = StreamController<ChatMessage>.broadcast();
   Stream<ChatMessage> get stream => _controller.stream;
 
-  bool _listening = false;
-
   Future<void> ensureListening() async {
     await SocketService.I.connect();
-    if (_listening) return;
+
+    SocketService.I.off('messageReceived');
 
     SocketService.I.on('messageReceived', (data) {
       try {
         if (data is Map) {
           final m = Map<String, dynamic>.from(data);
+
           final msg = ChatMessage(
             id: (m['_id'] ?? DateTime.now().microsecondsSinceEpoch).toString(),
             roomId: (m['roomId'] ?? m['roomCode'] ?? '').toString(),
             username: (m['username'] ?? 'Inconnu').toString(),
             message: (m['message'] ?? '').toString(),
             type: (m['type'] ?? 'global').toString(),
-            timestamp:
-                DateTime.tryParse((m['timestamp'] ?? '').toString()) ??
-                DateTime.now().toUtc(),
+            timestamp: DateTime.parse(m['timestamp'] ?? "-"),
           );
+
           _controller.add(msg);
         } else {
           print("Donnée inattendue reçue: $data");
@@ -41,8 +40,6 @@ class ChatService {
         print("Erreur parsing message: $e");
       }
     });
-
-    _listening = true;
   }
 
   Future<List<ChatMessage>> fetchHistory(String roomCode) async {
@@ -71,7 +68,6 @@ class ChatService {
       'type': type,
       if (roomId != null && roomId.isNotEmpty) 'roomId': roomId,
       if (roomId != null && roomId.isNotEmpty) 'roomCode': roomId,
-      'timestamp': DateTime.now().toUtc().toIso8601String(),
     };
     SocketService.I.emit('sendMessages', payload);
   }

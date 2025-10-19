@@ -112,11 +112,11 @@ export const ALL_USERS: TempUser[] = [
 ];
 
 export const SIDEBAR_CHANNELS: Channel[] = [
-    { id: 1, name: "General", isRemovable: false },
-    { id: 2, name: "Canal 1", isRemovable: true },
-    { id: 3, name: "Canal 2", isRemovable: true },
-    { id: 4, name: "Canal 3", isRemovable: true },
-    { id: 5, name: "Canal 4", isRemovable: true },
+    // { id: 1, name: "General", isRemovable: false },
+    // { id: 2, name: "Canal 1", isRemovable: true },
+    // { id: 3, name: "Canal 2", isRemovable: true },
+    // { id: 4, name: "Canal 3", isRemovable: true },
+    // { id: 5, name: "Canal 4", isRemovable: true },
 ];
 
 export const ALL_CHANNELS: Channel[] = [

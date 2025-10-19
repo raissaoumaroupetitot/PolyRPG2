@@ -36,7 +36,7 @@ class SocketService {
     final opts = IO.OptionBuilder()
         .setTransports(['websocket', 'polling'])
         .setPath(path)
-        .enableAutoConnect()
+        .enableForceNew()
         .setAuth({'token': token})
         .build();
 
@@ -58,6 +58,15 @@ class SocketService {
     return c.future;
   }
 
+  void disconnect() {
+    if (_socket != null) {
+      _socket!.disconnect();
+      _socket!.close();
+      _socket = null;
+      _log("Socket déconnecté et remis à null");
+    }
+  }
+
   bool get isConnected => _socket?.connected ?? false;
   String? get id => _socket?.id;
   void emit(String event, [dynamic data]) => _socket?.emit(event, data);
@@ -66,6 +75,9 @@ class SocketService {
   void once(String event, Function(dynamic) handler) =>
       _socket?.once(event, handler);
   void off(String event) => _socket?.off(event);
+
+  void offWithHandler(String event, Function(dynamic) handler) =>
+      _socket?.off(event, handler);
 
   void _log(String msg) {
     if (kDebugMode) {

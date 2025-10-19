@@ -81,7 +81,7 @@ export class UserService {
         uid: firebaseUser.uid,
         email: firebaseUser.email ?? email,
         avatarURL: avatarURL ?? null,
-        createdAt
+        createdAt: createdAt as any
       };
       await this.firebaseAdmin.firestore().collection("users").doc(firebaseUser.uid).set(userDocument);
       const token = await this.firebaseAdmin.auth().createCustomToken(firebaseUser.uid);
@@ -105,6 +105,278 @@ export class UserService {
       await this.firebaseAdmin.auth().deleteUser(uid);
     } catch (err) {
       console.error("Rollback: suppression de l'utilisateur Auth impossible", err);
+    }
+  }
+
+  async getAllUsers(): Promise<UserAccount[]> {
+    try {
+      const snapshot = await this.firebaseAdmin
+        .firestore()
+        .collection("users")
+        .get();
+
+      if (snapshot.empty) {
+        return [];
+      }
+
+      return snapshot.docs.map((doc) => ({
+        uid: doc.id,
+        ...(doc.data() as UserAccount),
+      }));
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      throw new Error("Failed to fetch users from Firestore");
+    }
+  }
+
+  async sendFriendRequest(senderUid: string, receiverUid: string): Promise<void> {
+    if (senderUid === receiverUid) {
+      throw new Error("Cannot send friend request to yourself");
+    }
+
+    const batch = this.firebaseAdmin.firestore().batch();
+
+    const senderRef = this.firebaseAdmin.firestore().collection("users").doc(senderUid);
+    const receiverRef = this.firebaseAdmin.firestore().collection("users").doc(receiverUid);
+
+    const [senderDoc, receiverDoc] = await Promise.all([
+      senderRef.get(),
+      receiverRef.get()
+    ]);
+
+    if (!senderDoc.exists) {
+      throw new Error("Sender not found");
+    }
+    if (!receiverDoc.exists) {
+      throw new Error("Receiver not found");
+    }
+
+    const senderData = senderDoc.data();
+    const receiverData = receiverDoc.data();
+
+    if (senderData.friends?.includes(receiverUid)) {
+      throw new Error("Users are already friends");
+    }
+
+    if (receiverData.blockedUsers?.includes(senderUid)) {
+      throw new Error("Cannot send friend request to this user");
+    }
+
+    if (senderData.blockedUsers?.includes(receiverUid)) {
+      throw new Error("Cannot send friend request to blocked user");
+    }
+
+    if (receiverData.friendRequests?.includes(senderUid)) {
+      throw new Error("Friend request already sent");
+    }
+
+    if (senderData.friendRequests?.includes(receiverUid)) {
+      throw new Error("This user has already sent you a friend request");
+    }
+
+    batch.update(receiverRef, {
+      friendRequests: admin.firestore.FieldValue.arrayUnion(senderUid)
+    });
+
+    batch.update(senderRef, {
+      sentFriendRequests: admin.firestore.FieldValue.arrayUnion(receiverUid)
+    });
+
+    await batch.commit();
+  }
+
+  async acceptFriendRequest(userUid: string, requesterUid: string): Promise<void> {
+    const batch = this.firebaseAdmin.firestore().batch();
+
+    const userRef = this.firebaseAdmin.firestore().collection("users").doc(userUid);
+    const requesterRef = this.firebaseAdmin.firestore().collection("users").doc(requesterUid);
+
+    const [userDoc, requesterDoc] = await Promise.all([
+      userRef.get(),
+      requesterRef.get()
+    ]);
+
+    if (!userDoc.exists || !requesterDoc.exists) {
+      throw new Error("User not found");
+    }
+
+    const userData = userDoc.data();
+    const requesterData = requesterDoc.data();
+
+    if (!userData.friendRequests?.includes(requesterUid)) {
+      throw new Error("Friend request not found");
+    }
+
+    batch.update(userRef, {
+      friends: admin.firestore.FieldValue.arrayUnion(requesterUid),
+      friendRequests: admin.firestore.FieldValue.arrayRemove(requesterUid)
+    });
+
+    batch.update(requesterRef, {
+      friends: admin.firestore.FieldValue.arrayUnion(userUid),
+      sentFriendRequests: admin.firestore.FieldValue.arrayRemove(userUid)
+    });
+
+    await batch.commit();
+  }
+
+  async rejectFriendRequest(userUid: string, requesterUid: string): Promise<void> {
+    const batch = this.firebaseAdmin.firestore().batch();
+
+    const userRef = this.firebaseAdmin.firestore().collection("users").doc(userUid);
+    const requesterRef = this.firebaseAdmin.firestore().collection("users").doc(requesterUid);
+
+    const userDoc = await userRef.get();
+    if (!userDoc.exists) {
+      throw new Error("User not found");
+    }
+
+    const userData = userDoc.data();
+    if (!userData.friendRequests?.includes(requesterUid)) {
+      throw new Error("Friend request not found");
+    }
+
+    batch.update(userRef, {
+      friendRequests: admin.firestore.FieldValue.arrayRemove(requesterUid)
+    });
+
+    batch.update(requesterRef, {
+      sentFriendRequests: admin.firestore.FieldValue.arrayRemove(userUid)
+    });
+
+    await batch.commit();
+  }
+
+  async getFriendRequests(uid: string): Promise<UserAccount[]> {
+    const userDoc = await this.firebaseAdmin
+      .firestore()
+      .collection("users")
+      .doc(uid)
+      .get();
+
+    if (!userDoc.exists) {
+      throw new Error("User not found");
+    }
+
+    const userData = userDoc.data();
+    const friendRequestIds = userData.friendRequests || [];
+
+    if (friendRequestIds.length === 0) {
+      return [];
+    }
+
+    const friendRequestPromises = friendRequestIds.map(async (requesterId: string) => {
+      const requesterDoc = await this.firebaseAdmin
+        .firestore()
+        .collection("users")
+        .doc(requesterId)
+        .get();
+
+      if (requesterDoc.exists) {
+        return {
+          uid: requesterId,
+          ...requesterDoc.data()
+        } as UserAccount;
+      }
+      return null;
+    });
+
+    const friendRequests = await Promise.all(friendRequestPromises);
+    return friendRequests.filter(request => request !== null);
+  }
+
+  async getFriends(uid: string): Promise<UserAccount[]> {
+    const userDoc = await this.firebaseAdmin
+      .firestore()
+      .collection("users")
+      .doc(uid)
+      .get();
+
+    if (!userDoc.exists) {
+      throw new Error("User not found");
+    }
+
+    const userData = userDoc.data();
+    const friendIds = userData.friends || [];
+
+    if (friendIds.length === 0) {
+      return [];
+    }
+
+    const friendPromises = friendIds.map(async (friendId: string) => {
+      const friendDoc = await this.firebaseAdmin
+        .firestore()
+        .collection("users")
+        .doc(friendId)
+        .get();
+
+      if (friendDoc.exists) {
+        return {
+          uid: friendId,
+          ...friendDoc.data()
+        } as UserAccount;
+      }
+      return null;
+    });
+
+    const friends = await Promise.all(friendPromises);
+    return friends.filter(friend => friend !== null);
+  }
+
+  async removeFriend(userUid: string, friendUid: string): Promise<void> {
+    const batch = this.firebaseAdmin.firestore().batch();
+
+    const userRef = this.firebaseAdmin.firestore().collection("users").doc(userUid);
+    const friendRef = this.firebaseAdmin.firestore().collection("users").doc(friendUid);
+
+    const [userDoc, friendDoc] = await Promise.all([
+      userRef.get(),
+      friendRef.get()
+    ]);
+
+    if (!userDoc.exists || !friendDoc.exists) {
+      throw new Error("User not found");
+    }
+
+    const userData = userDoc.data();
+    if (!userData.friends?.includes(friendUid)) {
+      throw new Error("Users are not friends");
+    }
+
+    batch.update(userRef, {
+      friends: admin.firestore.FieldValue.arrayRemove(friendUid)
+    });
+
+    batch.update(friendRef, {
+      friends: admin.firestore.FieldValue.arrayRemove(userUid)
+    });
+
+    await batch.commit();
+  }
+
+  async searchUsersByUsername(query: string): Promise<UserAccount[]> {
+    try {
+      const snapshot = await this.firebaseAdmin
+        .firestore()
+        .collection("users")
+        .where("username", ">=", query.toLowerCase())
+        .where("username", "<=", query.toLowerCase() + "\uf8ff")
+        .get();
+
+      if (snapshot.empty) {
+        return [];
+      }
+
+      const users = snapshot.docs
+        .map(doc => ({
+          uid: doc.id,
+          ...doc.data()
+        } as UserAccount))
+
+      return users;
+    } catch (error) {
+      console.error("Error searching users:", error);
+      throw new Error("Failed to search users");
     }
   }
 }

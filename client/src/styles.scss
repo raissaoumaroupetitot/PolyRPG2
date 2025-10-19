@@ -36,7 +36,7 @@ $indigo-pink-theme: mat.m2-define-light-theme(
   );
 }
 
-.custom-dialog {
+.custom-form {
   @include mat.form-field-overrides(
     (
       outline-color: white,
@@ -47,11 +47,8 @@ $indigo-pink-theme: mat.m2-define-light-theme(
       input-text-color: white,
       input-text-placeholder-color: rgba(255, 255, 255, 0.6),
       container-shape: 4rem,
-    )
-  );
-  @include mat.dialog-overrides(
-    (
-      container-shape: 2rem,
+      hover-label-text-color: rgb(170, 170, 170),
+      hover-outline-color: rgb(170, 170, 170),
     )
   );
 }
@@ -67,7 +64,8 @@ body {
   font-family: papyrus;
 }
 
-.background-image {
+.background-image,
+.background-image-wide {
   min-height: 100vh;
   min-width: 100vh;
   height: 100%;
@@ -75,5 +73,12 @@ body {
   background-size: cover;
   background-position: left;
   background-repeat: no-repeat;
+}
+
+.background-image {
   background-image: url("./assets/images/backgrounds/title_page_bgd16.jpg");
+}
+
+.background-image-wide {
+  background-image: url("./assets/images/backgrounds/title_page_bgd17.jpg");
 }

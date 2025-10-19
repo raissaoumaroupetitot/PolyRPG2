@@ -12,7 +12,7 @@ import { SocketCommunicationService } from '@app/services/sockets/socket-communi
 import { avatars } from '@common/avatars-info';
 import { Game } from '@common/interfaces/game';
 import { Player } from '@common/interfaces/player';
-import { Room } from '@common/interfaces/room';
+import { Room, GameAvailability } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
 import { Subscription } from 'rxjs';
@@ -20,7 +20,7 @@ import { Subscription } from 'rxjs';
 @Component({
     selector: 'app-create-game-page',
     standalone: true,
-    imports: [GameListComponent, RouterLink, CharacterCreatorComponent, CommonModule,HeaderComponent],
+    imports: [GameListComponent, RouterLink, CharacterCreatorComponent, CommonModule, HeaderComponent],
     templateUrl: './create-game-page.component.html',
     styleUrl: '../../../common/css/game-list-page.scss',
 })
@@ -30,6 +30,7 @@ export class CreateGamePageComponent implements OnDestroy {
     roomCode: string;
     gameName: string;
     availableAvatars = avatars;
+    selectedAvailability: GameAvailability = GameAvailability.Public;
 
     private subscription: Subscription = new Subscription();
 
@@ -67,9 +68,11 @@ export class CreateGamePageComponent implements OnDestroy {
         });
     }
 
-    joinLobby(player: Player) {
+    joinLobby(event: {player: Player, availability: GameAvailability}) {
+        // Store the selected availability for room creation
+        this.selectedAvailability = event.availability;
         this.createRoom();
-        this.socketCommunicationService.send(ClientToServerEvent.CreatePlayer, player);
+        this.socketCommunicationService.send(ClientToServerEvent.CreatePlayer, event.player);
     }
 
     hideCharacterForm() {
@@ -78,7 +81,13 @@ export class CreateGamePageComponent implements OnDestroy {
     }
 
     createRoom() {
-        this.socketCommunicationService.send(ClientToServerEvent.CreateRoom, this.selectedGame);
+        // Create room data with availability information
+        const roomData = {
+            game: this.selectedGame,
+            gameAvailability: this.selectedAvailability
+        };
+        
+        this.socketCommunicationService.send(ClientToServerEvent.CreateRoom, roomData);
         this.socketCommunicationService.on(ServerToClientEvent.RoomCreated, (roomInfo: Room) => {
             this.gameService.selectedGame = roomInfo.gameMap;
             this.roomCode = roomInfo.roomId;

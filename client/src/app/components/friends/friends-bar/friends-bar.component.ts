@@ -1,17 +1,28 @@
 import { CommonModule } from "@angular/common";
-import { Component, ElementRef, HostListener, ViewChild, Input, Output, EventEmitter } from "@angular/core";
+import {
+    Component,
+    ElementRef,
+    HostListener,
+    ViewChild,
+    Input,
+    Output,
+    EventEmitter,
+    OnInit,
+    OnDestroy,
+    OnChanges,
+} from "@angular/core";
 import { UserListComponent } from "../user-list/user-list.component";
 import { UserSearchDialogComponent } from "../user-search-dialog/user-search-dialog.component";
 import { LucideAngularModule, Search, X } from "lucide-angular";
 import { ChannelListComponent } from "../channel-list/channel-list.component";
-import {
-    Channel,
-    FRIEND_REQUESTS,
-    FRIENDS,
-} from "@app/temp-friends-and-channels-constants";
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { Channel } from "@app/temp-friends-and-channels-constants";
 import { GlobalChatBoxComponent } from "@app/components/global-chat-box/global-chat-box.component";
-import { PrivateRoom } from "@app/services/sockets/private-room/private-room.service";
 import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
+import { UserAccount } from "@common/interfaces/user-account";
+import { Subscription } from "rxjs";
+import { FormsModule } from "@angular/forms";
+import { MatSnackBar } from "@angular/material/snack-bar";
 
 export enum UserListType {
     Friends = "friends",
@@ -24,6 +35,7 @@ export enum UserListType {
     selector: "app-friends-bar",
     standalone: true,
     imports: [
+        FormsModule,
         CommonModule,
         UserListComponent,
         UserSearchDialogComponent,
@@ -35,46 +47,228 @@ export enum UserListType {
     templateUrl: "./friends-bar.component.html",
     styleUrls: ["./friends-bar.component.scss"],
 })
-export class FriendsBarComponent {
+export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     @Input() isOpen = false;
     @Input() activeTab: "friends" | "chatRooms" = "friends";
     @Output() tabChanged = new EventEmitter<"friends" | "chatRooms">();
     @Output() barClosed = new EventEmitter<void>();
-    
-    @ViewChild('dialogContainer', { static: false }) dialogContainer!: ElementRef;
-        
-    isSearchDialogOpen = false;
 
-    selectedChannel: (Channel | PrivateRoom) | null = null;
+    @ViewChild("dialogContainer", { static: false })
+    dialogContainer!: ElementRef;
+
+    isSearchDialogOpen = false;
+    selectedChannel: Channel | null = null;
+    openDialogType: UserListType = UserListType.None;
 
     readonly Search = Search;
     readonly X = X;
     readonly UserListType = UserListType;
 
-    // TODO: Replace with real values
-    friends = FRIENDS;
-    friendRequests = FRIEND_REQUESTS;
+    private searchTimeout: any;
+    private currentSearchTerm = '';
+    private cachedUsers: UserAccount[] = [];
+    private sentFriendRequests: Set<string> = new Set();
 
-    constructor(private elRef: ElementRef) {}
+    get users(): UserAccount[] {
+        const friendIds = this.friends.map((f) => f.uid);
+        const requestIds = this.friendRequests.map((r) => r.uid);
+        const selfId = this.userAccountService.accountDetails().uid;
+
+        let filteredUsers = this.cachedUsers.filter(
+            (user) =>
+                !friendIds.includes(user.uid) 
+            && !requestIds.includes(user.uid)
+            && !selfId.includes(user.uid)
+            && !this.sentFriendRequests.has(user.uid)
+        );
+
+        if (this.currentSearchTerm.trim()) {
+            const term = this.currentSearchTerm.toLowerCase();
+            filteredUsers = filteredUsers.filter(user => 
+                (user.username && user.username.toLowerCase().includes(term))
+            );
+        }
+
+        return filteredUsers;
+    }
+
+    get friends(): UserAccount[] {
+        return this.userAccountService.friends;
+    }
+
+    get friendRequests(): UserAccount[] {
+        return this.userAccountService.friendRequests;
+    }
+
+    get searchResults(): UserAccount[] {
+        return this.users;
+    }
+
+    get onlineFriends(): UserAccount[] {
+        return this.userAccountService.onlineFriends;
+    }
+
+    get displayedUsers(): UserAccount[] {
+        switch (this.openDialogType) {
+            case UserListType.Friends:
+                return this.friends;
+            case UserListType.SearchResults:
+                return this.searchResults;
+            case UserListType.IncomingRequests:
+                return this.friendRequests;
+            default:
+                return [];
+        }
+    }
+
+    private subscriptions: Subscription[] = [];
+    private socketInitialized = false;
+
+    constructor(
+        private elRef: ElementRef,
+        private userAccountService: UserAccountService,
+        private snackBar: MatSnackBar
+    ) {}
+
+    ngOnInit() {
+        if (this.isOpen && !this.socketInitialized) {
+            this.initializeSocketConnection();
+        }
+
+        this.setupNotificationListeners();
+        this.setupDataUpdateListeners();
+    }
+
+    ngOnChanges() {
+        if (this.isOpen && !this.socketInitialized) {
+            // console.log("Sidebar opened - initializing socket connection...");
+            this.initializeSocketConnection();
+        }
+    }
+
+    private initializeSocketConnection() {
+        // console.log("Initializing socket connection...");
+        this.userAccountService.initializeAndLoadData();
+        this.socketInitialized = true;
+    }
+
+    ngOnDestroy() {
+        this.subscriptions.forEach((sub) => sub.unsubscribe());
+        this.userAccountService.removeSocketListeners();
+        this.socketInitialized = false;
+        
+        if (this.searchTimeout) {
+            clearTimeout(this.searchTimeout);
+        }
+    }
+
+    private setupDataUpdateListeners() {
+        // Listen to all users updates
+        this.subscriptions.push(
+            this.userAccountService.allUsers$.subscribe((users) => {
+                this.cachedUsers = [...users];
+                // console.log('All users updated:', users.length);
+            })
+        );
+
+        // Listen to friends updates to refresh the users list
+        this.subscriptions.push(
+            this.userAccountService.friends$.subscribe(() => {
+                // Friends list changed, users getter will automatically filter
+                // console.log('Friends list updated, refreshing users');
+            })
+        );
+
+        // Listen to friend requests updates to refresh the users list
+        this.subscriptions.push(
+            this.userAccountService.friendRequests$.subscribe(() => {
+                // Friend requests changed, users getter will automatically filter
+                // console.log('Friend requests updated, refreshing users');
+            })
+        );
+
+        // Listen for when friend requests are sent successfully
+        this.subscriptions.push(
+            this.userAccountService.friendRequestSent$.subscribe((data: { receiverUid: string }) => {
+                // Add to sent requests to hide from users list
+                this.sentFriendRequests.add(data.receiverUid);
+                // console.log('Friend request sent, hiding user from list:', data.receiverUid);
+            })
+        );
+
+        // Listen for when friend requests are accepted to remove from sent list
+        this.subscriptions.push(
+            this.userAccountService.friendRequestAccepted$.subscribe((data) => {
+                // Remove from sent requests as they're now friends
+                this.sentFriendRequests.delete(data.accepterInfo.uid);
+            })
+        );
+
+        // Listen for when friend requests are rejected to remove from sent list
+        this.subscriptions.push(
+            this.userAccountService.friendRequestRejected$.subscribe((data: { requesterUid: string }) => {
+                // Remove from sent requests so user can send again if needed
+                this.sentFriendRequests.delete(data.requesterUid);
+            })
+        );
+    }
+
+    private setupNotificationListeners() {
+        this.subscriptions.push(
+            this.userAccountService.friendRequestReceived$.subscribe((data) => {
+                this.snackBar.open(`${data.senderInfo.username} vous a envoyé une demande d'ami`, 'Fermer', {
+                    duration: 1500,
+                });
+            })
+        );
+
+        this.subscriptions.push(
+            this.userAccountService.friendRequestAccepted$.subscribe((data) => {
+                this.snackBar.open(`${data.accepterInfo.username} a accepté votre demande d'ami`, 'Fermer', {
+                    duration: 1500,
+                });
+            })
+        );
+
+        this.subscriptions.push(
+            this.userAccountService.friendRemoved$.subscribe((data) => {
+                this.snackBar.open(`${data.removedByInfo.username} vous a retiré de ses amis`, 'Fermer', {
+                    duration: 1500,
+                });
+            })
+        );
+    }
+
+    searchUsers(searchTerm: string) {
+        if (this.searchTimeout) {
+            clearTimeout(this.searchTimeout);
+        }
+
+        this.searchTimeout = setTimeout(() => {
+            this.currentSearchTerm = searchTerm.trim();
+            // console.log('Searching for:', this.currentSearchTerm);
+        }, 300);
+    }
 
     setActiveTab(tab: "friends" | "chatRooms") {
         this.activeTab = tab;
         this.tabChanged.emit(tab);
-        
-        if (tab === 'friends') {
+
+        if (tab === "friends") {
             this.selectedChannel = null;
-        } else if (tab === 'chatRooms') {
-            // TODO: TEMP - Auto-select General channel when switching to channels tab
-            this.selectedChannel = { id: 1, name: "General", isRemovable: false };
+        } else if (tab === "chatRooms") {
+            this.selectedChannel = {
+                id: 1,
+                name: "General",
+                isRemovable: false,
+            };
         }
     }
 
-    closeSidebar(){
+    closeSidebar() {
         this.barClosed.emit();
         this.selectedChannel = null;
     }
-
-    openDialogType: UserListType = UserListType.None;
 
     openSearchDialog() {
         this.openDialogType = UserListType.SearchResults;
@@ -89,19 +283,38 @@ export class FriendsBarComponent {
     closeSearchDialog() {
         this.isSearchDialogOpen = false;
         this.openDialogType = UserListType.None;
+        
+        if (this.searchTimeout) {
+            clearTimeout(this.searchTimeout);
+        }
+        
+        this.currentSearchTerm = '';
     }
 
-    onChannelSelected(room: PrivateRoom) {
-        this.selectedChannel = room;
+    onChannelSelected(channel: Channel) {
+        this.selectedChannel = channel;
+    }
+
+    get hasFriendRequests(): boolean {
+        return this.friendRequests.length > 0;
+    }
+
+    get friendRequestCount(): number {
+        return this.friendRequests.length;
+    }
+
+    get onlineFriendCount(): number {
+        return this.onlineFriends.length;
     }
 
     @HostListener("document:click", ["$event"])
     onClickOutside(event: MouseEvent) {
         const target = event.target as HTMLElement;
-        
+
         const clickedInside = this.elRef.nativeElement.contains(target);
-        const clickedHeaderButton = target.closest('.friends-button') || target.closest('.chat-button');
-        
+        const clickedHeaderButton =
+            target.closest(".friends-button") || target.closest(".chat-button");
+
         if (!clickedInside && !clickedHeaderButton) {
             if (this.isOpen || this.selectedChannel) {
                 this.barClosed.emit();
@@ -109,15 +322,4 @@ export class FriendsBarComponent {
             }
         }
     }
-
-    private isPrivateRoom(c: Channel | PrivateRoom): c is PrivateRoom {
-        return (c as PrivateRoom).roomId !== undefined;
-    }
-
-    get selectedRoomCode(): string | null {
-        if (!this.selectedChannel) return null;
-        return this.isPrivateRoom(this.selectedChannel)
-            ? this.selectedChannel.roomId
-            : String(this.selectedChannel.id);
-        }
 }
