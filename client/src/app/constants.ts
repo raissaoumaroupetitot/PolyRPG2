@@ -173,10 +173,10 @@ export enum TileId {
     Door = 'door-tile',
 }
 export enum TileButtonName {
-    Water = 'Eau',
-    Ice = 'Glace',
-    Door = 'Porte',
-    Wall = 'Mur',
+    Water = 'TILES.WATER.NAME',
+    Ice = 'TILES.ICE.NAME',
+    Door = 'TILES.DOOR.NAME',
+    Wall = 'TILES.WALL.NAME',
 }
 
 export enum TileClass {

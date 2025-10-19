@@ -128,8 +128,8 @@
         "IN_COMBAT": "Combat in progress",
         "DEBUG_MODE": "Debug Mode",
         "GRID_SIZE": "Grid Size",
-        "MODE":{
-            "CLASSIC": "Classic", 
+        "MODE": {
+            "CLASSIC": "Classic",
             "CTF": "CTF"
         },
         "MAP_NAME": "Map Name",
@@ -338,5 +338,61 @@
         "DIONYSUS": "Dionysus Avatar",
         "HADES": "Hades Avatar",
         "PERSEPHONE": "Persephone Avatar"
+    },
+    "ITEMS": {
+        "TRIDENT": {
+            "NAME": "Poseidon's Trident",
+            "DESCRIPTION": "If you have one action point left at the end of your turn, gain one more at the start of your next turn, up to a maximum of 2."
+        },
+        "ARMOR": {
+            "NAME": "Achilles' Armor",
+            "DESCRIPTION": "+2 attack. If your attack is blocked, take 1 damage."
+        },
+        "SANDAL": {
+            "NAME": "Winged Sandals",
+            "DESCRIPTION": "x2 speed but reduces your maximum health by 1."
+        },
+        "LIGHTNING": {
+            "NAME": "Zeus' Lightning",
+            "DESCRIPTION": "x2 attack but reduces defense by 2 and health by 1."
+        },
+        "XIPHOS": {
+            "NAME": "Xiphos",
+            "DESCRIPTION": "If you have less than 50% health, your opponent loses 1 defense and you gain 2 attack."
+        },
+        "KUNEE": {
+            "NAME": "Kunee",
+            "DESCRIPTION": "Allows you to pass through walls, which are considered tiles with a cost of 1."
+        },
+        "RANDOM": {
+            "NAME": "Random Item",
+            "DESCRIPTION": "Adds a random item."
+        },
+        "SPAWN": {
+            "NAME": "Spawn Point",
+            "DESCRIPTION": "Designates the player's starting position."
+        },
+        "FLAG": {
+            "NAME": "Flag",
+            "DESCRIPTION": "Capture the Flag mode item. Return to your spawn with the flag to win!"
+        }
+    },
+    "TILES": {
+        "WATER": {
+            "NAME": "Water",
+            "DESCRIPTION": "Tool used to place a water tile with a movement cost of two. Place the tile with a left click on an existing tile."
+        },
+        "ICE": {
+            "NAME": "Ice",
+            "DESCRIPTION": "Tool used to place an ice tile with a movement cost of zero. Place the tile with a left click on an existing tile."
+        },
+        "WALL": {
+            "NAME": "Wall",
+            "DESCRIPTION": "Tool used to place a wall tile that blocks movement through it. Place the tile with a left click on an existing tile."
+        },
+        "DOOR": {
+            "NAME": "Door",
+            "DESCRIPTION": "Tool used to place a door that can be opened or closed. Place the tile with a left click on an existing tile. Clicking an existing door toggles its state."
+        }
     }
 }

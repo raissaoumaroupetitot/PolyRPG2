@@ -128,8 +128,8 @@
         "IN_COMBAT": "Combat en cours",
         "DEBUG_MODE": "Mode débogage",
         "GRID_SIZE": "Taille de la grille",
-        "MODE":{
-            "CLASSIC": "Classique", 
+        "MODE": {
+            "CLASSIC": "Classique",
             "CTF": "CTF"
         },
         "MAP_NAME": "Nom de la carte",
@@ -338,5 +338,61 @@
         "DIONYSUS": "Avatar Dionysus",
         "HADES": "Avatar Hades",
         "PERSEPHONE": "Avatar Persephone"
+    },
+    "ITEMS": {
+        "TRIDENT": {
+            "NAME": "Trident de Poséidon",
+            "DESCRIPTION": "S'il vous reste un point d'action à la fin de votre tour, gagnez-en un à votre prochain tour, jusqu'à un maximum de 2."
+        },
+        "ARMOR": {
+            "NAME": "Armure d'Achille",
+            "DESCRIPTION": "+2 attaque, si votre attaque est bloquée, prenez 1 dégât."
+        },
+        "SANDAL": {
+            "NAME": "Sandales ailées",
+            "DESCRIPTION": "x2 rapidité et réduit les points de vie maximaux de 1."
+        },
+        "LIGHTNING": {
+            "NAME": "Foudre de Zeus",
+            "DESCRIPTION": "x2 attaque et réduit la défense de 2 et la vie de 1."
+        },
+        "XIPHOS": {
+            "NAME": "Xiphos",
+            "DESCRIPTION": "Si vous avez moins de 50% de points de vie, votre adversaire perd 1 de défense et vous gagnez 2 d'attaque."
+        },
+        "KUNEE": {
+            "NAME": "Kunée",
+            "DESCRIPTION": "Permet de traverser les murs, ils sont considérés comme des tuiles avec un coût de 1."
+        },
+        "RANDOM": {
+            "NAME": "Objet aléatoire",
+            "DESCRIPTION": "Ajoute un item aléatoire."
+        },
+        "SPAWN": {
+            "NAME": "Point de départ",
+            "DESCRIPTION": "Désigne le point de départ du joueur."
+        },
+        "FLAG": {
+            "NAME": "Drapeau",
+            "DESCRIPTION": "Drapeau du mode Capture de Drapeau. Retournez sur votre point de départ avec le drapeau pour gagner!"
+        }
+    },
+    "TILES": {
+        "WATER": {
+            "NAME": "Eau",
+            "DESCRIPTION": "Outil servant à placer une tuile d'eau ayant un coût de mouvement de deux. Placer la tuile avec un clic gauche sur une tuile existante."
+        },
+        "ICE": {
+            "NAME": "Glace",
+            "DESCRIPTION": "Outil servant à placer une tuile de glace ayant un coût de mouvement de zéro. Placer la tuile avec un clic gauche sur une tuile existante."
+        },
+        "WALL": {
+            "NAME": "Mur",
+            "DESCRIPTION": "Outil servant à placer une tuile de mur empêchant le mouvement à travers ce type de tuile. Placer la tuile avec un clic gauche sur une tuile existante."
+        },
+        "DOOR": {
+            "NAME": "Porte",
+            "DESCRIPTION": "Outil servant à placer une porte pouvant être ouverte ou fermée. Placer la tuile avec un clic gauche sur une tuile existante. Si vous appuyez sur une porte déjà existante, son état s'inversera."
+        }
     }
 }
