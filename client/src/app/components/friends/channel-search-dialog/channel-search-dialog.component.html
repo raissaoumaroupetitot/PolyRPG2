@@ -19,12 +19,14 @@
     </div>
 
     <div class="channel-list">
-      @for(channel of filteredChannels; track channel.roomId){
-        <div class="channel">
-          <span>{{ channel.name }}</span>
-          <lucide-icon [img]="Plus" class="icon"></lucide-icon>
-        </div>
+    @for(channel of filteredChannels; track channel.roomId){
+    <div class="channel">
+      <span>{{ channel.name }}</span>
+      @if(canJoin(channel)) {
+        <lucide-icon [img]="Plus" class="icon" (click)="joinChannel(channel)"></lucide-icon>
       }
+    </div>
+    }
     </div>
   </div>
 </div>

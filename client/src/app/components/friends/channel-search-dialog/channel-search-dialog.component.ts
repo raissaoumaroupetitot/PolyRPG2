@@ -3,6 +3,7 @@ import { MatDialogRef } from "@angular/material/dialog";
 import { LucideAngularModule, X, Search, Plus } from "lucide-angular";
 import { PrivateRoomService, PrivateRoom } from "@app/services/sockets/private-room/private-room.service";
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { forkJoin } from "rxjs";
 
 type Account = { id?: string; _id?: string; uid?: string; username?: string };
 
@@ -23,6 +24,9 @@ export class ChannelSearchDialogComponent implements OnInit {
   searchTerm: string = "";
 
   private currentUserId: string | null = null;
+  private currentUserName: string | null = null;
+
+  private joinedRoomIds = new Set<string>();
 
   constructor(
     private dialogRef: MatDialogRef<ChannelSearchDialogComponent>,
@@ -31,16 +35,28 @@ export class ChannelSearchDialogComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    const acc = this.userAccountService.accountDetails() as Account | null;
+    const acc = this.userAccountService.accountDetails() as Account;
     if (acc) {
       this.currentUserId = acc.id ?? acc._id ?? acc.uid ?? null;
+      this.currentUserName = acc.username ?? null;
     }
 
     if (this.currentUserId) {
-      this.privateRoomService.getUserRooms(this.currentUserId).subscribe({
-        next: (rooms: PrivateRoom[]) => {
-          this.allChannels = rooms;
-          this.filteredChannels = rooms;
+      forkJoin([
+        this.privateRoomService.getUserRooms(this.currentUserId),
+        this.privateRoomService.getAllAvailableRooms(this.currentUserId)
+      ]).subscribe({
+        next: ([userRooms, availableRooms]: [PrivateRoom[], PrivateRoom[]]) => {
+          this.joinedRoomIds = new Set(userRooms.map(r => r.roomId));
+
+          // fusion + dédoublonnage par roomId
+          const merged = [...userRooms, ...availableRooms];
+          const uniqueRooms = merged.filter(
+            (room, index, self) => index === self.findIndex((r) => r.roomId === room.roomId)
+          );
+
+          this.allChannels = uniqueRooms;
+          this.filteredChannels = uniqueRooms;
         },
         error: (err: unknown) => console.error("Erreur chargement canaux", err),
       });
@@ -56,5 +72,28 @@ export class ChannelSearchDialogComponent implements OnInit {
     this.filteredChannels = this.allChannels.filter((c) =>
       c.name.toLowerCase().includes(value)
     );
+  }
+
+  canJoin(channel: PrivateRoom): boolean {
+    if (!this.currentUserId) return false;
+
+    const isOwner = channel.ownerId === this.currentUserId;
+    const alreadyJoined = this.joinedRoomIds.has(channel.roomId);
+
+    return !isOwner && !alreadyJoined;
+  }
+
+
+  joinChannel(channel: PrivateRoom) {
+    if (!this.currentUserId) return;
+    const username = this.currentUserName ?? 'Unknown';
+
+    this.privateRoomService.joinRoom(channel.roomId, this.currentUserId, username).subscribe({
+      next: () => {
+        this.joinedRoomIds.add(channel.roomId);
+        this.closeDialog();
+      },
+      error: (err: unknown) => console.error("Erreur en essayant de rejoindre le canal", err),
+    });
   }
 }

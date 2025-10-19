@@ -23,27 +23,15 @@ export class MessageService {
 
         const authenticatedUsername = client.data.username;
         const authenticatedUserId = client.data.userId;
-
         if (!authenticatedUsername || !authenticatedUserId) {
             client.emit(ServerToClientEvent.ErrorMessage, 'Informations utilisateur manquantes');
             return;
         }
 
+        const serverTimestamp = new Date();
         let processedMessage: IMessage;
 
-        const serverTimestamp = new Date();
-
         switch (message.type) {
-            case MessageType.ROOM:
-                const roomId = this.roomService.getRoomId(client);
-                processedMessage = {
-                    ...message,
-                    roomId,
-                    username: authenticatedUsername,
-                    timestamp: serverTimestamp,
-                };
-                break;
-
             case MessageType.GLOBAL:
                 processedMessage = {
                     ...message,
@@ -53,19 +41,25 @@ export class MessageService {
                 };
                 break;
 
+            case MessageType.ROOM:
             case MessageType.PRIVATE:
-                const hasAccess = await this.privateRoomService.hasAccess(message.roomId!, authenticatedUserId);
-                if (!hasAccess) {
-                    throw new Error('Accès refusé à cette salle privée');
+                if (!message.roomId) {
+                    throw new Error('roomId manquant pour un message de canal');
                 }
-                
+
+                const hasAccess = await this.privateRoomService.hasAccess(message.roomId, authenticatedUserId);
+                if (!hasAccess) {
+                    client.emit(ServerToClientEvent.ErrorMessage, 'Accès refusé à ce canal');
+                    return;
+                }
+
                 processedMessage = {
                     ...message,
                     username: authenticatedUsername,
                     timestamp: serverTimestamp,
                 };
-                
-                await this.privateRoomService.updateLastActivity(message.roomId!);
+
+                await this.privateRoomService.updateLastActivity(message.roomId);
                 break;
 
             default:
@@ -78,22 +72,23 @@ export class MessageService {
     async saveMessage(client: Socket, server: Server, message: IMessage) {
         try {
             const savedMessage = await this.chatService.saveMessage(message);
-            
-            switch (message.type) {
-                case MessageType.ROOM:
-                    server.to(message.roomId).emit(ServerToClientEvent.MessageReceived, savedMessage);
-                    break;
 
+            switch (message.type) {
                 case MessageType.GLOBAL:
                     server.emit(ServerToClientEvent.MessageReceived, savedMessage);
                     break;
 
+                case MessageType.ROOM:
                 case MessageType.PRIVATE:
-                    server.to(`private:${message.roomId}`).emit(ServerToClientEvent.MessageReceived, savedMessage);
+                    server.to(`private:${message.roomId}`).emit(ServerToClientEvent.MessageReceived, {
+                        ...savedMessage,
+                        type: MessageType.ROOM,
+                        roomId: message.roomId,
+                    });
                     break;
             }
         } catch (error) {
-            client.emit(ServerToClientEvent.ErrorMessage, `Failed to send ${message.type} message.`);
+            client.emit(ServerToClientEvent.ErrorMessage, `Échec de l’envoi du message ${message.type}`);
         }
     }
 }

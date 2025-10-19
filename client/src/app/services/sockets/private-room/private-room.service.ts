@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams} from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { SocketCommunicationService } from '../socket-communication/socket-communication.service';
+import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
 
 export interface PrivateRoom { 
   roomId: string; 
@@ -35,7 +37,10 @@ export interface DeleteRoomResponse {
 export class PrivateRoomService {
   private baseUrl = `${environment.serverUrl}/private-rooms`;
 
-  constructor(private http: HttpClient) { }
+  constructor(
+    private http: HttpClient,
+    private socketService: SocketCommunicationService
+  ) { }
 
   createRoom(name: string, ownerId: string, ownerUsername: string): Observable<PrivateRoom> {
     return this.http.post<PrivateRoom>(this.baseUrl, {name, ownerId, ownerUsername});
@@ -60,5 +65,22 @@ export class PrivateRoomService {
 
   getUserRooms(userId: string): Observable<PrivateRoom[]> {
     return this.http.get<PrivateRoom[]>(`${this.baseUrl}/user/${userId}`);
+  }
+
+  getAllAvailableRooms(userId: string): Observable<PrivateRoom[]> {
+    return new Observable<PrivateRoom[]>((observer) => {
+      const listener = (rooms: PrivateRoom[]) => {
+        observer.next(rooms);
+        observer.complete();
+      };
+
+      this.socketService.socket.once(ServerToClientEvent.AllPrivateRooms, listener);
+
+      this.socketService.socket.emit(ClientToServerEvent.GetAllPrivateRooms, {userId});
+
+      return () => {
+        this.socketService.socket.off(ServerToClientEvent.AllPrivateRooms, listener);
+      };
+    });
   }
 }

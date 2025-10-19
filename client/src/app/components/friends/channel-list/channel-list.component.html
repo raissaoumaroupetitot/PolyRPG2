@@ -39,7 +39,6 @@
           <span class="channel-name">{{ channel.name }}</span>
         </div>
         <div class="channel-actions">
-          <!-- "General" ne peut ni être quitté ni supprimé -->
           @if (channel.roomId !== 'general') {
             @if (canLeave(channel)) {
               <div class="clickable-icon"

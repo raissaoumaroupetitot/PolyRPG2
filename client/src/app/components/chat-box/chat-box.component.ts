@@ -17,8 +17,10 @@ import { ChatMessage } from "@app/interfaces/chat-message";
 import { LogMessage } from "@app/interfaces/log-message";
 import { ChatService } from "@app/services/sockets/chat/chat.service";
 import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 import { MessageType } from '@common/interfaces/message-type';
 import { Subscription } from "rxjs";
+import { OnChanges, SimpleChanges } from "@angular/core";
 
 @Component({
     selector: "app-chat-box",
@@ -27,7 +29,7 @@ import { Subscription } from "rxjs";
     templateUrl: "./chat-box.component.html",
     styleUrl: "./chat-box.component.scss",
 })
-export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
+export class ChatBoxComponent implements OnInit, OnChanges, AfterViewChecked, OnDestroy {
     @ViewChild("messageContainer") messageContainer: ElementRef<HTMLDivElement>;
     @ViewChild("logContainer") logContainer: ElementRef<HTMLDivElement>;
     @Input() isToggleable: boolean;
@@ -50,7 +52,8 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     constructor(
         private chatService: ChatService,
         private route: ActivatedRoute,
-        private socketCommunicationService: SocketCommunicationService
+        private socketCommunicationService: SocketCommunicationService,
+        private userAccountService: UserAccountService
     ) {}
 
     get toggleIconClass() {
@@ -66,6 +69,13 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
 
     onFocus() {
         this.chatFocusChange.emit(true);
+    }
+
+    ngOnChanges(changes: SimpleChanges): void {
+        if (changes['roomCode'] && !changes['roomCode'].firstChange) {
+        this.messages = [];
+        this.loadMessages();
+        }
     }
 
     onBlur() {
@@ -120,14 +130,28 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
 
     sendMessage() {
         if (this.newMessage.trim() && !this.areLogsVisible) {
+            const user = this.userAccountService.accountDetails();
+            const username = user?.username || '';
+            const message: ChatMessage = {
+                id: Date.now(),
+                timestamp: new Date(),
+                username, 
+                message: this.newMessage,
+            }
+            
+            this.messages.push(message)
+
             this.chatService.sendMessage(
             this.newMessage,
             MessageType.ROOM,
             this.roomCode ?? undefined
             );
+
             this.newMessage = '';
+            this.scrollToBottom();
         }
-        }
+    }
+
     ngOnDestroy() {
         if (this.routeSub) {
             this.routeSub.unsubscribe();

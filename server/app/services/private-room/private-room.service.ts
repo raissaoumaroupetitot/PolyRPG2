@@ -55,7 +55,6 @@ export class PrivateRoomService {
     async getAllAvailableRooms(excludeUserId?: string): Promise<PrivateRoom[]> {
         let query: any = { isActive: true };
         
-        // Exclure les rooms où l'utilisateur est déjà membre
         if (excludeUserId) {
             query = {
                 isActive: true,
