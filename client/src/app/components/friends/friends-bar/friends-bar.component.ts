@@ -16,13 +16,12 @@ import { UserSearchDialogComponent } from "../user-search-dialog/user-search-dia
 import { LucideAngularModule, Search, X } from "lucide-angular";
 import { ChannelListComponent } from "../channel-list/channel-list.component";
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
-import { Channel } from "@app/temp-friends-and-channels-constants";
 import { GlobalChatBoxComponent } from "@app/components/global-chat-box/global-chat-box.component";
-import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 import { UserAccount } from "@common/interfaces/user-account";
 import { Subscription } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { MatSnackBar } from "@angular/material/snack-bar";
+import { PrivateRoom } from "@app/services/sockets/private-room/private-room.service";
 
 export enum UserListType {
     Friends = "friends",
@@ -42,7 +41,6 @@ export enum UserListType {
         LucideAngularModule,
         ChannelListComponent,
         GlobalChatBoxComponent,
-        ChatBoxComponent,
     ],
     templateUrl: "./friends-bar.component.html",
     styleUrls: ["./friends-bar.component.scss"],
@@ -57,7 +55,7 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     dialogContainer!: ElementRef;
 
     isSearchDialogOpen = false;
-    selectedChannel: Channel | null = null;
+    selectedChannel: PrivateRoom | null = null;
     openDialogType: UserListType = UserListType.None;
 
     readonly Search = Search;
@@ -258,9 +256,12 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
             this.selectedChannel = null;
         } else if (tab === "chatRooms") {
             this.selectedChannel = {
-                id: 1,
+                roomId: "general",
                 name: "General",
-                isRemovable: false,
+                ownerId: "system",
+                members: [],
+                isActive: true,
+                lastActivity: new Date(),
             };
         }
     }
@@ -291,7 +292,7 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         this.currentSearchTerm = '';
     }
 
-    onChannelSelected(channel: Channel) {
+    onChannelSelected(channel: PrivateRoom) {
         this.selectedChannel = channel;
     }
 
@@ -323,3 +324,4 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         }
     }
 }
+

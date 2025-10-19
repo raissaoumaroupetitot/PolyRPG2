@@ -188,7 +188,11 @@ export class ChannelListComponent implements AfterViewChecked {
     }
 
     canLeave(channel: PrivateRoom): boolean {
-        return this.currentUserId !== null;
+        if (!this.currentUserId) return false;
+
+        if (channel.roomId === "general") return false;
+
+        return channel.members?.some(m => m.userId === this.currentUserId) ?? false;
     }
 
     canDelete(channel: PrivateRoom): boolean {

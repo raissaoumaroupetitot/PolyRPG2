@@ -77,7 +77,14 @@ export class HeaderComponent {
     } else {
       this.friendsBarOpen = true;
       this.friendsBarActiveTab = 'chatRooms';
-      this.friendsBar.selectedChannel = { id: 1, name: "General", isRemovable: false };
+      this.friendsBar.selectedChannel = {
+      roomId: "general",
+      name: "General",
+      ownerId: "system",
+      members: [],
+      isActive: true,
+      lastActivity: new Date(),
+    };
     }
   }
 
