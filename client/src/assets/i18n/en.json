@@ -96,10 +96,12 @@
         "SMALL_PLAYER_RANGE": "(2 players)",
         "MEDIUM_PLAYER_RANGE": "(2 to 4 players)",
         "LARGE_PLAYER_RANGE": "(2 to 6 players)",
-        "MAP_NAME": "Map Name :",
-        "MAP_NAME_PLACEHOLDER": "Please enter map name :",
-        "MAP_DESCRIPTION": "Map Description :",
-        "MAP_DESCRIPTION_PLACEHOLDER": "Please enter map description :"
+        "MAP_NAME": "Map Name",
+        "MAP_NAME_PLACEHOLDER": "Please enter map name",
+        "MAP_DESCRIPTION": "Map Description",
+        "MAP_DESCRIPTION_PLACEHOLDER": "Please enter map description",
+
+        "OBJECTS": "Items"
     },
     "JOIN_PAGE": {
         "ENTER_CODE": "Please entrer room code",

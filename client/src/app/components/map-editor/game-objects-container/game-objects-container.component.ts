@@ -9,13 +9,14 @@ import { GameObjectService } from '@app/services/game-object/game-object.service
 import { MapEditorService } from '@app/services/map-editor/map-editor.service';
 import { ToolButtonService } from '@app/services/tool-button/tool-button.service';
 import { GameMode } from '@common/constants';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-game-objects-container',
     standalone: true,
     templateUrl: './game-objects-container.component.html',
     styleUrls: ['./game-objects-container.component.scss'],
-    imports: [FormsModule, GameObjectComponent, CommonModule],
+    imports: [FormsModule, GameObjectComponent, CommonModule, TranslateModule],
 })
 export class GameObjectsContainerComponent implements OnInit {
     gameObjects: GameObject[];

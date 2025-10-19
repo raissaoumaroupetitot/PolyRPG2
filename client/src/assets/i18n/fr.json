@@ -77,10 +77,12 @@
         "SMALL_PLAYER_RANGE": "(2 joueurs)",
         "MEDIUM_PLAYER_RANGE": "(2 à 4 joueurs)",
         "LARGE_PLAYER_RANGE": "(2 à 6 joueurs)",
-        "MAP_NAME": "Nom de la carte : ",
-        "MAP_NAME_PLACEHOLDER": "Entrez le nom de votre carte : ",
-        "MAP_DESCRIPTION": "Description de la carte : ",
-        "MAP_DESCRIPTION_PLACEHOLDER": "Entrez la description de votre carte : "
+        "MAP_NAME": "Nom de la carte",
+        "MAP_NAME_PLACEHOLDER": "Entrez le nom de votre carte",
+        "MAP_DESCRIPTION": "Description de la carte",
+        "MAP_DESCRIPTION_PLACEHOLDER": "Entrez la description de votre carte",
+
+        "OBJECTS": "Objets"
     },
     "WAITING_PAGE": {
         "START_GAME": "Lancer une partie",
