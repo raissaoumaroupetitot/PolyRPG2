@@ -7,7 +7,7 @@ export enum Theme {
   Obsidian = 'obsidian',
   Copper = 'copper',
   Cyberpunk = 'cyberpunk',
-  Arctic = 'arctic',
+  
   Aqua = 'aqua',
   McDonalds = 'mcdonalds',
   Magenta = 'magenta',
@@ -20,7 +20,16 @@ export enum Theme {
   NavyFlat = 'navy-flat',
   GreenFlat = 'green-flat',
   RedFlat = 'red-flat',
+
+  TotalDark = 'total-dark',
+  Silver = 'silver',
+  DeepBlue = 'deep-blue',
+  IndigoYellow = 'indigo-yellow',
+  GreenBlue = 'green-blue',
+  BlackOrange = 'black-orange',
+ 
   MyEyesBleed = 'my-eyes-bleed',
+  Arctic = 'arctic',
 }
 
 export interface ThemeOption {
