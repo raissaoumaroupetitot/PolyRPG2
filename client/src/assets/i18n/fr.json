@@ -36,7 +36,8 @@
             "MAX_PLAYERS": "Nombre de joueurs maximal atteint",
             "ADD_BOT_WHEN_LOCKED": "Partie vérrouillée",
             "ITEM_EXCHANGE": "Échanger un objet",
-            "QUIT_POST_GAME_LOBBY": "Retourner à la page d'accueil"
+            "QUIT_POST_GAME_LOBBY": "Retourner à la page d'accueil",
+            "QUIT_PAGE": "Quitter cette page?"
         },
         "MESSAGE": {
             "NOT_ENOUGH_PLAYERS": "Il faut au moins {{min}} joueurs pour commencer la partie",
@@ -50,7 +51,9 @@
             "DEFAULT_FIGHT_WIN": "L'adversaire a abandonné la partie. Vous gagnez par défaut le combat.",
             "MAX_PLAYERS": "Vous ne pouvez plus d'ajouter de joueurs virtuels",
             "ADD_BOT_WHEN_LOCKED": "Déverrouillez la salle d'attente avant d'ajouter un joueur virtuel",
-            "QUIT_POST_GAME_LOBBY": "Vous quitteriez la page de fin de partie"
+            "QUIT_POST_GAME_LOBBY": "Vous quitteriez la page de fin de partie",
+            "QUIT_MESSAGE_LOST_CHANGES": "Toutes modifications non enregistrés seront perdues, êtes-vous certain de vouloir quitter?",
+            "WINNER_ANNOUNCED": "Le gagnant de la partie est {{winner}}"
         }
     },
     "GAME_CREATION": {
@@ -83,6 +86,27 @@
         "MAP_DESCRIPTION_PLACEHOLDER": "Entrez la description de votre carte",
 
         "OBJECTS": "Objets"
+    },
+    "MAP_VALIDATOR": {
+        "INVALID_MAP": "Carte invalide",
+        "SAVE_SUCCESS": "Sauvegarde réussie",
+        "REDIRECT_MESSAGE": "Vous allez être redirigé vers la page d'administration",
+
+        "ERROR_DUPLICATE_NAME": "Une carte avec le même nom existe déjà.",
+        "ERROR_TOO_MANY_OBJECTS": "Il y a trop d'objets sur cette carte. {{current}} objets au lieu de {{max}}.",
+        "ERROR_TOO_FEW_OBJECTS": "Il n'y a pas assez d'objets sur la carte. Le minimum est {{min}} et il y en a présentement {{current}}.",
+
+        "ERROR_INVALID_DOOR": "Au moins une porte n'est pas valide.",
+        "ERROR_INVALID_DOOR_DETAILS": "Chacune doit être située entre deux murs sur un axe, et entre deux tuiles de terrain sur l'autre.",
+
+        "ERROR_INSUFFICIENT_TERRAIN": "Au moins la moitié des tuiles doivent être couvertes de tuiles de terrain (gazon, eau, glace, eau).",
+        "ERROR_INACCESSIBLE_TILES": "Pas toutes les tuiles de terrain sont accessibles.",
+
+        "ERROR_MISSING_FLAG": "Le drapeau doit être placé sur la carte lors du mode CTF.",
+        "ERROR_MISSING_SPAWN_POINTS": "Tous les points de départ doivent être placés sur la carte.",
+
+        "ERROR_INVALID_TITLE": "Le titre de la carte doit avoir une longueur entre 3 et 30 caractères et ne pas uniquement contenir des espaces.",
+        "ERROR_INVALID_DESCRIPTION": "La description de la carte doit avoir une longueur entre 10 et 128 caractères et ne pas uniquement contenir des espaces."
     },
     "WAITING_PAGE": {
         "START_GAME": "Lancer une partie",
@@ -154,6 +178,8 @@
             "YOUR_TURN_START": "C'est votre tour",
             "OPPONENT_TURN_START": "C'est le tour de votre adversaire"
         },
+        "VICTORIES": "Victoire(s)",
+        "DISCONNECTED": "Déconnecté",
         "LOGS": {
             "DEBUG_START": "Début du mode débogage.",
             "DEBUG_END": "Fin du mode débogage.",
@@ -394,5 +420,46 @@
             "NAME": "Porte",
             "DESCRIPTION": "Outil servant à placer une porte pouvant être ouverte ou fermée. Placer la tuile avec un clic gauche sur une tuile existante. Si vous appuyez sur une porte déjà existante, son état s'inversera."
         }
+    },
+    "TILE_INFO": {
+        "GROUND": {
+            "NAME": "Gazon",
+            "DESC1": "Tuile par défaut du jeu (tuile de terrain).",
+            "DESC2": "Les joueurs et les objets peuvent y être posés.",
+            "DESC3": "Coût : 1"
+        },
+        "ICE": {
+            "NAME": "Glace",
+            "DESC1": "Un joueur qui y marche dessus a 10 % de chance de perdre pied et tomber, terminant instantanément son tour.",
+            "DESC2": "Tant que le joueur se trouve sur de la glace, ses attributs « attaque » et « défense » subissent un malus de 2.",
+            "DESC3": "Coût : 0"
+        },
+        "WATER": {
+            "NAME": "Eau",
+            "DESC1": "Tuile de terrain.",
+            "DESC2": "Coût : 2"
+        },
+        "WALL": {
+            "NAME": "Mur",
+            "DESC1": "Obstacle infranchissable à moins de posséder un objet spécial.",
+            "DESC2": "Aucun objet ne peut y être placé.",
+            "DESC3": "Non considérée comme une tuile de terrain."
+        },
+        "CLOSED_DOOR": {
+            "NAME": "Porte fermée",
+            "DESC1": "Une porte fermée doit être ouverte via le bouton « Porte » avant de pouvoir la traverser.",
+            "DESC2": "Sinon, elle agit comme un mur infranchissable à moins de posséder un objet spécial."
+        },
+        "OPEN_DOOR": {
+            "NAME": "Porte ouverte",
+            "DESC1": "Porte ouverte permettant aux joueurs de passer à travers librement.",
+            "DESC2": "Peut être refermée via le bouton « Porte » pour bloquer à nouveau le passage."
+        },
+        "COMBAT_STATS": "Bilan de combat",
+        "VICTORIES": "Victoires: ",
+        "EVADES": "Évasions: ",
+        "DEFEATS": "Défaites: ",
+        "DMG_DEALT": "Dégats infligés: ",
+        "DMG_TAKEN": "Dégats subis: "
     }
 }

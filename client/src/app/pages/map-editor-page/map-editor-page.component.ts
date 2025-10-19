@@ -14,7 +14,7 @@ import html2canvas from 'html2canvas';
 
 import { GameCreationService } from '@app/services/game-creation/game-creation.service';
 import { PathRoute } from '@common/interfaces/route';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-map-editor-page',
@@ -46,6 +46,7 @@ export class MapEditorPageComponent implements OnInit {
     constructor(
         private dialog: MatDialog,
         private router: Router,
+        private translate: TranslateService
     ) {
         this.selectedSize = this.mapEditorService.getGridSize();
     }
@@ -103,9 +104,9 @@ export class MapEditorPageComponent implements OnInit {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
-                title: 'Quitter cette page?',
-                messages: ['Toutes modifications non enregistrés seront perdues, êtes-vous certain de vouloir quitter?'],
-                options: ['Quitter', 'Rester'],
+                title: this.translate.instant('DIALOG.TITLE.QUIT_PAGE'),
+                messages: [this.translate.instant('DIALOG.MESSAGE.QUIT_MESSAGE_LOST_CHANGES')],
+                options: [this.translate.instant('DIALOG.QUIT'), this.translate.instant('DIALOG.STAY')],
                 confirm: true,
             },
         });

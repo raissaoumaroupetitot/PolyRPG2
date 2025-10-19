@@ -170,7 +170,9 @@ export class GameService {
             this.postGameService.transferRoomStats(data.room);
             this.openDialog({
                 title: DialogTitle.EndGame,
-                messages: ['Le gagnant de la partie est : ' + data.winner.name],
+                messages: [this.translateService.instant('DIALOG.MESSAGE.WINNER_ANNOUNCED', {
+                    winner: data.winner.name,
+                })],
                 options: [DialogOptions.Close],
                 confirm: false,
                 image: data.winner.avatar?.src,

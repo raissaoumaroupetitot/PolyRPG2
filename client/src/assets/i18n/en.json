@@ -36,7 +36,8 @@
             "MAX_PLAYERS": "Maximum number of players reached",
             "ADD_BOT_WHEN_LOCKED": "Room Locked",
             "ITEM_EXCHANGE": "Exchange Item",
-            "QUIT_POST_GAME_LOBBY": "Return to Home"
+            "QUIT_POST_GAME_LOBBY": "Return to Home",
+            "QUIT_PAGE": "Leave this page?"
         },
         "MESSAGE": {
             "NOT_ENOUGH_PLAYERS": "At least {{min}} players are required to start the game",
@@ -50,7 +51,9 @@
             "DEFAULT_FIGHT_WIN": "The opponent abandoned the game. You win the fight by default.",
             "MAX_PLAYERS": "You cannot add more virtual players",
             "ADD_BOT_WHEN_LOCKED": "Unlock the waiting room before adding a virtual player",
-            "QUIT_POST_GAME_LOBBY": "You would leave the end game page"
+            "QUIT_POST_GAME_LOBBY": "You would leave the end game page",
+            "QUIT_MESSAGE_LOST_CHANGES": "All unsaved changes will be lost, are you sure you want to leave this page?",
+            "WINNER_ANNOUNCED": "The winner is {{winner}}"
         }
     },
     "GAME_CREATION": {
@@ -103,6 +106,27 @@
 
         "OBJECTS": "Items"
     },
+    "MAP_VALIDATOR": {
+        "INVALID_MAP": "Invalid map",
+        "SAVE_SUCCESS": "Save successful",
+        "REDIRECT_MESSAGE": "You will be redirected to the administration page",
+
+        "ERROR_DUPLICATE_NAME": "A map with the same name already exists.",
+        "ERROR_TOO_MANY_OBJECTS": "There are too many objects on this map. {{current}} objects instead of {{max}}.",
+        "ERROR_TOO_FEW_OBJECTS": "There are not enough objects on the map. The minimum is {{min}}, but there are currently {{current}}.",
+
+        "ERROR_INVALID_DOOR": "At least one door is invalid.",
+        "ERROR_INVALID_DOOR_DETAILS": "Each door must be placed between two walls on one axis and between two terrain tiles on the other.",
+
+        "ERROR_INSUFFICIENT_TERRAIN": "At least half of the tiles must be covered with terrain tiles (grass, water, ice, etc.).",
+        "ERROR_INACCESSIBLE_TILES": "Not all terrain tiles are accessible.",
+
+        "ERROR_MISSING_FLAG": "The flag must be placed on the map when in CTF mode.",
+        "ERROR_MISSING_SPAWN_POINTS": "All spawn points must be placed on the map.",
+
+        "ERROR_INVALID_TITLE": "The map title must be between 3 and 30 characters long and cannot consist of spaces only.",
+        "ERROR_INVALID_DESCRIPTION": "The map description must be between 10 and 128 characters long and cannot consist of spaces only."
+    },
     "JOIN_PAGE": {
         "ENTER_CODE": "Please entrer room code",
         "JOIN": "Join",
@@ -154,6 +178,8 @@
             "YOUR_TURN_START": "It's your turn",
             "OPPONENT_TURN_START": "It's your opponent's turn"
         },
+        "VICTORIES": "Win(s)",
+        "DISCONNECTED": "Disconnected",
         "LOGS": {
             "DEBUG_START": "Debug mode started.",
             "DEBUG_END": "Debug mode ended.",
@@ -394,5 +420,47 @@
             "NAME": "Door",
             "DESCRIPTION": "Tool used to place a door that can be opened or closed. Place the tile with a left click on an existing tile. Clicking an existing door toggles its state."
         }
+    },
+    "TILE_INFO": {
+        "GROUND": {
+            "NAME": "Grass",
+            "DESC1": "Default game tile (terrain tile).",
+            "DESC2": "Players and objects can be placed on it.",
+            "DESC3": "Cost: 1"
+        },
+        "ICE": {
+            "NAME": "Ice",
+            "DESC1": "A player stepping on it has a 10% chance to slip and fall, immediately ending their turn.",
+            "DESC2": "While standing on ice, the player's attack and defense attributes suffer a -2 penalty.",
+            "DESC3": "Cost: 0"
+        },
+        "WATER": {
+            "NAME": "Water",
+            "DESC1": "Terrain tile.",
+            "DESC2": "Cost: 2"
+        },
+        "WALL": {
+            "NAME": "Wall",
+            "DESC1": "Impassable obstacle unless the player owns a special item.",
+            "DESC2": "No object can be placed on it.",
+            "DESC3": "Not considered a terrain tile."
+        },
+        "CLOSED_DOOR": {
+            "NAME": "Closed Door",
+            "DESC1": "A closed door must be opened via the 'Door' button before passing through.",
+            "DESC2": "Otherwise, it acts as an impassable wall unless the player has a special item."
+        },
+        "OPEN_DOOR": {
+            "NAME": "Open Door",
+            "DESC1": "An open door allows players to pass through freely.",
+            "DESC2": "It can be closed again via the 'Door' button to block passage."
+        },
+        "COMBAT_STATS": "Combat Summary",
+        "VICTORIES": "Victories: ",
+        "EVADES": "Evades: ",
+        "DEFEATS": "Defeats: ",
+        "DMG_DEALT": "Damage dealt: ",
+        "DMG_TAKEN": "Damage taken: "
     }
+
 }
