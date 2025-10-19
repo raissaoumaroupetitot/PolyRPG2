@@ -109,7 +109,7 @@ export const DEFAULT_COMBAT_RESULT = {
     defenseValues: { diceValue: 0, total: 0 },
 };
 
-export const MODES = ["CTF", "classique"];
+export const MODES = ["GAME.MODE.CTF", "GAME.MODE.CLASSIC"];
 
 export const BACKGROUNDS_CATALOG = [
     { url: "./assets/images/backgrounds/title_page_bgd16.jpg", price: 0, title: "BACKGROUND.DEFAULT_ATHENA" },

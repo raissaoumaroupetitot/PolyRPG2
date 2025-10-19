@@ -6,8 +6,8 @@ export enum MapSize {
 }
 
 export enum GameMode {
-    Classic = 'classique',
-    CaptureTheFlag = 'CTF',
+    Classic = 'GAME.MODE.CLASSIC',
+    CaptureTheFlag = 'GAME.MODE.CTF',
 }
 
 export enum TileType {

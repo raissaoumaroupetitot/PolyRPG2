@@ -3,13 +3,13 @@
         <div class="left-container">
             <form #mapForm="ngForm">
                 <div class="map-input">
-                    <label for="mapName">Nom de la carte : </label>
+                    <label for="mapName">{{ 'MANAGE_GAME.MAP_NAME' | translate }}</label>
                     <input
                         class="input-box"
                         id="mapName"
                         type="text"
                         maxlength="{{ maxLenMapTitle }}"
-                        placeholder="Entrez le nom de votre carte"
+                        placeholder="{{ 'MANAGE_GAME.MAP_NAME_PLACEHOLDER' | translate }}"
                         [(ngModel)]="mapName"
                         (ngModelChange)="updateMapName($event)"
                         name="mapName"
@@ -17,13 +17,13 @@
                     />
                 </div>
                 <div class="map-input">
-                    <label for="mapDescription">Description de la carte : </label>
+                    <label for="mapDescription">{{ 'MANAGE_GAME.MAP_DESCRIPTION' | translate }} </label>
                     <textarea
                         class="input-box map-description-box"
                         id="mapDescription"
                         type="text"
                         maxlength="{{ maxLenMapDescription }}"
-                        placeholder="Entrez la description de votre carte"
+                        placeholder="{{ 'MANAGE_GAME.MAP_DESCRIPTION_PLACEHOLDER' | translate }}"
                         [(ngModel)]="mapDescription"
                         (ngModelChange)="updateMapDescription($event)"
                         name="mapDescription"

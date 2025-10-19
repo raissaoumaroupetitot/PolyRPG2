@@ -8,11 +8,12 @@ import { GameListService } from '@app/services/game-list/game-list.service';
 import { MapEditorService } from '@app/services/map-editor/map-editor.service';
 import { Game } from '@common/interfaces/game';
 import { PathRoute } from '@common/interfaces/route';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-game-list',
     standalone: true,
-    imports: [CommonModule, NgClass],
+    imports: [CommonModule, NgClass, TranslateModule],
     templateUrl: './game-list.component.html',
     styleUrl: './game-list.component.scss',
 })

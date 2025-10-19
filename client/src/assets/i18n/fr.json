@@ -11,6 +11,7 @@
         "CREATE_NEW_GAME": "Créer une partie",
         "RETURN": "Retour",
         "CONFIRM": "Confirmer",
+        "CANCEL": "Annuler",
         "QUIT": "Quitter",
         "RESET": "Réinitialiser",
         "SAVE": "Sauvegarder"
@@ -70,6 +71,17 @@
             "DEFENSE": "Les points de défense représente la capacité à bloquer l'attaque d'un adversaire. Choisissez un des attributs attaque ou défense pour recevoir un bonus basé sur un dé à 6 faces ou à 4 faces."
         }
     },
+    "MANAGE_GAME": {
+        "CHOSE_GAME_MODE": "Choisir un mode de jeu :",
+        "CHOSE_GAME_SIZE": "Choisir la taille du jeu :",
+        "SMALL_PLAYER_RANGE": "(2 joueurs)",
+        "MEDIUM_PLAYER_RANGE": "(2 à 4 joueurs)",
+        "LARGE_PLAYER_RANGE": "(2 à 6 joueurs)",
+        "MAP_NAME": "Nom de la carte : ",
+        "MAP_NAME_PLACEHOLDER": "Entrez le nom de votre carte : ",
+        "MAP_DESCRIPTION": "Description de la carte : ",
+        "MAP_DESCRIPTION_PLACEHOLDER": "Entrez la description de votre carte : "
+    },
     "WAITING_PAGE": {
         "START_GAME": "Lancer une partie",
         "LOCK": "Vérouiller la partie",
@@ -114,6 +126,10 @@
         "IN_COMBAT": "Combat en cours",
         "DEBUG_MODE": "Mode débogage",
         "GRID_SIZE": "Taille de la grille",
+        "MODE":{
+            "CLASSIC": "Classique", 
+            "CTF": "CTF"
+        },
         "MAP_NAME": "Nom de la carte",
         "PLAYER_COUNT": "Nombre de joueurs",
         "ACTIONS": {

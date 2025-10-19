@@ -11,6 +11,7 @@
         "CREATE_NEW_GAME": "Create New Game",
         "RETURN": "Return",
         "CONFIRM": "Confirm",
+        "CANCEL": "Cancel",
         "QUIT": "Quit",
         "RESET": "Reset Changes",
         "SAVE": "Save Changes"
@@ -89,6 +90,17 @@
             }
         }
     },
+    "MANAGE_GAME": {
+        "CHOSE_GAME_MODE": "Chose Game Mode :",
+        "CHOSE_GAME_SIZE": "Chose Game Size :",
+        "SMALL_PLAYER_RANGE": "(2 players)",
+        "MEDIUM_PLAYER_RANGE": "(2 to 4 players)",
+        "LARGE_PLAYER_RANGE": "(2 to 6 players)",
+        "MAP_NAME": "Map Name :",
+        "MAP_NAME_PLACEHOLDER": "Please enter map name :",
+        "MAP_DESCRIPTION": "Map Description :",
+        "MAP_DESCRIPTION_PLACEHOLDER": "Please enter map description :"
+    },
     "JOIN_PAGE": {
         "ENTER_CODE": "Please entrer room code",
         "JOIN": "Join",
@@ -114,6 +126,10 @@
         "IN_COMBAT": "Combat in progress",
         "DEBUG_MODE": "Debug Mode",
         "GRID_SIZE": "Grid Size",
+        "MODE":{
+            "CLASSIC": "Classic", 
+            "CTF": "CTF"
+        },
         "MAP_NAME": "Map Name",
         "PLAYER_COUNT": "Player Count",
         "ACTIONS": {

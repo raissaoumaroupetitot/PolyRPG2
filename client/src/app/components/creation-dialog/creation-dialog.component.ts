@@ -6,9 +6,12 @@ import { MESSAGE_DURATION_SAVE_CHOICE } from '@app/constants';
 import { GameCreationService } from '@app/services/game-creation/game-creation.service';
 import { GameMode, MapSize } from '@common/constants';
 import { PathRoute } from '@common/interfaces/route';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-creation-dialog',
+    standalone: true,
+    imports: [TranslateModule],
     templateUrl: './creation-dialog.component.html',
     styleUrls: ['./creation-dialog.component.scss'],
 })
