@@ -43,7 +43,7 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
 
     titre() {
         return (
-            this.translateService.instant('POST_GAME_LOBBY.TITLE') +
+            this.translateService.instant('POST_GAME_LOBBY.TITLE') + ': ' +
             (this.postGameService.isFlagMode ? 
                 this.translateService.instant('POST_GAME_LOBBY.CTF') : 
                 this.translateService.instant('POST_GAME_LOBBY.CLASSIC'))

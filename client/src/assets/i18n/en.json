@@ -272,6 +272,21 @@
         "TITLE": "Post Game Lobby",
         "CTF": "CTF",
         "CLASSIC": "Classic",
-        "REWARD": "Reward"
+        "REWARD": "Reward",
+        "STATS": {
+            "COMBATS": "Combats",
+            "VICTORIES": "W/D/L",
+            "DMG_DEALT": "Damage dealt",
+            "DMG_TAKEN": "Damage received",
+            "OBJECTS_TAKEN": "Objets taken",
+            "PCT_TILES_VISITED": "% Tiles visited",
+
+            "GAME_LENGTH": "Game Length",
+            "TURNS": "Number of Turns",
+            "GLOBAL_TILES_VISITED": "% Global Tiles Visited",
+            "PCT_DOORS_INTEREACTED": "% Doors Interacted",
+            "NB_FLAG_BEARERS": "Nb of Flag Bearers"
+            
+        }
     }
 }

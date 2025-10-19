@@ -3,11 +3,12 @@ import { Component, Input } from '@angular/core';
 import { SortOrder } from '@app/constants';
 import { PostGameService } from '@app/services/post-game/post-game.service';
 import { Player } from '@common/interfaces/player';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-post-game-attribute',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, TranslateModule],
     templateUrl: './post-game-attribute.component.html',
     styleUrl: './post-game-attribute.component.scss',
 })

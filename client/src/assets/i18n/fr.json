@@ -277,12 +277,12 @@
             "DMG_DEALT": "Dégats infligés",
             "DMG_TAKEN": "Dégats subis",
             "OBJECTS_TAKEN": "Objets ramassés",
-            "PCT_TILES_VISITED": "%tuiles visités",
+            "PCT_TILES_VISITED": "% Tuiles visités",
 
             "GAME_LENGTH": "Durée de la partie",
             "TURNS": "Nombre de tours",
-            "GLOBAL_TILES_VISITED": "% tuiles visitées global",
-            "PCT_DOORS_INTEREACTED": "% portes interagies",
+            "GLOBAL_TILES_VISITED": "% Tuiles visitées global",
+            "PCT_DOORS_INTEREACTED": "% Portes interagies",
             "NB_FLAG_BEARERS": "détenteurs de drapeau"
             
         }
