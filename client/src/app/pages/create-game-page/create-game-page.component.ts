@@ -15,7 +15,7 @@ import { Player, Avatar } from '@common/interfaces/player';
 import { Room, GameAvailability } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -43,6 +43,7 @@ export class CreateGamePageComponent implements OnInit, OnDestroy {
         private gameService: GameService,
         private router: Router,
         private avatarsPurchaseService: AvatarsPurchaseService,
+        private translate: TranslateService
     ) {
         this.subscription.add(
             this.gameListService.selectedGameSubject.subscribe((game: Game | null) => {
@@ -57,7 +58,7 @@ export class CreateGamePageComponent implements OnInit, OnDestroy {
 
     showCharacterForm() {
         if (!this.selectedGame) {
-            this.snackBar.open('Veuillez sélectionner un jeu avant de créer la partie', 'Fermer', {
+            this.snackBar.open(this.translate.instant('GAME_CREATION.SELECT_BEFORE_CREATING_GAME'), this.translate.instant('DIALOG.CLOSE'), {
                 duration: MESSAGE_DURATION_CHARACTER_FORM,
             });
             return;
@@ -68,7 +69,7 @@ export class CreateGamePageComponent implements OnInit, OnDestroy {
                 this.gameListService.chosenGameSubject.next(game);
                 this.socketCommunicationService.connect();
             } else {
-                this.snackBar.open("Le jeu sélectionné n'existe pas ou a été caché", 'Fermer', {
+                this.snackBar.open(this.translate.instant('GAME_CREATION.HIDDEN_GAME'), this.translate.instant('DIALOG.CLOSE'), {
                     duration: MESSAGE_DURATION_CHARACTER_FORM,
                 });
             }

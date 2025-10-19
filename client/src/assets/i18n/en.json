@@ -60,7 +60,9 @@
         "AVAILABILITY": "Lobby Access",
         "EVERYONE": "Everyone",
         "FRIENDS_ONLY": "Friends Only",
-        "ENTRY_FEE": "Entry Fee"
+        "ENTRY_FEE": "Entry Fee",
+        "SELECT_BEFORE_CREATING_GAME": "Please select a map before creating a new game",
+        "HIDDEN_GAME": "The selected map is hidden or doesn't exist"
     },
     "ATTRIBUTES": {
         "HEALTH": "Health",
@@ -104,7 +106,8 @@
         "MAP_DESCRIPTION": "Map Description",
         "MAP_DESCRIPTION_PLACEHOLDER": "Please enter map description",
 
-        "OBJECTS": "Items"
+        "OBJECTS": "Items",
+        "MAP_SIZE_AND_MODE_PROMPT": "Please choose map size and game mode"
     },
     "MAP_VALIDATOR": {
         "INVALID_MAP": "Invalid map",

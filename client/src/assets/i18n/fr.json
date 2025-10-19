@@ -60,7 +60,9 @@
         "AVAILABILITY": "Disponibilité",
         "EVERYONE": "Tout le monde",
         "FRIENDS_ONLY": "Amis seulement",
-        "ENTRY_FEE": "Prix d'entrée"
+        "ENTRY_FEE": "Prix d'entrée",
+        "SELECT_BEFORE_CREATING_GAME": "Veuillez sélectionner un jeu avant de créer la partie",
+        "HIDDEN_GAME": "Le jeu sélectionné n'existe pas ou a été caché"
     },
     "ATTRIBUTES": {
         "HEALTH": "Vie",
@@ -85,7 +87,9 @@
         "MAP_DESCRIPTION": "Description de la carte",
         "MAP_DESCRIPTION_PLACEHOLDER": "Entrez la description de votre carte",
 
-        "OBJECTS": "Objets"
+        "OBJECTS": "Objets",
+        "MAP_SIZE_AND_MODE_PROMPT": "Veuillez choisir la taille et le mode de jeu",
+        "GAME_ALREADY_DELETED": "Jeu déjà supprimé par un autre utilisateur"
     },
     "MAP_VALIDATOR": {
         "INVALID_MAP": "Carte invalide",

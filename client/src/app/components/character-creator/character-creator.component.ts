@@ -11,7 +11,7 @@ import { DEFAULT_AVATARS } from '@common/avatars-info';
 import { Attributes, Avatar, Behavior, Player, Status } from '@common/interfaces/player';
 import { GameAvailability } from '@common/interfaces/room';
 import { A11yModule } from "@angular/cdk/a11y";
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-character-creator',
@@ -45,6 +45,7 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
         private snackBar: MatSnackBar,
         private userAccountService: UserAccountService,
         private backgroundService: BackgroundService,
+        private translate: TranslateService
     ) {
         this.attributesService.resetAttributes();
     }
@@ -189,7 +190,7 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
     }
 
     private showSaveErroMessage(message: string) {
-        this.snackBar.open(message, 'Fermer', {
+        this.snackBar.open(message, this.translate.instant('DIALOG.CLOSE'), {
             duration: MESSAGE_DURATION_VALIDATION_ERROR,
         });
     }

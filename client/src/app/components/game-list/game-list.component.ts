@@ -8,7 +8,7 @@ import { GameListService } from '@app/services/game-list/game-list.service';
 import { MapEditorService } from '@app/services/map-editor/map-editor.service';
 import { Game } from '@common/interfaces/game';
 import { PathRoute } from '@common/interfaces/route';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-game-list',
@@ -28,6 +28,7 @@ export class GameListComponent implements OnInit {
         private snackBar: MatSnackBar,
         private router: Router,
         private gameCreationService: GameCreationService,
+        private translate: TranslateService
     ) {}
 
     selectGame(game: Game) {
@@ -85,7 +86,7 @@ export class GameListComponent implements OnInit {
     }
 
     showErrorMessage() {
-        this.snackBar.open('Jeu déjà supprimé par un autre utilisateur', 'Fermer', {
+        this.snackBar.open(this.translate.instant('MANAGE_GAME.GAME_ALREADY_DELETED'), this.translate.instant('DIALOG.CLOSE'), {
             duration: MESSAGE_DURATION_ERROR,
         });
     }

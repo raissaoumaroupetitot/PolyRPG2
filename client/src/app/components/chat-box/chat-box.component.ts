@@ -18,13 +18,13 @@ import { LogMessage } from "@app/interfaces/log-message";
 import { ChatService } from "@app/services/sockets/chat/chat.service";
 import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
 import { MessageType } from '@common/interfaces/message-type';
-import { TranslateService } from "@ngx-translate/core";
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { Subscription } from "rxjs";
 
 @Component({
     selector: "app-chat-box",
     standalone: true,
-    imports: [ChatMessageComponent, CommonModule, FormsModule],
+    imports: [ChatMessageComponent, CommonModule, FormsModule, TranslateModule],
     templateUrl: "./chat-box.component.html",
     styleUrl: "./chat-box.component.scss",
 })
