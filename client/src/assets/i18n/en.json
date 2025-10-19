@@ -13,8 +13,8 @@
         "CONFIRM": "Confirm",
         "CANCEL": "Cancel",
         "QUIT": "Quit",
-        "RESET": "Reset Changes",
-        "SAVE": "Save Changes"
+        "RESET": "Reset",
+        "SAVE": "Save"
     },
     "DIALOG": {
         "CLOSE": "Close",
@@ -131,7 +131,7 @@
         "ERROR_INVALID_DESCRIPTION": "The map description must be between 10 and 128 characters long and cannot consist of spaces only."
     },
     "JOIN_PAGE": {
-        "ENTER_CODE": "Please entrer room code",
+        "ENTER_CODE": "Please enter room code",
         "JOIN": "Join",
         "ERRORS": {
             "INVALID_FORMAT": "The code must consist of 4 digits",
@@ -313,7 +313,7 @@
             "VICTORIES": "W/D/L",
             "DMG_DEALT": "Damage dealt",
             "DMG_TAKEN": "Damage received",
-            "OBJECTS_TAKEN": "Objets taken",
+            "OBJECTS_TAKEN": "Objects taken",
             "PCT_TILES_VISITED": "% Tiles visited",
             "GAME_LENGTH": "Game Length",
             "TURNS": "Number of Turns",

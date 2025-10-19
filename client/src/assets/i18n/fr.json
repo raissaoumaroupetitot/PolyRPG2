@@ -34,7 +34,7 @@
             "DEFAULT_FIGHT_WIN": "Abandon de partie",
             "SUCCESS_EVASION": "Évasion réussie",
             "MAX_PLAYERS": "Nombre de joueurs maximal atteint",
-            "ADD_BOT_WHEN_LOCKED": "Partie vérrouillée",
+            "ADD_BOT_WHEN_LOCKED": "Partie verrouillée",
             "ITEM_EXCHANGE": "Échanger un objet",
             "QUIT_POST_GAME_LOBBY": "Retourner à la page d'accueil",
             "QUIT_PAGE": "Quitter cette page?"
@@ -45,13 +45,13 @@
             "ROOM_LOCKED": "Il faut verrouiller la salle afin de commencer la partie",
             "QUIT_GAME": "Voulez-vous quitter la partie ?",
             "KICKED_OUT": "L'administrateur a décidé de vous retirer de la partie. Vous allez être redirigé vers l'accueil.",
-            "DRAW_GAME": "Tous les joueurs ont abandonné. Vous aller être redirigé vers l'accueil.",
+            "DRAW_GAME": "Tous les joueurs ont abandonné. Vous allez être redirigé vers l'accueil.",
             "FELL": "Vous avez glissé sur la glace. Votre tour est terminé.",
             "END_FIGHT": "Le combat est terminé. Le gagnant du combat est {{winner}}",
             "DEFAULT_FIGHT_WIN": "L'adversaire a abandonné la partie. Vous gagnez par défaut le combat.",
             "MAX_PLAYERS": "Vous ne pouvez plus d'ajouter de joueurs virtuels",
             "ADD_BOT_WHEN_LOCKED": "Déverrouillez la salle d'attente avant d'ajouter un joueur virtuel",
-            "QUIT_POST_GAME_LOBBY": "Vous quitteriez la page de fin de partie",
+            "QUIT_POST_GAME_LOBBY": "Vous allez quitter la page de fin de partie",
             "QUIT_MESSAGE_LOST_CHANGES": "Toutes modifications non enregistrés seront perdues, êtes-vous certain de vouloir quitter?",
             "WINNER_ANNOUNCED": "Le gagnant de la partie est {{winner}}"
         }
@@ -114,7 +114,7 @@
     },
     "WAITING_PAGE": {
         "START_GAME": "Lancer une partie",
-        "LOCK": "Vérouiller la partie",
+        "LOCK": "Vérrouiller la partie",
         "MAX_PLAYERS_CANT_UNLOCK": "La salle d'attente a atteint le nombre maximum de joueurs. Vous ne pouvez pas déverrouiller la partie.",
         "ADD_BOT": "Ajouter un joueur virtuel",
         "BOT_PROFILE_POPUP_TITLE": "Choisissez le profil du joueur virtuel",
@@ -206,13 +206,13 @@
     },
     "CHANNELS": {
         "TITLE": "Canaux",
-        "PLACEHOLDER": "Messagerie Global",
+        "PLACEHOLDER": "Messagerie globale",
         "SEARCH": "Rechercher un canal",
         "SEARCH_2": "Recherche de canal",
         "NAME_PLACEHOLDER": "Nom du canal"
     },
     "FRIENDS": {
-        "TITLE": "Friends",
+        "TITLE": "Amis",
         "FRIEND_REQUEST": "Demandes d'amis",
         "SEARCH": "Rechercher un utilisateur",
         "SEARCH_2": "Recherche d'utilisateurs",
@@ -242,16 +242,16 @@
     },
     "USER": {
         "LOG_OUT": "Déconnexion",
-        "LOG_OUT_MESSAGE": "Voulez-vous vraiement vous deconnecter?",
+        "LOG_OUT_MESSAGE": "Voulez-vous vraiement vous déconnecter?",
         "LOG_OUT_CANCEL": "Annuler",
-        "LOG_OUT_CONFIRM": "Se deconnecter",
+        "LOG_OUT_CONFIRM": "Se déconnecter",
         "DELETE": "Supprimer le compte",
-        "DELETE_MESSAGE": "Voulez-vous vraiment supprimer ce compte? Cet action est irréversible."
+        "DELETE_MESSAGE": "Voulez-vous vraiement supprimer ce compte? Cet action est irréversible."
     },
     "SHOP_PAGE": {
         "TITLE": "Boutique",
         "AVATARS": "Icônes d'Avatar",
-        "BACKGROUNDS": "Fonds d'Écran",
+        "BACKGROUNDS": "Fonds d'écran",
         "THEMES": "Thèmes visuels",
         "OWNED": "Possédé",
         "INSUFFICIENT_BALANCE": "Solde insuffisant",
@@ -266,7 +266,7 @@
         },
         "SECTIONS": {
             "BACKGROUND": {
-                "TITLE": "Fond d'écran",
+                "TITLE": "Fonds d'écran",
                 "SUBTITLE": "Sélectionnez un fond d'écran parmi vos fonds possédés",
                 "NO_BACKGROUNDS": "Vous ne possédez aucun fond d'écran.",
                 "VISIT_STORE": "Visitez la boutique pour en acheter!"
@@ -312,8 +312,8 @@
         "STATS": {
             "COMBATS": "Combats",
             "VICTORIES": "V/É/D",
-            "DMG_DEALT": "Dégats infligés",
-            "DMG_TAKEN": "Dégats subis",
+            "DMG_DEALT": "Dégâts infligés",
+            "DMG_TAKEN": "Dégâts subis",
             "OBJECTS_TAKEN": "Objets ramassés",
             "PCT_TILES_VISITED": "% Tuiles visités",
             "GAME_LENGTH": "Durée de la partie",
@@ -463,7 +463,7 @@
         "VICTORIES": "Victoires: ",
         "EVADES": "Évasions: ",
         "DEFEATS": "Défaites: ",
-        "DMG_DEALT": "Dégats infligés: ",
-        "DMG_TAKEN": "Dégats subis: "
+        "DMG_DEALT": "Dégâts infligés: ",
+        "DMG_TAKEN": "Dégâts subis: "
     }
 }
