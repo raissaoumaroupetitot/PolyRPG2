@@ -49,7 +49,6 @@ export class ChannelSearchDialogComponent implements OnInit {
         next: ([userRooms, availableRooms]: [PrivateRoom[], PrivateRoom[]]) => {
           this.joinedRoomIds = new Set(userRooms.map(r => r.roomId));
 
-          // fusion + dédoublonnage par roomId
           const merged = [...userRooms, ...availableRooms];
           const uniqueRooms = merged.filter(
             (room, index, self) => index === self.findIndex((r) => r.roomId === room.roomId)
@@ -89,11 +88,14 @@ export class ChannelSearchDialogComponent implements OnInit {
     const username = this.currentUserName ?? 'Unknown';
 
     this.privateRoomService.joinRoom(channel.roomId, this.currentUserId, username).subscribe({
-      next: () => {
+      next: (joinedRoom: PrivateRoom) => {
         this.joinedRoomIds.add(channel.roomId);
-        this.closeDialog();
+        this.dialogRef.close(joinedRoom);
       },
-      error: (err: unknown) => console.error("Erreur en essayant de rejoindre le canal", err),
+      error: (err: unknown) => {
+        console.error("Erreur en essayant de rejoindre le canal", err);
+        this.dialogRef.close(null);
+      },
     });
   }
 }

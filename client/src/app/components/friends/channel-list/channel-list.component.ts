@@ -172,10 +172,19 @@ export class ChannelListComponent implements AfterViewChecked {
     }
 
     openChannelSearchDialog() {
-        this.dialog.open(ChannelSearchDialogComponent, {
+        const dialogRef = this.dialog.open(ChannelSearchDialogComponent, {
             disableClose: true,
             panelClass: "custom-dialog-container",
         });
+
+        dialogRef.afterClosed().subscribe((joinedRoom: PrivateRoom | null) => {
+            if (joinedRoom && this.currentUserId) {
+                const exists = this.channels.some(r => r.roomId === joinedRoom.roomId);
+                if (!exists) {
+                    this.channels.push(joinedRoom);
+                }
+            }
+        })
     }
 
     canLeave(channel: PrivateRoom): boolean {
