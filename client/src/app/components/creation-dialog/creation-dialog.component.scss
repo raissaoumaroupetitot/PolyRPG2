@@ -1,5 +1,5 @@
 #pop-up {
-    background: var(--dark-gradient);
+    background: var(--secondary-very-dark);
     font-family: "Papyrus";
     font-weight: bold;
     color: var(--main-text-color);
@@ -39,7 +39,7 @@ button {
     font-family: "Papyrus";
     font-size: 110%;
     font-weight: 900;
-    background: var(--basic-gradient);
+    background: var(--secondary-dark);
     color: var(--main-text-color);
     border: 1px solid var(--inverted-text-color);
     margin-top: 5%;
@@ -67,7 +67,7 @@ button {
 
 .option-button:hover {
     color: var(--inverted-text-color);
-    background: var(--menu-hover-button);
+    background: var(--footer-nav-button);
 }
 
 button.selected {
