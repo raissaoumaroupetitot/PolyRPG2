@@ -11,7 +11,8 @@ export interface UserAccount {
   ownedBackgrounds?: string[];
   selectedBackground?: string;
   ownedPurchasableAvatars?: string[];
-  
   ownedThemes?: string[];
   selectedTheme?: string;
+
+  selectedLanguage?: string;
 }

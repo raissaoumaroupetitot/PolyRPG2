@@ -51,6 +51,10 @@ export class User {
   @ApiProperty({ type: String, required: false })
   @Prop({ type: String, default: Theme.Gold})
   selectedTheme: string;
+
+  @ApiProperty({ type: String, required: false })
+  @Prop({ type: String, default: 'en'})
+  selectedLanguage: string;
 }
 
 export const userSchema = SchemaFactory.createForClass(User);

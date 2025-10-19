@@ -469,65 +469,17 @@ export class UserService {
     }
 
 
-
     async getOwnedBackgrounds(uid: string): Promise<string[]> {
-        const userDoc = await this.firebaseAdmin
-            .firestore()
-            .collection("users")
-            .doc(uid)
-            .get();
-
-        if (!userDoc.exists) {
-            throw new Error("Utilisateur non trouvé");
-        }
-
-        const userData = userDoc.data();
-        return userData?.ownedBackgrounds || [];
+        return this.getOwnedItems(uid, 'ownedBackgrounds');
     }
 
     async getSelectedBackground(uid: string): Promise<string> {
-        const userDoc = await this.firebaseAdmin
-            .firestore()
-            .collection("users")
-            .doc(uid)
-            .get();
-
-        if (!userDoc.exists) {
-            throw new Error("Utilisateur non trouvé");
-        }
-
-        const userData = userDoc.data();
-        return (
-            userData?.selectedBackground ||
-            "./assets/images/backgrounds/title_page_bgd17.jpg"
-        );
+        const userData = await this.getUserData(uid);
+        return userData?.selectedBackground || "./assets/images/backgrounds/title_page_bgd17.jpg";
     }
 
     async selectBackground(uid: string, backgroundURL: string): Promise<void> {
-        const userDoc = await this.firebaseAdmin
-            .firestore()
-            .collection("users")
-            .doc(uid)
-            .get();
-
-        if (!userDoc.exists) {
-            throw new Error("Utilisateur non trouvé");
-        }
-
-        const userData = userDoc.data();
-        const ownedBackgrounds = userData?.ownedBackgrounds || [];
-
-        if (!ownedBackgrounds.includes(backgroundURL)) {
-            throw new Error("Vous ne possédez pas cet arrière-plan");
-        }
-
-        await this.firebaseAdmin
-            .firestore()
-            .collection("users")
-            .doc(uid)
-            .update({
-                selectedBackground: backgroundURL,
-            });
+        await this.selectItem(uid, backgroundURL, 'ownedBackgrounds', 'selectedBackground', 'arrière-plan');
     }
 
     async purchaseBackground(
@@ -535,96 +487,23 @@ export class UserService {
         backgroundURL: string,
         price: number
     ): Promise<{ newBalance: number; ownedBackgrounds: string[] }> {
-        const userDocRef = this.firebaseAdmin
-            .firestore()
-            .collection("users")
-            .doc(uid);
-
-        // Use a transaction to ensure atomic balance update
-        const result = await this.firebaseAdmin
-            .firestore()
-            .runTransaction(async (transaction) => {
-                const userDoc = await transaction.get(userDocRef);
-
-                if (!userDoc.exists) {
-                    throw new Error("Utilisateur non trouvé");
-                }
-
-                const userData = userDoc.data();
-                const currentBalance = userData?.balance || 0;
-                const ownedBackgrounds = userData?.ownedBackgrounds || [];
-
-                // Check if already owned
-                if (ownedBackgrounds.includes(backgroundURL)) {
-                    throw new Error("Vous possédez déjà cet arrière-plan");
-                }
-
-                // Check if sufficient balance
-                if (currentBalance < price) {
-                    throw new Error("Solde insuffisant");
-                }
-
-                const newBalance = currentBalance - price;
-                const updatedOwnedBackgrounds = [
-                    ...ownedBackgrounds,
-                    backgroundURL,
-                ];
-
-                transaction.update(userDocRef, {
-                    balance: newBalance,
-                    ownedBackgrounds: updatedOwnedBackgrounds,
-                });
-
-                return {
-                    newBalance,
-                    ownedBackgrounds: updatedOwnedBackgrounds,
-                };
-            });
-
-        return result;
+        return this.purchaseItem(uid, backgroundURL, price, 'ownedBackgrounds', 'arrière-plan');
     }
 
     async getAvailableBackgrounds(
         uid: string
-    ): Promise<
-        Array<{ url: string; price: number; title: string; owned: boolean }>
-    > {
-        const backgroundCatalog = BACKGROUNDS_CATALOG;
-
-        const userDoc = await this.firebaseAdmin
-            .firestore()
-            .collection("users")
-            .doc(uid)
-            .get();
-
-        if (!userDoc.exists) {
-            throw new Error("Utilisateur non trouvé");
-        }
-
-        const userData = userDoc.data();
-        const ownedBackgrounds = userData?.ownedBackgrounds || [];
-
-        return backgroundCatalog.map((bg) => ({
+    ): Promise<Array<{ url: string; price: number; title: string; owned: boolean }>> {
+        const ownedItems = await this.getOwnedBackgrounds(uid);
+        return BACKGROUNDS_CATALOG.map((bg) => ({
             ...bg,
-            owned: ownedBackgrounds.includes(bg.url),
+            owned: ownedItems.includes(bg.url),
         }));
     }
 
-    // Service Methods for Avatar Purchase
+    // ========== AVATAR METHODS ==========
 
     async getOwnedAvatars(uid: string): Promise<string[]> {
-        const userDoc = await this.firebaseAdmin
-            .firestore()
-            .collection("users")
-            .doc(uid)
-            .get();
-
-        if (!userDoc.exists) {
-            throw new Error("Utilisateur non trouvé");
-        }
-
-        const userData = userDoc.data();
-        return userData?.ownedPurchasableAvatars || [];
+        return this.getOwnedItems(uid, 'ownedPurchasableAvatars');
     }
 
     async purchaseAvatar(
@@ -632,94 +511,68 @@ export class UserService {
         avatarURL: string,
         price: number
     ): Promise<{ newBalance: number; ownedPurchasableAvatars: string[] }> {
-        const userDocRef = this.firebaseAdmin
-            .firestore()
-            .collection("users")
-            .doc(uid);
-
-        // Use a transaction to ensure atomic balance update
-        const result = await this.firebaseAdmin
-            .firestore()
-            .runTransaction(async (transaction) => {
-                const userDoc = await transaction.get(userDocRef);
-
-                if (!userDoc.exists) {
-                    throw new Error("Utilisateur non trouvé");
-                }
-
-                const userData = userDoc.data();
-                const currentBalance = userData?.balance || 0;
-                const ownedPurchasableAvatars =
-                    userData?.ownedPurchasableAvatars || [];
-
-                // Check if already owned
-                if (ownedPurchasableAvatars.includes(avatarURL)) {
-                    throw new Error("Vous possédez déjà cet avatar");
-                }
-
-                // Check if sufficient balance
-                if (currentBalance < price) {
-                    throw new Error("Solde insuffisant");
-                }
-
-                const newBalance = currentBalance - price;
-                const updatedOwnedAvatars = [
-                    ...ownedPurchasableAvatars,
-                    avatarURL,
-                ];
-
-                transaction.update(userDocRef, {
-                    balance: newBalance,
-                    ownedPurchasableAvatars: updatedOwnedAvatars,
-                });
-
-                return {
-                    newBalance,
-                    ownedPurchasableAvatars: updatedOwnedAvatars,
-                };
-            });
-
-        return result;
+        return this.purchaseItem(uid, avatarURL, price, 'ownedPurchasableAvatars', 'avatar');
     }
 
     async getAvailableAvatars(
         uid: string
-    ): Promise<
-        Array<{ src: string; price: number; title: string; owned: boolean }>
-    > {
-        const avatarCatalog = PURCHASABLE_AVATARS;
-
-        const userDoc = await this.firebaseAdmin
-            .firestore()
-            .collection("users")
-            .doc(uid)
-            .get();
-
-        if (!userDoc.exists) {
-            throw new Error("Utilisateur non trouvé");
-        }
-
-        const userData = userDoc.data();
-        const ownedPurchasableAvatars = userData?.ownedPurchasableAvatars || [];
-
-        return avatarCatalog.map((avatar) => ({
+    ): Promise<Array<{ src: string; price: number; title: string; owned: boolean }>> {
+        const ownedItems = await this.getOwnedAvatars(uid);
+        return PURCHASABLE_AVATARS.map((avatar) => ({
             ...avatar,
-            owned: ownedPurchasableAvatars.includes(avatar.src),
+            owned: ownedItems.includes(avatar.src),
         }));
     }
 
-    async getBalance(uid: string): Promise<number> {
-        const userDoc = await this.firebaseAdmin
+    // ========== THEME METHODS ==========
+
+    async getOwnedThemes(uid: string): Promise<string[]> {
+        const userData = await this.getUserData(uid);
+        return userData?.ownedThemes || [Theme.Gold];
+    }
+
+    async getSelectedTheme(uid: string): Promise<string> {
+        const userData = await this.getUserData(uid);
+        return userData?.selectedTheme || Theme.Gold;
+    }
+
+    async selectTheme(uid: string, theme: string): Promise<void> {
+        const userData = await this.getUserData(uid);
+        const ownedThemes = userData?.ownedThemes || [Theme.Gold];
+
+        if (!ownedThemes.includes(theme)) {
+            throw new Error("Vous ne possédez pas ce thème");
+        }
+
+        await this.firebaseAdmin
             .firestore()
             .collection("users")
             .doc(uid)
-            .get();
+            .update({ selectedTheme: theme });
+    }
 
-        if (!userDoc.exists) {
-            throw new Error("Utilisateur non trouvé");
-        }
+    async purchaseTheme(
+        uid: string,
+        theme: string,
+        price: number
+    ): Promise<{ newBalance: number; ownedThemes: string[] }> {
+        return this.purchaseItem(uid, theme, price, 'ownedThemes', 'thème', [Theme.Gold]);
+    }
 
-        const userData = userDoc.data();
+    async getAvailableThemes(
+        uid: string
+    ): Promise<Array<{ id: number; value: string; price: number; label: string; owned: boolean; colorClass: string }>> {
+        const ownedThemes = await this.getOwnedThemes(uid);
+        return THEMES_CATALOG.map((t) => ({
+            ...t,
+            owned: ownedThemes.includes(t.value),
+        }));
+    }
+
+    // ========== BALANCE METHODS ==========
+
+    async getBalance(uid: string): Promise<number> {
+        const userData = await this.getUserData(uid);
         return userData?.balance || 0;
     }
 
@@ -738,16 +591,16 @@ export class UserService {
         const currentBalance = userData?.balance || 0;
         const newBalance = currentBalance + amount;
 
-        await userRef.update({
-            balance: newBalance,
-        });
+        await userRef.update({ balance: newBalance });
 
         this.logger.log(`User balance adjusted by ${amount}. New balance: ${newBalance}`);
 
         return newBalance;
     }
 
-    async getSelectedTheme(uid: string): Promise<string> {
+    // ========== HELPER METHODS ==========
+
+    private async getUserData(uid: string): Promise<any> {
         const userDoc = await this.firebaseAdmin
             .firestore()
             .collection("users")
@@ -758,49 +611,49 @@ export class UserService {
             throw new Error("Utilisateur non trouvé");
         }
 
-        const userData = userDoc.data();
-        return userData?.selectedTheme || Theme.Gold;
+        return userDoc.data();
     }
 
-    async selectTheme(uid: string, theme: string): Promise<void> {
-        const userDoc = await this.firebaseAdmin
-            .firestore()
-            .collection("users")
-            .doc(uid)
-            .get();
+    private async getOwnedItems(uid: string, field: string): Promise<string[]> {
+        const userData = await this.getUserData(uid);
+        return userData?.[field] || [];
+    }
 
-        if (!userDoc.exists) {
-            throw new Error("Utilisateur non trouvé");
-        }
+    private async selectItem(
+        uid: string,
+        itemURL: string,
+        ownedField: string,
+        selectedField: string,
+        itemType: string
+    ): Promise<void> {
+        const userData = await this.getUserData(uid);
+        const ownedItems = userData?.[ownedField] || [];
 
-        const userData = userDoc.data();
-        const ownedThemes = userData?.ownedThemes || [Theme.Gold];
-
-        if (!ownedThemes.includes(theme)) {
-            throw new Error("Vous ne possédez pas ce thème");
+        if (!ownedItems.includes(itemURL)) {
+            throw new Error(`Vous ne possédez pas cet ${itemType}`);
         }
 
         await this.firebaseAdmin
             .firestore()
             .collection("users")
             .doc(uid)
-            .update({
-                selectedTheme: theme,
-            });
+            .update({ [selectedField]: itemURL });
     }
 
-    async purchaseTheme(
+    private async purchaseItem(
         uid: string,
-        theme: string,
-        price: number
-    ): Promise<{ newBalance: number; ownedThemes: string[] }> {
+        itemIdentifier: string,
+        price: number,
+        ownedField: string,
+        itemType: string,
+        defaultOwned: string[] = []
+    ): Promise<any> {
         const userDocRef = this.firebaseAdmin
             .firestore()
             .collection("users")
             .doc(uid);
 
-        // Use a transaction to ensure atomic balance update
-        const result = await this.firebaseAdmin
+        return this.firebaseAdmin
             .firestore()
             .runTransaction(async (transaction) => {
                 const userDoc = await transaction.get(userDocRef);
@@ -811,73 +664,45 @@ export class UserService {
 
                 const userData = userDoc.data();
                 const currentBalance = userData?.balance || 0;
-                const ownedThemes = userData?.ownedThemes || [Theme.Gold];
+                const ownedItems = userData?.[ownedField] || defaultOwned;
 
-                // Check if already owned
-                if (ownedThemes.includes(theme)) {
-                    throw new Error("Vous possédez déjà ce thème");
+                if (ownedItems.includes(itemIdentifier)) {
+                    throw new Error(`Vous possédez déjà cet ${itemType}`);
                 }
 
-                // Check if sufficient balance
                 if (currentBalance < price) {
                     throw new Error("Solde insuffisant");
                 }
 
                 const newBalance = currentBalance - price;
-                const updatedOwnedThemes = [...ownedThemes, theme];
+                const updatedOwnedItems = [...ownedItems, itemIdentifier];
 
                 transaction.update(userDocRef, {
                     balance: newBalance,
-                    ownedThemes: updatedOwnedThemes,
+                    [ownedField]: updatedOwnedItems,
                 });
 
                 return {
                     newBalance,
-                    ownedThemes: updatedOwnedThemes,
+                    [ownedField]: updatedOwnedItems,
                 };
             });
-
-        return result;
     }
 
-    async getAvailableThemes(
-        uid: string
-    ): Promise<Array<{ id: number; value: string; price: number; label: string; owned: boolean; colorClass: string }>> {
-        const themeCatalog = THEMES_CATALOG;
+    // TODO: Remove this unused method or implement language selection
+   async getSelectedLanguage(uid: string): Promise<string> {
+        const userData = await this.getUserData(uid);
+        return userData?.selectedLanguage || 'en';
+    }
 
-        const userDoc = await this.firebaseAdmin
+    async setSelectedLanguage(uid: string, language: string): Promise<void> {
+        await this.firebaseAdmin
             .firestore()
             .collection("users")
             .doc(uid)
-            .get();
+            .update({ selectedLanguage: language });
 
-        if (!userDoc.exists) {
-            throw new Error("Utilisateur non trouvé");
-        }
-
-        const userData = userDoc.data();
-        const ownedThemes = userData?.ownedThemes || [Theme.Gold];
-
-        return themeCatalog.map((t) => ({
-            ...t,
-            owned: ownedThemes.includes(t.value),
-        }));
+        this.logger.log(`User ${uid} language set to ${language}`);
     }
-
-    async getOwnedThemes(uid: string): Promise<string[]> {
-        const userDoc = await this.firebaseAdmin
-            .firestore()
-            .collection("users")
-            .doc(uid)
-            .get();
-
-        if (!userDoc.exists) {
-            throw new Error("Utilisateur non trouvé");
-        }
-
-        const userData = userDoc.data();
-        return userData?.ownedThemes || [Theme.Gold];
-    }
-
     // TODO: PLS, I NEED TO REFACTOR, THIS IS DIGUSTING
 }

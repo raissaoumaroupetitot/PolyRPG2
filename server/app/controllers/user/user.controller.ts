@@ -171,31 +171,15 @@ export class UserController {
         @Headers("Authorization") authHeader: string,
         @Res() response: Response
     ) {
-        this.logger.log("Get owned backgrounds started");
-        if (!authHeader?.startsWith("Bearer ")) {
-            this.logger.log("Get owned backgrounds Auth error");
-            return response
-                .status(HttpStatus.UNAUTHORIZED)
-                .send("Permission manquante");
-        }
-
-        const idToken = authHeader.split("Bearer ")[1];
-
-        try {
-            const decodedToken = await this.userService.verifyUser(idToken);
-            const ownedBackgrounds = await this.userService.getOwnedBackgrounds(
-                decodedToken.uid
-            );
-
-            response.status(HttpStatus.OK).json({
-                ownedBackgrounds,
-            });
-            this.logger.log("Get owned backgrounds successfully completed");
-        } catch (error) {
-            this.logger.log("Get owned backgrounds error");
-            this.logger.log(error.message);
-            response.status(HttpStatus.BAD_REQUEST).send(error.message);
-        }
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Get owned backgrounds",
+            async (uid) => {
+                const ownedBackgrounds = await this.userService.getOwnedBackgrounds(uid);
+                return { ownedBackgrounds };
+            }
+        );
     }
 
     @Get("/backgrounds/selected")
@@ -204,30 +188,15 @@ export class UserController {
         @Headers("Authorization") authHeader: string,
         @Res() response: Response
     ) {
-        this.logger.log("Get selected background started");
-        if (!authHeader?.startsWith("Bearer ")) {
-            this.logger.log("Get selected background Auth error");
-            return response
-                .status(HttpStatus.UNAUTHORIZED)
-                .send("Permission manquante");
-        }
-
-        const idToken = authHeader.split("Bearer ")[1];
-
-        try {
-            const decodedToken = await this.userService.verifyUser(idToken);
-            const selectedBackground =
-                await this.userService.getSelectedBackground(decodedToken.uid);
-
-            response.status(HttpStatus.OK).json({
-                selectedBackground,
-            });
-            this.logger.log("Get selected background successfully completed");
-        } catch (error) {
-            this.logger.log("Get selected background error");
-            this.logger.log(error.message);
-            response.status(HttpStatus.BAD_REQUEST).send(error.message);
-        }
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Get selected background",
+            async (uid) => {
+                const selectedBackground = await this.userService.getSelectedBackground(uid);
+                return { selectedBackground };
+            }
+        );
     }
 
     @Post("/backgrounds/select")
@@ -237,33 +206,18 @@ export class UserController {
         @Body("backgroundURL") backgroundURL: string,
         @Res() response: Response
     ) {
-        this.logger.log("Select background started");
-        if (!authHeader?.startsWith("Bearer ")) {
-            this.logger.log("Select background Auth error");
-            return response
-                .status(HttpStatus.UNAUTHORIZED)
-                .send("Permission manquante");
-        }
-
-        const idToken = authHeader.split("Bearer ")[1];
-
-        try {
-            const decodedToken = await this.userService.verifyUser(idToken);
-            await this.userService.selectBackground(
-                decodedToken.uid,
-                backgroundURL
-            );
-
-            response.status(HttpStatus.OK).json({
-                message: "Arrière-plan sélectionné avec succès",
-                selectedBackground: backgroundURL,
-            });
-            this.logger.log("Select background successfully completed");
-        } catch (error) {
-            this.logger.log("Select background error");
-            this.logger.log(error.message);
-            response.status(HttpStatus.BAD_REQUEST).send(error.message);
-        }
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Select background",
+            async (uid) => {
+                await this.userService.selectBackground(uid, backgroundURL);
+                return {
+                    message: "Arrière-plan sélectionné avec succès",
+                    selectedBackground: backgroundURL,
+                };
+            }
+        );
     }
 
     @Post("/backgrounds/purchase")
@@ -274,35 +228,19 @@ export class UserController {
         @Body("price") price: number,
         @Res() response: Response
     ) {
-        this.logger.log("Purchase background started");
-        if (!authHeader?.startsWith("Bearer ")) {
-            this.logger.log("Purchase background Auth error");
-            return response
-                .status(HttpStatus.UNAUTHORIZED)
-                .send("Permission manquante");
-        }
-
-        const idToken = authHeader.split("Bearer ")[1];
-
-        try {
-            const decodedToken = await this.userService.verifyUser(idToken);
-            const result = await this.userService.purchaseBackground(
-                decodedToken.uid,
-                backgroundURL,
-                price
-            );
-
-            response.status(HttpStatus.OK).json({
-                message: "Arrière-plan acheté avec succès",
-                newBalance: result.newBalance,
-                ownedBackgrounds: result.ownedBackgrounds,
-            });
-            this.logger.log("Purchase background successfully completed");
-        } catch (error) {
-            this.logger.log("Purchase background error");
-            this.logger.log(error.message);
-            response.status(HttpStatus.BAD_REQUEST).send(error.message);
-        }
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Purchase background",
+            async (uid) => {
+                const result = await this.userService.purchaseBackground(uid, backgroundURL, price);
+                return {
+                    message: "Arrière-plan acheté avec succès",
+                    newBalance: result.newBalance,
+                    ownedBackgrounds: result.ownedBackgrounds,
+                };
+            }
+        );
     }
 
     @Get("/backgrounds/available")
@@ -311,65 +249,18 @@ export class UserController {
         @Headers("Authorization") authHeader: string,
         @Res() response: Response
     ) {
-        this.logger.log("Get available backgrounds started");
-        if (!authHeader?.startsWith("Bearer ")) {
-            this.logger.log("Get available backgrounds Auth error");
-            return response
-                .status(HttpStatus.UNAUTHORIZED)
-                .send("Permission manquante");
-        }
-
-        const idToken = authHeader.split("Bearer ")[1];
-
-        try {
-            const decodedToken = await this.userService.verifyUser(idToken);
-            const backgrounds = await this.userService.getAvailableBackgrounds(
-                decodedToken.uid
-            );
-
-            response.status(HttpStatus.OK).json({
-                availableBackgrounds: backgrounds,
-            });
-            this.logger.log("Get available backgrounds successfully completed");
-        } catch (error) {
-            this.logger.log("Get available backgrounds error");
-            this.logger.log(error.message);
-            response.status(HttpStatus.BAD_REQUEST).send(error.message);
-        }
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Get available backgrounds",
+            async (uid) => {
+                const backgrounds = await this.userService.getAvailableBackgrounds(uid);
+                return { availableBackgrounds: backgrounds };
+            }
+        );
     }
 
-    @Get("/balance")
-    @ApiOperation({ summary: "Get user's current balance" })
-    async getBalance(
-        @Headers("Authorization") authHeader: string,
-        @Res() response: Response
-    ) {
-        this.logger.log("Get balance started");
-        if (!authHeader?.startsWith("Bearer ")) {
-            this.logger.log("Get balance Auth error");
-            return response
-                .status(HttpStatus.UNAUTHORIZED)
-                .send("Permission manquante");
-        }
-
-        const idToken = authHeader.split("Bearer ")[1];
-
-        try {
-            const decodedToken = await this.userService.verifyUser(idToken);
-            const balance = await this.userService.getBalance(decodedToken.uid);
-
-            response.status(HttpStatus.OK).json({
-                balance,
-            });
-            this.logger.log("Get balance successfully completed");
-        } catch (error) {
-            this.logger.log("Get balance error");
-            this.logger.log(error.message);
-            response.status(HttpStatus.BAD_REQUEST).send(error.message);
-        }
-    }
-
-    // Controller Endpoints for Avatar Purchase
+    // ========== AVATAR ENDPOINTS ==========
 
     @Get("/avatars/owned")
     @ApiOperation({ summary: "Get user's owned purchasable avatars" })
@@ -377,30 +268,15 @@ export class UserController {
         @Headers("Authorization") authHeader: string,
         @Res() response: Response
     ) {
-        this.logger.log("Get owned avatars started");
-        if (!authHeader?.startsWith("Bearer ")) {
-            this.logger.log("Get owned avatars Auth error");
-            return response
-                .status(HttpStatus.UNAUTHORIZED)
-                .send("Permission manquante");
-        }
-
-        const idToken = authHeader.split("Bearer ")[1];
-
-        try {
-            const decodedToken = await this.userService.verifyUser(idToken);
-            const ownedPurchasableAvatars =
-                await this.userService.getOwnedAvatars(decodedToken.uid);
-
-            response.status(HttpStatus.OK).json({
-                ownedPurchasableAvatars,
-            });
-            this.logger.log("Get owned avatars successfully completed");
-        } catch (error) {
-            this.logger.log("Get owned avatars error");
-            this.logger.log(error.message);
-            response.status(HttpStatus.BAD_REQUEST).send(error.message);
-        }
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Get owned avatars",
+            async (uid) => {
+                const ownedPurchasableAvatars = await this.userService.getOwnedAvatars(uid);
+                return { ownedPurchasableAvatars };
+            }
+        );
     }
 
     @Post("/avatars/purchase")
@@ -411,35 +287,19 @@ export class UserController {
         @Body("price") price: number,
         @Res() response: Response
     ) {
-        this.logger.log("Purchase avatar started");
-        if (!authHeader?.startsWith("Bearer ")) {
-            this.logger.log("Purchase avatar Auth error");
-            return response
-                .status(HttpStatus.UNAUTHORIZED)
-                .send("Permission manquante");
-        }
-
-        const idToken = authHeader.split("Bearer ")[1];
-
-        try {
-            const decodedToken = await this.userService.verifyUser(idToken);
-            const result = await this.userService.purchaseAvatar(
-                decodedToken.uid,
-                avatarURL,
-                price
-            );
-
-            response.status(HttpStatus.OK).json({
-                message: "Avatar acheté avec succès",
-                newBalance: result.newBalance,
-                ownedPurchasableAvatars: result.ownedPurchasableAvatars,
-            });
-            this.logger.log("Purchase avatar successfully completed");
-        } catch (error) {
-            this.logger.log("Purchase avatar error");
-            this.logger.log(error.message);
-            response.status(HttpStatus.BAD_REQUEST).send(error.message);
-        }
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Purchase avatar",
+            async (uid) => {
+                const result = await this.userService.purchaseAvatar(uid, avatarURL, price);
+                return {
+                    message: "Avatar acheté avec succès",
+                    newBalance: result.newBalance,
+                    ownedPurchasableAvatars: result.ownedPurchasableAvatars,
+                };
+            }
+        );
     }
 
     @Get("/avatars/available")
@@ -448,9 +308,185 @@ export class UserController {
         @Headers("Authorization") authHeader: string,
         @Res() response: Response
     ) {
-        this.logger.log("Get available avatars started");
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Get available avatars",
+            async (uid) => {
+                const avatars = await this.userService.getAvailableAvatars(uid);
+                return { availableAvatars: avatars };
+            }
+        );
+    }
+
+    // ========== THEME ENDPOINTS ==========
+
+    @Get("/themes/owned")
+    @ApiOperation({ summary: "Get user's owned themes" })
+    async getOwnedThemes(
+        @Headers("Authorization") authHeader: string,
+        @Res() response: Response
+    ) {
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Get owned themes",
+            async (uid) => {
+                const ownedThemes = await this.userService.getOwnedThemes(uid);
+                return { ownedThemes };
+            }
+        );
+    }
+
+    @Get("/themes/selected")
+    @ApiOperation({ summary: "Get user's selected theme" })
+    async getSelectedTheme(
+        @Headers("Authorization") authHeader: string,
+        @Res() response: Response
+    ) {
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Get selected theme",
+            async (uid) => {
+                const selectedTheme = await this.userService.getSelectedTheme(uid);
+                return { selectedTheme };
+            }
+        );
+    }
+
+    @Post("/themes/select")
+    @ApiOperation({ summary: "Select a theme from owned themes" })
+    async selectTheme(
+        @Headers("Authorization") authHeader: string,
+        @Body("theme") theme: string,
+        @Res() response: Response
+    ) {
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Select theme",
+            async (uid) => {
+                await this.userService.selectTheme(uid, theme);
+                return {
+                    message: "Thème sélectionné avec succès",
+                    selectedTheme: theme,
+                };
+            }
+        );
+    }
+
+    @Post("/themes/purchase")
+    @ApiOperation({ summary: "Purchase a new theme" })
+    async purchaseTheme(
+        @Headers("Authorization") authHeader: string,
+        @Body("theme") theme: string,
+        @Body("price") price: number,
+        @Res() response: Response
+    ) {
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Purchase theme",
+            async (uid) => {
+                const result = await this.userService.purchaseTheme(uid, theme, price);
+                return {
+                    message: "Thème acheté avec succès",
+                    newBalance: result.newBalance,
+                    ownedThemes: result.ownedThemes,
+                };
+            }
+        );
+    }
+
+    @Get("/themes/available")
+    @ApiOperation({ summary: "Get all available themes for purchase" })
+    async getAvailableThemes(
+        @Headers("Authorization") authHeader: string,
+        @Res() response: Response
+    ) {
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Get available themes",
+            async (uid) => {
+                const themes = await this.userService.getAvailableThemes(uid);
+                return { availableThemes: themes };
+            }
+        );
+    }
+
+    // ========== BALANCE ENDPOINTS ==========
+
+    @Get("/balance")
+    @ApiOperation({ summary: "Get user's current balance" })
+    async getBalance(
+        @Headers("Authorization") authHeader: string,
+        @Res() response: Response
+    ) {
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Get balance",
+            async (uid) => {
+                const balance = await this.userService.getBalance(uid);
+                return { balance };
+            }
+        );
+    }
+
+    // ========== LANGUAGE ENDPOINTS ==========
+
+    @Get("/language/selected")
+    @ApiOperation({ summary: "Get user's selected language" })
+    async getSelectedLanguage(
+        @Headers("Authorization") authHeader: string,
+        @Res() response: Response
+    ) {
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Get selected language",
+            async (uid) => {
+                const selectedLanguage = await this.userService.getSelectedLanguage(uid);
+                return { selectedLanguage };
+            }
+        );
+    }
+
+    @Post("/language/select")
+    @ApiOperation({ summary: "Set user's preferred language" })
+    async setSelectedLanguage(
+        @Headers("Authorization") authHeader: string,
+        @Body("language") language: string,
+        @Res() response: Response
+    ) {
+        return this.handleAuthenticatedRequest(
+            authHeader,
+            response,
+            "Set selected language",
+            async (uid) => {
+                await this.userService.setSelectedLanguage(uid, language);
+                return {
+                    message: "Langue sélectionnée avec succès",
+                    selectedLanguage: language,
+                };
+            }
+        );
+    }
+
+    // ========== HELPER METHOD ==========
+
+    private async handleAuthenticatedRequest(
+        authHeader: string,
+        response: Response,
+        operationName: string,
+        handler: (uid: string) => Promise<any>
+    ) {
+        this.logger.log(`${operationName} started`);
+
         if (!authHeader?.startsWith("Bearer ")) {
-            this.logger.log("Get available avatars Auth error");
+            this.logger.log(`${operationName} Auth error`);
             return response
                 .status(HttpStatus.UNAUTHORIZED)
                 .send("Permission manquante");
@@ -460,189 +496,14 @@ export class UserController {
 
         try {
             const decodedToken = await this.userService.verifyUser(idToken);
-            const avatars = await this.userService.getAvailableAvatars(
-                decodedToken.uid
-            );
+            const result = await handler(decodedToken.uid);
 
-            response.status(HttpStatus.OK).json({
-                availableAvatars: avatars,
-            });
-            this.logger.log("Get available avatars successfully completed");
+            response.status(HttpStatus.OK).json(result);
+            this.logger.log(`${operationName} successfully completed`);
         } catch (error) {
-            this.logger.log("Get available avatars error");
+            this.logger.log(`${operationName} error`);
             this.logger.log(error.message);
             response.status(HttpStatus.BAD_REQUEST).send(error.message);
         }
     }
-
-    @Get("/themes/owned")
-@ApiOperation({ summary: "Get user's owned themes" })
-async getOwnedThemes(
-    @Headers("Authorization") authHeader: string,
-    @Res() response: Response
-) {
-    this.logger.log("Get owned themes started");
-    if (!authHeader?.startsWith("Bearer ")) {
-        this.logger.log("Get owned themes Auth error");
-        return response
-            .status(HttpStatus.UNAUTHORIZED)
-            .send("Permission manquante");
-    }
-
-    const idToken = authHeader.split("Bearer ")[1];
-
-    try {
-        const decodedToken = await this.userService.verifyUser(idToken);
-        const ownedThemes = await this.userService.getOwnedThemes(
-            decodedToken.uid
-        );
-
-        response.status(HttpStatus.OK).json({
-            ownedThemes,
-        });
-        this.logger.log("Get owned themes successfully completed");
-    } catch (error) {
-        this.logger.log("Get owned themes error");
-        this.logger.log(error.message);
-        response.status(HttpStatus.BAD_REQUEST).send(error.message);
-    }
-}
-
-@Get("/themes/selected")
-@ApiOperation({ summary: "Get user's selected theme" })
-async getSelectedTheme(
-    @Headers("Authorization") authHeader: string,
-    @Res() response: Response
-) {
-    this.logger.log("Get selected theme started");
-    if (!authHeader?.startsWith("Bearer ")) {
-        this.logger.log("Get selected theme Auth error");
-        return response
-            .status(HttpStatus.UNAUTHORIZED)
-            .send("Permission manquante");
-    }
-
-    const idToken = authHeader.split("Bearer ")[1];
-
-    try {
-        const decodedToken = await this.userService.verifyUser(idToken);
-        const selectedTheme = await this.userService.getSelectedTheme(
-            decodedToken.uid
-        );
-
-        response.status(HttpStatus.OK).json({
-            selectedTheme,
-        });
-        this.logger.log("Get selected theme successfully completed");
-    } catch (error) {
-        this.logger.log("Get selected theme error");
-        this.logger.log(error.message);
-        response.status(HttpStatus.BAD_REQUEST).send(error.message);
-    }
-}
-
-@Post("/themes/select")
-@ApiOperation({ summary: "Select a theme from owned themes" })
-async selectTheme(
-    @Headers("Authorization") authHeader: string,
-    @Body("theme") theme: string,
-    @Res() response: Response
-) {
-    this.logger.log("Select theme started");
-    if (!authHeader?.startsWith("Bearer ")) {
-        this.logger.log("Select theme Auth error");
-        return response
-            .status(HttpStatus.UNAUTHORIZED)
-            .send("Permission manquante");
-    }
-
-    const idToken = authHeader.split("Bearer ")[1];
-
-    try {
-        const decodedToken = await this.userService.verifyUser(idToken);
-        await this.userService.selectTheme(decodedToken.uid, theme);
-
-        response.status(HttpStatus.OK).json({
-            message: "Thème sélectionné avec succès",
-            selectedTheme: theme,
-        });
-        this.logger.log("Select theme successfully completed");
-    } catch (error) {
-        this.logger.log("Select theme error");
-        this.logger.log(error.message);
-        response.status(HttpStatus.BAD_REQUEST).send(error.message);
-    }
-}
-
-@Post("/themes/purchase")
-@ApiOperation({ summary: "Purchase a new theme" })
-async purchaseTheme(
-    @Headers("Authorization") authHeader: string,
-    @Body("theme") theme: string,
-    @Body("price") price: number,
-    @Res() response: Response
-) {
-    this.logger.log("Purchase theme started");
-    if (!authHeader?.startsWith("Bearer ")) {
-        this.logger.log("Purchase theme Auth error");
-        return response
-            .status(HttpStatus.UNAUTHORIZED)
-            .send("Permission manquante");
-    }
-
-    const idToken = authHeader.split("Bearer ")[1];
-
-    try {
-        const decodedToken = await this.userService.verifyUser(idToken);
-        const result = await this.userService.purchaseTheme(
-            decodedToken.uid,
-            theme,
-            price
-        );
-
-        response.status(HttpStatus.OK).json({
-            message: "Thème acheté avec succès",
-            newBalance: result.newBalance,
-            ownedThemes: result.ownedThemes,
-        });
-        this.logger.log("Purchase theme successfully completed");
-    } catch (error) {
-        this.logger.log("Purchase theme error");
-        this.logger.log(error.message);
-        response.status(HttpStatus.BAD_REQUEST).send(error.message);
-    }
-}
-
-@Get("/themes/available")
-@ApiOperation({ summary: "Get all available themes for purchase" })
-async getAvailableThemes(
-    @Headers("Authorization") authHeader: string,
-    @Res() response: Response
-) {
-    this.logger.log("Get available themes started");
-    if (!authHeader?.startsWith("Bearer ")) {
-        this.logger.log("Get available themes Auth error");
-        return response
-            .status(HttpStatus.UNAUTHORIZED)
-            .send("Permission manquante");
-    }
-
-    const idToken = authHeader.split("Bearer ")[1];
-
-    try {
-        const decodedToken = await this.userService.verifyUser(idToken);
-        const themes = await this.userService.getAvailableThemes(
-            decodedToken.uid
-        );
-
-        response.status(HttpStatus.OK).json({
-            availableThemes: themes,
-        });
-        this.logger.log("Get available themes successfully completed");
-    } catch (error) {
-        this.logger.log("Get available themes error");
-        this.logger.log(error.message);
-        response.status(HttpStatus.BAD_REQUEST).send(error.message);
-    }
-}
 }
