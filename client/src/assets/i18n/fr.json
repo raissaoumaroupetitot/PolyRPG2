@@ -344,7 +344,12 @@
         "GOLD_FLAT": "Or Plat",
         "NAVY_FLAT": "Bleu Marine Plat",
         "GREEN_FLAT": "Vert Plat",
-        "RED_FLAT": "Rouge Plat"
+        "RED_FLAT": "Rouge Plat",
+
+        "TOTAL_DARK": "Obscurité Totale",
+        "SILVER": "Gris",
+        "GREEN_BLUE": "Neptune",
+        "BLACK_ORANGE": "Halloween"
     },
     "BACKGROUND": {
         "DEFAULT_ATHENA": "Fond d'écran Athena par défaut",

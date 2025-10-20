@@ -1549,61 +1549,57 @@ body[data-theme="gold-flat"] {
 }
 
 body[data-theme="navy-flat"] {
-    --main-text-color: white;
-    --inverted-text-color: black;
+   --main-text-color: #ffffff;
+    --inverted-text-color: #0e0e10;
 
-    --primary-light: rgb(180, 200, 230);
-    --primary: rgb(130, 165, 215);
+    --primary-light: rgb(150, 185, 255);
+    --primary: rgb(100, 150, 255);
     --primary-text: var(--primary);
-    --primary-box-shadow: rgba(80, 120, 200, 0.6);
-    --primary-dark: rgb(50, 70, 120);
-    --primary-very-dark: rgb(25, 35, 60);
+    --primary-box-shadow: rgba(70, 110, 255, 0.7);
+    --primary-dark: rgb(35, 65, 145);
+    --primary-very-dark: rgb(20, 35, 80);
 
-    --secondary-very-light: rgb(180, 190, 210);
-    --secondary-light: rgb(140, 150, 170);
-    --secondary: rgb(100, 110, 130);
-    --secondary-dark: rgb(60, 70, 90);
-    --secondary-very-dark: rgb(30, 35, 50);
+    --secondary-very-light: rgb(170, 180, 210);
+    --secondary-light: rgb(120, 135, 170);
+    --secondary: rgb(85, 100, 140);
+    --secondary-dark: rgb(45, 55, 85);
+    --secondary-very-dark: rgb(25, 30, 55);
     --secondary-text: var(--primary-light);
-    
-    /* Flattened background */
-    --background-gradient: rgb(25, 30, 45);
-    --background-gradient-down: rgb(25, 30, 42);
 
-    /* Keep transparent-ended gradients */
+    --background-gradient: rgb(15, 20, 40);
+    --background-gradient-down: rgb(10, 15, 35);
+
     --menu-hover-button: linear-gradient(
         to right,
-        rgba(90, 120, 180, 0.9) 25%,
-        rgba(90, 120, 180, 0.9) 75%,
+        rgba(80, 120, 255, 0.9) 25%,
+        rgba(80, 120, 255, 0.9) 75%,
         rgba(0, 0, 0, 0)
     );
     --footer-nav-button: linear-gradient(
         to right,
         rgba(0, 0, 0, 0),
-        rgba(100, 140, 200, 0.9) 25%,
-        rgba(100, 140, 200, 0.9) 75%,
+        rgba(90, 140, 255, 0.9) 25%,
+        rgba(90, 140, 255, 0.9) 75%,
         rgba(0, 0, 0, 0)
     );
 
-    /* Flattened chat box & others */
-    --chat-box-color: rgb(35, 40, 60);
-    --basic-gradient: rgb(55, 65, 95);
-    --dark-gradient: rgb(25, 30, 45);
-    --primary-gradient: rgb(130, 165, 215);
-    --secondary-gradient: rgb(50, 60, 85);
+    --chat-box-color: rgb(25, 30, 55);
+    --basic-gradient: rgb(50, 70, 110);
+    --dark-gradient: rgb(15, 20, 40);
+    --primary-gradient: rgb(100, 150, 255);
+    --secondary-gradient: rgb(40, 55, 95);
 
-    /* Keep transparent fade */
     --secondary-fade: linear-gradient(
         to right,
         rgba(0, 0, 0, 0),
-        rgba(180, 190, 210, 0.15) 30%,
-        rgba(180, 190, 210, 0.15) 70%,
+        rgba(150, 170, 255, 0.18) 30%,
+        rgba(150, 170, 255, 0.18) 70%,
         rgba(0, 0, 0, 0) 100%
     );
 
-    /* Flattened map overlay */
-    --map-overlay: rgb(70, 90, 130);
-    --warning-color: #f95e4d;
+    --map-overlay: rgb(60, 80, 150);
+
+    --warning-color: #ff6b5a;
 }
 
 
@@ -1611,54 +1607,55 @@ body[data-theme="green-flat"] {
     --main-text-color: white;
     --inverted-text-color: black;
 
-    --primary-light: rgb(220, 255, 230);
-    --primary: rgb(140, 230, 150);
-    --primary-box-shadow: rgba(90, 180, 100, 0.6);
-    --primary-dark: rgb(80, 150, 90);
-    --primary-very-dark: rgb(40, 80, 45);
-    --primary-very-very-dark: rgb(25, 55, 30);
+    --primary-light: rgb(210, 255, 240);
+    --primary: rgb(120, 230, 190);
+    --primary-text: rgb(120, 230, 190);
+    --primary-box-shadow: rgba(70, 200, 170, 0.6);
+    --primary-dark: rgb(60, 150, 120);
+    --primary-very-dark: rgb(35, 85, 65);
+    --primary-very-very-dark: rgb(20, 55, 40);
 
-    --secondary-very-light: rgb(210, 230, 210);
-    --secondary-light: rgb(160, 190, 160);
-    --secondary: rgb(110, 145, 110);
-    --secondary-dark: rgb(70, 95, 70);
-    --secondary-very-dark: rgb(40, 55, 40);
+    --secondary-very-light: rgb(190, 230, 210);
+    --secondary-light: rgb(150, 190, 170);
+    --secondary: rgb(100, 145, 125);
+    --secondary-dark: rgb(60, 95, 80);
+    --secondary-very-dark: rgb(35, 55, 45);
     --secondary-text: var(--primary-light);
     
-    --background-gradient: rgb(35, 45, 35);
-    --background-gradient-down: rgb(35, 45, 35);
+    --background-gradient: rgb(19, 46, 37);
+    --background-gradient-down: rgb(19, 46, 37);
 
     --menu-hover-button: linear-gradient(
         to right,
-        rgba(160, 250, 180, 0.9),
-        rgba(130, 230, 150, 0.85),
+        rgba(110, 240, 190, 0.9),
+        rgba(90, 220, 170, 0.85),
         rgba(0, 0, 0, 0)
     );
 
     --footer-nav-button: linear-gradient(
         to right,
         rgba(0, 0, 0, 0),
-        rgba(140, 220, 150, 0.9) 25%,
-        rgba(120, 200, 130, 0.9) 75%,
+        rgba(110, 220, 180, 0.9) 25%,
+        rgba(90, 200, 160, 0.9) 75%,
         rgba(0, 0, 0, 0)
     );
 
-    --chat-box-color: rgb(55, 70, 55);
-    --basic-gradient: rgb(100, 150, 110);
-    --dark-gradient: rgb(35, 45, 35);
-    --primary-gradient: rgb(130, 210, 140);
-    --secondary-gradient: rgb(90, 120, 90);
+    --chat-box-color: rgb(45, 65, 55);
+    --basic-gradient: rgb(85, 140, 115);
+    --dark-gradient: rgb(25, 40, 35);
+    --primary-gradient: rgb(100, 210, 170);
+    --secondary-gradient: rgb(70, 110, 90);
 
     --secondary-fade: linear-gradient(
         to right,
         rgba(0, 0, 0, 0),
-        rgba(180, 240, 190, 0.12) 30%,
-        rgba(150, 230, 160, 0.12) 70%,
+        rgba(150, 240, 200, 0.12) 30%,
+        rgba(130, 230, 180, 0.12) 70%,
         rgba(0, 0, 0, 0)
     );
 
-    --map-overlay: rgb(140, 200, 150);
-    --warning-color: #ffba49;
+    --map-overlay: rgb(110, 200, 160);
+    --warning-color: #ffb34a;
 }
 
 
@@ -1669,6 +1666,7 @@ body[data-theme="red-flat"] {
 
     --primary-light: rgb(255, 210, 210);
     --primary: rgb(245, 100, 100);
+    --primary-text: rgb(252, 124, 124);
     --primary-box-shadow: rgba(255, 100, 100, 0.6);
     --primary-dark: rgb(170, 50, 50);
     --primary-very-dark: rgb(100, 25, 25);
@@ -1786,9 +1784,9 @@ body[data-theme="total-dark"] {
     --main-text-color: white;
     --inverted-text-color: black;
 
-    --primary-light: rgb(80, 85, 95);
-    --primary: rgb(105, 110, 120);
-    --primary-text: var(--primary);
+    --primary-light: rgb(133, 140, 153);
+    --primary: rgb(120, 130, 140);
+    --primary-text: rgb(175, 182, 196);
     --primary-box-shadow: rgba(0, 0, 0, 0.7);
     --primary-dark: rgb(35, 38, 45);
     --primary-very-dark: rgb(20, 22, 26);
@@ -1837,8 +1835,8 @@ body[data-theme="silver"] {
     --secondary-very-dark: rgb(70, 75, 80);
     --secondary-text: var(--primary-light);
 
-    --background-gradient: rgb(90, 95, 105);
-    --background-gradient-down: rgb(80, 85, 95);
+    --background-gradient: rgb(71, 75, 82);
+    --background-gradient-down: rgb(71, 75, 82);
     --menu-hover-button: linear-gradient(to right, rgba(210, 215, 225, 0.9), rgba(180, 185, 195, 0.85), rgba(0, 0, 0, 0));
     --footer-nav-button: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(200, 205, 215, 0.8) 25%, rgba(200, 205, 215, 0.8) 75%, rgba(0, 0, 0, 0));
 
@@ -1858,73 +1856,75 @@ body[data-theme="deep-blue"] {
     --main-text-color: white;
     --inverted-text-color: black;
 
-    --primary-light: rgb(90, 130, 220);
-    --primary: rgb(60, 100, 200);
+    --primary-light: rgb(160, 180, 255);
+    --primary: rgb(100, 130, 255);
     --primary-text: var(--primary);
-    --primary-box-shadow: rgba(20, 40, 100, 0.6);
-    --primary-dark: rgb(25, 60, 120);
-    --primary-very-dark: rgb(15, 30, 70);
-    --primary-very-very-dark: rgb(8, 15, 40);
+    --primary-box-shadow: rgba(100, 130, 255, 0.6);
+    --primary-dark: rgb(50, 80, 200);
+    --primary-very-dark: rgb(30, 50, 140);
+    --primary-very-very-dark: rgb(15, 25, 80);
 
-    --secondary-very-light: rgb(90, 140, 230);
-    --secondary-light: rgb(60, 110, 210);
-    --secondary: rgb(40, 80, 180);
-    --secondary-dark: rgb(20, 50, 120);
-    --secondary-very-dark: rgb(10, 25, 60);
-    --secondary-text: var(--primary-light);
+    --secondary-very-light: rgb(250, 230, 150);
+    --secondary-light: rgb(240, 200, 100);
+    --secondary: rgb(220, 180, 70);
+    --secondary-dark: rgb(160, 120, 40);
+    --secondary-very-dark: rgb(100, 70, 25);
+    --secondary-text: rgb(240, 210, 120);
 
-    --background-gradient: rgb(10, 20, 40);
-    --background-gradient-down: rgb(5, 10, 20);
-    --menu-hover-button: linear-gradient(to right, rgba(90, 130, 220, 0.9), rgba(40, 80, 180, 0.85), rgba(0, 0, 0, 0));
-    --footer-nav-button: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(60, 100, 200, 0.8) 25%, rgba(60, 100, 200, 0.8) 75%, rgba(0, 0, 0, 0));
+    --background-gradient: radial-gradient(circle at 50% 30%, rgb(10, 15, 40), rgb(5, 5, 20));
+    --background-gradient-down: rgb(10, 10, 25);
+    --chat-box-color: rgb(15, 20, 40);
 
-    --chat-box-color: rgb(15, 25, 50);
-    --basic-gradient: rgb(40, 70, 130);
-    --dark-gradient: rgb(10, 15, 35);
-    --primary-gradient: rgb(60, 100, 200);
-    --secondary-gradient: rgb(20, 50, 120);
-    --secondary-fade: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(60, 100, 200, 0.12) 30%, rgba(60, 100, 200, 0.12) 70%, rgba(0, 0, 0, 0));
+    --menu-hover-button: linear-gradient(to right, rgba(100, 130, 255, 0.9), rgba(240, 200, 100, 0.7), rgba(0, 0, 0, 0));
+    --footer-nav-button: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(100, 130, 255, 0.7) 25%, rgba(240, 200, 100, 0.7) 75%, rgba(0, 0, 0, 0));
+    --secondary-fade: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(240, 200, 100, 0.1) 30%, rgba(240, 200, 100, 0.1) 70%, rgba(0, 0, 0, 0));
 
-    --map-overlay: rgb(60, 100, 200);
-    --warning-color: #ff5555;
+    /* 🪶 Materials */
+    --basic-gradient: rgb(50, 70, 150);
+    --dark-gradient: rgb(10, 10, 30);
+    --primary-gradient: rgb(100, 130, 255);
+    --secondary-gradient: rgb(240, 200, 100);
+    --map-overlay: rgba(100, 130, 255, 0.7);
+
+    /* ⚠️ Highlights */
+    --warning-color: #ffb74d;
 }
 
 
-body[data-theme="indigo-yellow"] {
+body[data-theme="pink"] {
     --main-text-color: white;
     --inverted-text-color: black;
 
-    --primary-light: rgb(180, 160, 255);
-    --primary: rgb(130, 100, 255);
+    --primary-light: rgb(255, 180, 230);
+    --primary: rgb(255, 105, 180);
     --primary-text: var(--primary);
-    --primary-box-shadow: rgba(60, 40, 130, 0.6);
-    --primary-dark: rgb(70, 40, 180);
-    --primary-very-dark: rgb(40, 20, 90);
-    --primary-very-very-dark: rgb(25, 10, 60);
+    --primary-box-shadow: rgba(255, 105, 180, 0.6);
+    --primary-dark: rgb(180, 40, 120);
+    --primary-very-dark: rgb(100, 25, 70);
+    --primary-very-very-dark: rgb(60, 15, 45);
 
-    --secondary-very-light: rgb(255, 235, 120);
-    --secondary-light: rgb(255, 215, 80);
-    --secondary: rgb(240, 190, 50);
-    --secondary-dark: rgb(190, 140, 30);
-    --secondary-very-dark: rgb(130, 90, 15);
-    --secondary-text: rgb(255, 230, 120);
+    --secondary-very-light: rgb(255, 210, 230);
+    --secondary-light: rgb(255, 170, 210);
+    --secondary: rgb(255, 130, 190);
+    --secondary-dark: rgb(200, 70, 140);
+    --secondary-very-dark: rgb(120, 30, 80);
+    --secondary-text: rgb(255, 180, 220);
 
-    --background-gradient: rgb(25, 15, 60);
-    --background-gradient-down: rgb(15, 10, 40);
-    --menu-hover-button: linear-gradient(to right, rgba(180, 160, 255, 0.9), rgba(255, 215, 80, 0.85), rgba(0, 0, 0, 0));
-    --footer-nav-button: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(130, 100, 255, 0.8) 25%, rgba(255, 215, 80, 0.8) 75%, rgba(0, 0, 0, 0));
+    --background-gradient: rgb(50, 20, 60);
+    --background-gradient-down: rgb(30, 10, 40);
+    --menu-hover-button: linear-gradient(to right, rgba(255, 105, 180, 0.8), rgba(255, 170, 210, 0.8), rgba(0, 0, 0, 0));
+    --footer-nav-button: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 105, 180, 0.7) 25%, rgba(255, 170, 210, 0.7) 75%, rgba(0, 0, 0, 0));
 
-    --chat-box-color: rgb(35, 20, 80);
-    --basic-gradient: rgb(90, 60, 200);
-    --dark-gradient: rgb(20, 10, 40);
-    --primary-gradient: rgb(130, 100, 255);
-    --secondary-gradient: rgb(255, 215, 80);
-    --secondary-fade: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 215, 80, 0.15) 30%, rgba(255, 215, 80, 0.15) 70%, rgba(0, 0, 0, 0));
+    --chat-box-color: rgb(40, 10, 50);
+    --basic-gradient: rgb(255, 105, 180);
+    --dark-gradient: rgb(30, 10, 40);
+    --primary-gradient: rgb(255, 105, 180);
+    --secondary-gradient: rgb(255, 170, 210);
+    --secondary-fade: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 170, 210, 0.15) 30%, rgba(255, 170, 210, 0.15) 70%, rgba(0, 0, 0, 0));
 
-    --map-overlay: rgb(180, 160, 255);
-    --warning-color: #ffb300;
+    --map-overlay: rgb(255, 105, 180);
+    --warning-color: #ff80ab;
 }
-
 
 
 body[data-theme="green-blue"] {
@@ -1965,36 +1965,56 @@ body[data-theme="green-blue"] {
 
 
 body[data-theme="black-orange"] {
-    --main-text-color: white;
-    --inverted-text-color: black;
+     --main-text-color: #ffffff;
+    --inverted-text-color: #000000;
 
-    --primary-light: rgb(255, 170, 80);
-    --primary: rgb(255, 140, 40);
+    --primary-light: rgb(255, 185, 80);
+    --primary: rgb(255, 153, 0);
     --primary-text: var(--primary);
-    --primary-box-shadow: rgba(255, 100, 20, 0.6);
-    --primary-dark: rgb(190, 80, 20);
-    --primary-very-dark: rgb(120, 40, 10);
-    --primary-very-very-dark: rgb(70, 20, 5);
+    --primary-box-shadow: rgba(255, 153, 0, 0.6);
+    --primary-dark: rgb(210, 110, 0);
+    --primary-very-dark: rgb(150, 70, 0);
+    --primary-very-very-dark: rgb(90, 40, 0);
 
     --secondary-very-light: rgb(255, 190, 100);
-    --secondary-light: rgb(255, 150, 60);
-    --secondary: rgb(230, 110, 30);
-    --secondary-dark: rgb(160, 70, 20);
-    --secondary-very-dark: rgb(90, 40, 10);
+    --secondary-light: rgb(255, 160, 60);
+    --secondary: rgb(230, 120, 20);
+    --secondary-dark: rgb(170, 80, 10);
+    --secondary-very-dark: rgb(110, 50, 5);
     --secondary-text: var(--primary-light);
 
-    --background-gradient: rgb(15, 15, 15);
+    --background-gradient: rgb(10, 10, 10);
     --background-gradient-down: rgb(5, 5, 5);
-    --menu-hover-button: linear-gradient(to right, rgba(255, 140, 40, 0.9), rgba(255, 100, 20, 0.85), rgba(0, 0, 0, 0));
-    --footer-nav-button: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 140, 40, 0.8) 25%, rgba(255, 140, 40, 0.8) 75%, rgba(0, 0, 0, 0));
 
-    --chat-box-color: rgb(20, 20, 20);
-    --basic-gradient: rgb(60, 30, 10);
-    --dark-gradient: rgb(10, 10, 10);
-    --primary-gradient: rgb(255, 140, 40);
-    --secondary-gradient: rgb(190, 80, 20);
-    --secondary-fade: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(255, 140, 40, 0.15) 30%, rgba(255, 140, 40, 0.15) 70%, rgba(0, 0, 0, 0));
+    --menu-hover-button: linear-gradient(
+        to right,
+        rgba(255, 153, 0, 0.9),
+        rgba(255, 120, 0, 0.85),
+        rgba(0, 0, 0, 0)
+    );
+    --footer-nav-button: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0),
+        rgba(255, 153, 0, 0.8) 25%,
+        rgba(255, 153, 0, 0.8) 75%,
+        rgba(0, 0, 0, 0)
+    );
 
-    --map-overlay: rgb(255, 140, 40);
-    --warning-color: #ff4c1a;
+    --chat-box-color: rgb(18, 18, 18);
+    --basic-gradient: rgb(40, 25, 10);
+    --dark-gradient: rgb(12, 12, 12);
+    --primary-gradient: rgb(255, 153, 0);
+    --secondary-gradient: rgb(210, 110, 0);
+
+    --secondary-fade: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0),
+        rgba(255, 153, 0, 0.12) 30%,
+        rgba(255, 153, 0, 0.12) 70%,
+        rgba(0, 0, 0, 0)
+    );
+
+    --map-overlay: rgb(255, 153, 0);
+
+    --warning-color: #ff471a;
 }

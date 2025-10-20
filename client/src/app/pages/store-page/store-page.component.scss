@@ -191,163 +191,201 @@
     height: 100%;
     border-radius: 0.5rem;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    flex-direction: row;
     overflow: hidden;
+    position: relative;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 
-    &::before,
+    &::before {
+        content: '';
+        width: 100%;
+        height: 33%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        background: var(--theme-color-1);
+    }
+
     &::after {
         content: '';
         width: 100%;
-        height: 50%;
+        height: 33%;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        background: var(--theme-color-3);
     }
 
-    /* Gold Theme */
-    &.gold::before {
-        background-color: rgb(255, 249, 144);
+    .middle-layer {
+        width: 100%;
+        height: 34%;
+        position: absolute;
+        top: 33%;
+        left: 0;
+        background: var(--theme-color-2);
     }
-    &.gold::after {
-        background-color: rgb(100, 100, 100);
-    }
+}
 
-    /* Blue Theme */
-    &.blue::before {
-        background: rgb(140, 205, 255);
-    }
-    &.blue::after {
-        background: rgb(115, 130, 165);
-    }
+.theme-color-display.gold {
+    --theme-color-1: rgb(255, 249, 144);
+    --theme-color-2: rgb(100, 100, 100); 
+    --theme-color-3: rgb(40, 36, 36);    
+}
 
-    /* Emerald Theme */
-    &.emerald::before {
-        background: rgb(100, 210, 150);
-    }
-    &.emerald::after {
-        background: rgb(120, 150, 125);
-    }
+.theme-color-display.blue {
+    --theme-color-1: rgb(140, 205, 255);
+    --theme-color-2: rgb(115, 130, 165);
+    --theme-color-3: rgb(35, 45, 65);
+}
 
-    /* Ruby Theme */
-    &.ruby::before {
-        background: rgb(235,70,70);
-    }
-    &.ruby::after {
-        background: rgb(140,100,100);
-    }
+.theme-color-display.emerald {
+    --theme-color-1: rgb(100, 210, 150);
+    --theme-color-2: rgb(120, 150, 125);
+    --theme-color-3: rgb(35, 55, 35);
+}
 
-    /* Amethyst Theme */
-    &.amethyst::before {
-        background: rgb(170,125,245);
-    }
-    &.amethyst::after {
-        background: rgb(135,120,150);
-    }
+.theme-color-display.ruby {
+    --theme-color-1: rgb(235, 70, 70);
+    --theme-color-2: rgb(140, 100, 100);
+    --theme-color-3: rgb(97, 34, 34);
+}
 
-    /* Obsidian Theme */
-    &.obsidian::before {
-        background: rgb(40,45,55);
-    }
-    &.obsidian::after {
-        background: rgb(70,75,80);
-    }
+.theme-color-display.amethyst {
+    --theme-color-1: rgb(170, 125, 245);
+    --theme-color-2: rgb(135, 120, 150);
+    --theme-color-3: rgb(45, 28, 70);
+}
 
-    /* Copper Theme */
-    &.copper::before {
-        background: rgb(215,145,75);
-    }
-    &.copper::after {
-        background: rgb(140,120,100);
-    }
+.theme-color-display.obsidian {
+    --theme-color-1: rgb(161, 173, 199);
+    --theme-color-2: rgb(110, 115, 120);
+    --theme-color-3: rgb(30, 34, 40);
+}
 
-    /* Cyberpunk Theme */
-    &.cyberpunk::before {
-        background: rgb(255,80,200);
-    }
-    &.cyberpunk::after {
-        background: rgb(60,200,220);
-    }
+.theme-color-display.copper {
+    --theme-color-1: rgb(215, 145, 75);
+    --theme-color-2: rgb(140, 120, 100);
+    --theme-color-3: rgb(70, 45, 30);
+}
 
-    /* Arctic Theme */
-    &.arctic::before {
-        background: #8799a1;
-    }
-    &.arctic::after {
-        background:rgb(210,230,245);
-    }
+.theme-color-display.cyberpunk {
+    --theme-color-1: rgb(255, 80, 200); 
+    --theme-color-2: rgb(74, 184, 201); 
+    --theme-color-3: rgb(18, 0, 40);      
+}
 
-    /* Aqua Theme */
-    &.aqua::before {
-        background: rgb(100, 230, 210);
-    }
-    &.aqua::after {
-        background: rgb(100, 170, 255);
-    }
+.theme-color-display.aqua {
+    --theme-color-1: rgb(100, 230, 210);
+    --theme-color-2: rgb(100, 170, 255); 
+    --theme-color-3: rgb(28, 56, 48);     
+}
 
-    /* McDonalds Theme */
-    &.mcdonalds::before {
-        background: rgb(255, 235, 59);
-    }
-    &.mcdonalds::after {
-        background: rgb(230, 50, 50);
-    }
+.theme-color-display.mcdonalds {
+    --theme-color-1: rgb(255, 235, 59);   
+    --theme-color-2: rgb(230, 50, 50);   
+    --theme-color-3: rgb(80, 0, 0);      
+}
 
-    /* Magenta Theme */
-    &.magenta::before {
-        background:  rgb(255, 110, 210);
-    }
-    &.magenta::after {
-        background: rgb(160, 60, 220);
-    }
+.theme-color-display.magenta {
+    --theme-color-1: rgb(255, 110, 210);  
+    --theme-color-2: rgb(160, 60, 220);   
+    --theme-color-3: rgb(50, 25, 50);     
+}
 
-    &.sapphire::before {
-        background:  rgb(95, 135, 255);
-    }
-    &.sapphire::after {
-        background: rgb(85, 95, 120);
-    }
+.theme-color-display.sapphire {
+    --theme-color-1: rgb(95, 135, 255);   
+    --theme-color-2: rgb(85, 95, 120);    
+    --theme-color-3: rgb(25, 30, 60);     
+}
 
-    &.sapphire-crimson::before {
-        background:  rgb(255, 85, 110);
-    }
-    &.sapphire-crimson::after {
-        background:  rgb(85, 115, 230);
-    }
+.theme-color-display.crimson-sapphire {
+    --theme-color-1: rgb(255, 85, 110);   
+    --theme-color-2: rgb(85, 115, 230);   
+    --theme-color-3: rgb(25, 20, 45);     
+}
 
-    &.verdant-amethyst::before {
-        background:  rgb(170, 120, 255);
-    }
-    &.verdant-amethyst::after {
-        background: rgb(90, 215, 170);
-    }
+.theme-color-display.verdant-amethyst {
+    --theme-color-1: rgb(170, 120, 255); 
+    --theme-color-2: rgb(90, 215, 170);   
+    --theme-color-3: rgb(25, 20, 35);    
+}
 
-    &.dark-flat {
-        background:  rgb(40, 45, 55);
-    }
+.theme-color-display.my-eyes-bleed {
+    --theme-color-1: rgb(255, 255, 0);  
+    --theme-color-2: rgb(64, 0, 255);    
+    --theme-color-3: rgb(255, 0, 0);     
+}
 
-    &.gold-flat {
-        background: rgb(255, 249, 144);
-    }
+.theme-color-display.dark-flat {
+    --theme-color-1: rgb(161, 173, 199); 
+    --theme-color-2: rgb(110, 115, 120); 
+    --theme-color-3: rgb(30, 34, 40);    
+}
 
-    &.navy-flat {
-        background: rgb(50, 70, 120);
-    }
+.theme-color-display.gold-flat {
+    --theme-color-1: rgb(255, 249, 144);  
+    --theme-color-2: rgb(100, 100, 100); 
+    --theme-color-3: rgb(37, 33, 30);     
+}
 
-    &.green-flat {
-        background: rgb(80, 150, 90);
-    }
+.theme-color-display.navy-flat {
+    --theme-color-1: rgb(100, 150, 255);
+    --theme-color-2: rgb(85, 100, 140);
+    --theme-color-3: rgb(15, 20, 40);
+}
 
-    &.red-flat {
-        background: rgb(170, 50, 50);
-    }
+.theme-color-display.green-flat {
+    --theme-color-1: rgb(120, 230, 190);
+    --theme-color-2: rgb(100, 145, 125);
+    --theme-color-3: rgb(19, 46, 37);
+}
 
-    /* My Eyes Bleed Theme */
-    &.my-eyes-bleed::before {
-        background: linear-gradient(135deg, #00ff00, #ffff00);
-    }
-    &.my-eyes-bleed::after {
-        background: linear-gradient(135deg, #ff0000, #ff00ff);
-    }
+.theme-color-display.red-flat {
+    --theme-color-1: rgb(245, 100, 100);
+    --theme-color-2: rgb(140, 90, 90);
+    --theme-color-3: rgb(45, 20, 20);
+}
+
+.theme-color-display.arctic {
+    --theme-color-1: #699cb4;
+    --theme-color-2: rgb(210, 230, 245);
+    --theme-color-3: rgb(230, 240, 250);
+}
+
+.theme-color-display.total-dark {
+    --theme-color-1: rgb(120, 130, 140);
+    --theme-color-2: rgb(55, 60, 70);
+    --theme-color-3: rgb(10, 12, 15);
+}
+
+.theme-color-display.silver {
+    --theme-color-1: rgb(190, 195, 205);
+    --theme-color-2: rgb(140, 145, 155);
+    --theme-color-3: rgb(70, 75, 85);
+}
+
+.theme-color-display.deep-blue {
+    --theme-color-1: rgb(100, 130, 255);
+    --theme-color-2: rgb(240, 200, 100);
+    --theme-color-3: rgb(10, 10, 30);
+}
+
+.theme-color-display.pink {
+    --theme-color-1: rgb(255, 105, 180);
+    --theme-color-2: rgb(255, 130, 190);
+    --theme-color-3: rgb(30, 10, 40);
+}
+
+.theme-color-display.green-blue {
+    --theme-color-1: rgb(60, 230, 180);
+    --theme-color-2: rgb(30, 130, 210);
+    --theme-color-3: rgb(5, 25, 25);
+}
+
+.theme-color-display.black-orange {
+    --theme-color-1: rgb(255, 153, 0);
+    --theme-color-2: rgb(230, 120, 20);
+    --theme-color-3: rgb(12, 12, 12);
 }
 
 .item-image {

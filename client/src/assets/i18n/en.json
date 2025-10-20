@@ -343,7 +343,12 @@
         "GOLD_FLAT": "Gold Flat",
         "NAVY_FLAT": "Navy Flat",
         "GREEN_FLAT": "Green Flat",
-        "RED_FLAT": "Red Flat"
+        "RED_FLAT": "Red Flat",
+
+        "TOTAL_DARK": "Total Darkness",
+        "SILVER": "Gray",
+        "GREEN_BLUE": "Neptune",
+        "BLACK_ORANGE": "Halloween"
     },
     "BACKGROUND": {
         "DEFAULT_ATHENA": "Default Athena Background",

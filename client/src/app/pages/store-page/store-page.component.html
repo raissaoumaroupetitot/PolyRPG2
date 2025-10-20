@@ -121,7 +121,9 @@
                         @for (theme of themePurchaseService.availableThemes(); track theme.value) {
                             <div class="store-item" [class.owned]="theme.owned">
                                 <div class="item-image-container theme-preview">
-                                    <div class="theme-color-display" [class]="theme.colorClass"></div>
+                                    <div class="theme-color-display" [class]="theme.colorClass">
+                                        <div class="middle-layer"></div>
+                                    </div>
                                     @if(theme.owned) {
                                         <div class="owned-badge">{{ 'SHOP_PAGE.OWNED' | translate }}</div>
                                     }
