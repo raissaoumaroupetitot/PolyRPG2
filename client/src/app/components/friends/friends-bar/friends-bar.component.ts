@@ -22,6 +22,7 @@ import { Subscription } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { PrivateRoom } from "@app/services/sockets/private-room/private-room.service";
+import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 
 export enum UserListType {
     Friends = "friends",
@@ -41,6 +42,7 @@ export enum UserListType {
         LucideAngularModule,
         ChannelListComponent,
         GlobalChatBoxComponent,
+        ChatBoxComponent,
     ],
     templateUrl: "./friends-bar.component.html",
     styleUrls: ["./friends-bar.component.scss"],

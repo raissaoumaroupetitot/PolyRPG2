@@ -75,6 +75,7 @@ export class ChatBoxComponent implements OnInit, OnChanges, AfterViewChecked, On
         if (changes['roomCode'] && !changes['roomCode'].firstChange) {
         this.messages = [];
         this.loadMessages();
+        this.scrollToBottom();
         }
     }
 
