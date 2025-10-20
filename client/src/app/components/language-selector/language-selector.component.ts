@@ -22,7 +22,14 @@ export class LanguageSelectorComponent implements OnInit {
   languages: Language[] = [
     { code: 'en', name: 'English' },
     { code: 'fr', name: 'Français' },
+    { code: 'es', name: 'Español' },
     { code: 'cn', name: '中文' },
+    { code: 'ar', name: 'عربي' },
+    { code: 'kr', name: '한국인'},
+    { code: 'jp', name: '日本語' },
+    { code: 'ru', name: 'русский'},
+    { code: 'de', name: 'Deutsch' },
+    { code: 'gk', name: 'ελληνικά' },
   ];
 
   constructor(
