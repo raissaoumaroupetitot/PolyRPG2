@@ -1,4 +1,4 @@
-import { avatars } from '@common/avatars-info';
+import { DEFAULT_AVATARS } from '@common/avatars-info';
 import { GameStatus, Room } from '@common/interfaces/room';
 import { defaultGlobalStats } from './default-global-stats';
 import { mockGames } from './mock-game';
@@ -10,7 +10,7 @@ export const mockRoom: Room = {
     listPlayers: [mockLobbyPlayers[0]],
     isLocked: false,
     adminId: '1234-admin',
-    availableAvatars: avatars,
+    availableAvatars: DEFAULT_AVATARS,
     gameStatus: GameStatus.Lobby,
     globalPostGameStats: defaultGlobalStats,
 };

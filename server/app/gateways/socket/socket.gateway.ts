@@ -10,7 +10,7 @@ import {
     JoinPrivateRoomDto,
 } from "@app/services/private-room/private-room.service";
 import { Game } from "@common/interfaces/game";
-import { Avatar, Behavior, Player, Position } from "@common/interfaces/player";
+import { Avatar, Behavior, Player, Position, Status } from "@common/interfaces/player";
 import { ActionData } from "@common/interfaces/socket-data.interface";
 import {
     ClientToServerEvent,
@@ -53,41 +53,32 @@ export class SocketGateway
     @SubscribeMessage(ClientToServerEvent.CreateRoom)
     handleCreateRoom(
         client: Socket,
-        roomData: { game: Game; gameAvailability: GameAvailability }
+        roomData: { game: Game; gameAvailability: GameAvailability, entryFee: number }
     ): void {
         const room = this.roomService.createRoom(
             client,
             roomData.game,
-            roomData.gameAvailability
+            roomData.gameAvailability,
+            roomData.entryFee,
         );
         client.emit(ServerToClientEvent.RoomCreated, room);
         this.logger.log(`Room ${room.roomId} created by admin: ${client.id}`);
     }
 
-    @SubscribeMessage(ClientToServerEvent.JoinRoom)
-    async handleJoinRoom(
-        client: Socket,
-        payload: { roomId: string; forceJoin?: boolean }
-    ): Promise<void> {
-        try {
-            const roomId = typeof payload === 'string' ? payload : payload.roomId;
+  @SubscribeMessage(ClientToServerEvent.JoinRoom)
+  async handleJoinRoom(client: Socket, roomId: string): Promise<void> {
+      try {
+        this.gameService.validateAndJoinRoom(client, roomId, this.server);
+      } catch (error) {
+          client.emit(ServerToClientEvent.JoinError, "serverError");
+          this.logger.error(`Error joining room: ${error.message}`);
+      }
+  }
 
-            // when user wants to join a room with someone they've blocked
-            const forceJoin = typeof payload === 'object' ? payload.forceJoin : false;
-            
-            await this.gameService.handleJoinRoom(client, roomId, forceJoin);
-            
-        } catch (error) {
-            client.emit(ServerToClientEvent.JoinError, "serverError");
-            this.logger.error(`Error joining room: ${error.message}`);
-        }
-    }
-
-    @SubscribeMessage(ClientToServerEvent.LeaveRoom)
-    handleLeaveRoom(client: Socket, roomId: string): void {
-        this.logger.debug(`client ${client.id} left room ${roomId}`);
-        this.gameService.leavePlayerFromGame(roomId, client);
-    }
+  @SubscribeMessage(ClientToServerEvent.LeaveRoom)
+  async handleLeaveRoom(client: Socket, roomId: string): Promise<void> {
+      await this.gameService.leavePlayerFromGame(roomId, client);
+  }
 
     @SubscribeMessage(ClientToServerEvent.ChangeLockRoom)
     handleLockRoom(client: Socket, isLocked: boolean) {
@@ -568,6 +559,34 @@ export class SocketGateway
         this.roomService.setServer(this.server);
     }
 
+    @SubscribeMessage(ClientToServerEvent.UpdateUserBalance)
+    async handleUpdateUserBalance(
+      client: Socket,
+      amount: number
+    ) {
+      try {
+        const uid = this.getUserId(client);
+        if (!uid) {
+          return { success: false, error: 'User not authenticated' };
+        }
+        
+        await this.userService.updateUserBalance(uid, amount);
+        
+        client.emit(ServerToClientEvent.BalanceUpdated, {
+          balance: amount
+        });
+        
+        return { success: true, balance: amount };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    }
+
+    @SubscribeMessage(ClientToServerEvent.ForceEndGame)
+    handleForceEndGame(client: Socket) {
+        this.gameService.forceEndGame(client);
+    }
+
   async handleConnection(client: Socket) {
     this.logger.log(`Client connected: ${client.id}`);
 
@@ -583,6 +602,8 @@ export class SocketGateway
       `Client ${client.id} authenticated as ${client.data.username}`
     );
   }
+
+  
 
     handleDisconnect(client: Socket) {
         const room = this.roomService.getRoom(client);

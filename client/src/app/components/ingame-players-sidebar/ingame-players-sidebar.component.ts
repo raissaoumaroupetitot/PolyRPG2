@@ -2,11 +2,12 @@ import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { ObjectType } from '@common/constants';
 import { Player } from '@common/interfaces/player';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-ingame-players-sidebar',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, TranslateModule],
     templateUrl: './ingame-players-sidebar.component.html',
     styleUrl: './ingame-players-sidebar.component.scss',
 })

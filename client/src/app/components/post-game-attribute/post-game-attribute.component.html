@@ -14,7 +14,7 @@
                 [ngClass]="getSortClass('defeats')"
             ></div>
         </div>
-        <p class="attr-txt">V/É/D</p>
+        <p class="attr-txt">{{ 'POST_GAME_LOBBY.STATS.VICTORIES' | translate }}</p>
     </div>
 }
 @else {
@@ -27,7 +27,7 @@
         class="sort-button" 
         [ngClass]="getSortClass(attribute)"
     ></div>
-    <p class="attr-txt"> {{ displayText }}</p>
+    <p class="attr-txt"> {{ displayText | translate }}</p>
 </div>
 }
 

@@ -13,7 +13,7 @@
                 [(ngModel)]="newMessage"
                 (keyup.enter)="sendMessage()"
                 name="chatInput"
-                placeholder="Chat Global"
+                placeholder="{{ 'CHANNELS.PLACEHOLDER' | translate }}"
                 maxlength="200"
             />
         </div>

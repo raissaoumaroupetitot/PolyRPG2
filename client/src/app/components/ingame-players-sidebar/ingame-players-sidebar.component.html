@@ -10,9 +10,9 @@
     <div class="player-info">
         <p class="player-name" [ngClass]="sidebarPlayer.status">{{ sidebarPlayer.name }}</p>
         @if(sidebarPlayer.status === "disconnected"){
-        <p class="gray">disconnected</p>
+        <p class="gray">{{ 'GAME.DISCONNECTED' | translate }}</p>
         } @else {
-        <p class="status">{{ sidebarPlayer.postGameStats.victories }} victoires</p>
+        <p class="status">{{ sidebarPlayer.postGameStats.victories }} {{ 'GAME.VICTORIES' | translate }}</p>
         }
     </div>
     <div class="icon">

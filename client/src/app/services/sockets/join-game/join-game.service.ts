@@ -8,17 +8,19 @@ import { Player } from '@common/interfaces/player';
 import { Room, GameAvailability } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+import { TranslateService } from '@ngx-translate/core';
 
 @Injectable({
     providedIn: 'root',
 })
 export class JoinGameService {
     readonly errorMessagesConnection = new Map<string, string>([
-        ['invalidFormat', 'Le code doit être composé de 4 chiffres'],
-        ['roomNotFound', 'La partie est inexistante'],
-        ['roomLocked', 'La partie est verrouillée'],
-        ['friendsOnlyAccess', 'Cette partie est réservée aux amis de l\'hôte'],
-        ['blockedByUserInRoom', 'Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué'],   
+        ['invalidFormat', this.translate.instant('JOIN_PAGE.ERRORS.INVALID_FORMAT')],
+        ['roomNotFound', this.translate.instant('JOIN_PAGE.ERRORS.ROOM_NOT_FOUND')],
+        ['roomLocked', this.translate.instant('JOIN_PAGE.ERRORS.ROOM_LOCKED')],
+        ['friendsOnlyAccess', this.translate.instant('JOIN_PAGE.ERRORS.FRIENDS_ONLY_ACCESS')],
+        ['insufficientFunds', this.translate.instant('JOIN_PAGE.ERRORS.INSUFFICIENT_FUNDS')],
+        ['blockedByUserInRoom', 'Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué']
     ]);
 
     constructor(
@@ -26,6 +28,7 @@ export class JoinGameService {
         private dialog: MatDialog,
         private router: Router,
         private gameService: GameService,
+        private translate: TranslateService
     ) {
         this.socketCommunicationService.on<{ blockedUsers: string[], roomId: string }>(
             ServerToClientEvent.BlockedByUserInRoom,
@@ -50,6 +53,7 @@ export class JoinGameService {
         this.gameService.setRoomId(roomInfo.roomId);
         this.gameService.selectedGame = roomInfo.gameMap;
         this.gameService.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
+        this.gameService.entryFee = roomInfo.entryFee || 0;
     }
 
     joinLobby(player: Player) {

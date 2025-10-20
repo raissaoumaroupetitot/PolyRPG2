@@ -27,5 +27,6 @@ export interface Room {
     globalPostGameStats: GlobalPostGameStats;
     isDebug?: boolean;
     stopwatch?: Stopwatch;
-    gameAvailability?: GameAvailability
+    gameAvailability?: GameAvailability;
+    entryFee?: number;
 }

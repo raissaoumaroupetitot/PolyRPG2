@@ -2,11 +2,12 @@ import { Component } from "@angular/core";
 import { MatDialogRef } from "@angular/material/dialog";
 import { LucideAngularModule, X, Search, Plus } from "lucide-angular";
 import { ALL_CHANNELS } from "@app/temp-friends-and-channels-constants";
+import { TranslateModule } from "@ngx-translate/core";
 
 @Component({
     selector: "app-channel-search-dialog",
     standalone: true,
-    imports: [LucideAngularModule],
+    imports: [LucideAngularModule, TranslateModule],
     templateUrl: "./channel-search-dialog.component.html",
     styleUrl: "./channel-search-dialog.component.scss",
 })

@@ -6,8 +6,8 @@ export enum MapSize {
 }
 
 export enum GameMode {
-    Classic = 'classique',
-    CaptureTheFlag = 'CTF',
+    Classic = 'GAME.MODE.CLASSIC',
+    CaptureTheFlag = 'GAME.MODE.CTF',
 }
 
 export enum TileType {
@@ -41,6 +41,9 @@ export enum ObjectType {
     Ares = 19,
     Aphrodite = 20,
     Flag = 21,
+    Dionysus = 22,
+    Hades = 23,
+    Persephone = 24,
 }
 
 // constants for tile cost

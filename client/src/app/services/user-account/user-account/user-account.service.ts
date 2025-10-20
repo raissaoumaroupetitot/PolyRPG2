@@ -38,6 +38,8 @@ export class UserAccountService {
     private friendRequestSentSource = new Subject<{ receiverUid: string; result: any }>();
     private friendRequestRejectedSource = new Subject<{ requesterUid: string; result: any }>();
     private friendRequestRejectedByUserSource = new Subject<{ rejecterUid: string }>();
+
+    private balanceUpdatedSource = new Subject<{ balance: number }>();
     private userBlockedSource = new Subject<{ blockedUid: string; result: any }>();
     private userUnblockedSource = new Subject<{ blockedUid: string; result: any }>();
     private blockedByUserSource = new Subject<{ blockerUid: string }>();
@@ -49,7 +51,8 @@ export class UserAccountService {
     friendRequestSent$ = this.friendRequestSentSource.asObservable();
     friendRequestRejected$ = this.friendRequestRejectedSource.asObservable();
     friendRequestRejectedByUser$ = this.friendRequestRejectedByUserSource.asObservable();
-    userBlocked$ = this.userBlockedSource.asObservable();
+    balanceUpdated$ = this.balanceUpdatedSource.asObservable();
+        userBlocked$ = this.userBlockedSource.asObservable();
     userUnblocked$ = this.userUnblockedSource.asObservable();
     blockedByUser$ = this.blockedByUserSource.asObservable();
 
@@ -195,6 +198,18 @@ export class UserAccountService {
             this.getFriends();
         });
 
+        this.socketService.on(ServerToClientEvent.BalanceUpdated, (data: { balance: number }) => {
+            console.log('Balance updated:', data.balance);
+            const currentDetails = this.accountDetails();
+            if (currentDetails) {
+                this.accountDetails.set({
+                    ...currentDetails,
+                    balance: data.balance
+                });
+            }
+            this.balanceUpdatedSource.next(data);
+        });
+
         this.socketService.on(ServerToClientEvent.ErrorMessage, (errorMessage: string) => {
             console.error('User service socket error:', errorMessage);
         });
@@ -247,6 +262,7 @@ export class UserAccountService {
         this.socketService.off(ServerToClientEvent.FriendRequestAccepted);
         this.socketService.off(ServerToClientEvent.FriendRequestRejected);
         this.socketService.off(ServerToClientEvent.FriendRemoved);
+        this.socketService.off(ServerToClientEvent.BalanceUpdated);
         this.socketService.off(ServerToClientEvent.ErrorMessage);
         this.socketService.off(ServerToClientEvent.BlockedUsers);
         this.socketService.off(ServerToClientEvent.UserBlocked);
@@ -451,6 +467,22 @@ export class UserAccountService {
       this.socketService.disconnect();
       this.accountDetails.set(null);
   }
+
+    updateBalance(amount: number) {
+        if (!this.isSocketConnected()) {
+            console.error('Socket not connected, cannot update balance');
+            return;
+        }
+        this.socketService.send(ClientToServerEvent.UpdateUserBalance, amount);
+    }
+
+    adjustBalance(delta: number) {
+        const currentBalance =
+            this.accountDetails()?.balance ?? 0;
+        const newBalance = currentBalance + delta;
+        this.updateBalance(newBalance);
+    }
+
 
     blockUser(blockedUid: string) {
         if (!this.isSocketConnected()) {

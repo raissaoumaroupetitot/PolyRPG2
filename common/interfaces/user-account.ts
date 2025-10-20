@@ -7,4 +7,12 @@ export interface UserAccount {
   friends?: string[];
   blockedUsers?: string[];
   createdAt?: Date;
+  balance?: number;
+  ownedBackgrounds?: string[];
+  selectedBackground?: string;
+  ownedPurchasableAvatars?: string[];
+  ownedThemes?: string[];
+  selectedTheme?: string;
+
+  selectedLanguage?: string;
 }

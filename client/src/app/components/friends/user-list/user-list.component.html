@@ -1,7 +1,7 @@
 @if(userListType === 'friends'){
 <div class="friends-list">
     @if(users.length === 0){
-        <div class="no-friends-text">Vous n'avez pas d'amis</div>
+        <div class="no-friends-text">{{ 'FRIENDS.NO_FRIENDS' | translate }}</div>
     }
     @for(friend of users; track friend.uid){
     <div class="friend">

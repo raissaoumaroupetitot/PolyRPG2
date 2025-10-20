@@ -3,6 +3,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
+import { HeaderComponent } from '@app/components/header/header.component';
 import { LobbyPlayerComponent } from '@app/components/waiting-page/lobby-player/lobby-player.component';
 import { DialogMessages, DialogOptions, DialogResult, DialogTitle, MIN_NUMBER_PLAYER } from '@app/constants';
 import { GameCreationService } from '@app/services/game-creation/game-creation.service';
@@ -15,11 +16,12 @@ import { Behavior, Player, Status } from '@common/interfaces/player';
 import { GameAvailability, Room } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-waiting-page',
     standalone: true,
-    imports: [CommonModule, LobbyPlayerComponent, ChatBoxComponent, FormsModule],
+    imports: [CommonModule, LobbyPlayerComponent, ChatBoxComponent, FormsModule, HeaderComponent, TranslateModule],
     templateUrl: './waiting-page.component.html',
     styleUrl: './waiting-page.component.scss',
 })
@@ -32,9 +34,10 @@ export class WaitingPageComponent implements OnInit {
     isBotProfileVisible: boolean = false;
     status: Status;
     behavior: Behavior;
-    
+    entryFee: number;
+
     private router = inject(Router);
-    private gameService = inject(GameService);
+    public gameService = inject(GameService);
 
     get isFriendsOnly(): boolean {
         return this.gameService.gameAvailability === GameAvailability.FriendsOnly;
@@ -45,6 +48,7 @@ export class WaitingPageComponent implements OnInit {
         private gameCreationService: GameCreationService,
         private socketCommunicationService: SocketCommunicationService,
         private gameListService: GameListService,
+        private translateService: TranslateService
     ) {
         this.gameListService.chosenGameSubject.subscribe((game: Game | null) => {
             if (game) {
@@ -114,7 +118,7 @@ export class WaitingPageComponent implements OnInit {
         if (this.players.length < MIN_NUMBER_PLAYER) {
             this.gameService.openDialog({
                 title: DialogTitle.StartGame,
-                messages: [DialogMessages.NotEnoughPlayers],
+                messages: [this.translateService.instant(DialogMessages.NotEnoughPlayers, { min: MIN_NUMBER_PLAYER })],
                 options: [DialogOptions.Close],
                 confirm: false,
             });
@@ -124,7 +128,7 @@ export class WaitingPageComponent implements OnInit {
         } else {
             this.gameService.openDialog({
                 title: DialogTitle.StartGame,
-                messages: [DialogMessages.RoomLocked],
+                messages: [this.translateService.instant(DialogMessages.RoomLocked)],
                 options: [DialogOptions.Close],
                 confirm: false,
             });
@@ -136,14 +140,14 @@ export class WaitingPageComponent implements OnInit {
             if (this.isMaxPlayersReached()) {
                 this.gameService.openDialog({
                     title: DialogTitle.MaxPlayers,
-                    messages: [DialogMessages.MaxPlayers],
+                    messages: [this.translateService.instant(DialogMessages.MaxPlayers)],
                     options: [DialogOptions.Close],
                     confirm: false,
                 });
             } else {
                 this.gameService.openDialog({
                     title: DialogTitle.AddBotWhenLocked,
-                    messages: [DialogMessages.AddBotWhenLocked],
+                    messages: [this.translateService.instant(DialogMessages.AddBotWhenLocked)],
                     options: [DialogOptions.Close],
                     confirm: false,
                 });
@@ -163,7 +167,7 @@ export class WaitingPageComponent implements OnInit {
         this.gameService
             .openDialog({
                 title: DialogTitle.StartGame,
-                messages: [DialogMessages.ConfirmStartGame],
+                messages: [this.translateService.instant(DialogMessages.ConfirmStartGame)],
                 options: [DialogOptions.Cancel, DialogOptions.Confirm],
                 confirm: true,
             })
