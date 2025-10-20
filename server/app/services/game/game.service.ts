@@ -72,6 +72,42 @@ export class GameService {
         return true;
     }
 
+  async handleJoinRoom(
+    client: Socket,
+    roomId: string,
+    forceJoin: boolean = false
+  ): Promise<void> {
+    const room = this.getRoomById(roomId);
+    if (!room) {
+      client.emit(ServerToClientEvent.JoinError, "roomNotFound");
+      return;
+    }
+
+    const accessResult = await this.roomService.checkRoomAccess(
+      client,
+      roomId,
+      forceJoin
+    );
+
+    if (!accessResult.allowed) {
+      if (accessResult.errorType === "hasBlockedUsersInRoom" && accessResult.blockStatus) {
+        client.emit(
+          ServerToClientEvent.BlockedByUserInRoom,
+          {
+            blockedUsers: accessResult.blockStatus.hasBlockedUsers,
+            roomId: roomId
+          }
+        );
+        return;
+      }
+
+      client.emit(ServerToClientEvent.JoinError, accessResult.errorType);
+      return;
+    }
+
+    this.handleJoinGame(client, roomId);
+  }
+
     handleCreatePlayer(room: Room, player: Player, socket: Socket) {
         const isAdmin = this.roomService.isPlayerAdmin(socket);
         const isBot = player.status === Status.Bot;
@@ -1196,60 +1232,82 @@ export class GameService {
         socket.to(room.roomId).emit(ServerToClientEvent.UpdatedPlayer, room);
     }
 
-    async validateAndJoinRoom(client: Socket, roomId: string, server: Server) {
-        const room = this.roomService.getRoom({
-            data: { roomCode: roomId },
-        } as Socket);
-        if (!room) {
-            client.emit(ServerToClientEvent.JoinError, "roomNotFound");
-            return;
-        }
+ async validateAndJoinRoom(client: Socket, roomId: string, server: Server, forceJoin: boolean) {
+    const room = this.roomService.getRoom({
+        data: { roomCode: roomId },
+    } as Socket);
+    if (!room) {
+        client.emit(ServerToClientEvent.JoinError, "roomNotFound");
+        return;
+    }
 
-        if (room.gameAvailability === GameAvailability.FriendsOnly) {
-            const canJoin = await this.checkFriendsOnlyAccess(
-                client,
-                room,
-                server
+    const accessResult = await this.roomService.checkRoomAccess(
+        client,
+        roomId,
+        forceJoin
+    );
+
+    if (!accessResult.allowed) {
+        if (accessResult.errorType === "hasBlockedUsersInRoom" && accessResult.blockStatus) {
+            client.emit(
+                ServerToClientEvent.BlockedByUserInRoom,
+                {
+                    blockedUsers: accessResult.blockStatus.hasBlockedUsers,
+                    roomId: roomId
+                }
             );
-            if (!canJoin) {
-                client.emit(ServerToClientEvent.JoinError, "friendsOnlyAccess");
-                return;
-            }
-        }
-
-        this.logger.log("Entry Fee at join: " + room.entryFee);
-        let userAccount;
-        const uid = this.getUserId(client);
-
-        if (room.entryFee && room.entryFee > 0) {
-            if (!uid) {
-                client.emit(ServerToClientEvent.JoinError, "serverError");
-                return;
-            }
-            userAccount = await this.userService.getUserAccount(uid);
-            if (!userAccount) {
-                client.emit(ServerToClientEvent.JoinError, "serverError");
-                return;
-            }
-            if (userAccount.balance < room.entryFee) {
-                client.emit(ServerToClientEvent.JoinError, "insufficientFunds");
-                return;
-            }
-        }
-
-        const joinSuccessful = this.handleJoinGame(client, roomId);
-        if (!joinSuccessful) {
             return;
         }
 
-        if (room.entryFee && room.entryFee > 0 && userAccount) {
-            const updatedBalance = await this.userService.adjustBalance(uid, -room.entryFee);
-            
-            client.emit(ServerToClientEvent.BalanceUpdated, {
-                balance: updatedBalance,
-            });
+        client.emit(ServerToClientEvent.JoinError, accessResult.errorType);
+        return;
+    }
+
+    if (room.gameAvailability === GameAvailability.FriendsOnly) {
+        const canJoin = await this.checkFriendsOnlyAccess(
+            client,
+            room,
+            server
+        );
+        if (!canJoin) {
+            client.emit(ServerToClientEvent.JoinError, "friendsOnlyAccess");
+            return;
         }
     }
+
+    this.logger.log("Entry Fee at join: " + room.entryFee);
+    let userAccount;
+    const uid = this.getUserId(client);
+
+    if (room.entryFee && room.entryFee > 0) {
+        if (!uid) {
+            client.emit(ServerToClientEvent.JoinError, "serverError");
+            return;
+        }
+        userAccount = await this.userService.getUserAccount(uid);
+        if (!userAccount) {
+            client.emit(ServerToClientEvent.JoinError, "serverError");
+            return;
+        }
+        if (userAccount.balance < room.entryFee) {
+            client.emit(ServerToClientEvent.JoinError, "insufficientFunds");
+            return;
+        }
+    }
+
+    const joinSuccessful = this.handleJoinGame(client, roomId);
+    if (!joinSuccessful) {
+        return;
+    }
+
+    if (room.entryFee && room.entryFee > 0 && userAccount) {
+        const updatedBalance = await this.userService.adjustBalance(uid, -room.entryFee);
+        
+        client.emit(ServerToClientEvent.BalanceUpdated, {
+            balance: updatedBalance,
+        });
+    }
+}
 
     private async checkFriendsOnlyAccess(
         client: Socket,

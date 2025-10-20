@@ -91,14 +91,33 @@ export class UserListComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === "right") {
-                this.openFeedbackDialog(
-                    this.translate.instant("FRIENDS.USER_BLOCKED_TITLE"),
-                    this.translate.instant("FRIENDS.USER_BLOCKED_MESSAGE", {
-                        username: user.username,
-                    })
-                );
+                this.userAccountService.blockUser(user.uid);
+                console.log(`User ${user.username} blocked`);
             }
         });
+    }
+
+    unblockPlayer(user: UserAccount) {
+        const dialogRef = this.dialog.open(SimpleDialogComponent, {
+            disableClose: true,
+            data: {
+                title: "Débloquer un utilisateur",
+                messages: [`Voulez-vous débloquer ${user.username}?`],
+                options: ["Annuler", "Débloquer"],
+                confirm: true,
+            },
+        });
+
+        dialogRef.afterClosed().subscribe((result) => {
+            if (result.action === "right") {
+                this.userAccountService.unblockUser(user.uid);
+                console.log(`User ${user.username} unblocked`);
+            }
+        });
+    }
+
+    isUserFriend(user: UserAccount): boolean {
+        return this.userAccountService.friends.some(friend => friend.uid === user.uid);
     }
 
     sendFriendRequest(user: UserAccount) {
@@ -122,6 +141,7 @@ export class UserListComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe(() => {
             this.userAccountService.acceptFriendRequest(user.uid);
+            // console.log(`Friend request accepted for ${user.username}`);
         });
     }
 
@@ -142,6 +162,7 @@ export class UserListComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe(() => {
             this.userAccountService.rejectFriendRequest(user.uid);
+            // console.log(`Friend request rejected for ${user.username}`);
         });
     }
 
@@ -163,20 +184,6 @@ export class UserListComponent implements OnInit {
         dialogRef.afterClosed().subscribe(async () => {
             await this.sendFriendRequest(user);
         });
-    }
-
-    private openFeedbackDialog(title: string, message: string) {
-        const dialogRef = this.dialog.open(SimpleDialogComponent, {
-            disableClose: true,
-            data: {
-                title,
-                messages: [message],
-                options: [this.translate.instant("FRIENDS.CLOSE")],
-                confirm: false,
-            },
-        });
-
-        dialogRef.afterClosed().subscribe();
     }
 
     shouldShowAddFriendButton(user: UserAccount): boolean {

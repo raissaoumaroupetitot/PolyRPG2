@@ -20,23 +20,29 @@ export class UserAccountService {
     private onlineFriendsSource = new BehaviorSubject<UserAccount[]>([]);
     private searchResultsSource = new BehaviorSubject<UserAccount[]>([]);
     private allUsersSource = new BehaviorSubject<UserAccount[]>([]);
+    private blockedUsersSource = new BehaviorSubject<UserAccount[]>([]);
 
     friends$ = this.friendsSource.asObservable();
     friendRequests$ = this.friendRequestsSource.asObservable();
     onlineFriends$ = this.onlineFriendsSource.asObservable();
     searchResults$ = this.searchResultsSource.asObservable();
     allUsers$ = this.allUsersSource.asObservable();
+    blockedUsers$ = this.blockedUsersSource.asObservable();
 
     private friendRequestReceivedSource = new Subject<{ senderUid: string; senderInfo: UserAccount }>();
     private friendRequestAcceptedSource = new Subject<{ accepterUid: string; accepterInfo: UserAccount }>();
     private friendRemovedSource = new Subject<{ removedByUid: string; removedByInfo: UserAccount }>();
     private friendStatusChangedSource = new Subject<{ friendUid: string; isOnline: boolean }>();
     
+    // New observables for real-time updates
     private friendRequestSentSource = new Subject<{ receiverUid: string; result: any }>();
     private friendRequestRejectedSource = new Subject<{ requesterUid: string; result: any }>();
     private friendRequestRejectedByUserSource = new Subject<{ rejecterUid: string }>();
 
     private balanceUpdatedSource = new Subject<{ balance: number }>();
+    private userBlockedSource = new Subject<{ blockedUid: string; result: any }>();
+    private userUnblockedSource = new Subject<{ blockedUid: string; result: any }>();
+    private blockedByUserSource = new Subject<{ blockerUid: string }>();
 
     friendRequestReceived$ = this.friendRequestReceivedSource.asObservable();
     friendRequestAccepted$ = this.friendRequestAcceptedSource.asObservable();
@@ -46,7 +52,10 @@ export class UserAccountService {
     friendRequestRejected$ = this.friendRequestRejectedSource.asObservable();
     friendRequestRejectedByUser$ = this.friendRequestRejectedByUserSource.asObservable();
     balanceUpdated$ = this.balanceUpdatedSource.asObservable();
-    
+        userBlocked$ = this.userBlockedSource.asObservable();
+    userUnblocked$ = this.userUnblockedSource.asObservable();
+    blockedByUser$ = this.blockedByUserSource.asObservable();
+
     get friends(): UserAccount[] {
         return this.friendsSource.value;
     }
@@ -63,19 +72,41 @@ export class UserAccountService {
         return this.allUsersSource.value;
     }
 
-  constructor(
-    private authService: FireAuthService,
-    private http: HttpClient,
-    private socketService: SocketCommunicationService
-  ) {
-    effect(() => {
-      const user = this.authService.currentUserSignal();
-      if (user) {
-        this.fetchAccountDetails();
-      }
-    });
-  }
+    get blockedUsers(): UserAccount[] {
+        return this.blockedUsersSource.value;
+    }
 
+    constructor(
+        private authService: FireAuthService,
+        private http: HttpClient,
+        private socketService: SocketCommunicationService
+    ) {
+        effect(() => {
+            const user = this.authService.currentUserSignal();
+            if (user) {
+                this.fetchAccountDetails();
+                this.connectAndInitialize();
+            } 
+            else {
+                this.socketService.disconnect();
+                this.removeSocketListeners();
+            }
+        });
+    }
+
+    private async connectAndInitialize() {
+        try {
+            console.log('User authenticated, connecting socket...');
+            await this.socketService.connect();
+            console.log('Socket connected, initializing listeners and loading data...');
+            this.initSocketListeners();
+            this.loadInitialData();
+        } catch (error) {
+            console.error('Failed to connect socket:', error);
+        }
+    }
+
+    // Check if socket is connected
     private isSocketConnected(): boolean {
         return this.socketService.isSocketAlive?.() || false;
     }
@@ -183,6 +214,31 @@ export class UserAccountService {
             console.error('User service socket error:', errorMessage);
         });
 
+        this.socketService.on(ServerToClientEvent.BlockedUsers, (users: UserAccount[]) => {
+            console.log('Received blocked users response:', users);
+            this.blockedUsersSource.next(users);
+        });
+
+        this.socketService.on(ServerToClientEvent.UserBlocked, (data: { blockedUid: string; result: any }) => {
+            console.log('User blocked:', data);
+            this.userBlockedSource.next(data);
+            this.getBlockedUsers();
+            this.getAllUsers();
+        });
+
+        this.socketService.on(ServerToClientEvent.UserUnblocked, (data: { blockedUid: string; result: any }) => {
+            console.log('User unblocked:', data);
+            this.userUnblockedSource.next(data);
+            this.getBlockedUsers();
+            this.getAllUsers();
+        });
+
+        this.socketService.on(ServerToClientEvent.BlockedByUser, (data: { blockerUid: string }) => {
+            console.log('Blocked by user:', data);
+            this.blockedByUserSource.next(data);
+            this.getAllUsers(); // Rafraîchir pour retirer le bloqueur de la liste
+        });
+
         this.listenersInitialized = true;
         // console.log('Socket listeners initialized successfully');
     }
@@ -208,6 +264,10 @@ export class UserAccountService {
         this.socketService.off(ServerToClientEvent.FriendRemoved);
         this.socketService.off(ServerToClientEvent.BalanceUpdated);
         this.socketService.off(ServerToClientEvent.ErrorMessage);
+        this.socketService.off(ServerToClientEvent.BlockedUsers);
+        this.socketService.off(ServerToClientEvent.UserBlocked);
+        this.socketService.off(ServerToClientEvent.UserUnblocked);
+        this.socketService.off(ServerToClientEvent.BlockedByUser);
 
         this.listenersInitialized = false;
     }
@@ -310,11 +370,12 @@ export class UserAccountService {
         this.getFriends();
         this.getFriendRequests();
         this.getOnlineFriends();
+        this.getBlockedUsers();
     }
 
     initializeAndLoadData() {
-        // console.log('Initializing UserAccountService...');
-        
+        console.log('Initializing UserAccountService...');
+
         this.initSocketListeners();
         
         setTimeout(() => {
@@ -423,11 +484,32 @@ export class UserAccountService {
     }
 
 
-    // private clearSocketState() {
-    //     this.friendsSource.next([]);
-    //     this.friendRequestsSource.next([]);
-    //     this.onlineFriendsSource.next([]);
-    //     this.searchResultsSource.next([]);
-    //     this.allUsersSource.next([]);
-    // }
+    blockUser(blockedUid: string) {
+        if (!this.isSocketConnected()) {
+            console.error('Socket not connected, cannot block user');
+            return;
+        }
+        this.socketService.send(ClientToServerEvent.BlockUser, { blockedUid });
+    }
+
+    unblockUser(blockedUid: string) {
+        if (!this.isSocketConnected()) {
+            console.error('Socket not connected, cannot unblock user');
+            return;
+        }
+        this.socketService.send(ClientToServerEvent.UnblockUser, { blockedUid });
+    }
+
+    getBlockedUsers() {
+        console.log('Requesting blocked users via socket...');
+        if (!this.isSocketConnected()) {
+            console.error('Socket not connected, cannot get blocked users');
+            return;
+        }
+        this.socketService.send(ClientToServerEvent.GetBlockedUsers);
+    }
+
+    isUserBlocked(userId: string): boolean {
+        return this.blockedUsers.some(user => user.uid === userId);
+    }
 }

@@ -9,7 +9,6 @@ import {
     EventEmitter,
     OnInit,
     OnDestroy,
-    OnChanges,
 } from "@angular/core";
 import { UserListComponent } from "../user-list/user-list.component";
 import { UserSearchDialogComponent } from "../user-search-dialog/user-search-dialog.component";
@@ -28,6 +27,7 @@ export enum UserListType {
     Friends = "friends",
     SearchResults = "searchResults",
     IncomingRequests = "incomingRequests",
+    BlockedUsers = "blockedUsers",
     None = "None",
 }
 
@@ -47,7 +47,7 @@ export enum UserListType {
     templateUrl: "./friends-bar.component.html",
     styleUrls: ["./friends-bar.component.scss"],
 })
-export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
+export class FriendsBarComponent implements OnInit, OnDestroy {
     @Input() isOpen = false;
     @Input() activeTab: "friends" | "chatRooms" = "friends";
     @Input() hasChatOnly?: boolean = false;
@@ -58,6 +58,8 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     dialogContainer!: ElementRef;
 
     isSearchDialogOpen = false;
+    isBlockedDialogOpen = false;
+
     selectedChannel: Channel | null = null;
     openDialogType: UserListType = UserListType.None;
 
@@ -73,12 +75,14 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     get users(): UserAccount[] {
         const friendIds = this.friends.map((f) => f.uid);
         const requestIds = this.friendRequests.map((r) => r.uid);
+        const blockedIds = this.blockedUsers.map((b) => b.uid);
         const selfId = this.userAccountService.accountDetails().uid;
 
         let filteredUsers = this.cachedUsers.filter(
             (user) =>
                 !friendIds.includes(user.uid) 
             && !requestIds.includes(user.uid)
+            && !blockedIds.includes(user.uid) 
             && !selfId.includes(user.uid)
             && !this.sentFriendRequests.has(user.uid)
         );
@@ -109,6 +113,10 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         return this.userAccountService.onlineFriends;
     }
 
+    get blockedUsers(): UserAccount[] {
+        return this.userAccountService.blockedUsers;
+    }
+
     get displayedUsers(): UserAccount[] {
         switch (this.openDialogType) {
             case UserListType.Friends:
@@ -117,6 +125,8 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
                 return this.searchResults;
             case UserListType.IncomingRequests:
                 return this.friendRequests;
+            case UserListType.BlockedUsers:
+                return this.blockedUsers;
             default:
                 return [];
         }
@@ -124,7 +134,7 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
 
     private subscriptions: Subscription[] = [];
     private socketInitialized = false;
-
+    
     constructor(
         private elRef: ElementRef,
         private userAccountService: UserAccountService,
@@ -132,11 +142,7 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         private translate: TranslateService
     ) {}
 
-    ngOnInit() {
-        if (this.isOpen && !this.socketInitialized) {
-            this.initializeSocketConnection();
-        }
-
+    async ngOnInit() {
         this.setupNotificationListeners();
         this.setupDataUpdateListeners();
     }
@@ -155,7 +161,6 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     ngOnDestroy() {
         this.subscriptions.forEach((sub) => sub.unsubscribe());
         this.userAccountService.removeSocketListeners();
-        this.socketInitialized = false;
         
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);
@@ -166,6 +171,7 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         this.subscriptions.push(
             this.userAccountService.allUsers$.subscribe((users) => {
                 this.cachedUsers = [...users];
+                console.log('All users updated:', users.length);
             })
         );
 
@@ -178,12 +184,14 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         this.subscriptions.push(
             this.userAccountService.friendRequests$.subscribe(() => {
                 console.log('Friend requests updated, refreshing users');
+                console.log('Friend requests updated, refreshing users');
             })
         );
 
         this.subscriptions.push(
             this.userAccountService.friendRequestSent$.subscribe((data: { receiverUid: string }) => {
                 this.sentFriendRequests.add(data.receiverUid);
+                console.log('Friend request sent, hiding user from list:', data.receiverUid);
             })
         );
 
@@ -196,6 +204,36 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         this.subscriptions.push(
             this.userAccountService.friendRequestRejected$.subscribe((data: { requesterUid: string }) => {
                 this.sentFriendRequests.delete(data.requesterUid);
+            })
+        );
+
+        this.subscriptions.push(
+            this.userAccountService.blockedUsers$.subscribe((users) => {
+                console.log('Blocked users updated:', users.length);
+            })
+        );
+
+        this.subscriptions.push(
+            this.userAccountService.userBlocked$.subscribe((data) => {
+                this.snackBar.open('Utilisateur bloqué avec succès', 'Fermer', {
+                    duration: 1500,
+                });
+            })
+        );
+
+        this.subscriptions.push(
+            this.userAccountService.userUnblocked$.subscribe((data) => {
+                this.snackBar.open('Utilisateur débloqué avec succès', 'Fermer', {
+                    duration: 1500,
+                });
+            })
+        );
+
+        this.subscriptions.push(
+            this.userAccountService.blockedByUser$.subscribe((data) => {
+                this.snackBar.open('Un utilisateur vous a bloqué', 'Fermer', {
+                    duration: 1500,
+                });
             })
         );
     }
@@ -281,6 +319,16 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
         }
         
         this.currentSearchTerm = '';
+    }
+
+    openBlockedUsersDialog() {
+        this.openDialogType = UserListType.BlockedUsers;
+        this.isBlockedDialogOpen = true;
+    }
+
+    closeBlockedDialog() {
+        this.isBlockedDialogOpen = false;
+        this.openDialogType = UserListType.None;
     }
 
     onChannelSelected(channel: Channel) {

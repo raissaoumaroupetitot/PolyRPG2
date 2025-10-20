@@ -3,6 +3,7 @@ import { ACCESS_CODE_LENGTH, MAX_ACCESS_CODE_VALUE, PURCHASABLE_AVATARS } from "
 import { GameTimers } from "@app/interfaces/game-timers";
 import { defaultGlobalStats } from "@app/mocks/default-global-stats";
 import { ChatService } from "@app/services/chat/chat.service";
+import { UserService } from "@app/services/user/user.service";
 import { DEFAULT_AVATARS } from "@common/avatars-info";
 import { Game } from "@common/interfaces/game";
 import { GameStatus, Room, GameAvailability } from "@common/interfaces/room";
@@ -10,17 +11,30 @@ import { ServerToClientEvent } from "@common/socket.events";
 import { Injectable, Logger } from "@nestjs/common";
 import { Server, Socket } from "socket.io";
 
+export interface BlockStatus {
+  isBlocked: boolean;
+  hasBlockedUsers: string[];
+}
+
+export interface RoomAccessResult {
+  allowed: boolean;
+  errorType?: string;
+  blockStatus?: BlockStatus;
+}
+
 @Injectable()
 export class RoomService {
   private readonly logger = new Logger(RoomService.name);
   
   rooms = new Map<string, Room>();
   private gameTimers = new Map<string, GameTimers>();
-
   private adminList: string[] = [];
   private io: Server;
 
-  constructor(private chatService: ChatService) {}
+  constructor(
+    private chatService: ChatService,
+    private userService: UserService
+  ) {}
 
   setServer(io: Server) {
     this.io = io;
@@ -66,6 +80,142 @@ export class RoomService {
 
   isPlayerAdmin(socket: Socket) {
     return this.adminList.includes(socket.id);
+  }
+
+  async checkRoomAccess(
+    client: Socket,
+    roomId: string,
+    forceJoin: boolean = false
+  ): Promise<RoomAccessResult> {
+    const room = this.rooms.get(roomId);
+
+    if (!room) {
+      return { allowed: false, errorType: "roomNotFound" };
+    }
+
+    // Check friends-only access
+    if (room.gameAvailability === GameAvailability.FriendsOnly) {
+      const canJoin = await this.checkFriendsOnlyAccess(client, room);
+      if (!canJoin) {
+        return { allowed: false, errorType: "friendsOnlyAccess" };
+      }
+    }
+
+    // Check blocking status
+    const blockStatus = await this.checkBlockedStatus(client, room);
+
+    if (blockStatus.isBlocked) {
+      this.logger.debug(
+        `Client ${client.id} cannot join room ${roomId} - blocked by player(s)`
+      );
+      return { allowed: false, errorType: "blockedByUserInRoom" };
+    }
+
+    if (blockStatus.hasBlockedUsers.length > 0 && !forceJoin) {
+      this.logger.debug(
+        `Client ${client.id} notified of blocked users in room ${roomId}`
+      );
+      return { 
+        allowed: false, 
+        errorType: "hasBlockedUsersInRoom",
+        blockStatus 
+      };
+    }
+
+    return { allowed: true };
+  }
+
+  /**
+   * Check if the joining user is blocked by anyone in the room
+   * or if the joining user has blocked anyone in the room
+   */
+  async checkBlockedStatus(
+    client: Socket,
+    room: Room
+  ): Promise<BlockStatus> {
+    try {
+      const joiningUserId = client.data.userId;
+      if (!joiningUserId) {
+        return { isBlocked: false, hasBlockedUsers: [] };
+      }
+
+      const playersInRoom = await this.getPlayersInRoom(room);
+
+      // Check if joining user is blocked by someone in the room
+      const isBlockedPromises = playersInRoom.map(async (playerId) => {
+        const playerSocket = this.io.sockets.sockets.get(playerId);
+        if (!playerSocket || !playerSocket.data.userId) {
+          return false;
+        }
+
+        const blockedUsers = await this.userService.getBlockedUsers(
+          playerSocket.data.userId
+        );
+        return blockedUsers.some(user => user.uid === joiningUserId);
+      });
+
+      const blockResults = await Promise.all(isBlockedPromises);
+      const isBlocked = blockResults.some(result => result === true);
+
+      // Check if joining user has blocked anyone in the room
+      const joiningUserBlocked = await this.userService.getBlockedUsers(joiningUserId);
+      const blockedUsersInRoom = playersInRoom.filter(playerId => {
+        const playerSocket = this.io.sockets.sockets.get(playerId);
+        return playerSocket?.data.userId && 
+              joiningUserBlocked.some(user => user.uid === playerSocket.data.userId);
+      });
+
+      return {
+        isBlocked,
+        hasBlockedUsers: blockedUsersInRoom
+      };
+    } catch (error) {
+      this.logger.error(`Error checking blocked status: ${error.message}`);
+      return { isBlocked: false, hasBlockedUsers: [] };
+    }
+  }
+
+  /**
+   * Check if a user is friends with the room admin (for friends-only rooms)
+   */
+  async checkFriendsOnlyAccess(
+    client: Socket,
+    room: Room
+  ): Promise<boolean> {
+    try {
+      if (room.adminId === client.id) {
+        return true;
+      }
+
+      const adminSocket = this.io.sockets.sockets.get(room.adminId);
+      if (!adminSocket || !adminSocket.data.userId) {
+        return false;
+      }
+
+      const joiningUserId = client.data.userId;
+      if (!joiningUserId) {
+        return false;
+      }
+
+      const adminFriends = await this.userService.getFriends(
+        adminSocket.data.userId
+      );
+
+      return adminFriends.some((friend) => friend.uid === joiningUserId);
+    } catch (error) {
+      this.logger.error(
+        `Error checking friends-only access: ${error.message}`
+      );
+      return false;
+    }
+  }
+
+  /**
+   * Get all player socket IDs in a room
+   */
+  async getPlayersInRoom(room: Room): Promise<string[]> {
+    const socketsInRoom = await this.io.in(room.roomId).fetchSockets();
+    return socketsInRoom.map(socket => socket.id);
   }
 
   leaveRoom(roomId: string, socket: Socket) {

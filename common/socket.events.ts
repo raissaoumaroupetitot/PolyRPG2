@@ -51,6 +51,9 @@ export enum ClientToServerEvent {
 
     UpdateUserBalance = 'updateUserBalance',
     ForceEndGame = 'forceEndGame',
+    BlockUser = 'blockUser',
+    UnblockUser = 'unblockUser',
+    GetBlockedUsers = 'getBlockedUsers',
 }
 
 export enum ServerToClientEvent {
@@ -119,9 +122,6 @@ export enum ServerToClientEvent {
     UpdateStats = 'updateStats',
     UpdateVisual = 'updateVisual',
     GameGridMapInfo = "GameGridMapInfo",
-
-    //
-
     AllUsers = 'allUsers',
     FriendRequestSent = 'friendRequestSent',
     FriendRequestReceived = 'friendRequestReceived',
@@ -140,4 +140,9 @@ export enum ServerToClientEvent {
     AdminFriends = 'adminFriends',
 
     BalanceUpdated = 'balanceUpdated',
+    BlockedUsers = 'blockedUsers',
+    UserBlocked = 'userBlocked',
+    UserUnblocked = 'userUnblocked',
+    BlockedByUser = 'blockedByUser',
+    BlockedByUserInRoom = 'blockedByUserInRoom',
 }
