@@ -1,10 +1,12 @@
 import 'package:client_leger/utils/constants/assets/assets.dart';
-import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/services/friends/friends-service.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/friends/friends-request-dialog.dart';
 import 'package:client_leger/widgets/friends/user-card.dart';
 import 'package:client_leger/widgets/friends/user-search-page.dart';
+import 'package:client_leger/widgets/friends/friends_action_button.dart';
+import 'package:client_leger/widgets/friends/friend_request_badge.dart';
+import 'package:client_leger/widgets/friends/friends_dialogs.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 
@@ -265,6 +267,34 @@ class FriendsChannelState extends State<FriendsChannel> {
       );
   }
 
+  void _handleClosePressed() {
+    FocusScope.of(context).unfocus();
+    if (widget.onClose != null) {
+      widget.onClose!();
+    } else if (context.mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _onRemoveFriend({
+    required int index,
+    required String uid,
+    required String username,
+  }) async {
+    if (uid.isEmpty) return;
+    final confirmed = await _confirmRemoveFriend(username);
+    if (!confirmed) return;
+    if (!mounted) return;
+    setState(() {
+      if (index >= 0 && index < _friends.length) {
+        _friends.removeAt(index);
+      } else {
+        _friends.removeWhere((e) => (e['uid'] ?? '') == uid);
+      }
+    });
+    _friend.removeFriend(uid);
+  }
+
   @override
   void dispose() {
     _friend.socket.off('friendRequests');
@@ -287,7 +317,7 @@ class FriendsChannelState extends State<FriendsChannel> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color.fromARGB(255, 30, 30, 30),
+      backgroundColor: const Color.fromARGB(255, 30, 30, 30),
       appBar: AppBar(
         backgroundColor: const Color.fromARGB(255, 222, 222, 222),
         title: Text(
@@ -301,14 +331,7 @@ class FriendsChannelState extends State<FriendsChannel> {
         actions: [
           IconButton(
             icon: const Icon(Icons.close, color: Colors.black),
-            onPressed: () {
-              FocusScope.of(context).unfocus();
-              if (widget.onClose != null) {
-                widget.onClose!();
-              } else if (context.mounted) {
-                Navigator.of(context).pop();
-              }
-            },
+            onPressed: _handleClosePressed,
           ),
         ],
         iconTheme: const IconThemeData(color: Colors.black),
@@ -325,103 +348,22 @@ class FriendsChannelState extends State<FriendsChannel> {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  InkWell(
-                    borderRadius: BorderRadius.circular(100),
+                  FriendsActionButton(
+                    label: "Demandes d'amis",
+                    isPressed: _isPressedRequests,
                     onHighlightChanged: (v) =>
                         setState(() => _isPressedRequests = v),
                     onTap: () {
-                      showDialog(
+                      showSizedTransparentDialog(
                         context: context,
-                        barrierDismissible: true,
-                        builder: (context) {
-                          return Dialog(
-                            insetPadding: const EdgeInsets.all(20),
-                            backgroundColor: Colors.transparent,
-                            child: SizedBox(
-                              width: 900,
-                              height: 600,
-                              child: FriendsRequestDialog(),
-                            ),
-                          );
-                        },
+                        child: FriendsRequestDialog(),
                       );
                     },
-                    child: AnimatedScale(
-                      duration: const Duration(milliseconds: 120),
-                      curve: Curves.easeOutCubic,
-                      scale: _isPressedRequests ? 0.94 : 1.0,
-                      child: Stack(
-                        children: [
-                          Container(
-                            decoration: kButtonDecoration,
-                            padding: const EdgeInsets.symmetric(horizontal: 24),
-                            alignment: Alignment.center,
-                            child: const Text(
-                              "Demandes d'amis",
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: FontFamily.PAPYRUS,
-                                color: Colors.black87,
-                                fontSize: 23,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ),
-                          if (_isPressedRequests)
-                            Positioned.fill(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withOpacity(0.08),
-                                  borderRadius: BorderRadius.circular(100),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
                   ),
                   Positioned(
                     right: -8,
                     top: -8,
-                    child: nFriendRequest == null
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: Colors.red,
-                            ),
-                          )
-                        : (nFriendRequest ?? 0) > 0
-                        ? Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.red,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Colors.black54,
-                                  blurRadius: 4,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Text(
-                              '${nFriendRequest ?? 0}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontFamily: FontFamily.PAPYRUS,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
+                    child: FriendRequestBadge(count: nFriendRequest),
                   ),
                 ],
               ),
@@ -432,61 +374,16 @@ class FriendsChannelState extends State<FriendsChannel> {
             child: SizedBox(
               width: 380,
               height: 60,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(100),
+              child: FriendsActionButton(
+                label: "Recherche d'usagers",
+                isPressed: _isPressedSearch,
                 onHighlightChanged: (v) => setState(() => _isPressedSearch = v),
                 onTap: () {
-                  showDialog(
+                  showSizedTransparentDialog(
                     context: context,
-                    barrierDismissible: true,
-                    builder: (context) {
-                      return Dialog(
-                        insetPadding: const EdgeInsets.all(20),
-                        backgroundColor: Colors.transparent,
-                        child: SizedBox(
-                          width: 900,
-                          height: 600,
-                          child: UserSearchPage(),
-                        ),
-                      );
-                    },
+                    child: UserSearchPage(),
                   );
                 },
-                child: AnimatedScale(
-                  duration: const Duration(milliseconds: 120),
-                  curve: Curves.easeOutCubic,
-                  scale: _isPressedSearch ? 0.94 : 1.0,
-                  child: Stack(
-                    children: [
-                      Container(
-                        decoration: kButtonDecoration,
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        alignment: Alignment.center,
-                        child: const Text(
-                          "Recherche d'usagers",
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: FontFamily.PAPYRUS,
-                            color: Colors.black87,
-                            fontSize: 23,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                      ),
-                      if (_isPressedSearch)
-                        Positioned.fill(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.08),
-                              borderRadius: BorderRadius.circular(100),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
               ),
             ),
           ),
@@ -535,24 +432,13 @@ class FriendsChannelState extends State<FriendsChannel> {
                         child: UserCard(
                           username: username,
                           avatarUrl: avatarUrl,
-                          onRemoveFriend: () async {
+                          onRemoveFriend: () {
                             final uid = (f['uid'] ?? '').toString();
-                            if (uid.isEmpty) return;
-                            final confirmed = await _confirmRemoveFriend(
-                              username,
+                            _onRemoveFriend(
+                              index: index,
+                              uid: uid,
+                              username: username,
                             );
-                            if (!confirmed) return;
-                            if (!mounted) return;
-                            setState(() {
-                              if (index >= 0 && index < _friends.length) {
-                                _friends.removeAt(index);
-                              } else {
-                                _friends.removeWhere(
-                                  (e) => (e['uid'] ?? '') == uid,
-                                );
-                              }
-                            });
-                            _friend.removeFriend(uid);
                           },
                           onBlock: () {},
                         ),
