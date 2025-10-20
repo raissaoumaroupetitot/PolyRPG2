@@ -88,7 +88,7 @@ export class RoomService {
       .to(roomId)
       .emit(
         ServerToClientEvent.RoomDeleted,
-        "La partie a été annulée. Vous serez redirigés vers le menu principal."
+        'DIALOG.MESSAGE.CANCELED_MATCH'
       );
     if (this.isPlayerAdmin(socket)) {
       this.removeAdmin(socket);

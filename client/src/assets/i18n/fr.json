@@ -53,7 +53,8 @@
             "ADD_BOT_WHEN_LOCKED": "Déverrouillez la salle d'attente avant d'ajouter un joueur virtuel",
             "QUIT_POST_GAME_LOBBY": "Vous allez quitter la page de fin de partie",
             "QUIT_MESSAGE_LOST_CHANGES": "Toutes modifications non enregistrés seront perdues, êtes-vous certain de vouloir quitter?",
-            "WINNER_ANNOUNCED": "Le gagnant de la partie est {{winner}}"
+            "WINNER_ANNOUNCED": "Le gagnant de la partie est {{winner}}",
+            "CANCELED_MATCH": "La partie a été annulée. Vous serez redirigés vers le menu principal."
         }
     },
     "GAME_CREATION": {
@@ -348,6 +349,8 @@
 
         "TOTAL_DARK": "Obscurité Totale",
         "SILVER": "Gris",
+        "CRIMSON": "Cramoisi",
+        "PINK": "Rose",
         "GREEN_BLUE": "Neptune",
         "BLACK_ORANGE": "Halloween"
     },

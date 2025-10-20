@@ -407,9 +407,9 @@ export const THEMES_CATALOG: ThemeOption[] = [
     },
     {
         id: 22,
-        value: Theme.DeepBlue,
-        label: "THEME.DEEP_BLUE",
-        colorClass: "deep-blue",
+        value: Theme.Crimson,
+        label: "THEME.CRIMSON",
+        colorClass: "crimson",
         price: 10,
         owned: false,
     },

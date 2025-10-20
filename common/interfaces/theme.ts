@@ -23,7 +23,7 @@ export enum Theme {
 
   TotalDark = 'total-dark',
   Silver = 'silver',
-  DeepBlue = 'deep-blue',
+  Crimson = 'crimson',
   Pink = 'pink',
   GreenBlue = 'green-blue',
   BlackOrange = 'black-orange',

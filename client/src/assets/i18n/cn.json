@@ -53,7 +53,8 @@
             "ADD_BOT_WHEN_LOCKED": "在添加虚拟玩家之前请解锁等候室",
             "QUIT_POST_GAME_LOBBY": "您将离开游戏结束页面",
             "QUIT_MESSAGE_LOST_CHANGES": "所有未保存的修改将丢失,您确定要退出吗?",
-            "WINNER_ANNOUNCED": "游戏胜者是{{winner}}"
+            "WINNER_ANNOUNCED": "游戏胜者是{{winner}}",
+            "CANCELED_MATCH": "游戏已取消。您将被重定向到主菜单"
         }
     },
     "GAME_CREATION": {
@@ -338,7 +339,14 @@
         "GOLD_FLAT": "金色扁平",
         "NAVY_FLAT": "海军蓝扁平",
         "GREEN_FLAT": "绿色扁平",
-        "RED_FLAT": "红色扁平"
+        "RED_FLAT": "红色扁平",
+
+        "TOTAL_DARK": "极致黑暗",
+        "SILVER": "灰色",
+        "CRIMSON": "深红",
+        "PINK": "玫瑰",
+        "GREEN_BLUE": "海王星",
+        "BLACK_ORANGE": "万圣节"
     },
     "BACKGROUND": {
         "DEFAULT_ATHENA": "默认雅典娜背景",

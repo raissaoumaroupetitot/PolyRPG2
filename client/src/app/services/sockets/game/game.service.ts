@@ -187,7 +187,7 @@ export class GameService {
     handleRoomDeleted() {
         this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
         this.socketCommunicationService.once(ServerToClientEvent.RoomDeleted, (message: string) => {
-            this.openAdminQuitDialog(message);
+            this.openAdminQuitDialog(this.translateService.instant(message));
         });
     }
 

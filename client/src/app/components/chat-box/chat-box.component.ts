@@ -153,11 +153,9 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
             return message;
         }
 
-        // Parse the message format: "GAME.LOGS.LOG_TYPE|param1:value1|param2:value2"
         const parts = message.split('|');
-        const translationKey = parts[0]; // e.g., "GAME.LOGS.START_TURN"
+        const translationKey = parts[0];
         
-        // Extract parameters
         const params: { [key: string]: string } = {};
         for (let i = 1; i < parts.length; i++) {
             const [key, value] = parts[i].split(':');
@@ -170,7 +168,6 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
             }
         }
 
-        // Translate with parameters
         return this.translate.instant(translationKey, params);
     }
 
