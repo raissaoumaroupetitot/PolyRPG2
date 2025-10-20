@@ -133,7 +133,8 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     }
 
     private subscriptions: Subscription[] = [];
-
+    private socketInitialized = false;
+    
     constructor(
         private elRef: ElementRef,
         private userAccountService: UserAccountService,

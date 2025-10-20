@@ -186,20 +186,6 @@ export class UserListComponent implements OnInit {
         });
     }
 
-    private openFeedbackDialog(title: string, message: string) {
-        const dialogRef = this.dialog.open(SimpleDialogComponent, {
-            disableClose: true,
-            data: {
-                title,
-                messages: [message],
-                options: [this.translate.instant("FRIENDS.CLOSE")],
-                confirm: false,
-            },
-        });
-
-        dialogRef.afterClosed().subscribe();
-    }
-
     shouldShowAddFriendButton(user: UserAccount): boolean {
         return this.userListType === UserListType.SearchResults;
     }

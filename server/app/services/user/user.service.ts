@@ -136,27 +136,6 @@ export class UserService {
         }
     }
 
-    async getAllUsers(): Promise<UserAccount[]> {
-        try {
-            const snapshot = await this.firebaseAdmin
-                .firestore()
-                .collection("users")
-                .get();
-
-            if (snapshot.empty) {
-                return [];
-            }
-
-            return snapshot.docs.map((doc) => ({
-                uid: doc.id,
-                ...(doc.data() as UserAccount),
-            }));
-        } catch (error) {
-            console.error("Error fetching users:", error);
-            throw new Error("Failed to fetch users from Firestore");
-        }
-    }
-
     async sendFriendRequest(
         senderUid: string,
         receiverUid: string
