@@ -91,6 +91,21 @@ flutter:
     - assets/images/icones/action.png
     - assets/images/icones/next-turn.png
     - assets/images/logo/Age_Of_Mythology.png
+    - assets/images/tiles/grass.jpg
+    - assets/images/tiles/ice.jpg
+    - assets/images/tiles/water.jpg
+    - assets/images/tiles/wall.jpg
+    - assets/images/tiles/closed-door.jpg
+    - assets/images/tiles/open-door.jpg
+    - assets/images/objects/poseidon-trident.jpg
+    - assets/images/objects/armor-of-achilles.jpg
+    - assets/images/objects/winged-sandals.jpg
+    - assets/images/objects/zeus-lightning.jpg
+    - assets/images/objects/xiphos.jpg
+    - assets/images/objects/helm-of-darkness.jpg
+    - assets/images/objects/dice.jpg
+    - assets/images/objects/tree.jpg
+    - assets/images/objects/flag.jpg
     - .env
   uses-material-design: true
 
