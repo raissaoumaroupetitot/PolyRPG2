@@ -66,9 +66,11 @@ export class SocketGateway
     }
 
   @SubscribeMessage(ClientToServerEvent.JoinRoom)
-  async handleJoinRoom(client: Socket, roomId: string): Promise<void> {
+  async handleJoinRoom(client: Socket, payload: { roomId: string; forceJoin?: boolean }): Promise<void> {
       try {
-        this.gameService.validateAndJoinRoom(client, roomId, this.server);
+        const roomId = typeof payload === 'string' ? payload : payload.roomId;
+        const forceJoin = typeof payload === 'object' ? payload.forceJoin : false;
+        this.gameService.validateAndJoinRoom(client, roomId, this.server, forceJoin);
       } catch (error) {
           client.emit(ServerToClientEvent.JoinError, "serverError");
           this.logger.error(`Error joining room: ${error.message}`);
