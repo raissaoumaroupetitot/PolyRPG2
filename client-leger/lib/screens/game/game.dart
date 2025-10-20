@@ -1,4 +1,5 @@
 import 'package:client_leger/screens/game/turn-actions.dart';
+import 'package:client_leger/services/waiting/waiting_room_service.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/screens/game/game-grid.dart';
 import 'package:client_leger/screens/game/timer.dart';
@@ -6,7 +7,9 @@ import 'package:client_leger/screens/game/player-info-inventory.dart';
 import 'package:client_leger/screens/game/ingame-player-sidebar.dart';
 
 class Game extends StatefulWidget {
-  const Game({super.key});
+  final WaitingRoomService waitingRoomService;
+  final Map<String, dynamic>? room;
+  const Game({super.key, required this.waitingRoomService, this.room});
 
   @override
   State<Game> createState() => _GameState();
@@ -15,10 +18,6 @@ class Game extends StatefulWidget {
 class _GameState extends State<Game> {
   @override
   Widget build(BuildContext context) {
-    String gridSize = '10x10';
-    String gameMode = 'Classic';
-    String playerCount = '2 players';
-
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -27,11 +26,7 @@ class _GameState extends State<Game> {
           gradient: LinearGradient(
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,
-            colors: [
-              Color(0xFF121211),
-              Color(0xFF282424),
-              Color(0xFF514c3e),
-            ],
+            colors: [Color(0xFF121211), Color(0xFF282424), Color(0xFF514c3e)],
             stops: [0.0, 0.5, 1.0],
           ),
         ),
@@ -148,50 +143,8 @@ class _GameState extends State<Game> {
                 ),
               ),
             ),
-            Expanded(
-              flex: 50,
-              child: Container(
-                width: double.infinity,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        Text(
-                          gridSize,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontFamily: 'Papyrus',
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          gameMode,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontFamily: 'Papyrus',
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          playerCount,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontFamily: 'Papyrus',
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const GameGrid(),
-                  ],
-                ),
-              ),
-            ),
+            Expanded(flex: 50, child: GameGrid(room: widget.room)),
+
             Expanded(
               flex: 25,
               child: Container(

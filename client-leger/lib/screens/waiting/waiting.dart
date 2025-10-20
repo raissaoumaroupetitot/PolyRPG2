@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:client_leger/screens/game/game.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
@@ -48,8 +49,13 @@ class _WaitingPageState extends State<WaitingPage> {
     _mapNameSub = _service.mapName$.listen((name) {
       if (mounted) setState(() => _mapName = name);
     });
-    _startSub = _service.startGame$.listen((_) {
-      // TODO: Navigate to in-game page when implemented
+    _startSub = _service.startGame$.listen((room) {
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => Game(waitingRoomService: _service, room: room),
+        ),
+      );
     });
     _kickSub = _service.kicked$.listen((_) async {
       if (mounted) {
