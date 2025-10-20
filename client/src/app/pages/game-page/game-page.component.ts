@@ -16,6 +16,7 @@ import { SocketCommunicationService } from '@app/services/sockets/socket-communi
 import { Player, Position } from '@common/interfaces/player';
 import { Room } from '@common/interfaces/room';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-game-page',
@@ -28,6 +29,7 @@ import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events'
         CombatModalComponent,
         ChatBoxComponent,
         CommonModule,
+        TranslateModule
     ],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',

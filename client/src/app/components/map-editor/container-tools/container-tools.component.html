@@ -1,23 +1,39 @@
-<app-tool-button id="water-tool" (click)="onSelectTile(tileIds.Water)" [buttonName]="tileNames.Water"> </app-tool-button>
+<app-tool-button
+    id="water-tool"
+    (click)="onSelectTile(tileIds.Water)"
+    [translationKey]="'TILES.WATER.NAME'">
+</app-tool-button>
 <label for="water-tool" id="water-tool-description" class="hidden-description-to-show">
     <img src="./assets/images/tiles/water.jpg" />
-    Outil servant à placer une tuile d'eau ayant un côut de mouvement de deux. Placer la tuile avec un clic gauche sur une tuile existante.
+    {{ 'TILES.WATER.DESCRIPTION' | translate }}
 </label>
 
-<app-tool-button id="ice-tool" (click)="onSelectTile(tileIds.Ice)" [buttonName]="tileNames.Ice"></app-tool-button>
+<app-tool-button
+    id="ice-tool"
+    (click)="onSelectTile(tileIds.Ice)"
+    [translationKey]="'TILES.ICE.NAME'">
+</app-tool-button>
 <label for="ice-tool" id="ice-tool-description" class="hidden-description-to-show">
-    <img src="./assets/images/tiles/ice.jpg" /> Outil servant à placer une tuile de glace ayant un coût de mouvement de zéro. Placer la tuile avec un
-    clic gauche sur une tuile existante.
+    <img src="./assets/images/tiles/ice.jpg" />
+    {{ 'TILES.ICE.DESCRIPTION' | translate }}
 </label>
 
-<app-tool-button id="wall-tool" (click)="onSelectTile(tileIds.Wall)" [buttonName]="tileNames.Wall"></app-tool-button>
-<label for="wall-tool" class="hidden-description-to-show" id="wall-tool-description">
-    <img src="./assets/images/tiles/wall.jpg" /> Outil servant à placer une tuile de mur empêchant le mouvement à travers ce type de tuile. Placer la
-    tuile avec un clic gauche sur une tuile existante.
+<app-tool-button
+    id="wall-tool"
+    (click)="onSelectTile(tileIds.Wall)"
+    [translationKey]="'TILES.WALL.NAME'">
+</app-tool-button>
+<label for="wall-tool" id="wall-tool-description" class="hidden-description-to-show">
+    <img src="./assets/images/tiles/wall.jpg" />
+    {{ 'TILES.WALL.DESCRIPTION' | translate }}
 </label>
 
-<app-tool-button id="door-tool" (click)="onSelectTile(tileIds.Door)" [buttonName]="tileNames.Door"></app-tool-button>
-<label for="door-tool" class="hidden-description-to-show" id="door-tool-description">
-    <img src="./assets/images/tiles/closed-door.jpg" /> Outil servant à placer une porte pouvant être ouverte ou fermée. Placer la tuile avec un clic
-    gauche sur une tuile existante. Si vous appuyez sur une porte déjà existante, son état s'inversera.
+<app-tool-button
+    id="door-tool"
+    (click)="onSelectTile(tileIds.Door)"
+    [translationKey]="'TILES.DOOR.NAME'">
+</app-tool-button>
+<label for="door-tool" id="door-tool-description" class="hidden-description-to-show">
+    <img src="./assets/images/tiles/closed-door.jpg" />
+    {{ 'TILES.DOOR.DESCRIPTION' | translate }}
 </label>

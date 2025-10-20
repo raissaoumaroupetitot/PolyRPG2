@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { CharacterCreatorComponent } from '@app/components/character-creator/character-creator.component';
@@ -9,28 +9,30 @@ import { MESSAGE_DURATION_CHARACTER_FORM } from '@app/constants';
 import { GameListService } from '@app/services/game-list/game-list.service';
 import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
-import { avatars } from '@common/avatars-info';
+import { AvatarsPurchaseService } from '@app/services/user-account/avatars-purchase/avatars-purchase.service';
 import { Game } from '@common/interfaces/game';
-import { Player } from '@common/interfaces/player';
+import { Player, Avatar } from '@common/interfaces/player';
 import { Room, GameAvailability } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-create-game-page',
     standalone: true,
-    imports: [GameListComponent, RouterLink, CharacterCreatorComponent, CommonModule, HeaderComponent],
+    imports: [GameListComponent, RouterLink, CharacterCreatorComponent, CommonModule, HeaderComponent, TranslateModule],
     templateUrl: './create-game-page.component.html',
-    styleUrl: '../../../common/css/game-list-page.scss',
+    styleUrls: ['../../../common/css/game-list-page.scss', './create-game-page.component.scss'],
 })
-export class CreateGamePageComponent implements OnDestroy {
+export class CreateGamePageComponent implements OnInit, OnDestroy {
     isCharacterFormVisible: boolean = false;
     selectedGame: Game | null = null;
     roomCode: string;
     gameName: string;
-    availableAvatars = avatars;
+    availableAvatars: Avatar[] = [];
     selectedAvailability: GameAvailability = GameAvailability.Public;
+    entryFee: number = 0;
 
     private subscription: Subscription = new Subscription();
 
@@ -40,6 +42,8 @@ export class CreateGamePageComponent implements OnDestroy {
         private socketCommunicationService: SocketCommunicationService,
         private gameService: GameService,
         private router: Router,
+        private avatarsPurchaseService: AvatarsPurchaseService,
+        private translate: TranslateService
     ) {
         this.subscription.add(
             this.gameListService.selectedGameSubject.subscribe((game: Game | null) => {
@@ -48,9 +52,13 @@ export class CreateGamePageComponent implements OnDestroy {
         );
     }
 
+    async ngOnInit(): Promise<void> {
+        this.availableAvatars = await this.avatarsPurchaseService.loadAvatars();
+    }
+
     showCharacterForm() {
         if (!this.selectedGame) {
-            this.snackBar.open('Veuillez sélectionner un jeu avant de créer la partie', 'Fermer', {
+            this.snackBar.open(this.translate.instant('GAME_CREATION.SELECT_BEFORE_CREATING_GAME'), this.translate.instant('DIALOG.CLOSE'), {
                 duration: MESSAGE_DURATION_CHARACTER_FORM,
             });
             return;
@@ -61,16 +69,16 @@ export class CreateGamePageComponent implements OnDestroy {
                 this.gameListService.chosenGameSubject.next(game);
                 this.socketCommunicationService.connect();
             } else {
-                this.snackBar.open("Le jeu sélectionné n'existe pas ou a été caché", 'Fermer', {
+                this.snackBar.open(this.translate.instant('GAME_CREATION.HIDDEN_GAME'), this.translate.instant('DIALOG.CLOSE'), {
                     duration: MESSAGE_DURATION_CHARACTER_FORM,
                 });
             }
         });
     }
 
-    joinLobby(event: {player: Player, availability: GameAvailability}) {
-        // Store the selected availability for room creation
+    joinLobby(event: {player: Player, availability: GameAvailability, entryFee: number}) {
         this.selectedAvailability = event.availability;
+        this.entryFee = event.entryFee;
         this.createRoom();
         this.socketCommunicationService.send(ClientToServerEvent.CreatePlayer, event.player);
     }
@@ -81,10 +89,10 @@ export class CreateGamePageComponent implements OnDestroy {
     }
 
     createRoom() {
-        // Create room data with availability information
         const roomData = {
             game: this.selectedGame,
-            gameAvailability: this.selectedAvailability
+            gameAvailability: this.selectedAvailability,
+            entryFee: this.entryFee,
         };
         
         this.socketCommunicationService.send(ClientToServerEvent.CreateRoom, roomData);
@@ -101,4 +109,4 @@ export class CreateGamePageComponent implements OnDestroy {
         this.gameListService.selectedGameSubject.next(null);
         this.subscription.unsubscribe();
     }
-}
+}   

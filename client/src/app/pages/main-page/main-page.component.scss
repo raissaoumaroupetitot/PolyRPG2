@@ -21,9 +21,9 @@
     margin: 0;
     padding: 4% 2% 2% 5%;
     text-align: left;
-    color: rgb(255, 255, 255);
+    color: white;
     font-size: 175%;
-    font-family: 'papyrus';
+    font-family: "papyrus";
     font-weight: bold;
     width: 25rem;
     cursor: pointer;
@@ -36,7 +36,7 @@
 }
 
 .button::after {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: 0;
@@ -47,12 +47,12 @@
 }
 
 .button:hover::after {
-    background: linear-gradient(to right, rgba(255, 242, 176, 0.9), rgba(255, 242, 176, 0.7),  rgba(0, 0, 0, 0));
+    background: var(--menu-hover-button);
     border-radius: 5px;
 }
 
 .button:hover {
-    color: black;
+    color: var(--inverted-text-color);
 }
 
 @media only screen and (max-width: 1000px) {
@@ -114,9 +114,18 @@ app-global-chat-box {
     height: 3rem;
     width: 3rem;
     opacity: 0;
-   flex-shrink: 0;
+    flex-shrink: 0;
 }
 
 .button-container:hover .hover-arrow {
-       opacity: 1;
-   }
+    opacity: 1;
+}
+
+.background-image {
+    background-color: var(--inverted-text-color);
+    height: 100vh;
+    width: 100vw;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}

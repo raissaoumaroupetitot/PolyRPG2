@@ -1,22 +1,30 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TileButtonName, TileClass } from '@app/constants';
 import { ToolButtonService } from '@app/services/tool-button/tool-button.service';
 
 @Component({
     selector: 'app-tool-button',
     standalone: true,
+    imports: [CommonModule, TranslateModule],
     templateUrl: './tool-button.component.html',
     styleUrl: './tool-button.component.scss',
-    imports: [CommonModule],
 })
 export class ToolButtonComponent {
-    @Input() buttonName: string = '';
-    isActive: boolean = false;
+    @Input() translationKey: string = '';
+    isActive = false;
 
-    constructor(private toolButtonService: ToolButtonService) {}
+    constructor(
+        private toolButtonService: ToolButtonService,
+        private translate: TranslateService
+    ) {}
 
-    get class() {
+    get translatedLabel(): string {
+        return this.translate.instant(this.translationKey);
+    }
+
+    get class(): string {
         const baseClass = this.isActive ? 'active' : '';
         const inactiveClass = this.getInactiveClass();
         return `${baseClass} ${inactiveClass}`.trim();
@@ -30,8 +38,8 @@ export class ToolButtonComponent {
         this.isActive = !this.isActive;
     }
 
-    private getInactiveClass() {
-        switch (this.buttonName) {
+    private getInactiveClass(): string {
+        switch (this.translationKey) {
             case TileButtonName.Water:
                 return TileClass.Water;
             case TileButtonName.Ice:

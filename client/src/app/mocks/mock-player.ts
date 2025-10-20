@@ -55,7 +55,7 @@ export const playerNavigation: Player = {
         defDiceMax: 1,
         evasion: 2,
     },
-    avatar: { id: 20, name: 'a', src: 'a.img', isSelected: true, isTaken: true },
+    avatar: { id: 20, name: 'a', src: 'a.img', isSelected: true, isTaken: true, price: 0 },
     isActive: true,
     name: 'Hestia',
     status: Status.Player,

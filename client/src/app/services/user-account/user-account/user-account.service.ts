@@ -36,6 +36,8 @@ export class UserAccountService {
     private friendRequestRejectedSource = new Subject<{ requesterUid: string; result: any }>();
     private friendRequestRejectedByUserSource = new Subject<{ rejecterUid: string }>();
 
+    private balanceUpdatedSource = new Subject<{ balance: number }>();
+
     friendRequestReceived$ = this.friendRequestReceivedSource.asObservable();
     friendRequestAccepted$ = this.friendRequestAcceptedSource.asObservable();
     friendRemoved$ = this.friendRemovedSource.asObservable();
@@ -43,7 +45,8 @@ export class UserAccountService {
     friendRequestSent$ = this.friendRequestSentSource.asObservable();
     friendRequestRejected$ = this.friendRequestRejectedSource.asObservable();
     friendRequestRejectedByUser$ = this.friendRequestRejectedByUserSource.asObservable();
-
+    balanceUpdated$ = this.balanceUpdatedSource.asObservable();
+    
     get friends(): UserAccount[] {
         return this.friendsSource.value;
     }
@@ -164,6 +167,18 @@ export class UserAccountService {
             this.getFriends();
         });
 
+        this.socketService.on(ServerToClientEvent.BalanceUpdated, (data: { balance: number }) => {
+            console.log('Balance updated:', data.balance);
+            const currentDetails = this.accountDetails();
+            if (currentDetails) {
+                this.accountDetails.set({
+                    ...currentDetails,
+                    balance: data.balance
+                });
+            }
+            this.balanceUpdatedSource.next(data);
+        });
+
         this.socketService.on(ServerToClientEvent.ErrorMessage, (errorMessage: string) => {
             console.error('User service socket error:', errorMessage);
         });
@@ -191,6 +206,7 @@ export class UserAccountService {
         this.socketService.off(ServerToClientEvent.FriendRequestAccepted);
         this.socketService.off(ServerToClientEvent.FriendRequestRejected);
         this.socketService.off(ServerToClientEvent.FriendRemoved);
+        this.socketService.off(ServerToClientEvent.BalanceUpdated);
         this.socketService.off(ServerToClientEvent.ErrorMessage);
 
         this.listenersInitialized = false;
@@ -390,6 +406,22 @@ export class UserAccountService {
       this.socketService.disconnect();
       this.accountDetails.set(null);
   }
+
+    updateBalance(amount: number) {
+        if (!this.isSocketConnected()) {
+            console.error('Socket not connected, cannot update balance');
+            return;
+        }
+        this.socketService.send(ClientToServerEvent.UpdateUserBalance, amount);
+    }
+
+    adjustBalance(delta: number) {
+        const currentBalance =
+            this.accountDetails()?.balance ?? 0;
+        const newBalance = currentBalance + delta;
+        this.updateBalance(newBalance);
+    }
+
 
     // private clearSocketState() {
     //     this.friendsSource.next([]);

@@ -6,12 +6,13 @@ import { ChatMessage } from '@app/interfaces/chat-message';
 import { ChatService } from '@app/services/sockets/chat/chat.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { MessageType } from '@common/interfaces/message-type';
+import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-global-chat-box',
     standalone: true,
-    imports: [ChatMessageComponent, CommonModule, FormsModule],
+    imports: [ChatMessageComponent, CommonModule, FormsModule, TranslateModule],
     templateUrl: './global-chat-box.component.html',
     styleUrl: './global-chat-box.component.scss',
 })

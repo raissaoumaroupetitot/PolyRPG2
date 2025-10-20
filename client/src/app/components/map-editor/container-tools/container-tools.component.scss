@@ -8,15 +8,15 @@ img {
 }
 
 .hidden-description-to-show {
-    font-family: 'Franklin Gothic Medium';
+    font-family: "Franklin Gothic Medium";
     display: none;
     transition: opacity 0.3s ease;
-    border-bottom: solid 6px black;
-    border-right: solid 6px black;
+    border-bottom: solid 6px var(--inverted-text-color);
+    border-right: solid 6px var(--inverted-text-color);
     border-radius: 0.75rem;
-    color: black;
+    color: var(--inverted-text-color);
     padding: 1%;
-    background: linear-gradient(to left, rgb(138, 135, 93), rgb(194, 185, 134) 25%, rgb(224, 216, 173) 75%, rgb(124, 121, 83) 100%);
+    background: var(--primary-light);
     font-size: 12px;
     width: 24vh;
     height: 20vh;

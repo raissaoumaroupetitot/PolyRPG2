@@ -31,6 +31,7 @@ import { GameAvailability, Room } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { gameObjects } from '@common/objects-info';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+import { TranslateService } from '@ngx-translate/core';
 
 @Injectable({
     providedIn: 'root',
@@ -45,6 +46,7 @@ export class GameService {
     playersTarget: Player[];
     doorsTarget: Position[];
     gameAvailability: GameAvailability;
+    entryFee: number;
 
     constructor(
         private socketCommunicationService: SocketCommunicationService,
@@ -52,6 +54,7 @@ export class GameService {
         private router: Router,
         private postGameService: PostGameService,
         private navigationService: NavigationService,
+        private translateService: TranslateService
     ) {}
 
     setRoomId(room: string) {
@@ -62,11 +65,11 @@ export class GameService {
         this.socketCommunicationService.send(ClientToServerEvent.JoinRoom, roomCode);
 
         this.socketCommunicationService.on(ServerToClientEvent.JoinedRoom, (roomInfo: Room) => {
-            // console.log("Room Info: " + roomInfo.gameAvailability);
             this.isJoined = true;
             this.roomId = roomInfo.roomId;
             this.selectedGame = roomInfo.gameMap;
             this.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
+            this.entryFee = roomInfo.entryFee || 0;
         });
     }
 
@@ -149,22 +152,15 @@ export class GameService {
             messages: [message],
             confirm: false,
             options: [DialogOptions.Close],
-        }).subscribe((result) => {
-            if (result === DialogResult.Close) {
-                this.navigateToHome();
-            }
+        }).subscribe(() => {
+            this.navigateToHome();
         });
     }
 
-    handleDrawGame() {
+    handleLastRemainingPlayer() {
         this.socketCommunicationService.on(ServerToClientEvent.DrawGame, () => {
-            this.socketCommunicationService.disconnect();
-            this.navigateToHome();
-            this.openTempDialog({
-                title: DialogTitle.DrawGame,
-                message: DialogMessages.DrawGame,
-                duration: INFO_DIALOG_TIME,
-            });
+            console.log("YOU WINNNNN");
+            this.socketCommunicationService.send(ClientToServerEvent.ForceEndGame);
         });
     }
 
@@ -174,7 +170,9 @@ export class GameService {
             this.postGameService.transferRoomStats(data.room);
             this.openDialog({
                 title: DialogTitle.EndGame,
-                messages: ['Le gagnant de la partie est : ' + data.winner.name],
+                messages: [this.translateService.instant('DIALOG.MESSAGE.WINNER_ANNOUNCED', {
+                    winner: data.winner.name,
+                })],
                 options: [DialogOptions.Close],
                 confirm: false,
                 image: data.winner.avatar?.src,
@@ -187,8 +185,9 @@ export class GameService {
     }
 
     handleRoomDeleted() {
+        this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
         this.socketCommunicationService.once(ServerToClientEvent.RoomDeleted, (message: string) => {
-            this.openAdminQuitDialog(message);
+            this.openAdminQuitDialog(this.translateService.instant(message));
         });
     }
 
@@ -201,7 +200,7 @@ export class GameService {
     openPlayerQuitDialog(roomId: string) {
         this.openDialog({
             title: DialogTitle.QuitGame,
-            messages: [DialogMessages.QuitGame],
+            messages: [this.translateService.instant(DialogMessages.QuitGame)],
             options: [DialogOptions.Quit, DialogOptions.Stay],
             confirm: true,
         }).subscribe((result) => {
@@ -214,7 +213,7 @@ export class GameService {
     openQuitPostGameLobby(roomId: string) {
         this.openDialog({
             title: DialogTitle.QuitPostGameLobby,
-            messages: [DialogMessages.QuitPostGameLobby],
+            messages: [this.translateService.instant(DialogMessages.QuitPostGameLobby)],
             options: [DialogOptions.Quit, DialogOptions.Stay],
             confirm: true,
         }).subscribe((result) => {
@@ -228,7 +227,7 @@ export class GameService {
     openPlayerKickoutDialog() {
         this.openDialog({
             title: DialogTitle.KickedOut,
-            messages: [DialogMessages.KickedOut],
+            messages: [this.translateService.instant(DialogMessages.KickedOut)],
             options: [DialogOptions.Close],
             confirm: false,
         }).subscribe((result) => {
@@ -259,7 +258,7 @@ export class GameService {
     handleExit(players: Player[]) {
         this.openDialog({
             title: DialogTitle.QuitGame,
-            messages: [DialogMessages.QuitGame],
+            messages: [this.translateService.instant(DialogMessages.QuitGame)],
             options: [DialogOptions.Quit, DialogOptions.Stay],
             confirm: true,
         }).subscribe((result) => {
@@ -276,7 +275,7 @@ export class GameService {
 
     handlePlayerFell() {
         this.socketCommunicationService.on(ServerToClientEvent.PlayerFell, () => {
-            this.openTempDialog({ title: DialogTitle.EndTurn, message: DialogMessages.Fell, duration: INFO_DIALOG_TIME }).subscribe(() => {
+            this.openTempDialog({ title: DialogTitle.EndTurn, message: this.translateService.instant(DialogMessages.Fell), duration: INFO_DIALOG_TIME }).subscribe(() => {
                 this.socketCommunicationService.send(ClientToServerEvent.EndTurn);
             });
         });
@@ -331,12 +330,13 @@ export class GameService {
         this.socketCommunicationService.off(ServerToClientEvent.StartedTurnTimer);
         this.socketCommunicationService.off(ServerToClientEvent.StartFight);
         this.socketCommunicationService.off(ServerToClientEvent.TurnEnded);
+        this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
     }
 
     addGamePageListeners() {
         this.handleEndGame();
         this.handleOpenItemSwitchModal();
-        this.handleDrawGame();
+        this.handleLastRemainingPlayer();
         this.handlePlayerFell();
     }
 

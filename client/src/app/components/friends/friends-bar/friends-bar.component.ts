@@ -22,6 +22,7 @@ import { UserAccount } from "@common/interfaces/user-account";
 import { Subscription } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { MatSnackBar } from "@angular/material/snack-bar";
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
 
 export enum UserListType {
     Friends = "friends",
@@ -41,6 +42,7 @@ export enum UserListType {
         LucideAngularModule,
         ChannelListComponent,
         GlobalChatBoxComponent,
+        TranslateModule
     ],
     templateUrl: "./friends-bar.component.html",
     styleUrls: ["./friends-bar.component.scss"],
@@ -48,6 +50,7 @@ export enum UserListType {
 export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     @Input() isOpen = false;
     @Input() activeTab: "friends" | "chatRooms" = "friends";
+    @Input() hasChatOnly?: boolean = false;
     @Output() tabChanged = new EventEmitter<"friends" | "chatRooms">();
     @Output() barClosed = new EventEmitter<void>();
 
@@ -125,7 +128,8 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     constructor(
         private elRef: ElementRef,
         private userAccountService: UserAccountService,
-        private snackBar: MatSnackBar
+        private snackBar: MatSnackBar,
+        private translate: TranslateService
     ) {}
 
     ngOnInit() {
@@ -139,13 +143,11 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
 
     ngOnChanges() {
         if (this.isOpen && !this.socketInitialized) {
-            // console.log("Sidebar opened - initializing socket connection...");
             this.initializeSocketConnection();
         }
     }
 
     private initializeSocketConnection() {
-        // console.log("Initializing socket connection...");
         this.userAccountService.initializeAndLoadData();
         this.socketInitialized = true;
     }
@@ -161,51 +163,38 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     private setupDataUpdateListeners() {
-        // Listen to all users updates
         this.subscriptions.push(
             this.userAccountService.allUsers$.subscribe((users) => {
                 this.cachedUsers = [...users];
-                // console.log('All users updated:', users.length);
             })
         );
 
-        // Listen to friends updates to refresh the users list
         this.subscriptions.push(
             this.userAccountService.friends$.subscribe(() => {
-                // Friends list changed, users getter will automatically filter
-                // console.log('Friends list updated, refreshing users');
+                console.log('Friends list updated, refreshing users');
             })
         );
 
-        // Listen to friend requests updates to refresh the users list
         this.subscriptions.push(
             this.userAccountService.friendRequests$.subscribe(() => {
-                // Friend requests changed, users getter will automatically filter
-                // console.log('Friend requests updated, refreshing users');
+                console.log('Friend requests updated, refreshing users');
             })
         );
 
-        // Listen for when friend requests are sent successfully
         this.subscriptions.push(
             this.userAccountService.friendRequestSent$.subscribe((data: { receiverUid: string }) => {
-                // Add to sent requests to hide from users list
                 this.sentFriendRequests.add(data.receiverUid);
-                // console.log('Friend request sent, hiding user from list:', data.receiverUid);
             })
         );
 
-        // Listen for when friend requests are accepted to remove from sent list
         this.subscriptions.push(
             this.userAccountService.friendRequestAccepted$.subscribe((data) => {
-                // Remove from sent requests as they're now friends
                 this.sentFriendRequests.delete(data.accepterInfo.uid);
             })
         );
 
-        // Listen for when friend requests are rejected to remove from sent list
         this.subscriptions.push(
             this.userAccountService.friendRequestRejected$.subscribe((data: { requesterUid: string }) => {
-                // Remove from sent requests so user can send again if needed
                 this.sentFriendRequests.delete(data.requesterUid);
             })
         );
@@ -214,25 +203,31 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
     private setupNotificationListeners() {
         this.subscriptions.push(
             this.userAccountService.friendRequestReceived$.subscribe((data) => {
-                this.snackBar.open(`${data.senderInfo.username} vous a envoyé une demande d'ami`, 'Fermer', {
-                    duration: 1500,
-                });
+                this.snackBar.open(
+                    this.translate.instant('FRIENDS.NOTIF_REQUEST_RECEIVED', { username: data.senderInfo.username }),
+                    this.translate.instant('FRIENDS.CLOSE'),
+                    { duration: 1500 }
+                );
             })
         );
 
         this.subscriptions.push(
             this.userAccountService.friendRequestAccepted$.subscribe((data) => {
-                this.snackBar.open(`${data.accepterInfo.username} a accepté votre demande d'ami`, 'Fermer', {
-                    duration: 1500,
-                });
+                this.snackBar.open(
+                    this.translate.instant('FRIENDS.NOTIF_REQUEST_ACCEPTED', { username: data.accepterInfo.username }),
+                    this.translate.instant('FRIENDS.CLOSE'),
+                    { duration: 1500 }
+                );
             })
         );
 
         this.subscriptions.push(
             this.userAccountService.friendRemoved$.subscribe((data) => {
-                this.snackBar.open(`${data.removedByInfo.username} vous a retiré de ses amis`, 'Fermer', {
-                    duration: 1500,
-                });
+                this.snackBar.open(
+                    this.translate.instant('FRIENDS.NOTIF_REMOVED', { username: data.removedByInfo.username }),
+                    this.translate.instant('FRIENDS.CLOSE'),
+                    { duration: 1500 }
+                );
             })
         );
     }
@@ -244,7 +239,6 @@ export class FriendsBarComponent implements OnInit, OnChanges, OnDestroy {
 
         this.searchTimeout = setTimeout(() => {
             this.currentSearchTerm = searchTerm.trim();
-            // console.log('Searching for:', this.currentSearchTerm);
         }, 300);
     }
 

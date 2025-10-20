@@ -1,15 +1,19 @@
 import { Injectable } from '@angular/core';
-import { PLAYER_STAT_TYPES, SortOrder, TOTAL_PERCENTAGE } from '@app/constants';
+import { PLAYER_STAT_TYPES, SortOrder, TOTAL_PERCENTAGE, VICTORIES_FOR_WIN } from '@app/constants';
 import { GameMode, ObjectType, TileType } from '@common/constants';
 import { GlobalPostGameStat, GlobalPostGameStats } from '@common/interfaces/global-post-game-stats';
-import { Player, Position } from '@common/interfaces/player';
+import { Player, Position, Status } from '@common/interfaces/player';
 import { PlayerStatType, PostGameStat } from '@common/interfaces/post-game-stat';
 import { Room } from '@common/interfaces/room';
+import { SocketCommunicationService } from '../sockets/socket-communication/socket-communication.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class PostGameService {
+
+    constructor(private socketService: SocketCommunicationService) {}
+
     gameRoom: Room;
     doorsInteractedPercentage: string;
     gameDuration: string;
@@ -191,5 +195,31 @@ export class PostGameService {
             (count, player) => count + (player.collectedItems?.filter((itemId) => itemId === ObjectType.Flag).length || 0),
             0,
         );
+    }
+
+    isCurrentPlayerWinner(): boolean {
+        const currentPlayerId = this.getSocketId();
+        const currentPlayer = this.players.find(p => p.id === currentPlayerId);
+        
+        if (!currentPlayer) {
+            return false;
+        }
+
+        const allOthersDisconnected = this.players
+            .filter(p => p.id !== currentPlayerId)
+            .every(p => p.status === Status.Disconnected);
+        
+        if (allOthersDisconnected) {
+            return true;
+        }
+        
+        if (this.isFlagMode) {
+            return !!currentPlayer.inventory.find((item) => item.id === ObjectType.Flag);
+        }
+        return currentPlayer.postGameStats.victories === VICTORIES_FOR_WIN;
+    }
+
+    getSocketId() {
+        return this.socketService.socket?.id;
     }
 }

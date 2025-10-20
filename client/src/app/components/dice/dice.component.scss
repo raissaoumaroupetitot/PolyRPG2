@@ -19,7 +19,7 @@
     width: 100px;
     height: 100px;
     background: #fff;
-    color: black;
+    color: var(--inverted-text-color);
     border: 2px solid #000;
     display: flex;
     justify-content: center;
@@ -29,7 +29,7 @@
 
 .face.one {
     transform: rotateY(0deg) translateZ(50px);
-    background-image: url('../../../assets/images/dice/dice1.png');
+    background-image: url("../../../assets/images/dice/dice1.png");
     background-size: cover;
     background-position: center;
 
@@ -38,7 +38,7 @@
 
 .face.two {
     transform: rotateX(90deg) translateZ(50px);
-    background-image: url('../../../assets/images/dice/dice2.png');
+    background-image: url("../../../assets/images/dice/dice2.png");
     background-size: cover;
     background-position: center;
 
@@ -47,7 +47,7 @@
 
 .face.three {
     transform: rotateY(-90deg) translateZ(50px);
-    background-image: url('../../../assets/images/dice/dice3.png');
+    background-image: url("../../../assets/images/dice/dice3.png");
     background-size: cover;
     background-position: center;
 
@@ -56,7 +56,7 @@
 
 .face.four {
     transform: rotateY(90deg) translateZ(50px);
-    background-image: url('../../../assets/images/dice/dice4.png');
+    background-image: url("../../../assets/images/dice/dice4.png");
     background-size: cover;
     background-position: center;
 
@@ -65,7 +65,7 @@
 
 .face.five {
     transform: rotateX(-90deg) translateZ(50px);
-    background-image: url('../../../assets/images/dice/dice5.png');
+    background-image: url("../../../assets/images/dice/dice5.png");
     background-size: cover;
     background-position: center;
 
@@ -74,7 +74,7 @@
 
 .face.six {
     transform: rotateY(180deg) translateZ(50px);
-    background-image: url('../../../assets/images/dice/dice6.png');
+    background-image: url("../../../assets/images/dice/dice6.png");
     background-size: cover;
     background-position: center;
 

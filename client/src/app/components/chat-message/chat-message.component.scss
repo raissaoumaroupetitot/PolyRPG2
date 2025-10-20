@@ -3,7 +3,7 @@
     flex-wrap: wrap;
     margin: 0.5%;
     align-items: center;
-    color: white;
+    color: var(--main-text-color);
     font-size: 0.9rem;
     word-wrap: break-word;
     overflow-wrap: break-word;
@@ -15,11 +15,11 @@
 }
 
 .chat-message .timestamp {
-    color: rgb(167, 167, 167);
+    color: var(--secondary-text);
 }
 
 .chat-message .username {
-    color: rgb(220, 204, 113);
+    color: var(--primary-text);
     font-weight: bold;
 }
 

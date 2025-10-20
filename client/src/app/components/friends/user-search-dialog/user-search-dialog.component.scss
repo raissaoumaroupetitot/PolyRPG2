@@ -8,8 +8,8 @@
 
 input {
     background: none;
-    color: white;
-    border: 0.08rem solid rgb(186, 173, 111);
+    color: var(--main-text-color);
+    border: 0.08rem solid var(--primary-dark);
     border-radius: 10rem;
     height: 2rem;
     width: 50%;
@@ -26,7 +26,7 @@ input {
     justify-content: center;
     height: 3rem;
     width: 3rem;
-    color: white;
+    color: var(--main-text-color);
 }
 
 .user-list-container {
@@ -42,7 +42,7 @@ input {
 }
 
 .user-list-container::-webkit-scrollbar-thumb {
-    background-color: rgba(186, 173, 111, 0.8);
+    background-color: var(--primary-dark);
     border-radius: 4px;
 }
 
@@ -50,11 +50,11 @@ input {
     background: transparent;
 }
 
-.no-friend-requests-text{
+.no-friend-requests-text {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    color: var(--main-text-color);
     font-size: 3rem;
     margin-left: 2rem;
     margin-top: 15rem;

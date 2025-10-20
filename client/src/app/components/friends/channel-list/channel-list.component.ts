@@ -16,11 +16,12 @@ import {
     Channel,
     SIDEBAR_CHANNELS,
 } from "@app/temp-friends-and-channels-constants";
+import { TranslateModule } from "@ngx-translate/core";
 
 @Component({
     selector: "app-channel-list",
     standalone: true,
-    imports: [LucideAngularModule, FormsModule],
+    imports: [LucideAngularModule, FormsModule, TranslateModule],
     templateUrl: "./channel-list.component.html",
     styleUrl: "./channel-list.component.scss",
 })

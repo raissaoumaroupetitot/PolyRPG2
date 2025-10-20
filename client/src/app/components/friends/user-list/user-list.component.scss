@@ -1,7 +1,7 @@
 .friends-list {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem; /* space between friends */
+    gap: 0.75rem;
 }
 
 .friend {
@@ -19,7 +19,7 @@
             255,
             255,
             0.1
-        ); // nice hover effect for dark sidebar
+        );
         cursor: pointer;
     }
 
@@ -33,7 +33,7 @@
     span {
         font-size: 1rem;
         font-weight: 500;
-        color: #fff;
+        color: var(--main-text-color);
     }
 }
 
@@ -44,7 +44,7 @@
         margin-bottom: 1rem;
         font-size: 1.25rem;
         font-weight: 600;
-        color: #111827;
+        color: var(--inverted-text-color);
     }
 }
 
@@ -68,7 +68,6 @@
     justify-content: space-between;
     align-items: center;
     padding: 1rem;
-    border: 1px solid #e5e7eb;
     border-radius: 0.5rem;
     background: white;
     transition: all 0.2s ease;
@@ -84,7 +83,7 @@
         border-radius: 50%;
         object-fit: cover;
         margin-bottom: 0.5rem;
-        border: 2px solid #f3f4f6;
+        border: 2px solid var(--secondary-very-light);
     }
 
     .username {
@@ -98,7 +97,7 @@
 
     .add-friend-btn {
         background: #3b82f6;
-        color: white;
+        color: var(--main-text-color);
         border: none;
         padding: 0.5rem 1rem;
         border-radius: 0.375rem;
@@ -119,26 +118,26 @@
 
 .search-results {
     h2 {
-        color: #f9fafb;
+        color: var(--main-text-color);
     }
 }
 
 .search-result-item {
-    background: rgb(90, 85, 61);
-    border-color: #443d2f;
+    background: var(--primary-very-dark);
+    border-color: var(--primary-very-dark);
     border-radius: 2rem;
     img {
-        border-color: #443d2f;
+        border-color: var(--primary-very-dark);
     }
 
     &:hover {
-        background: rgb(128, 122, 89);
+        background: var(--primary-dark);
     }
 }
 
 .username {
     width: 10rem;
-    color: rgb(255, 255, 255) !important;
+    color: var(--main-text-color) !important;
     align-items: center;
     justify-content: center;
     margin-top: 0.5rem;
@@ -150,7 +149,7 @@
     border-radius: 0 !important;
     height: 1.5rem !important;
     width: 1.5rem !important;
-    color: white;
+    color: var(--main-text-color);
     padding: 0.25rem;
     border-radius: 0.375rem !important;
 }
@@ -172,7 +171,7 @@
     justify-content: center;
     height: 5rem;
     gap: 1rem;
-    background-color: rgb(90, 85, 61);
+    background-color: var(--primary-very-dark);
     padding: 0 2rem;
     margin: 0.5rem 0;
     border-radius: 2rem;

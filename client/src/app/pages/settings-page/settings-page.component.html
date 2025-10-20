@@ -1,0 +1,149 @@
+<div class="settings-page">
+    <app-header [title]="'SETTINGS_PAGE.TITLE' | translate"></app-header>
+
+    <div class="settings-container">
+        <div class="tabs">
+            <div class="tab" [class.active]="activeTab === 'visual'" (click)="setActiveTab('visual')">
+                <span>{{ 'SETTINGS_PAGE.TABS.VISUAL' | translate }}</span>
+            </div>
+            <div class="tab" [class.active]="activeTab === 'account'" (click)="setActiveTab('account')">
+                <span>{{ 'SETTINGS_PAGE.TABS.ACCOUNT' | translate }}</span>
+            </div>
+        </div>
+
+        <main>
+            @if(activeTab === 'visual') {
+            <div class="content">
+                    <div class="section">
+                    <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.LANGUAGE.TITLE' | translate }}</h3>
+                    <div class="language-selector">
+                        <app-language-selector/>
+                    </div>
+                </div>
+                <div class="section">
+                    <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.BACKGROUND.TITLE' | translate }}</h3>
+                    <p class="section-subtitle">{{ 'SETTINGS_PAGE.SECTIONS.BACKGROUND.SUBTITLE' | translate }}</p>
+                    <div class="background-options">
+                        @for(backgroundUrl of backgroundService.ownedBackgrounds(); track backgroundUrl) {
+                        <div class="background-card"
+                             [class.selected]="isBackgroundSelected(backgroundUrl)"
+                             [class.clickable]="!isLoading"
+                             (click)="!isLoading && selectBackground(backgroundUrl)">
+                            <img [src]="backgroundUrl" alt="Background" class="background-preview"/>
+                        </div>
+                        } 
+                        @if(backgroundService.ownedBackgrounds().length === 0 && !isLoading) {
+                        <div class="no-backgrounds">
+                            <p>{{ 'SETTINGS_PAGE.SECTIONS.BACKGROUND.NO_BACKGROUNDS' | translate }}</p>
+                            <p>{{ 'SETTINGS_PAGE.SECTIONS.BACKGROUND.VISIT_STORE' | translate }}</p>
+                        </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.THEME.TITLE' | translate }}</h3>
+                    <div class="theme-options">
+                        @for(themeOption of ownedThemeOptions; track themeOption.value){
+                        <div class="theme-card" [class.active]="currentTheme === themeOption.value">
+                            <div class="theme-preview"
+                                [class]="'theme-preview ' + themeOption.colorClass"
+                                [class.selected]="currentTheme === themeOption.value"
+                                (click)="setTheme(themeOption.value)"
+                                [attr.aria-label]="'Sélectionner le thème ' + themeOption.label">
+                                <div class="middle-layer"></div>
+                            </div>
+                            <span class="theme-label">{{ themeOption.label | translate }}</span>
+                        </div>                       
+                        }
+                    </div>
+                </div>
+            </div>
+            } @else if(activeTab === 'account') {
+            <div class="content">
+                @if(!isEditing){
+                <div class="edit-controls">
+                    <button class="edit-button" (click)="toggleEdit()">
+                        {{ 'SETTINGS_PAGE.EDIT_BUTTON' | translate }}
+                    </button>
+                </div>
+                } @if(isEditing){
+                <div class="edit-controls save-discard">
+                    <button class="save-button" (click)="saveChanges()">
+                        {{ 'SETTINGS_PAGE.SAVE_BUTTON' | translate }}
+                    </button>
+                    <button class="discard-button" (click)="discardChanges()">
+                        {{ 'SETTINGS_PAGE.DISCARD_BUTTON' | translate }}
+                    </button>
+                </div>
+                }
+
+                <div class="section">
+                    <div class="avatar-header">
+                        <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.PROFILE_PICTURE.TITLE' | translate }}</h3>
+                        <div class="upload-section">
+                            <button class="upload-button" (click)="uploadProfilePicture()" [disabled]="!isEditing">
+                                {{ 'SETTINGS_PAGE.SECTIONS.PROFILE_PICTURE.UPLOAD' | translate }}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="avatar-grid">
+                        @for(avatarUrl of avatars; track avatarUrl){
+                        <div class="avatar-card">
+                            <img [src]="avatarUrl" alt="Avatar" class="avatar-preview" [class.disabled]="!isEditing"/>
+                        </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME' | translate }}</h3>
+                    <div class="form-group">
+                        <label>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME' | translate }}</label>
+                        <input type="text" class="text-input"
+                               [placeholder]="'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME_PLACEHOLDER' | translate"
+                               [disabled]="!isEditing"/>
+                    </div>
+                    <div class="form-group">
+                        <label>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL' | translate }}</label>
+                        <input type="email" class="text-input"
+                               [placeholder]="'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL_PLACEHOLDER' | translate"
+                               [disabled]="!isEditing"/>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.STATS.TITLE' | translate }}</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">67</div>
+                            <div class="stat-label">{{ 'SETTINGS_PAGE.SECTIONS.STATS.GAMES_CLASSIC' | translate }}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">67</div>
+                            <div class="stat-label">{{ 'SETTINGS_PAGE.SECTIONS.STATS.GAMES_CTF' | translate }}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">67</div>
+                            <div class="stat-label">{{ 'SETTINGS_PAGE.SECTIONS.STATS.GAMES_WON' | translate }}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">67h</div>
+                            <div class="stat-label">{{ 'SETTINGS_PAGE.SECTIONS.STATS.AVG_GAME_TIME' | translate }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section danger-zone">
+                    <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.DANGER_ZONE.TITLE' | translate }}</h3>
+                    <button class="delete-button">{{ 'SETTINGS_PAGE.SECTIONS.DANGER_ZONE.DELETE_ACCOUNT' | translate }}</button>
+                </div>
+            </div>
+            }
+        </main>
+    </div>
+
+    <div class="button-group footer">
+        <p class="button" routerLink="/">{{ 'SETTINGS_PAGE.FOOTER_RETURN' | translate }}</p>
+    </div>
+</div>
