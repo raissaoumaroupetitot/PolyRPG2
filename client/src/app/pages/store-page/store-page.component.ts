@@ -1,4 +1,3 @@
-// store-page.component.ts - Updated purchaseTheme method
 import { Component, OnInit } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { HeaderComponent } from "@app/components/header/header.component";

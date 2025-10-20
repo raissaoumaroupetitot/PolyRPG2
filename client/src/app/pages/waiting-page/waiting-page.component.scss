@@ -30,7 +30,7 @@ header > * {
 main {
     display: flex;
     flex: 1;
-    min-height: 0; /* Important for proper flexbox behavior */
+    min-height: 0;
 }
 
 footer {

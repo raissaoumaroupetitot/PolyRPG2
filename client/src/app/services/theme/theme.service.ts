@@ -35,12 +35,10 @@ export class ThemeService {
   }
 
   private applyTheme(theme: Theme): void {
-    // Remove all theme attributes first
     Object.values(Theme).forEach(t => {
       document.body.classList.remove(`theme-${t}`);
     });
     
-    // Apply the new theme
     document.body.setAttribute('data-theme', theme);
     document.body.classList.add(`theme-${theme}`);
   }

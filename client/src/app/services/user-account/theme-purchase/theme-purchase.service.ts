@@ -1,4 +1,3 @@
-// src/app/services/theme/theme.service.ts
 import { Injectable, signal } from "@angular/core";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { firstValueFrom } from "rxjs";
@@ -133,10 +132,8 @@ export class ThemePurchaseService {
     // GET /user/themes/available
     async getAvailableThemes(): Promise<ThemeOption[]> {
         try {
-            // Fetch owned themes from server
             await this.getOwnedThemes();
             
-            // Return the catalog with ownership status
             return this.availableThemes();
         } catch (error) {
             console.error("Failed to get available themes:", error);

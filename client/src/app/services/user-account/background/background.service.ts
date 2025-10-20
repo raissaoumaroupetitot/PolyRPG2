@@ -1,4 +1,3 @@
-// src/app/services/background/background.service.ts
 import { Injectable, signal } from "@angular/core";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { firstValueFrom } from "rxjs";
