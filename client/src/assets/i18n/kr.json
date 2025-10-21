@@ -37,7 +37,8 @@
             "ADD_BOT_WHEN_LOCKED": "게임 잠김",
             "ITEM_EXCHANGE": "아이템 교환",
             "QUIT_POST_GAME_LOBBY": "홈으로 돌아가기",
-            "QUIT_PAGE": "이 페이지에서 나가시겠습니까?"
+            "QUIT_PAGE": "이 페이지에서 나가시겠습니까?",
+            "UNBLOCK_USER": "사용자 차단 해제"
         },
         "MESSAGE": {
             "NOT_ENOUGH_PLAYERS": "게임을 시작하려면 최소 {{min}}명의 플레이어가 필요합니다",
@@ -54,7 +55,8 @@
             "QUIT_POST_GAME_LOBBY": "게임 종료 페이지를 나가려고 합니다",
             "QUIT_MESSAGE_LOST_CHANGES": "저장되지 않은 모든 변경사항이 손실됩니다. 정말 종료하시겠습니까?",
             "WINNER_ANNOUNCED": "게임 승자는 {{winner}}입니다",
-            "CANCELED_MATCH": "게임이 취소되었습니다. 메인 메뉴로 리디렉션됩니다."
+            "CANCELED_MATCH": "게임이 취소되었습니다. 메인 메뉴로 리디렉션됩니다.",
+            "UNBLOCK_USER": "{{username}} 님의 차단을 해제하시겠습니까?"
         }
     },
     "GAME_CREATION": {
@@ -239,7 +241,13 @@
         "NOTIF_REQUEST_RECEIVED": "{{username}}이(가) 친구 요청을 보냈습니다",
         "NOTIF_REQUEST_ACCEPTED": "{{username}}이(가) 친구 요청을 수락했습니다",
         "NOTIF_REMOVED": "{{username}}이(가) 친구 목록에서 당신을 제거했습니다",
-        "CLOSE": "닫기"
+        "CLOSE": "닫기",
+        "BLOCKED_USERS": "차단한 사용자",
+        "NO_BLOCKED_USERS": "차단한 사용자가 없습니다",
+        "UNBLOCK": "차단 해제",
+        "BLOCK_SUCCESS": "사용자가 성공적으로 차단되었습니다",
+        "UNBLOCK_SUCCESS": "사용자 차단이 성공적으로 해제되었습니다",
+        "BLOCKED_MESSAGE": "한 사용자가 당신을 차단했습니다"
     },
     "USER": {
         "LOG_OUT": "로그아웃",

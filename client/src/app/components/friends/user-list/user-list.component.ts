@@ -101,9 +101,9 @@ export class UserListComponent implements OnInit {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
-                title: "Débloquer un utilisateur",
-                messages: [`Voulez-vous débloquer ${user.username}?`],
-                options: ["Annuler", "Débloquer"],
+                title:  this.translate.instant('DIALOG.TITLE.UNBLOCK_USER'),
+                messages: [this.translate.instant('DIALOG.MESSAGE.UNBLOCK_USER', {username: user.username })],
+                options: [this.translate.instant('DIALOG.CANCEL'), this.translate.instant('FRIENDS.UNBLOCK')],
                 confirm: true,
             },
         });

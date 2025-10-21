@@ -216,7 +216,7 @@ export class CombatService {
 
     onEvasion(player: Player) {
         this.openTempDialog({
-            title: DialogTitle.SuccessEvasion,
+            title: this.translateService.instant(DialogTitle.SuccessEvasion),
             message: this.translateService.instant('GAME.LOGS.EVADE_COMBAT_SUCCESS', { playerName: player?.name}),
             duration: INFO_DIALOG_TIME,
         }).subscribe(() => {

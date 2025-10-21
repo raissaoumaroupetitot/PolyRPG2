@@ -37,7 +37,8 @@
             "ADD_BOT_WHEN_LOCKED": "Room Locked",
             "ITEM_EXCHANGE": "Exchange Item",
             "QUIT_POST_GAME_LOBBY": "Return to Home",
-            "QUIT_PAGE": "Leave this page?"
+            "QUIT_PAGE": "Leave this page?",
+            "UNBLOCK_USER": "Unblock user?"
         },
         "MESSAGE": {
             "NOT_ENOUGH_PLAYERS": "At least {{min}} players are required to start the game",
@@ -54,7 +55,8 @@
             "QUIT_POST_GAME_LOBBY": "You would leave the end game page",
             "QUIT_MESSAGE_LOST_CHANGES": "All unsaved changes will be lost, are you sure you want to leave this page?",
             "WINNER_ANNOUNCED": "The winner is {{winner}}",
-            "CANCELED_MATCH": "The game has been canceled. You will be redirected to the main menu."
+            "CANCELED_MATCH": "The game has been canceled. You will be redirected to the main menu.",
+            "UNBLOCK_USER": "Do you want to unblock {{username}}?"
         }
     },
     "GAME_CREATION": {
@@ -238,7 +240,13 @@
         "NOTIF_REQUEST_RECEIVED": "{{username}} sent you a friend request",
         "NOTIF_REQUEST_ACCEPTED": "{{username}} accepted your friend request",
         "NOTIF_REMOVED": "{{username}} removed you from their friends",
-        "CLOSE": "Close"
+        "CLOSE": "Close",
+        "BLOCKED_USERS": "Blocked users",
+        "NO_BLOCKED_USERS": "You haven't blocked any users",
+        "UNBLOCK": "Unblock",
+        "BLOCK_SUCCESS": "User successfully blocked",
+        "UNBLOCK_SUCCESS": "User successfully unblocked",
+        "BLOCKED_MESSAGE": "A user has blocked you"
     },
     "USER": {
         "LOG_OUT": "Log Out",
