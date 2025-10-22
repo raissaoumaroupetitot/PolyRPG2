@@ -12,11 +12,16 @@ class WaitingRoomService {
   // Internal state
   List<LobbyPlayer> _players = const [];
   bool _isAdmin = false;
-  bool _isLocked = false;
+  bool _isLocked =
+      false; // effective lock shown in UI (server lock OR full room)
+  bool _serverIsLocked = false; // raw lock state from server
   String _mapName = '';
   bool _hasLeftRoom = false;
   bool _joined = false; // prevent duplicate joins per connection
   bool _connectHandlerBound = false; // prevent stacking connect handlers
+  int _maxPlayers =
+      0; // room capacity derived from gameMap.nbPlayers when available
+  bool _wasFull = false; // track previous full state to detect transitions
 
   // Streams
   final _playersCtrl = StreamController<List<LobbyPlayer>>.broadcast();
@@ -86,8 +91,8 @@ class WaitingRoomService {
     });
 
     SocketService.I.on(_evIsRoomLocked, (locked) {
-      _isLocked = locked == true;
-      _isLockedCtrl.add(_isLocked);
+      _serverIsLocked = locked == true;
+      _applyEffectiveLock();
     });
 
     SocketService.I.on(_evStartGame, (data) {
@@ -143,10 +148,15 @@ class WaitingRoomService {
     SocketService.I.emit('GetRoom');
   }
 
-  void changeLock(bool value) {
-    _isLocked = value;
-    _isLockedCtrl.add(_isLocked);
+  bool changeLock(bool value) {
+    if (!value && _isLobbyFull()) {
+      return false;
+    }
+    // Update server lock request and recompute effective lock after
     SocketService.I.emit('changeLockRoom', value);
+    _serverIsLocked = value;
+    _applyEffectiveLock();
+    return true;
   }
 
   void startGame() {
@@ -203,6 +213,7 @@ class WaitingRoomService {
 
   void _updateFromRoom(Map<String, dynamic> room) {
     _trySetMapNameFromRoom(room);
+    _updateMaxPlayersFromRoom(room);
     final players = (room['listPlayers'] as List? ?? const []).map<LobbyPlayer>(
       (p) {
         final mp = Map<String, dynamic>.from(p as Map);
@@ -229,6 +240,14 @@ class WaitingRoomService {
     ).toList();
     _players = players;
     _playersCtrl.add(_players);
+    _applyEffectiveLock();
+    final isNowFull = _isLobbyFull();
+    if (_wasFull && !isNowFull) {
+      SocketService.I.emit('changeLockRoom', false);
+      _serverIsLocked = false;
+      _applyEffectiveLock();
+    }
+    _wasFull = isNowFull;
   }
 
   void _trySetMapNameFromRoom(Map<String, dynamic> room) {
@@ -245,6 +264,32 @@ class WaitingRoomService {
     if (mapName.isNotEmpty && mapName != _mapName) {
       _mapName = mapName;
       _mapNameCtrl.add(_mapName);
+    }
+  }
+
+  void _updateMaxPlayersFromRoom(Map<String, dynamic> room) {
+    final gm = room['gameMap'];
+    int? nb;
+    if (gm is Map) {
+      final raw = gm['nbPlayers'];
+      if (raw is int) nb = raw;
+      if (raw is num) nb = raw.toInt();
+    }
+    if (nb != null && nb > 0 && nb != _maxPlayers) {
+      _maxPlayers = nb;
+    }
+  }
+
+  bool _isLobbyFull() {
+    if (_maxPlayers <= 0) return false;
+    return _players.length >= _maxPlayers;
+  }
+
+  void _applyEffectiveLock() {
+    final effective = _serverIsLocked || _isLobbyFull();
+    if (effective != _isLocked) {
+      _isLocked = effective;
+      _isLockedCtrl.add(_isLocked);
     }
   }
 }

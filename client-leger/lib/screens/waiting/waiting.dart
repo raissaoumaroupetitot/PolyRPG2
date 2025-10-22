@@ -253,7 +253,41 @@ class _WaitingPageState extends State<WaitingPage> {
                   if (_isAdmin)
                     AdminControls(
                       isLocked: _isLocked,
-                      onLockChanged: (v) => _service.changeLock(v),
+                      onLockChanged: (v) async {
+                        final ok = _service.changeLock(v);
+                        if (!ok) {
+                          await showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (ctx) => AlertDialog(
+                              backgroundColor: Colors.grey[900],
+                              title: const Text(
+                                'Capacité maximale atteinte',
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontFamily: FontFamily.PAPYRUS,
+                                ),
+                              ),
+                              content: const Text(
+                                "La salle a déjà atteint la capacité maximale. Vous ne pouvez pas la déverrouiller tant qu'elle est pleine.",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: FontFamily.PAPYRUS,
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(ctx).pop(),
+                                  child: const Text(
+                                    'OK',
+                                    style: TextStyle(color: Colors.amber),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                      },
                       onStartGame: () => _service.startGame(),
                       onAddBotAggressive: () =>
                           _service.createBot('aggressive'),
