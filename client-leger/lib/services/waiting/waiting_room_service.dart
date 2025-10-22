@@ -214,30 +214,7 @@ class WaitingRoomService {
   void _updateFromRoom(Map<String, dynamic> room) {
     _trySetMapNameFromRoom(room);
     _updateMaxPlayersFromRoom(room);
-    final players = (room['listPlayers'] as List? ?? const []).map<LobbyPlayer>(
-      (p) {
-        final mp = Map<String, dynamic>.from(p as Map);
-        String avatarPath = '';
-        final avatar = mp['avatar'];
-        if (avatar is Map) {
-          avatarPath = (avatar['src'] ?? '') as String;
-        } else if (avatar is String) {
-          avatarPath = avatar;
-        }
-        final status = (mp['status'] ?? '').toString().toLowerCase();
-        final behavior = (mp['behavior'] ?? 'sentient')
-            .toString()
-            .toLowerCase();
-        return LobbyPlayer(
-          id: (mp['id'] ?? '').toString(),
-          name: (mp['name'] ?? '') as String,
-          avatarPath: avatarPath,
-          isBot: status == 'bot' || (mp['isBot'] == true),
-          status: status,
-          behavior: behavior,
-        );
-      },
-    ).toList();
+    final players = LobbyPlayer.fromRoom(room);
     _players = players;
     _playersCtrl.add(_players);
     _applyEffectiveLock();

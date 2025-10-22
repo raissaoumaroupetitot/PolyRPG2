@@ -1,6 +1,7 @@
 import 'package:client_leger/services/feedback/feedback_service.dart';
 import 'package:client_leger/services/join_game/join_game_service.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/models/lobby_player.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/buttons/game-code-button.dart';
 import 'package:client_leger/widgets/forms/character-forms.dart';
@@ -100,12 +101,36 @@ class _JoinSessionState extends State<JoinSession> {
           roomId: room.roomId,
           player: player,
           onNavigateToLobby: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => WaitingPage(roomCode: room.roomId),
-              ),
-            );
+            SocketService.I.off('obtainRoomInfo');
+            SocketService.I.once('obtainRoomInfo', (data) {
+              final roomMap = Map<String, dynamic>.from(data as Map);
+              final players = LobbyPlayer.fromRoom(roomMap);
+
+              final selfId = SocketService.I.id ?? '';
+              final initialSelf = LobbyPlayer(
+                id: selfId,
+                name: username,
+                avatarPath: _selectedAvatar ?? '',
+                isBot: false,
+                status: 'regular-player',
+                behavior: 'sentient',
+              );
+
+              if (context.mounted) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => WaitingPage(
+                      roomCode: room.roomId,
+                      initialIsAdmin: false,
+                      initialSelf: initialSelf,
+                      initialPlayers: players,
+                    ),
+                  ),
+                );
+              }
+            });
+            SocketService.I.emit('GetRoom');
           },
         );
       } else if (message.isNotEmpty) {

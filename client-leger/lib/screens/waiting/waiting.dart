@@ -17,10 +17,12 @@ class WaitingPage extends StatefulWidget {
     required this.roomCode,
     this.initialIsAdmin = false,
     this.initialSelf,
+    this.initialPlayers,
   });
   final String roomCode;
   final bool initialIsAdmin;
   final LobbyPlayer? initialSelf;
+  final List<LobbyPlayer>? initialPlayers;
 
   @override
   State<WaitingPage> createState() => _WaitingPageState();
@@ -132,7 +134,14 @@ class _WaitingPageState extends State<WaitingPage> {
     super.initState();
     _service = WaitingRoomService(widget.roomCode);
     _isAdmin = widget.initialIsAdmin;
-    if (widget.initialSelf != null) {
+    // Seed players immediately if provided
+    if (widget.initialPlayers != null && widget.initialPlayers!.isNotEmpty) {
+      final byId = {for (final p in widget.initialPlayers!) p.id: p};
+      if (widget.initialSelf != null) {
+        byId[widget.initialSelf!.id] = widget.initialSelf!;
+      }
+      _players = byId.values.toList();
+    } else if (widget.initialSelf != null) {
       _players = [widget.initialSelf!];
     }
     _initializeUsername();
