@@ -16,9 +16,11 @@ class WaitingPage extends StatefulWidget {
     super.key,
     required this.roomCode,
     this.initialIsAdmin = false,
+    this.initialSelf,
   });
   final String roomCode;
   final bool initialIsAdmin;
+  final LobbyPlayer? initialSelf;
 
   @override
   State<WaitingPage> createState() => _WaitingPageState();
@@ -130,6 +132,9 @@ class _WaitingPageState extends State<WaitingPage> {
     super.initState();
     _service = WaitingRoomService(widget.roomCode);
     _isAdmin = widget.initialIsAdmin;
+    if (widget.initialSelf != null) {
+      _players = [widget.initialSelf!];
+    }
     _initializeUsername();
     _service.initialize();
     _bindToService();

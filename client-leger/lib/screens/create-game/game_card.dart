@@ -3,6 +3,8 @@ import 'package:client_leger/screens/waiting/waiting.dart';
 import 'package:client_leger/services/create_game/create_game_service.dart';
 import 'package:client_leger/services/join_game/join_game_service.dart'
     show Player;
+import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/models/lobby_player.dart';
 import 'package:client_leger/services/authentification/auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -68,11 +70,23 @@ class GameCard extends StatelessWidget {
           service.createPlayer(player);
 
           if (context.mounted) {
+            final selfId = SocketService.I.id ?? '';
+            final initialSelf = LobbyPlayer(
+              id: selfId,
+              name: username,
+              avatarPath: selectedAvatar ?? '',
+              isBot: false,
+              status: 'admin',
+              behavior: 'sentient',
+            );
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) =>
-                    WaitingPage(roomCode: result.roomId, initialIsAdmin: true),
+                builder: (_) => WaitingPage(
+                  roomCode: result.roomId,
+                  initialIsAdmin: true,
+                  initialSelf: initialSelf,
+                ),
               ),
             );
           }
