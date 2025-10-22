@@ -1,16 +1,35 @@
 <div class="settings-page">
     <app-header [title]="'SETTINGS_PAGE.TITLE' | translate"></app-header>
-
+ @if(isLoading){
+    <div class="fullscreen-spinner">
+  <mat-spinner diameter="60" ></mat-spinner>
+</div>
+}
     <div class="settings-container">
-        <div class="tabs">
-            <div class="tab" [class.active]="activeTab === 'visual'" (click)="setActiveTab('visual')">
-                <span>{{ 'SETTINGS_PAGE.TABS.VISUAL' | translate }}</span>
-            </div>
-            <div class="tab" [class.active]="activeTab === 'account'" (click)="setActiveTab('account')">
-                <span>{{ 'SETTINGS_PAGE.TABS.ACCOUNT' | translate }}</span>
-            </div>
-        </div>
-
+          <div class="tabs">
+      <div
+        class="tab"
+        [class.active]="activeTab === 'visual'"
+        (click)="setActiveTab('visual')"
+      >
+      <mat-icon>palette</mat-icon>
+        <span>{{ 'SETTINGS_PAGE.TABS.VISUAL' | translate }}</span>
+      </div>
+      <div
+        class="tab"
+        [class.active]="activeTab === 'account'"
+        (click)="setActiveTab('account')"
+      ><lucide-icon [name]="UserPen" class="icon"></lucide-icon>
+        <span>{{ 'SETTINGS_PAGE.TABS.ACCOUNT' | translate }}</span>
+      </div>
+       <div
+        class="tab"
+        [class.active]="activeTab === 'statistics'"
+        (click)="setActiveTab('statistics')"
+      > <mat-icon>query_stats</mat-icon>
+        <span>{{ 'SETTINGS_PAGE.TABS.STATS' | translate }}</span>
+      </div>
+      </div>
         <main>
             @if(activeTab === 'visual') {
             <div class="content">
@@ -59,90 +78,184 @@
                     </div>
                 </div>
             </div>
-            } @else if(activeTab === 'account') {
-            <div class="content">
-                @if(!isEditing){
-                <div class="edit-controls">
-                    <button class="edit-button" (click)="toggleEdit()">
-                        {{ 'SETTINGS_PAGE.EDIT_BUTTON' | translate }}
-                    </button>
-                </div>
-                } @if(isEditing){
-                <div class="edit-controls save-discard">
-                    <button class="save-button" (click)="saveChanges()">
-                        {{ 'SETTINGS_PAGE.SAVE_BUTTON' | translate }}
-                    </button>
-                    <button class="discard-button" (click)="discardChanges()">
-                        {{ 'SETTINGS_PAGE.DISCARD_BUTTON' | translate }}
-                    </button>
-                </div>
-                }
+            }  @else if(activeTab === 'account') {
+      <div class="content">
+        @if(!isEditing){
+        <div class="edit-controls">
+          <button class="edit-button" (click)="toggleEdit()">
+              {{ 'SETTINGS_PAGE.EDIT_BUTTON' | translate }}
+          </button>
+        </div>
+        } @if(isEditing){
+        <div class="edit-controls save-discard">
+          <button class="save-button" (click)="saveChanges()">
+              {{ 'SETTINGS_PAGE.SAVE_BUTTON' | translate }}
+          </button>
+          <button class="discard-button" (click)="discardChanges()">
+              {{ 'SETTINGS_PAGE.DISCARD_BUTTON' | translate }}
+          </button>
+        </div>
+        }
+      <form
+        [formGroup]="form"
+        (ngSubmit)="saveChanges()"
+        (keydown.enter)="saveChanges()"
+      >
+        <div class="section avatar">
+          <div class="avatar-header">
+            <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.PROFILE_PICTURE.TITLE' | translate }}</h3>
+            <div class="upload-section">
+              <button type="button"
+              [disabled]="!isEditing"
+                class="upload-button"
+                (click)="uploadProfilePicture()"
+              >
+                  {{ 'SETTINGS_PAGE.SECTIONS.PROFILE_PICTURE.UPLOAD' | translate }}
+              </button>
+            </div>
+          </div>
+          <div class="avatar-grid" 
+          >
+            @for(avatarURL of avatars; track avatarURL){
+            <div class="avatar-card"   
+              (click)="isEditing && form.get('avatarURL')?.setValue(avatarURL)" 
+              [class.selected]="form.get('avatarURL')?.value === avatarURL"
+               >
+              <img
+                [src]="avatarURL"
+                alt="Avatar"
+                class="avatar-preview"
+               [class.disabled]="!isEditing"
 
-                <div class="section">
-                    <div class="avatar-header">
-                        <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.PROFILE_PICTURE.TITLE' | translate }}</h3>
-                        <div class="upload-section">
-                            <button class="upload-button" (click)="uploadProfilePicture()" [disabled]="!isEditing">
-                                {{ 'SETTINGS_PAGE.SECTIONS.PROFILE_PICTURE.UPLOAD' | translate }}
-                            </button>
-                        </div>
-                    </div>
-                    <div class="avatar-grid">
-                        @for(avatarUrl of avatars; track avatarUrl){
-                        <div class="avatar-card">
-                            <img [src]="avatarUrl" alt="Avatar" class="avatar-preview" [class.disabled]="!isEditing"/>
-                        </div>
-                        }
-                    </div>
-                </div>
-
-                <div class="section">
-                    <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME' | translate }}</h3>
-                    <div class="form-group">
-                        <label>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME' | translate }}</label>
-                        <input type="text" class="text-input"
-                               [placeholder]="'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME_PLACEHOLDER' | translate"
-                               [disabled]="!isEditing"/>
-                    </div>
-                    <div class="form-group">
-                        <label>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL' | translate }}</label>
-                        <input type="email" class="text-input"
-                               [placeholder]="'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL_PLACEHOLDER' | translate"
-                               [disabled]="!isEditing"/>
-                    </div>
-                </div>
-
-                <div class="section">
-                    <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.STATS.TITLE' | translate }}</h3>
-                    <div class="stats-grid">
-                        <div class="stat-card">
-                            <div class="stat-value">67</div>
-                            <div class="stat-label">{{ 'SETTINGS_PAGE.SECTIONS.STATS.GAMES_CLASSIC' | translate }}</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-value">67</div>
-                            <div class="stat-label">{{ 'SETTINGS_PAGE.SECTIONS.STATS.GAMES_CTF' | translate }}</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-value">67</div>
-                            <div class="stat-label">{{ 'SETTINGS_PAGE.SECTIONS.STATS.GAMES_WON' | translate }}</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-value">67h</div>
-                            <div class="stat-label">{{ 'SETTINGS_PAGE.SECTIONS.STATS.AVG_GAME_TIME' | translate }}</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="section danger-zone">
-                    <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.DANGER_ZONE.TITLE' | translate }}</h3>
-                    <button class="delete-button">{{ 'SETTINGS_PAGE.SECTIONS.DANGER_ZONE.DELETE_ACCOUNT' | translate }}</button>
-                </div>
+              />
             </div>
             }
+          </div>
+        </div>
+
+        <div class="section">
+          <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.TITLE' | translate }}</h3>
+          <div class="form-group">
+            <label>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL' | translate }}</label>
+            <input
+              type="email"
+              class="text-input"
+              placeholder="{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL_PLACEHOLDER' | translate }}"
+              formControlName="email"
+              maxlength="100"
+              required
+              [readonly]="!isEditing"
+            />
+          </div>
+            @if(form.get('email')?.hasError('required')){
+            <mat-error>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL_REQUIRED' | translate }}</mat-error>}
+            @if(form.get('email')?.hasError('email')){
+            <mat-error>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL_INVALID' | translate }}</mat-error>}
+            @if(form.get('email')?.hasError('pattern')){
+            <mat-error>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL_NO_SPACES' | translate }}</mat-error
+            >} @else {<br>}
+          <div class="form-group">
+            <label>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME' | translate }}</label>
+            <input
+              class="text-input"
+              placeholder="{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME_PLACEHOLDER' | translate }}"
+              formControlName="username"
+              minlength="3"
+              maxlength="20"
+              [readonly]="!isEditing"
+              required
+            />
+          </div>
+            @if(form.get('username')?.hasError('required')){
+            <mat-error>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME_REQUIRED' | translate }}</mat-error>} 
+            @else if(form.get('username')?.hasError('minlength') &&
+            form.get('username')?.hasError('pattern')){
+            <mat-error>
+           {{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME_NO_SPACES_MIN' | translate }} </mat-error
+            >} @else if(form.get('username')?.hasError('pattern')){
+            <mat-error> {{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME_NO_SPACES' | translate }}</mat-error>}
+            @else if(form.get('username')?.hasError('minlength')){
+            <mat-error>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME_MIN' | translate }}</mat-error>} @else {<br>}
+           <div class="form-group">
+            <label>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.PASSWORD' | translate }}</label>
+            <input
+              class="text-input"
+              placeholder="{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.PASSWORD_PLACEHOLDER' | translate }}"
+              matInput
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              minlength="8"
+              maxlength="20"
+              [readonly]="!isEditing"
+              required
+            />
+          </div>
+            @if(form.get('password')?.hasError('required')){
+            <mat-error>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.PASSWORD_REQUIRED' | translate }}</mat-error>} 
+            @else if(form.get('password')?.hasError('minlength') &&
+            form.get('password')?.hasError('pattern')){
+            <mat-error>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.PASSWORD_NO_SPACES_MIN' | translate }}</mat-error
+            >} @else if(form.get('password')?.hasError('pattern')){
+            <mat-error>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.PASSWORD_NO_SPACES' | translate }}</mat-error
+            >} @else if(form.get('password')?.hasError('minlength')){
+            <mat-error>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.PASSWORD_MIN' | translate }}</mat-error>} @else {<br>}
+
+          <div class="toggle-password">
+            <mat-slide-toggle
+              class="toggle-control"
+              [checked]="showPassword"
+              (change)="$event && (showPassword = $event.checked)"
+            ></mat-slide-toggle>{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.SHOW_PASSWORD' | translate }}
+          </div>
+          <br>
+          @if(errorMessage){
+          <div class="error">
+            {{ errorMessage }}
+          </div>
+          } @else {<br>}
+        </div>
+      </form>
+      <div class="section danger-zone">
+        <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.DANGER_ZONE.TITLE' | translate }}</h3>
+        <button class="delete-button" (click)="deleteAccount()">{{ 'SETTINGS_PAGE.SECTIONS.DANGER_ZONE.DELETE_ACCOUNT' | translate }}</button>
+      </div>
+      </div>
+      }  @else if (activeTab === "statistics") {
+                <div class="section">
+          <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.STATS.TITLE' | translate }}</h3>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-value">
+                {{ userStats ? userStats.numOfClassicPartiesPlayed : "N/A" }}
+              </span>
+            <lucide-icon [name]="Sword" class="icon"></lucide-icon>
+              <div class="stat-label">
+              {{ 'SETTINGS_PAGE.SECTIONS.STATS.GAMES_CLASSIC' | translate }}</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value">
+                {{ userStats ? userStats.numOfCTFPartiesPlayed : "N/A" }}
+              </span>
+              <lucide-icon [name]="Flag" class="icon"></lucide-icon>
+              <div class="stat-label">{{ 'SETTINGS_PAGE.SECTIONS.STATS.GAMES_CTF' | translate }}</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value">
+                {{ userStats ? userStats.numOfPartiesWon : "N/A" }}
+              </span>
+              <lucide-icon [name]="Trophy" class="icon"></lucide-icon>
+              <div class="stat-label">{{ 'SETTINGS_PAGE.SECTIONS.STATS.GAMES_WON' | translate }}</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value"> {{ userStats ? formatDuration(userStats.gameDurationsForPlayer) : "N/A" }}</span>
+              <lucide-icon [name]="Hourglass" class="icon"></lucide-icon> 
+              <div class="stat-label">{{ 'SETTINGS_PAGE.SECTIONS.STATS.AVG_GAME_TIME' | translate }}</div>
+            </div>
+          </div>
+        </div>
+      }
         </main>
     </div>
-
     <div class="button-group footer">
         <p class="button" routerLink="/">{{ 'SETTINGS_PAGE.FOOTER_RETURN' | translate }}</p>
     </div>
