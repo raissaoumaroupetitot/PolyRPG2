@@ -2,7 +2,11 @@ import { Injectable, Inject, Logger } from "@nestjs/common";
 import * as admin from "firebase-admin";
 import { UserAccount } from "@common/interfaces/user-account";
 import { UserAccountValidator } from "@app/classes/user/user-account-validator/user-account-validator";
-import { BACKGROUNDS_CATALOG, PURCHASABLE_AVATARS, THEMES_CATALOG } from "@app/constants";
+import {
+  BACKGROUNDS_CATALOG,
+  PURCHASABLE_AVATARS,
+  THEMES_CATALOG,
+} from "@app/constants";
 import { Theme } from "@common/interfaces/theme";
 import { FieldValue, WriteBatch } from "firebase-admin/firestore";
 @Injectable()
@@ -78,10 +82,18 @@ export class UserService {
     const sentFriendRequests: string[] = Array.isArray(data.sentFriendRequests)
       ? data.sentFriendRequests
       : [];
+    const blockers: string[] = Array.isArray(data.blockers)
+      ? data.blockers
+      : [];
 
     // 2) Build unique impacted UIDs (exclude the uidToDelete itself)
     const impactedUids = Array.from(
-      new Set([...friends, ...friendRequests, ...sentFriendRequests])
+      new Set([
+        ...friends,
+        ...friendRequests,
+        ...sentFriendRequests,
+        ...blockers,
+      ])
     );
     if (impactedUids.length === 0) return;
 
@@ -100,6 +112,8 @@ export class UserService {
           friends: FieldValue.arrayRemove(uidToDelete),
           friendRequests: FieldValue.arrayRemove(uidToDelete),
           sentFriendRequests: FieldValue.arrayRemove(uidToDelete),
+          blockers: FieldValue.arrayRemove(uidToDelete),
+          blockedUsers: FieldValue.arrayRemove(uidToDelete),
         });
 
         // console.log(`Updated user ${impactedUid} (doc ${qs.ref.id})`);
@@ -148,7 +162,7 @@ export class UserService {
         password,
         avatarURL: avatarURL ?? null,
         createdAt: createdAt as any,
-        balance:0,
+        balance: 0,
       };
       await this.firebaseAdmin
         .firestore()
@@ -656,9 +670,7 @@ export class UserService {
     ]);
   }
 
-  async getAvailableThemes(
-    uid: string
-  ): Promise<
+  async getAvailableThemes(uid: string): Promise<
     Array<{
       id: number;
       value: string;
@@ -849,6 +861,10 @@ export class UserService {
       blockedUsers: admin.firestore.FieldValue.arrayUnion(blockedUid),
     });
 
+    batch.update(blockedRef, {
+      blockers: admin.firestore.FieldValue.arrayUnion(blockerUid),
+    });
+
     if (blockerData.friendRequests?.includes(blockedUid)) {
       batch.update(blockerRef, {
         friendRequests: admin.firestore.FieldValue.arrayRemove(blockedUid),
@@ -875,6 +891,10 @@ export class UserService {
       .firestore()
       .collection("users")
       .doc(blockerUid);
+    const blockedRef = this.firebaseAdmin
+      .firestore()
+      .collection("users")
+      .doc(blockedUid);
     const blockerDoc = await blockerRef.get();
 
     if (!blockerDoc.exists) {
@@ -889,6 +909,10 @@ export class UserService {
 
     await blockerRef.update({
       blockedUsers: admin.firestore.FieldValue.arrayRemove(blockedUid),
+    });
+
+    await blockedRef.update({
+      blockers: admin.firestore.FieldValue.arrayRemove(blockerUid),
     });
   }
 
@@ -982,4 +1006,3 @@ export class UserService {
     }
   }
 }
-

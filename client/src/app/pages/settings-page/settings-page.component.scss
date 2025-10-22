@@ -513,8 +513,8 @@ main {
   color: var(--secondary);
   margin: 0;
 }
-.avatar {
-  width: 25%;
+.avatar, .form-section {
+  width: 50%;
 }
 
 // Avatar grid
@@ -605,11 +605,8 @@ main {
   }
 }
 form {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  display: flex;
   gap: 1rem;
-  align-items: start;
-  grid-auto-rows: auto;
 }
 
 .text-input {

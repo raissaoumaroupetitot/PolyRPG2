@@ -118,6 +118,7 @@ export class UserAccountService {
         this.connectAndInitialize();
       } else {
         this.socketService.disconnect();
+        this.accountDetails.set(null);
         this.removeSocketListeners();
       }
     });
@@ -350,6 +351,8 @@ export class UserAccountService {
         this.getOnlineFriends();
       if (this.allUsers.find((friend) => friend.uid === uid))
         this.getAllUsers();
+      if (this.blockedUsers.find((friend) => friend.uid === uid))
+        this.getBlockedUsers();
     });
 
     this.socketService.on(ServerToClientEvent.NewUserCreated, () => {
