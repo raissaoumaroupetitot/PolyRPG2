@@ -3,7 +3,6 @@ import { MatDialogRef } from "@angular/material/dialog";
 import { LucideAngularModule, X, Search, Plus } from "lucide-angular";
 import { PrivateRoomService, PrivateRoom } from "@app/services/sockets/private-room/private-room.service";
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
-import { forkJoin } from "rxjs";
 
 type Account = { id?: string; _id?: string; uid?: string; username?: string };
 
@@ -42,15 +41,10 @@ export class ChannelSearchDialogComponent implements OnInit {
     }
 
     if (this.currentUserId) {
-      forkJoin([
-        this.privateRoomService.getUserRooms(this.currentUserId),
-        this.privateRoomService.getAllAvailableRooms(this.currentUserId)
-      ]).subscribe({
-        next: ([userRooms, availableRooms]: [PrivateRoom[], PrivateRoom[]]) => {
-          this.joinedRoomIds = new Set(userRooms.map(r => r.roomId));
-
-          const merged = [...userRooms, ...availableRooms];
-          const uniqueRooms = merged.filter(
+        this.privateRoomService.getAllAvailableRooms(this.currentUserId).subscribe({
+        next: ( availableRooms: PrivateRoom[]) => {
+          const rooms = availableRooms;
+          const uniqueRooms = rooms.filter(
             (room, index, self) => index === self.findIndex((r) => r.roomId === room.roomId)
           );
 
