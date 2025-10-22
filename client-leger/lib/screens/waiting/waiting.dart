@@ -12,8 +12,13 @@ import 'package:client_leger/services/authentification/auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class WaitingPage extends StatefulWidget {
-  const WaitingPage({super.key, required this.roomCode});
+  const WaitingPage({
+    super.key,
+    required this.roomCode,
+    this.initialIsAdmin = false,
+  });
   final String roomCode;
+  final bool initialIsAdmin;
 
   @override
   State<WaitingPage> createState() => _WaitingPageState();
@@ -124,9 +129,11 @@ class _WaitingPageState extends State<WaitingPage> {
   void initState() {
     super.initState();
     _service = WaitingRoomService(widget.roomCode);
+    _isAdmin = widget.initialIsAdmin;
     _initializeUsername();
     _service.initialize();
     _bindToService();
+    _service.requestRoomInfo();
   }
 
   Future<void> _initializeUsername() async {

@@ -6,6 +6,7 @@ class GameItem {
   final int dimension;
   final String mode;
   final String lastModification;
+  final Map<String, dynamic> raw;
 
   GameItem({
     required this.id,
@@ -15,6 +16,7 @@ class GameItem {
     required this.dimension,
     required this.mode,
     required this.lastModification,
+    required this.raw,
   });
 
   factory GameItem.fromJson(Map<String, dynamic> json) => GameItem(
@@ -27,5 +29,6 @@ class GameItem {
         : int.tryParse(json['dimension']?.toString() ?? '0') ?? 0,
     mode: (json['mode'] ?? '').toString(),
     lastModification: (json['lastModification'] ?? '').toString(),
+    raw: json,
   );
 }

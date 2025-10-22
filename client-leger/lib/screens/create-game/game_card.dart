@@ -1,4 +1,10 @@
 import 'package:client_leger/widgets/forms/character-forms.dart';
+import 'package:client_leger/screens/waiting/waiting.dart';
+import 'package:client_leger/services/create_game/create_game_service.dart';
+import 'package:client_leger/services/join_game/join_game_service.dart'
+    show Player;
+import 'package:client_leger/services/authentification/auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'game_item.dart';
@@ -11,10 +17,72 @@ class GameCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Debug print to inspect image string
     return GestureDetector(
-      onTap: () {
-        showDialog(context: context, builder: (_) => const CharacterForms());
+      onTap: () async {
+        final service = CreateGameService();
+        try {
+          await service.connect();
+          final result = await service.createRoom(game.raw);
+
+          String? selectedAvatar;
+          Map<String, int> playerStats = {
+            'speed': 4,
+            'life': 4,
+            'attack': 4,
+            'defense': 4,
+          };
+          final confirmed = await showDialog<Map<String, dynamic>>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => CharacterForms(
+              onSelectAvatar: (avatarPath) {
+                selectedAvatar = avatarPath;
+                service.selectCharacter(avatarPath);
+              },
+              onConfirm:
+                  ({
+                    required String name,
+                    required String avatarPath,
+                    required Map<String, int> stats,
+                  }) {
+                    selectedAvatar = avatarPath;
+                    playerStats = stats;
+                  },
+            ),
+          );
+
+          if (confirmed == null) {
+            return;
+          }
+
+          final profile = await AuthService().getCurrentUserProfile();
+          final firebaseUser = FirebaseAuth.instance.currentUser;
+          final username = profile?.username ?? firebaseUser?.email ?? 'Player';
+
+          final player = Player(
+            name: username,
+            avatar: selectedAvatar ?? '',
+            stats: playerStats,
+          );
+
+          service.createPlayer(player);
+
+          if (context.mounted) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    WaitingPage(roomCode: result.roomId, initialIsAdmin: true),
+              ),
+            );
+          }
+        } catch (e) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Échec de la création de la partie: $e')),
+            );
+          }
+        }
       },
       child: Container(
         height: cardSize,
