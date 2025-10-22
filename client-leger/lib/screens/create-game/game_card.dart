@@ -33,10 +33,17 @@ class GameCard extends StatelessWidget {
             'attack': 4,
             'defense': 4,
           };
+
+          final disabledNames = (result.availableAvatars)
+              .where((a) => (a['isTaken'] ?? false) == true)
+              .map((a) => (a['name'] ?? '').toString().toLowerCase())
+              .toSet();
+
           final confirmed = await showDialog<Map<String, dynamic>>(
             context: context,
             barrierDismissible: false,
             builder: (_) => CharacterForms(
+              disabledAvatarNames: disabledNames,
               onSelectAvatar: (avatarPath) {
                 selectedAvatar = avatarPath;
                 service.selectCharacter(avatarPath);

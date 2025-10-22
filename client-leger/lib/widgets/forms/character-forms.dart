@@ -8,7 +8,12 @@ import 'package:client_leger/widgets/forms/character-grid.dart';
 import 'package:flutter/material.dart';
 
 class CharacterForms extends StatefulWidget {
-  const CharacterForms({super.key, this.onSelectAvatar, this.onConfirm});
+  const CharacterForms({
+    super.key,
+    this.onSelectAvatar,
+    this.onConfirm,
+    this.disabledAvatarNames = const {},
+  });
 
   final void Function(String avatarPath)? onSelectAvatar;
   final void Function({
@@ -17,6 +22,7 @@ class CharacterForms extends StatefulWidget {
     required Map<String, int> stats,
   })?
   onConfirm;
+  final Set<String> disabledAvatarNames;
   @override
   State<CharacterForms> createState() => _CharacterFormsState();
 }
@@ -122,6 +128,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                       mainAxisSpacing: 12,
                       characters: characters,
                       selectedIndex: selectedIndex,
+                      disabledNames: widget.disabledAvatarNames,
                       onSelect: (index) {
                         setState(() {
                           selectedIndex = index;

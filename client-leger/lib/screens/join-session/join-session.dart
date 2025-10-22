@@ -38,11 +38,14 @@ class _JoinSessionState extends State<JoinSession> {
     _joinService.connect();
   }
 
-  Future<bool> _openCharacterForm() async {
+  Future<bool> _openCharacterForm({
+    Set<String> disabledNames = const {},
+  }) async {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       barrierDismissible: false,
       builder: (_) => CharacterForms(
+        disabledAvatarNames: disabledNames,
         onSelectAvatar: (avatarPath) {
           _selectedAvatar = avatarPath;
           _joinService.selectCharacter(avatarPath);
@@ -78,7 +81,14 @@ class _JoinSessionState extends State<JoinSession> {
     final code = codeController.text.trim();
     _joinService.handleJoinGame(context, code, (room, message) async {
       if (room != null) {
-        final confirmed = await _openCharacterForm();
+        final disabledNames = room.availableAvatars
+            .where((a) => (a['isTaken'] ?? false) == true)
+            .map((a) => (a['name'] ?? '').toString().toLowerCase())
+            .toSet();
+
+        final confirmed = await _openCharacterForm(
+          disabledNames: disabledNames,
+        );
         if (!confirmed) {
           // User closed the form without choosing; leave the room and stop here
           _joinService.leaveRoom(room.roomId);
@@ -186,6 +196,7 @@ class _JoinSessionState extends State<JoinSession> {
                           GameCodeButton(controller: codeController),
                           SizedBox(height: 27.0),
                           ElevatedButton(
+                            onPressed: _onJoinPressed,
                             child: Text(
                               buttonText,
                               style: TextStyle(
@@ -195,7 +206,6 @@ class _JoinSessionState extends State<JoinSession> {
                                 fontSize: textFontSize,
                               ),
                             ),
-                            onPressed: _onJoinPressed,
                           ),
                         ],
                       ),
