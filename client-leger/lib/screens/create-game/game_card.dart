@@ -43,6 +43,8 @@ class GameCard extends StatelessWidget {
             context: context,
             barrierDismissible: false,
             builder: (_) => CharacterForms(
+              showAvailability: true,
+              initialAvailability: 'public',
               disabledAvatarNames: disabledNames,
               onSelectAvatar: (avatarPath) {
                 selectedAvatar = avatarPath;
