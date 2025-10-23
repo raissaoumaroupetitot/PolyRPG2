@@ -1,0 +1,51 @@
+<div class="game-list">
+  @if (isLoading) {
+    <div class="loading">
+      <p>Chargement des parties...</p>
+    </div>
+  } @else if (waitingRooms.length === 0) {
+    <div class="no-rooms">
+      <p>Aucune partie en attente pour le moment</p>
+    </div>
+  } @else {
+    @for (room of waitingRooms; track room.roomId) {
+      <div 
+        [ngClass]="{ 'game': true, 'selected': selectedRoom?.roomId === room.roomId }" 
+        (click)="selectRoom(room)"
+      >
+        <div class="tooltip">
+          <div class="tooltiptext">{{ room.gameDescription }}</div>
+          <img class="game-image" [src]="room.gameImage" [alt]="room.gameName" />
+        </div>
+        <div class="info-container">
+          <p class="game-name">{{ room.gameName }}</p>
+          <div class="game-info">
+            <p>{{ room.gameDimension }} x {{ room.gameDimension }}</p>
+            <p>{{ room.gameMode }}</p>
+            <p>{{ room.playerCount }}/{{ room.maxPlayers }} joueurs</p>
+            <p>{{ getAvailabilityText(room.gameAvailability) }}</p>
+          </div>
+        </div>
+        <div class="properties-icons">
+          <button 
+            class="join-button" 
+            (click)="joinRoom(room)"
+            [disabled]="room.playerCount >= room.maxPlayers"
+          >
+            {{ room.playerCount >= room.maxPlayers ? 'Complet' : 'Rejoindre' }}
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>
+
+@if (isCharacterFormVisible) {
+  <app-character-creator
+    [availableAvatars]="availableAvatars"
+    [showAvailabilityOptions]="false"
+    (confirmCharacterSelection)="joinLobby($event)"
+    (closeCharacterCreator)="leaveGame()"
+    (selectCharacter)="selectedAvatar($event)"
+  ></app-character-creator>
+}

@@ -612,6 +612,8 @@ export class SocketGateway
         }
         this.combatService.handleDisconnectedPlayer(client, room);
         this.logger.log(`Client disconnected: ${client.id}`);
+            
+        this.roomService.emitWaitingRoomsUpdate();
     }
 
     private async authenticateSocket(socket: Socket): Promise<boolean> {

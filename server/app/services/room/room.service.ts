@@ -52,6 +52,9 @@ export class RoomService {
     this.adminList.push(socket.id);
     socket.join(roomCode);
     socket.data.roomCode = roomCode;
+    
+    this.emitWaitingRoomsUpdate();
+    
     return room;
   }
 
@@ -92,6 +95,8 @@ export class RoomService {
     this.chatService.deleteMessagesByRoom(roomId);
     this.rooms.delete(roomId);
     this.io.in(roomId).socketsLeave(roomId);
+    
+    this.emitWaitingRoomsUpdate();
   }
 
   cleanSocketsData(roomId: string) {
@@ -157,5 +162,70 @@ export class RoomService {
       roomCode = this.generateRoomCode();
     }
     return roomCode;
+  }
+
+  /**
+   * Get all waiting rooms (rooms in Lobby status)
+   * @returns Array of waiting rooms with basic information
+   */
+  getWaitingRooms(): Array<{
+    roomId: string;
+    gameName: string;
+    gameImage: string;
+    gameDescription: string;
+    gameMode: string;
+    gameDimension: number;
+    playerCount: number;
+    maxPlayers: number;
+    gameAvailability: GameAvailability;
+    adminId: string;
+  }> {
+    const waitingRooms: Array<{
+      roomId: string;
+      gameName: string;
+      gameImage: string;
+      gameDescription: string;
+      gameMode: string;
+      gameDimension: number;
+      playerCount: number;
+      maxPlayers: number;
+      gameAvailability: GameAvailability;
+      adminId: string;
+    }> = [];
+
+    this.rooms.forEach((room, roomId) => {
+      // Only include rooms that are in Lobby status (waiting for players)
+      if (room.gameStatus === GameStatus.Lobby) {
+        waitingRooms.push({
+          roomId: room.roomId,
+          gameName: room.gameMap.name,
+          gameImage: room.gameMap.image,
+          gameDescription: room.gameMap.description,
+          gameMode: room.gameMap.mode,
+          gameDimension: room.gameMap.dimension,
+          playerCount: room.listPlayers.length,
+          maxPlayers: room.gameMap.nbPlayers || 4, // Default max players if not specified
+          gameAvailability: room.gameAvailability,
+          adminId: room.adminId,
+        });
+      }
+    });
+
+    return waitingRooms;
+  }
+
+  /**
+   * Emit waiting rooms update to all connected clients
+   */
+  emitWaitingRoomsUpdate() {
+    if (this.io) {
+      const waitingRooms = this.getWaitingRooms();
+      // Diagnostic log: how many rooms and sample ids
+      const sampleIds = waitingRooms.slice(0, 5).map((r) => r.roomId).join(', ');
+      // Use server logger for visibility through NestJS
+      // eslint-disable-next-line no-console
+      console.log(`UPDATE waiting-rooms: emitting ${waitingRooms.length} room(s). Sample ids: [${sampleIds}]`);
+      this.io.emit(ServerToClientEvent.WaitingRoomsUpdated, waitingRooms);
+    }
   }
 }

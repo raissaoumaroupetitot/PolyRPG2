@@ -1,6 +1,7 @@
 import { LoggerModule } from "@app/modules/logger/logger.module";
 import { RoomModule } from "@app/modules/room/room.module";
 import { PrivateRoomModule } from '@app/modules/private-room/private-room.module';
+import { WaitingRoomsModule } from '@app/modules/waiting-rooms/waiting-rooms.module';
 import { Logger, Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { MongooseModule } from "@nestjs/mongoose";
@@ -32,7 +33,8 @@ import { FriendService } from "./services/friend/friend.service";
     MapModule,
     ChatModule,
     RoomModule,
-        PrivateRoomModule,
+    PrivateRoomModule,
+    WaitingRoomsModule,
     LoggerModule,
     UserModule,
     FirebaseAdminModule,

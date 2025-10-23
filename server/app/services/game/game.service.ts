@@ -62,6 +62,7 @@ export class GameService {
       client.emit(connectionRes.event, connectionRes.errorType);
     } else {
       client.emit(connectionRes.event, room);
+      this.roomService.emitWaitingRoomsUpdate();
     }
   }
 
@@ -1052,5 +1053,6 @@ export class GameService {
     this.updateAvatarsForAllClients(room.roomId);
     this.roomService.leaveRoom(room.roomId, socket);
     socket.to(room.roomId).emit(ServerToClientEvent.UpdatedPlayer, room);
+    this.roomService.emitWaitingRoomsUpdate();
   }
 }

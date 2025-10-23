@@ -11,6 +11,7 @@ import { JoinGameComponent } from "@app/pages/join-game/join-game.component";
 import { MainPageComponent } from "@app/pages/main-page/main-page.component";
 import { MapEditorPageComponent } from "@app/pages/map-editor-page/map-editor-page.component";
 import { WaitingPageComponent } from "@app/pages/waiting-page/waiting-page.component";
+import { WaitingRoomsPageComponent } from "@app/pages/waiting-rooms-page/waiting-rooms-page.component";
 import { PostGamePageComponent } from "@app/pages/post-game-page/post-game-page.component";
 import { provideFirebaseApp, initializeApp } from "@angular/fire/app";
 import { provideAuth, getAuth } from "@angular/fire/auth";
@@ -28,6 +29,7 @@ const routes: Routes = [
   { path: "administration", component: AdministrationPageComponent },
   { path: "edit-map", component: MapEditorPageComponent },
   { path: "waiting-page", component: WaitingPageComponent },
+  { path: "waiting-rooms", component: WaitingRoomsPageComponent },
   { path: "join-game", component: JoinGameComponent },
   { path: "game-page", component: GamePageComponent },
   { path: "post-game-lobby", component: PostGamePageComponent },
