@@ -101,6 +101,9 @@ class GameCard extends StatelessWidget {
                   roomCode: result.roomId,
                   initialIsAdmin: true,
                   initialSelf: initialSelf,
+                  initialMapName: game.name,
+                  initialMode: game.mode,
+                  initialAvailability: serverAvailability,
                 ),
               ),
             );

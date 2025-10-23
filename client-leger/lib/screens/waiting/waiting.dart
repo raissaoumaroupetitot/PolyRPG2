@@ -18,11 +18,17 @@ class WaitingPage extends StatefulWidget {
     this.initialIsAdmin = false,
     this.initialSelf,
     this.initialPlayers,
+    this.initialMapName,
+    this.initialMode,
+    this.initialAvailability,
   });
   final String roomCode;
   final bool initialIsAdmin;
   final LobbyPlayer? initialSelf;
   final List<LobbyPlayer>? initialPlayers;
+  final String? initialMapName;
+  final String? initialMode;
+  final String? initialAvailability; // 'public' | 'friends-only'
 
   @override
   State<WaitingPage> createState() => _WaitingPageState();
@@ -34,6 +40,8 @@ class _WaitingPageState extends State<WaitingPage> {
   List<LobbyPlayer> _players = const [];
   bool _hasLeftRoom = false;
   String _mapName = '';
+  String _mode = '';
+  String _availability = '';
   late final WaitingRoomService _service;
   String _username = 'Player';
   StreamSubscription? _kickSub;
@@ -42,6 +50,8 @@ class _WaitingPageState extends State<WaitingPage> {
   StreamSubscription? _adminSub;
   StreamSubscription? _lockedSub;
   StreamSubscription? _mapNameSub;
+  StreamSubscription? _modeSub;
+  StreamSubscription? _availabilitySub;
   StreamSubscription? _startSub;
 
   void _bindToService() {
@@ -56,6 +66,12 @@ class _WaitingPageState extends State<WaitingPage> {
     });
     _mapNameSub = _service.mapName$.listen((name) {
       if (mounted) setState(() => _mapName = name);
+    });
+    _modeSub = _service.mode$.listen((m) {
+      if (mounted) setState(() => _mode = m);
+    });
+    _availabilitySub = _service.availability$.listen((a) {
+      if (mounted) setState(() => _availability = a);
     });
     _startSub = _service.startGame$.listen((_) {
       // TODO: Navigate to in-game page when implemented
@@ -144,7 +160,22 @@ class _WaitingPageState extends State<WaitingPage> {
     } else if (widget.initialSelf != null) {
       _players = [widget.initialSelf!];
     }
+    if (widget.initialMapName != null && widget.initialMapName!.isNotEmpty) {
+      _mapName = widget.initialMapName!;
+    }
+    if (widget.initialMode != null && widget.initialMode!.isNotEmpty) {
+      _mode = widget.initialMode!;
+    }
+    if (widget.initialAvailability != null &&
+        widget.initialAvailability!.isNotEmpty) {
+      _availability = widget.initialAvailability!;
+    }
     _initializeUsername();
+    _service.seedInitialInfo(
+      mapName: _mapName,
+      mode: _mode,
+      availability: _availability,
+    );
     _service.initialize();
     _bindToService();
     _service.requestRoomInfo();
@@ -164,6 +195,8 @@ class _WaitingPageState extends State<WaitingPage> {
     _adminSub?.cancel();
     _lockedSub?.cancel();
     _mapNameSub?.cancel();
+    _modeSub?.cancel();
+    _availabilitySub?.cancel();
     _startSub?.cancel();
     _kickSub?.cancel();
     _deletedSub?.cancel();
@@ -222,7 +255,12 @@ class _WaitingPageState extends State<WaitingPage> {
                     ),
                     elevation: 0,
                   ),
-                  WaitingHeader(roomCode: widget.roomCode, mapName: _mapName),
+                  WaitingHeader(
+                    roomCode: widget.roomCode,
+                    mapName: _mapName,
+                    mode: _mode,
+                    availability: _availability,
+                  ),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
@@ -310,6 +348,4 @@ class _WaitingPageState extends State<WaitingPage> {
       ),
     );
   }
-
-  // Username now comes from Firebase profile; derivation removed.
 }

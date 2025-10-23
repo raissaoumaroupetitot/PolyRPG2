@@ -16,6 +16,8 @@ class WaitingRoomService {
       false; // effective lock shown in UI (server lock OR full room)
   bool _serverIsLocked = false; // raw lock state from server
   String _mapName = '';
+  String _mode = '';
+  String _availability = '';
   bool _hasLeftRoom = false;
   bool _joined = false; // prevent duplicate joins per connection
   bool _connectHandlerBound = false; // prevent stacking connect handlers
@@ -28,6 +30,8 @@ class WaitingRoomService {
   final _isAdminCtrl = StreamController<bool>.broadcast();
   final _isLockedCtrl = StreamController<bool>.broadcast();
   final _mapNameCtrl = StreamController<String>.broadcast();
+  final _modeCtrl = StreamController<String>.broadcast();
+  final _availabilityCtrl = StreamController<String>.broadcast();
   final _startGameCtrl = StreamController<Map<String, dynamic>?>.broadcast();
   final _kickedCtrl = StreamController<void>.broadcast();
   final _roomDeletedCtrl = StreamController<String?>.broadcast();
@@ -36,6 +40,8 @@ class WaitingRoomService {
   Stream<bool> get isAdmin$ => _isAdminCtrl.stream;
   Stream<bool> get isLocked$ => _isLockedCtrl.stream;
   Stream<String> get mapName$ => _mapNameCtrl.stream;
+  Stream<String> get mode$ => _modeCtrl.stream;
+  Stream<String> get availability$ => _availabilityCtrl.stream;
   Stream<Map<String, dynamic>?> get startGame$ => _startGameCtrl.stream;
   Stream<void> get kicked$ => _kickedCtrl.stream;
   Stream<String?> get roomDeleted$ => _roomDeletedCtrl.stream;
@@ -148,6 +154,23 @@ class WaitingRoomService {
     SocketService.I.emit('GetRoom');
   }
 
+  void seedInitialInfo({String? mapName, String? mode, String? availability}) {
+    if (mapName != null && mapName.isNotEmpty && mapName != _mapName) {
+      _mapName = mapName;
+      _mapNameCtrl.add(_mapName);
+    }
+    if (mode != null && mode.isNotEmpty && mode != _mode) {
+      _mode = mode;
+      _modeCtrl.add(_mode);
+    }
+    if (availability != null &&
+        availability.isNotEmpty &&
+        availability != _availability) {
+      _availability = availability;
+      _availabilityCtrl.add(_availability);
+    }
+  }
+
   bool changeLock(bool value) {
     if (!value && _isLobbyFull()) {
       return false;
@@ -206,6 +229,8 @@ class WaitingRoomService {
     _isAdminCtrl.close();
     _isLockedCtrl.close();
     _mapNameCtrl.close();
+    _modeCtrl.close();
+    _availabilityCtrl.close();
     _startGameCtrl.close();
     _kickedCtrl.close();
     _roomDeletedCtrl.close();
@@ -229,18 +254,33 @@ class WaitingRoomService {
 
   void _trySetMapNameFromRoom(Map<String, dynamic> room) {
     String mapName = '';
+    String mode = '';
+    String availability = '';
     final gm = room['gameMap'];
     if (gm is Map) {
       mapName = (gm['name'] ?? gm['mapName'] ?? '').toString();
+      mode = (gm['mode'] ?? '').toString();
     } else if (gm is String) {
       mapName = gm;
     }
     if (mapName.isEmpty && room['name'] is String) {
       mapName = room['name'] as String;
     }
+    final av = room['gameAvailability'];
+    if (av is String) {
+      availability = av;
+    }
     if (mapName.isNotEmpty && mapName != _mapName) {
       _mapName = mapName;
       _mapNameCtrl.add(_mapName);
+    }
+    if (mode.isNotEmpty && mode != _mode) {
+      _mode = mode;
+      _modeCtrl.add(_mode);
+    }
+    if (availability.isNotEmpty && availability != _availability) {
+      _availability = availability;
+      _availabilityCtrl.add(_availability);
     }
   }
 

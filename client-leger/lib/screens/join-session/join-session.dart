@@ -56,7 +56,6 @@ class _JoinSessionState extends State<JoinSession> {
               required String avatarPath,
               required Map<String, int> stats,
             }) {
-              // Ignore form name; we'll use Firebase profile username instead
               _selectedAvatar = avatarPath;
               _playerStats = stats;
             },
@@ -90,12 +89,10 @@ class _JoinSessionState extends State<JoinSession> {
           disabledNames: disabledNames,
         );
         if (!confirmed) {
-          // User closed the form without choosing; leave the room and stop here
           _joinService.leaveRoom(room.roomId);
           return;
         }
 
-        // Fetch username from Firebase profile (fallback to email or 'Player')
         final profile = await AuthService().getCurrentUserProfile();
         final firebaseUser = FirebaseAuth.instance.currentUser;
         final username = profile?.username ?? firebaseUser?.email ?? 'Player';
@@ -116,6 +113,19 @@ class _JoinSessionState extends State<JoinSession> {
               final roomMap = Map<String, dynamic>.from(data as Map);
               final players = LobbyPlayer.fromRoom(roomMap);
 
+              String initialMapName = '';
+              String initialMode = '';
+              String initialAvailability = '';
+              final gm = roomMap['gameMap'];
+              if (gm is Map) {
+                initialMapName = (gm['name'] ?? gm['mapName'] ?? '').toString();
+                initialMode = (gm['mode'] ?? '').toString();
+              } else if (gm is String) {
+                initialMapName = gm;
+              }
+              final av = roomMap['gameAvailability'];
+              if (av is String) initialAvailability = av;
+
               final selfId = SocketService.I.id ?? '';
               final initialSelf = LobbyPlayer(
                 id: selfId,
@@ -135,6 +145,9 @@ class _JoinSessionState extends State<JoinSession> {
                       initialIsAdmin: false,
                       initialSelf: initialSelf,
                       initialPlayers: players,
+                      initialMapName: initialMapName,
+                      initialMode: initialMode,
+                      initialAvailability: initialAvailability,
                     ),
                   ),
                 );
