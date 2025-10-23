@@ -98,6 +98,7 @@ export class UserService {
                     "./assets/images/backgrounds/title_page_bgd16.jpg",
                 ownedThemes: [Theme.Gold, Theme.Blue],
                 selectedTheme: Theme.Gold,
+                selectedLanguage: 'fr'
             };
             await this.firebaseAdmin
                 .firestore()
