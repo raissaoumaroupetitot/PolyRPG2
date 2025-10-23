@@ -10,6 +10,7 @@ class WaitingHeader extends StatelessWidget {
   final VoidCallback? onAddBot;
   final bool isLocked;
   final ValueChanged<bool>? onLockChanged;
+  final bool canToggleLock;
   const WaitingHeader({
     super.key,
     required this.roomCode,
@@ -20,6 +21,7 @@ class WaitingHeader extends StatelessWidget {
     this.onAddBot,
     this.isLocked = false,
     this.onLockChanged,
+    this.canToggleLock = true,
   });
   @override
   Widget build(BuildContext context) {
@@ -38,11 +40,10 @@ class WaitingHeader extends StatelessWidget {
                 spacing: 16,
                 runSpacing: 8,
                 children: [
-                  if (mapName.isNotEmpty)
-                    _pill(text: 'Nom: $mapName', highlight: true),
-                  if (mode.isNotEmpty) _pill(text: 'Type: $mode'),
+                  if (mapName.isNotEmpty) _pill(text: mapName, highlight: true),
+                  if (mode.isNotEmpty) _pill(text: mode),
                   if (availability.isNotEmpty)
-                    _pill(text: 'Accès: ${_availabilityLabel(availability)}'),
+                    _pill(text: _availabilityLabel(availability)),
                   _codePill(roomCode),
                 ],
               ),
@@ -56,7 +57,12 @@ class WaitingHeader extends StatelessWidget {
                     child: _botButton(onAddBot),
                   ),
                 const SizedBox(width: 16),
-                _lockControl(isLocked: isLocked, onChanged: onLockChanged),
+                if (canToggleLock)
+                  _lockControl(
+                    isLocked: isLocked,
+                    onChanged: canToggleLock ? onLockChanged : null,
+                    enabled: canToggleLock,
+                  ),
               ],
             ),
           ],
@@ -95,7 +101,7 @@ class WaitingHeader extends StatelessWidget {
         'Code: $code',
         style: const TextStyle(
           color: Colors.white,
-          fontSize: 24,
+          fontSize: 36,
           fontFamily: FontFamily.PAPYRUS,
           fontWeight: FontWeight.bold,
           letterSpacing: 2,
@@ -115,11 +121,15 @@ class WaitingHeader extends StatelessWidget {
     }
   }
 
-  Widget _lockControl({required bool isLocked, ValueChanged<bool>? onChanged}) {
+  Widget _lockControl({
+    required bool isLocked,
+    ValueChanged<bool>? onChanged,
+    bool enabled = true,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.35),
+        color: Colors.black.withOpacity(enabled ? 0.35 : 0.2),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(

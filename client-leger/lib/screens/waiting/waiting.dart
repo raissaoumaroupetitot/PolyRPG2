@@ -22,6 +22,7 @@ class WaitingPage extends StatefulWidget {
     this.initialMode,
     this.initialAvailability,
   });
+
   final String roomCode;
   final bool initialIsAdmin;
   final LobbyPlayer? initialSelf;
@@ -35,40 +36,26 @@ class WaitingPage extends StatefulWidget {
 }
 
 class _WaitingPageState extends State<WaitingPage> {
+  late final WaitingRoomService _service;
+
+  List<LobbyPlayer> _players = [];
   bool _isAdmin = false;
   bool _isLocked = false;
-  List<LobbyPlayer> _players = const [];
-  bool _hasLeftRoom = false;
   String _mapName = '';
   String _mode = '';
   String _availability = '';
-  late final WaitingRoomService _service;
-  String _username = 'Player';
-  StreamSubscription? _kickSub;
-  StreamSubscription? _deletedSub;
-  StreamSubscription? _playersSub;
-  StreamSubscription? _adminSub;
-  StreamSubscription? _lockedSub;
-  StreamSubscription? _mapNameSub;
-  StreamSubscription? _modeSub;
-  StreamSubscription? _availabilitySub;
-  StreamSubscription? _startSub;
+  String _username = '';
+  bool _hasLeftRoom = false;
 
-  Future<void> _onAddBotPressed() async {
-    if (!_isAdmin) return;
-    if (_service.isLobbyFull) {
-      await _showMaxPlayersReachedDialog();
-      return;
-    }
-    final choice = await _openBotChoiceDialog();
-    if (choice == 'aggressive' || choice == 'defensive') {
-      if (_service.isLobbyFull) {
-        await _showMaxPlayersReachedDialog();
-        return;
-      }
-      _service.createBot(choice!);
-    }
-  }
+  StreamSubscription<List<LobbyPlayer>>? _playersSub;
+  StreamSubscription<bool>? _adminSub;
+  StreamSubscription<bool>? _lockedSub;
+  StreamSubscription<String>? _mapNameSub;
+  StreamSubscription<String>? _modeSub;
+  StreamSubscription<String>? _availabilitySub;
+  StreamSubscription<void>? _startSub;
+  StreamSubscription<void>? _kickSub;
+  StreamSubscription<String?>? _deletedSub;
 
   Future<void> _showMaxPlayersReachedDialog() async {
     await showDialog(
@@ -238,6 +225,20 @@ class _WaitingPageState extends State<WaitingPage> {
         );
       },
     );
+  }
+
+  Future<void> _onAddBotPressed() async {
+    if (_service.isLobbyFull) {
+      await _showMaxPlayersReachedDialog();
+      return;
+    }
+    final choice = await _openBotChoiceDialog();
+    if (choice == null) return; // cancelled
+    if (_service.isLobbyFull) {
+      await _showMaxPlayersReachedDialog();
+      return;
+    }
+    _service.createBot(choice);
   }
 
   void _bindToService() {
@@ -449,44 +450,47 @@ class _WaitingPageState extends State<WaitingPage> {
                     showBotAction: _isAdmin,
                     onAddBot: _onAddBotPressed,
                     isLocked: _isLocked,
-                    onLockChanged: (v) async {
-                      final ok = _service.changeLock(v);
-                      if (!ok) {
-                        await showDialog(
-                          context: context,
-                          barrierDismissible: false,
-                          builder: (ctx) => AlertDialog(
-                            backgroundColor: Colors.grey[900],
-                            title: const Text(
-                              'Capacité maximale atteinte',
-                              style: TextStyle(
-                                color: Colors.red,
-                                fontFamily: FontFamily.PAPYRUS,
-                                fontSize: 32,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            content: const Text(
-                              "La salle a déjà atteint la capacité maximale. Vous ne pouvez pas la déverrouiller tant qu'elle est pleine.",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontFamily: FontFamily.PAPYRUS,
-                                fontSize: 24,
-                              ),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.of(ctx).pop(),
-                                child: const Text(
-                                  'OK',
-                                  style: TextStyle(color: Colors.amber),
+                    canToggleLock: _isAdmin,
+                    onLockChanged: _isAdmin
+                        ? (v) async {
+                            final ok = _service.changeLock(v);
+                            if (!ok) {
+                              await showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (ctx) => AlertDialog(
+                                  backgroundColor: Colors.grey[900],
+                                  title: const Text(
+                                    'Capacité maximale atteinte',
+                                    style: TextStyle(
+                                      color: Colors.red,
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      fontSize: 32,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  content: const Text(
+                                    "La salle a déjà atteint la capacité maximale. Vous ne pouvez pas la déverrouiller tant qu'elle est pleine.",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      fontSize: 24,
+                                    ),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.of(ctx).pop(),
+                                      child: const Text(
+                                        'OK',
+                                        style: TextStyle(color: Colors.amber),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
-                    },
+                              );
+                            }
+                          }
+                        : null,
                   ),
                   Expanded(
                     child: Padding(
