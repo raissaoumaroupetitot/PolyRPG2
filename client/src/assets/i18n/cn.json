@@ -37,7 +37,8 @@
             "ADD_BOT_WHEN_LOCKED": "游戏已锁定",
             "ITEM_EXCHANGE": "交换物品",
             "QUIT_POST_GAME_LOBBY": "返回主页",
-            "QUIT_PAGE": "退出此页面?"
+            "QUIT_PAGE": "退出此页面?",
+            "UNBLOCK_USER": "取消屏蔽用户"
         },
         "MESSAGE": {
             "NOT_ENOUGH_PLAYERS": "至少需要{{min}}名玩家才能开始游戏",
@@ -54,7 +55,8 @@
             "QUIT_POST_GAME_LOBBY": "您将离开游戏结束页面",
             "QUIT_MESSAGE_LOST_CHANGES": "所有未保存的修改将丢失,您确定要退出吗?",
             "WINNER_ANNOUNCED": "游戏胜者是{{winner}}",
-            "CANCELED_MATCH": "游戏已取消。您将被重定向到主菜单"
+            "CANCELED_MATCH": "游戏已取消。您将被重定向到主菜单",
+            "UNBLOCK_USER": "您要取消屏蔽 {{username}} 吗？"
         }
     },
     "GAME_CREATION": {
@@ -233,7 +235,13 @@
         "NOTIF_REQUEST_RECEIVED": "{{username}}向您发送了好友请求",
         "NOTIF_REQUEST_ACCEPTED": "{{username}}已接受您的好友请求",
         "NOTIF_REMOVED": "{{username}}将您从好友中删除",
-        "CLOSE": "关闭"
+        "CLOSE": "关闭",
+        "BLOCKED_USERS": "已屏蔽的用户",
+        "NO_BLOCKED_USERS": "您尚未屏蔽任何用户",
+        "UNBLOCK": "取消屏蔽",
+        "BLOCK_SUCCESS": "用户已成功屏蔽",
+        "UNBLOCK_SUCCESS": "用户已成功取消屏蔽",
+        "BLOCKED_MESSAGE": "有用户屏蔽了您"
     },
     "USER": {
         "LOG_OUT": "登出",

@@ -215,7 +215,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
 
         this.subscriptions.push(
             this.userAccountService.userBlocked$.subscribe((data) => {
-                this.snackBar.open('Utilisateur bloqué avec succès', 'Fermer', {
+                this.snackBar.open(this.translate.instant('FRIENDS.BLOCK_SUCCESS'), this.translate.instant('FRIENDS.CLOSE'), {
                     duration: 1500,
                 });
             })
@@ -223,7 +223,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
 
         this.subscriptions.push(
             this.userAccountService.userUnblocked$.subscribe((data) => {
-                this.snackBar.open('Utilisateur débloqué avec succès', 'Fermer', {
+                this.snackBar.open(this.translate.instant('FRIENDS.UNBLOCK_SUCCESS'), this.translate.instant('FRIENDS.CLOSE'), {
                     duration: 1500,
                 });
             })
@@ -231,7 +231,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
 
         this.subscriptions.push(
             this.userAccountService.blockedByUser$.subscribe((data) => {
-                this.snackBar.open('Un utilisateur vous a bloqué', 'Fermer', {
+                this.snackBar.open(this.translate.instant('FRIENDS.BLOCKED_MESSAGE'), this.translate.instant('FRIENDS.CLOSE'), {
                     duration: 1500,
                 });
             })

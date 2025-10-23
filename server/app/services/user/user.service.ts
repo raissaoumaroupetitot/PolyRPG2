@@ -163,6 +163,7 @@ export class UserService {
         avatarURL: avatarURL ?? null,
         createdAt: createdAt as any,
         balance: 0,
+        selectedLanguage: 'fr',
       };
       await this.firebaseAdmin
         .firestore()
@@ -197,6 +198,7 @@ export class UserService {
             "./assets/images/backgrounds/title_page_bgd16.jpg",
           ownedThemes: [Theme.Gold, Theme.Blue],
           selectedTheme: Theme.Gold,
+          selectedLanguage: 'fr'
         },
         token,
       };

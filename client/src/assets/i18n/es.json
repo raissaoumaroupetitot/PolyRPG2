@@ -37,7 +37,8 @@
             "ADD_BOT_WHEN_LOCKED": "Partida bloqueada",
             "ITEM_EXCHANGE": "Intercambiar un objeto",
             "QUIT_POST_GAME_LOBBY": "Volver a la página de inicio",
-            "QUIT_PAGE": "¿Salir de esta página?"
+            "QUIT_PAGE": "¿Salir de esta página?",
+            "UNBLOCK_USER": "Desbloquear a un usuario"
         },
         "MESSAGE": {
             "NOT_ENOUGH_PLAYERS": "Se necesitan al menos {{min}} jugadores para comenzar la partida",
@@ -54,7 +55,8 @@
             "QUIT_POST_GAME_LOBBY": "Vas a salir de la página de fin de partida",
             "QUIT_MESSAGE_LOST_CHANGES": "Todas las modificaciones no guardadas se perderán, ¿estás seguro de que quieres salir?",
             "WINNER_ANNOUNCED": "El ganador de la partida es {{winner}}",
-            "CANCELED_MATCH": "La partida ha sido cancelada. Serás redirigido al menú principal."
+            "CANCELED_MATCH": "La partida ha sido cancelada. Serás redirigido al menú principal.",
+            "UNBLOCK_USER": "¿Quieres desbloquear a {{username}}?"
         }
     },
     "GAME_CREATION": {
@@ -233,7 +235,13 @@
         "NOTIF_REQUEST_RECEIVED": "{{username}} te ha enviado una solicitud de amistad",
         "NOTIF_REQUEST_ACCEPTED": "{{username}} ha aceptado tu solicitud de amistad",
         "NOTIF_REMOVED": "{{username}} te ha eliminado de sus amigos",
-        "CLOSE": "Cerrar"
+        "CLOSE": "Cerrar",
+        "BLOCKED_USERS": "Usuarios bloqueados",
+        "NO_BLOCKED_USERS": "No has bloqueado a ningún usuario",
+        "UNBLOCK": "Desbloquear",
+        "BLOCK_SUCCESS": "Usuario bloqueado con éxito",
+        "UNBLOCK_SUCCESS": "Usuario desbloqueado con éxito",
+        "BLOCKED_MESSAGE": "Un usuario te ha bloqueado"
     },
     "USER": {
         "LOG_OUT": "Cerrar sesión",
