@@ -1,51 +1,77 @@
 <div class="game-list">
-  @if (isLoading) {
+    @if (isLoading) {
     <div class="loading">
-      <p>Chargement des parties...</p>
+        <p>Chargement des parties...</p>
     </div>
-  } @else if (waitingRooms.length === 0) {
+    <!-- } @else if (mockRooms.length === 0){ -->
+    } @else if (waitingRooms.length === 0) {
     <div class="no-rooms">
-      <p>Aucune partie en attente pour le moment</p>
+        <p>Aucune partie en attente pour le moment</p>
     </div>
-  } @else {
+    } @else {
     @for (room of waitingRooms; track room.roomId) {
-      <div 
-        [ngClass]="{ 'game': true, 'selected': selectedRoom?.roomId === room.roomId }" 
+    <!-- @for (room of mockRooms; track room.roomId) { -->
+    <div
+        [ngClass]="{
+            game: true,
+            selected: selectedRoom?.roomId === room.roomId
+        }"
         (click)="selectRoom(room)"
-      >
+    >
         <div class="tooltip">
-          <div class="tooltiptext">{{ room.gameDescription }}</div>
-          <img class="game-image" [src]="room.gameImage" [alt]="room.gameName" />
+            <!-- <div class="tooltiptext">{{ room.gameDescription }}</div> -->
+            <img
+                class="game-image"
+                [src]="room.gameImage"
+                [alt]="room.gameName"
+            />
         </div>
         <div class="info-container">
-          <p class="game-name">{{ room.gameName }}</p>
-          <div class="game-info">
-            <p>{{ room.gameDimension }} x {{ room.gameDimension }}</p>
-            <p>{{ room.gameMode }}</p>
-            <p>{{ room.playerCount }}/{{ room.maxPlayers }} joueurs</p>
-            <p>{{ getAvailabilityText(room.gameAvailability) }}</p>
-          </div>
+            <p class="game-name">{{ room.gameName }}</p>
+            <p class="roomid">{{ room.roomId }}</p>
+            <div class="game-info">
+                <p>{{ room.gameDimension }} x {{ room.gameDimension }}</p>
+                @if(room.dropInEnabled){
+                <lucide-icon [img]="DoorOpen" data-tooltip="Drop-in activé"></lucide-icon>
+                } @else {
+                <lucide-icon [img]="DoorClosed" data-tooltip="Drop-in désactivé"></lucide-icon>
+                } 
+                <p>{{ room.gameMode | translate }}</p>
+                @if(room.gameAvailability === GameAvailability.Public){
+                <lucide-icon [img]="Globe" data-tooltip="Tout le monde"></lucide-icon>
+                } @else {
+                <lucide-icon [img]="Users" data-tooltip="Amis seulement"></lucide-icon>
+                }
+                <p>{{ room.playerCount }}/{{ room.maxPlayers }} joueurs</p>
+                <div>
+                    <lucide-icon [img]="CircleDollarSign" data-tooltip="Frais d'entrée"></lucide-icon>
+                    <p>{{ room.entryFee }}</p>
+                </div>
+            </div>
         </div>
         <div class="properties-icons">
-          <button 
-            class="join-button" 
-            (click)="joinRoom(room)"
-            [disabled]="room.playerCount >= room.maxPlayers"
-          >
-            {{ room.playerCount >= room.maxPlayers ? 'Complet' : 'Rejoindre' }}
-          </button>
+            <button
+                class="join-button"
+                (click)="joinRoom(room)"
+                [disabled]="room.playerCount >= room.maxPlayers"
+            >
+                {{
+                    room.playerCount >= room.maxPlayers
+                        ? "Complet"
+                        : "Rejoindre"
+                }}
+            </button>
         </div>
-      </div>
-    }
-  }
+    </div>
+    } }
 </div>
 
 @if (isCharacterFormVisible) {
-  <app-character-creator
+<app-character-creator
     [availableAvatars]="availableAvatars"
     [showAvailabilityOptions]="false"
     (confirmCharacterSelection)="joinLobby($event)"
     (closeCharacterCreator)="leaveGame()"
     (selectCharacter)="selectedAvatar($event)"
-  ></app-character-creator>
+></app-character-creator>
 }

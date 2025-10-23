@@ -9,13 +9,15 @@ import { JoinGameService } from '@app/services/sockets/join-game/join-game.servi
 import { ServerToClientEvent, ClientToServerEvent } from '@common/socket.events';
 import { GameAvailability, Room } from '@common/interfaces/room';
 import { Avatar, Player } from '@common/interfaces/player';
+import { TranslateModule } from '@ngx-translate/core';
+import { DoorClosed, DoorOpen, Globe, LucideAngularModule, Users, CircleDollarSign } from 'lucide-angular';
 
 @Component({
   selector: 'app-waiting-rooms-list',
   standalone: true,
-  imports: [CommonModule, NgClass, CharacterCreatorComponent],
+  imports: [CommonModule, NgClass, CharacterCreatorComponent, TranslateModule, LucideAngularModule],
   templateUrl: './waiting-rooms-list.component.html',
-  styleUrl: '../../../common/css/game-list-page.scss',
+  styleUrl: './waiting-rooms-list.component.scss',
 })
 export class WaitingRoomsListComponent implements OnInit {
   waitingRooms: WaitingRoom[] = [];
@@ -24,6 +26,13 @@ export class WaitingRoomsListComponent implements OnInit {
   isCharacterFormVisible = false;
   availableAvatars: Avatar[] = [];
   currentRoomId: string = '';
+
+  public GameAvailability = GameAvailability;
+  readonly DoorOpen = DoorOpen;
+  readonly DoorClosed = DoorClosed;
+  readonly Globe = Globe;
+  readonly Users = Users;
+  readonly CircleDollarSign = CircleDollarSign
 
   constructor(
     private waitingRoomsService: WaitingRoomsService,
@@ -37,6 +46,35 @@ export class WaitingRoomsListComponent implements OnInit {
     this.loadWaitingRooms();
     this.setupWebSocketListeners();
   }
+
+  mockRooms: WaitingRoom[] = [{
+    roomId: '1234',
+    gameName: 'hola',
+    gameImage: './assets/images/maps/example_map.jpg',
+    gameDescription: 'game description',
+    gameMode: 'CTF',
+    gameDimension: 10,
+    playerCount: 2,
+    maxPlayers: 4,
+    gameAvailability: GameAvailability.FriendsOnly as string,
+    adminId: '6969',
+    entryFee: 0,
+    dropInEnabled: false,
+  },
+{
+    roomId: '5678',
+    gameName: 'bye',
+    gameImage: './assets/images/maps/example_map.jpg',
+    gameDescription: 'other game description',
+    gameMode: 'Classic',
+    gameDimension: 15,
+    playerCount: 4,
+    maxPlayers: 4,
+    gameAvailability: GameAvailability.Public as string,
+    adminId: '132123',
+    entryFee: 15,
+    dropInEnabled: true,
+  }]
 
   private setupWebSocketListeners() {
     this.socketCommunicationService.on(ServerToClientEvent.WaitingRoomsUpdated, (rooms: WaitingRoom[]) => {

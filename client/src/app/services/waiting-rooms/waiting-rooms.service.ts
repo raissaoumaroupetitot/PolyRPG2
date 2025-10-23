@@ -13,6 +13,8 @@ export interface WaitingRoom {
   playerCount: number;
   maxPlayers: number;
   gameAvailability: string;
+  entryFee: number;
+  dropInEnabled: boolean;
   adminId: string;
 }
 

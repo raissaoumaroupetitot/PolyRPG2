@@ -338,6 +338,8 @@ export class RoomService {
     maxPlayers: number;
     gameAvailability: GameAvailability;
     adminId: string;
+    entryFee: number;
+    dropInEnabled: boolean;
   }> {
     const waitingRooms: Array<{
       roomId: string;
@@ -350,6 +352,8 @@ export class RoomService {
       maxPlayers: number;
       gameAvailability: GameAvailability;
       adminId: string;
+      entryFee: number;
+      dropInEnabled: boolean;
     }> = [];
 
     this.rooms.forEach((room, roomId) => {
@@ -363,9 +367,11 @@ export class RoomService {
           gameMode: room.gameMap.mode,
           gameDimension: room.gameMap.dimension,
           playerCount: room.listPlayers.length,
-          maxPlayers: room.gameMap.nbPlayers || 4, // Default max players if not specified
+          maxPlayers: room.gameMap.nbPlayers || 4,
           gameAvailability: room.gameAvailability,
           adminId: room.adminId,
+          entryFee: room.entryFee,
+          dropInEnabled: false,
         });
       }
     });

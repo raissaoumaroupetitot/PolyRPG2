@@ -10,7 +10,7 @@ import { PathRoute } from '@common/interfaces/route';
   standalone: true,
   imports: [CommonModule, RouterLink, HeaderComponent, WaitingRoomsListComponent],
   templateUrl: './waiting-rooms-page.component.html',
-  styleUrl: '../../../common/css/game-list-page.scss',
+  styleUrls: ['../../../common/css/game-list-page.scss', './waiting-rooms-page.component.scss'],
 })
 export class WaitingRoomsPageComponent {
   PathRoute = PathRoute;
