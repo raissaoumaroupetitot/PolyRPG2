@@ -16,10 +16,11 @@ import { MatchService } from "./services/match/match.service";
 import { MessageService } from "./services/message/message.service";
 import { PlayerInventoryService } from "./services/player-inventory/player-inventory.service";
 import { RoomService } from "./services/room/room.service";
-import { UserService } from "./services/user/user.service";
-import { UserModule } from "./modules/user/user.module";
 import { FirebaseAdminModule } from "./modules/firebase-admin/firebase-admin.module";
 import { FriendService } from "./services/friend/friend.service";
+import { UserService } from "./services/user/user.service";
+import { UserController } from "./controllers/user/user.controller";
+import { UserStatisticsService } from "./services/user-statistics/user-statistics.service";
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -36,7 +37,6 @@ import { FriendService } from "./services/friend/friend.service";
     PrivateRoomModule,
     WaitingRoomsModule,
     LoggerModule,
-    UserModule,
     FirebaseAdminModule,
   ],
   providers: [
@@ -51,6 +51,9 @@ import { FriendService } from "./services/friend/friend.service";
     PlayerInventoryService,
     MessageService,
     FriendService,
+    UserStatisticsService,
+    UserService,
   ],
+  controllers: [UserController],
 })
 export class AppModule {}

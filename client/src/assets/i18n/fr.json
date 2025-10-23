@@ -263,7 +263,8 @@
         "TITLE": "Réglages",
         "TABS": {
             "VISUAL": "Visuel et langages",
-            "ACCOUNT": "Paramètres de compte"
+            "ACCOUNT": "Édition de compte",
+            "STATS": "Statistiques du compte"
         },
         "SECTIONS": {
             "BACKGROUND": {
@@ -282,14 +283,32 @@
                 "TITLE": "Photo de profil",
                 "UPLOAD": "Télécharger une image"
             },
-            "ACCOUNT_INFO": {
-                "USERNAME": "Nom d'utilisateur",
-                "USERNAME_PLACEHOLDER": "Votre nom d'utilisateur",
-                "EMAIL": "Adresse courriel",
-                "EMAIL_PLACEHOLDER": "votre.email@exemple.com"
-            },
+           "ACCOUNT_INFO": {
+             "TITLE": "Informations de compte",
+             "USERNAME": "Pseudonyme",
+             "USERNAME_PLACEHOLDER": "3-20 caractères",
+             "USERNAME_REQUIRED": "Pseudonyme est requis",
+             "USERNAME_MIN": "Minimum 3 caractères",
+             "USERNAME_NO_SPACES": "Pseudonyme ne doit pas contenir d’espaces",
+             "USERNAME_NO_SPACES_MIN": "Minimum 3 caractères, ne doit pas contenir d’espaces",
+
+             "EMAIL": "Adresse courriel",
+             "EMAIL_PLACEHOLDER": "votre.email@exemple.com",
+             "EMAIL_REQUIRED": "L'adresse courriel est requise",
+             "EMAIL_INVALID": "Format invalide",
+             "EMAIL_NO_SPACES": "L'adresse courriel ne doit pas contenir d’espaces",
+
+             "PASSWORD": "Mot de passe",
+             "PASSWORD_PLACEHOLDER": "8-20 caractères",
+             "PASSWORD_REQUIRED": "Le mot de passe est requis",
+             "PASSWORD_MIN": "Minimum 8 caractères",
+             "PASSWORD_NO_SPACES": "Le mot de passe ne doit pas contenir d’espaces",
+             "PASSWORD_NO_SPACES_MIN": "Minimum 8 caractères, ne doit pas contenir d’espaces",
+
+             "SHOW_PASSWORD": "Afficher le mot de passe"
+           },
             "STATS": {
-                "TITLE": "Statistiques",
+                "TITLE": "Statistiques du compte",
                 "GAMES_CLASSIC": "Parties jouées (Classique)",
                 "GAMES_CTF": "Parties jouées (CTF)",
                 "GAMES_WON": "Parties gagnées",
