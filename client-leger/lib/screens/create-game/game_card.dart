@@ -24,7 +24,6 @@ class GameCard extends StatelessWidget {
         final service = CreateGameService();
         try {
           await service.connect();
-          final result = await service.createRoom(game.raw);
 
           String? selectedAvatar;
           Map<String, int> playerStats = {
@@ -33,11 +32,7 @@ class GameCard extends StatelessWidget {
             'attack': 4,
             'defense': 4,
           };
-
-          final disabledNames = (result.availableAvatars)
-              .where((a) => (a['isTaken'] ?? false) == true)
-              .map((a) => (a['name'] ?? '').toString().toLowerCase())
-              .toSet();
+          String availability = 'public'; // 'public' | 'friends'
 
           final confirmed = await showDialog<Map<String, dynamic>>(
             context: context,
@@ -45,10 +40,9 @@ class GameCard extends StatelessWidget {
             builder: (_) => CharacterForms(
               showAvailability: true,
               initialAvailability: 'public',
-              disabledAvatarNames: disabledNames,
+              disabledAvatarNames: const {},
               onSelectAvatar: (avatarPath) {
                 selectedAvatar = avatarPath;
-                service.selectCharacter(avatarPath);
               },
               onConfirm:
                   ({
@@ -62,8 +56,20 @@ class GameCard extends StatelessWidget {
             ),
           );
 
-          if (confirmed == null) {
-            return;
+          if (confirmed == null) return;
+          availability = (confirmed['availability'] as String?) ?? 'public';
+          final serverAvailability = availability == 'friends'
+              ? 'friends-only'
+              : 'public';
+
+          final result = await service.createRoom(
+            game.raw,
+            gameAvailability: serverAvailability,
+            entryFee: 0,
+          );
+
+          if (selectedAvatar != null && selectedAvatar!.isNotEmpty) {
+            service.selectCharacter(selectedAvatar!);
           }
 
           final profile = await AuthService().getCurrentUserProfile();
