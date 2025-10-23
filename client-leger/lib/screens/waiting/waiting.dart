@@ -54,6 +54,147 @@ class _WaitingPageState extends State<WaitingPage> {
   StreamSubscription? _availabilitySub;
   StreamSubscription? _startSub;
 
+  Future<void> _onAddBotPressed() async {
+    if (!_isAdmin) return;
+    final choice = await showDialog<String>(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black.withOpacity(0.85),
+      builder: (ctx) {
+        Widget optionCard({
+          required String title,
+          required String asset,
+          required String description,
+          required VoidCallback onTap,
+          required Color accent,
+        }) {
+          return Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: accent.withOpacity(0.35),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: accent.withOpacity(0.90)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.asset(
+                        asset,
+                        height: 260,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        fontFamily: FontFamily.PAPYRUS,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      description,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontFamily: FontFamily.PAPYRUS,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      softWrap: true,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 0, vertical: 16),
+          child: FractionallySizedBox(
+            widthFactor: 0.75,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Choissisez le type de joueur virtuel:',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 38,
+                              fontFamily: FontFamily.PAPYRUS,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          icon: const Icon(Icons.close, color: Colors.white70),
+                          tooltip: 'Fermer',
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: optionCard(
+                            title: 'Défensif',
+                            asset: 'assets/images/objects/helm-of-darkness.jpg',
+                            description:
+                                ' Tendance à fuir d\'un combat s\'il est blessé.\nS\'engage moins dans les combats et favorise les items donnant un avantage en défense et PV maximal  ',
+                            onTap: () => Navigator.of(ctx).pop('defensive'),
+                            accent: Colors.lightBlueAccent,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: optionCard(
+                            title: 'Aggressif',
+                            asset: 'assets/images/objects/zeus-lightning.jpg',
+                            description:
+                                ' Tendance à chercher la bataille et ne tentera jamais de fuir.\nFavorise les confrontations ainsi que les items qui donnent un avantage en attaque et rapidité ',
+                            onTap: () => Navigator.of(ctx).pop('aggressive'),
+                            accent: Colors.redAccent,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    if (choice == 'aggressive' || choice == 'defensive') {
+      _service.createBot(choice!);
+    }
+  }
+
   void _bindToService() {
     _playersSub = _service.players$.listen((players) {
       if (mounted) setState(() => _players = players);
@@ -260,6 +401,44 @@ class _WaitingPageState extends State<WaitingPage> {
                     mapName: _mapName,
                     mode: _mode,
                     availability: _availability,
+                    showBotAction: _isAdmin,
+                    onAddBot: _onAddBotPressed,
+                    isLocked: _isLocked,
+                    onLockChanged: (v) async {
+                      final ok = _service.changeLock(v);
+                      if (!ok) {
+                        await showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (ctx) => AlertDialog(
+                            backgroundColor: Colors.grey[900],
+                            title: const Text(
+                              'Capacité maximale atteinte',
+                              style: TextStyle(
+                                color: Colors.red,
+                                fontFamily: FontFamily.PAPYRUS,
+                              ),
+                            ),
+                            content: const Text(
+                              "La salle a déjà atteint la capacité maximale. Vous ne pouvez pas la déverrouiller tant qu'elle est pleine.",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontFamily: FontFamily.PAPYRUS,
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.of(ctx).pop(),
+                                child: const Text(
+                                  'OK',
+                                  style: TextStyle(color: Colors.amber),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+                    },
                   ),
                   Expanded(
                     child: Padding(
@@ -298,48 +477,7 @@ class _WaitingPageState extends State<WaitingPage> {
                     ),
                   ),
                   if (_isAdmin)
-                    AdminControls(
-                      isLocked: _isLocked,
-                      onLockChanged: (v) async {
-                        final ok = _service.changeLock(v);
-                        if (!ok) {
-                          await showDialog(
-                            context: context,
-                            barrierDismissible: false,
-                            builder: (ctx) => AlertDialog(
-                              backgroundColor: Colors.grey[900],
-                              title: const Text(
-                                'Capacité maximale atteinte',
-                                style: TextStyle(
-                                  color: Colors.red,
-                                  fontFamily: FontFamily.PAPYRUS,
-                                ),
-                              ),
-                              content: const Text(
-                                "La salle a déjà atteint la capacité maximale. Vous ne pouvez pas la déverrouiller tant qu'elle est pleine.",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontFamily: FontFamily.PAPYRUS,
-                                ),
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.of(ctx).pop(),
-                                  child: const Text(
-                                    'OK',
-                                    style: TextStyle(color: Colors.amber),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }
-                      },
-                      onStartGame: () => _service.startGame(),
-                      onAddBotAggressive: () =>
-                          _service.createBot('aggressive'),
-                      onAddBotDefensive: () => _service.createBot('defensive'),
-                    ),
+                    AdminControls(onStartGame: () => _service.startGame()),
                 ],
               ),
             ),
