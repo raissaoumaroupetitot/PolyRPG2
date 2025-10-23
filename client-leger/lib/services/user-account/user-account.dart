@@ -39,7 +39,7 @@ class UserAccountService {
       final token = await authService.getToken(forceRefresh: false);
 
       final response = await httpClient.get(
-        Uri.parse('$serverBaseUrl/api/user/infos'),
+        Uri.parse('$serverBaseUrl/api/user/signin'),
         headers: {'Authorization': 'Bearer $token'},
       );
 
