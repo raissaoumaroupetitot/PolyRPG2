@@ -42,7 +42,7 @@ class _GameState extends State<Game> {
                     const PlayerInfoInventory(),
 
                     Container(
-                      height: 270,
+                      height: 250,
                       width: 300,
                       margin: EdgeInsets.only(top: 30),
                       decoration: BoxDecoration(
@@ -69,7 +69,7 @@ class _GameState extends State<Game> {
                     //   ),
                     // ),
                     Container(
-                      height: 50,
+                      height: 30,
                       width: 300,
                       margin: const EdgeInsets.only(
                         top: 30,
@@ -143,7 +143,14 @@ class _GameState extends State<Game> {
                 ),
               ),
             ),
-            Expanded(flex: 50, child: GameGrid(room: widget.room)),
+
+            Expanded(
+              flex: 50,
+              child: Padding(
+                padding: EdgeInsetsGeometry.only(top: 30),
+                child: GameGrid(room: widget.room),
+              ),
+            ),
 
             Expanded(
               flex: 25,
