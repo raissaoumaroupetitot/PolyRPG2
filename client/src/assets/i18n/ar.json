@@ -37,7 +37,8 @@
             "ADD_BOT_WHEN_LOCKED": "اللعبة مقفلة",
             "ITEM_EXCHANGE": "تبادل عنصر",
             "QUIT_POST_GAME_LOBBY": "العودة إلى الصفحة الرئيسية",
-            "QUIT_PAGE": "الخروج من هذه الصفحة؟"
+            "QUIT_PAGE": "الخروج من هذه الصفحة؟",
+            "UNBLOCK_USER": "إلغاء حظر مستخدم"
         },
         "MESSAGE": {
             "NOT_ENOUGH_PLAYERS": "يلزم {{min}} لاعبين على الأقل لبدء اللعبة",
@@ -54,7 +55,8 @@
             "QUIT_POST_GAME_LOBBY": "ستغادر صفحة نهاية اللعبة",
             "QUIT_MESSAGE_LOST_CHANGES": "سيتم فقدان جميع التعديلات غير المحفوظة، هل أنت متأكد من أنك تريد الخروج؟",
             "WINNER_ANNOUNCED": "الفائز في اللعبة هو {{winner}}",
-            "CANCELED_MATCH": "تم إلغاء اللعبة. سيتم إعادة توجيهك إلى القائمة الرئيسية."
+            "CANCELED_MATCH": "تم إلغاء اللعبة. سيتم إعادة توجيهك إلى القائمة الرئيسية.",
+            "UNBLOCK_USER": "هل تريد إلغاء حظر {{username}}؟"
         }
     },
     "GAME_CREATION": {
@@ -233,7 +235,13 @@
         "NOTIF_REQUEST_RECEIVED": "أرسل لك {{username}} طلب صداقة",
         "NOTIF_REQUEST_ACCEPTED": "قبل {{username}} طلب صداقتك",
         "NOTIF_REMOVED": "أزالك {{username}} من أصدقائه",
-        "CLOSE": "إغلاق"
+        "CLOSE": "إغلاق",
+        "BLOCKED_USERS": "المستخدمون المحظورون",
+        "NO_BLOCKED_USERS": "لم تقم بحظر أي مستخدم",
+        "UNBLOCK": "إلغاء الحظر",
+        "BLOCK_SUCCESS": "تم حظر المستخدم بنجاح",
+        "UNBLOCK_SUCCESS": "تم إلغاء حظر المستخدم بنجاح",
+        "BLOCKED_MESSAGE": "قام مستخدم بحظرك"
     },
     "USER": {
         "LOG_OUT": "تسجيل الخروج",

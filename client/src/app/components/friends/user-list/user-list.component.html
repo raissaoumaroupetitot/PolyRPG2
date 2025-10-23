@@ -85,7 +85,7 @@
 @else if(userListType === 'blockedUsers'){
 <div class="blocked-users-list">
     @if(users.length === 0){
-        <div class="no-blocked-text">Vous n'avez bloqué aucun utilisateur</div>
+        <div class="no-blocked-text">{{ 'FRIENDS.NO_BLOCKED_USERS' | translate }}</div>
     }
     @for(blockedUser of users; track blockedUser.uid){
     <div class="blocked-user">
@@ -99,7 +99,7 @@
             (click)="unblockPlayer(blockedUser); $event.stopPropagation()"
             title="Débloquer cet utilisateur"
         >
-            Débloquer
+            {{ 'FRIENDS.UNBLOCK' | translate }}
         </button>
     </div>
     }
