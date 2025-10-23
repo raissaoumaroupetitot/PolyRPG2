@@ -9,6 +9,7 @@ import {
   ServerToClientEvent,
 } from "@common/socket.events";
 import { BehaviorSubject, Subject, firstValueFrom } from "rxjs";
+import { FireStorageService } from "../fire-storage/fire-storage.service";
 
 @Injectable({
   providedIn: "root",
@@ -109,7 +110,8 @@ export class UserAccountService {
   constructor(
     private authService: FireAuthService,
     private http: HttpClient,
-    private socketService: SocketCommunicationService
+    private socketService: SocketCommunicationService,
+    private fireStorageService: FireStorageService
   ) {
     effect(() => {
       const user = this.authService.currentUserSignal();
@@ -329,7 +331,13 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.ModifiedUserAccount,
-      (uid: string) => {
+      async (modificationInfos: { uid: string; newAvatarUrl: string | null; }) => {
+        if (modificationInfos.newAvatarUrl) {
+          await this.fireStorageService.loadAvatar(
+            modificationInfos.newAvatarUrl
+          );
+        }
+        const uid = modificationInfos.uid;
         if (uid === this.accountDetails.uid) return;
         if (this.friends.find((friend) => friend.uid === uid))
           this.getFriends();

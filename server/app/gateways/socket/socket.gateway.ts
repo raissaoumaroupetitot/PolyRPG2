@@ -637,10 +637,11 @@ export class SocketGateway
           accountDetails.username !== client.data.username
         ) {
           this.logger.log("Notifying User account modified to all users");
-          this.server.emit(
-            ServerToClientEvent.ModifiedUserAccount,
-            client.data.userId
-          );
+          this.server.emit(ServerToClientEvent.ModifiedUserAccount, {
+            uid: client.data.userId,
+            newAvatarURL:
+              accountDetails.avatarURL !== client.data.avatarURL? accountDetails.avatarURL : null,
+          });
         }
         client.emit(ServerToClientEvent.ModifiedUserAccountSuccessfully);
         client.data.username = accountDetails.username;

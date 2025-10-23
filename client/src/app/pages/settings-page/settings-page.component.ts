@@ -5,15 +5,13 @@ import { CommonModule } from "@angular/common";
 import { HeaderComponent } from "@app/components/header/header.component";
 import { BackgroundService } from "@app/services/user-account/background/background.service";
 import { ThemeService } from "@app/services/theme/theme.service";
-import { Theme } from '@common/interfaces/theme';
+import { Theme } from "@common/interfaces/theme";
 import { AVATARS } from "@app/constants";
 import { ThemePurchaseService } from "@app/services/user-account/theme-purchase/theme-purchase.service";
 import { TranslateModule } from "@ngx-translate/core";
 import { LanguageSelectorComponent } from "@app/components/language-selector/language-selector.component";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
-// import { MatDialog } from "@angular/material/dialog";
 import { MatFormFieldModule } from "@angular/material/form-field";
-// import { TemporaryDialogComponent } from "@app/components/temporary-dialog/temporary-dialog.component";
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 import { MatSlideToggleModule } from "@angular/material/slide-toggle";
 import { MatTabsModule } from "@angular/material/tabs";
@@ -28,7 +26,6 @@ import { MatInputModule } from "@angular/material/input";
 import { MatCardModule } from "@angular/material/card";
 import { MatDialog } from "@angular/material/dialog";
 import { ConfirmationDialogComponent } from "@app/components/confirmation-dialog/confirmation-dialog.component";
-import { TemporaryDialogComponent } from "@app/components/temporary-dialog/temporary-dialog.component";
 import { MatIconModule } from "@angular/material/icon";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 import {
@@ -39,7 +36,9 @@ import {
   Hourglass,
   Trophy,
 } from "lucide-angular";
-
+import { AvatarSelectorComponent } from "@app/components/avatar-selector/avatar-selector.component";
+import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
+import { FireStorageService } from "@app/services/user-account/fire-storage/fire-storage.service";
 
 @Component({
   selector: "app-settings-page",
@@ -60,6 +59,7 @@ import {
     MatIconModule,
     MatProgressSpinnerModule,
     LucideAngularModule,
+    AvatarSelectorComponent,
   ],
   templateUrl: "./settings-page.component.html",
   styleUrl: "./settings-page.component.scss",
@@ -112,6 +112,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private userAccountService: UserAccountService,
     private socketService: SocketCommunicationService,
+    private fireStorageService: FireStorageService
   ) {
     effect(() => {
       this.form.patchValue(this.userAccountService.accountDetails());
@@ -149,14 +150,16 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       async () => {
         //   console.log('User account modified successfully:', uid);
         await this.userAccountService.fetchAccountDetailsAfterAuth();
-        this.dialog.open(TemporaryDialogComponent, {
+        this.dialog.open(SimpleDialogComponent, {
           data: {
             title: "Compte mis à jour",
             message: "Compte mis à jour avec succès",
-            duration: 3000,
+            options: ["Fermer"],
+            confirm: false,
           },
         });
         this.isLoading = false;
+        this.isEditing = false;
       }
     );
 
@@ -238,21 +241,26 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   saveChanges() {
     if (this.form.invalid) return;
-     const current = this.form.value;
-     if (current.avatarURL === this.userAccountService.accountDetails().avatarURL &&
-       current.email === this.userAccountService.accountDetails().email &&
-       current.password === this.userAccountService.accountDetails().password &&
-       current.username === this.userAccountService.accountDetails().username) {
-       console.log("No changes detected. Update skipped.");
-        this.dialog.open(TemporaryDialogComponent, {
-          data: {
-            title: "Pas de modifications",
-            message: "Pas de modifications detectées, Veuillez modifier ce compte de nouveau",
-            duration: 3000,
-          },
-        });
-       return;
-     }
+    const current = this.form.value;
+    if (
+      current.avatarURL ===
+        this.userAccountService.accountDetails().avatarURL &&
+      current.email === this.userAccountService.accountDetails().email &&
+      current.password === this.userAccountService.accountDetails().password &&
+      current.username === this.userAccountService.accountDetails().username
+    ) {
+      console.log("No changes detected. Update skipped.");
+      this.dialog.open(SimpleDialogComponent, {
+        data: {
+          title: "Pas de modifications",
+          message:
+            "Pas de modifications detectées, Veuillez modifier ce compte de nouveau",
+          options: ["Fermer"],
+          confirm: false,
+        },
+      });
+      return;
+    }
 
     this.errorMessage = "";
     this.isLoading = true;
@@ -268,11 +276,20 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   discardChanges() {
     this.isEditing = false;
+    if (
+      !(
+        this.form.value.avatarURL ===
+          this.userAccountService.accountDetails().avatarURL ||
+        this.form.value.avatarURL?.startsWith("./asserts/images")
+      )
+    ) {
+      this.fireStorageService.removeImage(this.form.value.avatarURL!);
+    }
     this.form.patchValue(this.userAccountService.accountDetails());
   }
 
-  uploadProfilePicture() {
-    // Logic will be implemented later
+  onAvatarSelected($event: string) {
+    this.form.patchValue({ avatarURL: $event });
   }
 
   formatDuration(durations: number[]): string {
