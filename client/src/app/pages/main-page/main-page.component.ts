@@ -7,6 +7,7 @@ import { ThemeService } from "@app/services/theme/theme.service";
 import { ThemePurchaseService } from "@app/services/user-account/theme-purchase/theme-purchase.service";
 import { Theme } from "@common/interfaces/theme";
 import { TranslateModule } from "@ngx-translate/core";
+import { LanguageService } from "@app/services/user-account/language/language.service";
 
 interface MenuItem {
   route: string;
@@ -39,6 +40,7 @@ export class MainPageComponent implements OnInit {
     private backgroundService: BackgroundService, 
     private themeService: ThemeService, 
     private themePurchaseService: ThemePurchaseService,
+    private languageService: LanguageService
   ) { }
 
   async ngOnInit(): Promise<void> {
@@ -52,6 +54,7 @@ export class MainPageComponent implements OnInit {
       const selectedTheme = await this.themePurchaseService.getSelectedTheme();
       this.themeService.setTheme(selectedTheme as Theme);
 
+      this.languageService.loadUserLanguage();
     } catch (error) {
       console.error('Failed to load background:', error);
     }

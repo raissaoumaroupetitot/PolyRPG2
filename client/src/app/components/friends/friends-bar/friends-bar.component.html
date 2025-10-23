@@ -44,15 +44,15 @@
     @if (activeTab === 'friends') {
     <div class="friends-content">
         <div class="friend-requests" (click)="openFriendRequestsDialog()">
-            <div>Demandes d'amis</div>
+            <div>{{ 'FRIENDS.FRIEND_REQUEST' | translate }}</div>
             <div class="friend-request-length">{{ friendRequests.length }}</div>
         </div>
         <div class="search-user" (click)="openSearchDialog()">
-            <div>Recherche d'usagers</div>
+            <div>{{ 'FRIENDS.SEARCH_2' | translate }}</div>
             <lucide-icon [img]="Search" class="search-icon"></lucide-icon>
         </div>
         <div class="block-user" (click)="openBlockedUsersDialog()">
-            <div>Usagers bloques</div>
+            <div>{{ 'FRIENDS.BLOCKED_USERS' | translate }}</div>
         </div>
     </div>
     <app-user-list [users]="friends" [userListType]="UserListType.Friends" />
@@ -106,7 +106,7 @@
         (click)="$event.stopPropagation()"
     >
         <div class="dialog-header">
-            <h3 class="title">Utilisateurs bloqués</h3>
+            <h3 class="title">{{ 'FRIENDS.BLOCKED_USERS' | translate }}</h3>
             <button
                 class="close-btn"
                 (click)="closeBlockedDialog(); $event.stopPropagation()"
@@ -118,7 +118,7 @@
         <div class="dialog-content">
             @if(blockedUsers.length === 0) {
             <div class="empty-state">
-                <p>Vous n'avez bloqué aucun utilisateur</p>
+                <p>{{ 'FRIENDS.NO_BLOCKED_USERS' | translate }}</p>
             </div>
             } @else {
             <app-user-list

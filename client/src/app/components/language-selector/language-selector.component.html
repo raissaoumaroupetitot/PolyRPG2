@@ -5,7 +5,7 @@
     type="button"
   >
     <span class="language-display">
-      <span class="name">{{ currentLanguage?.name }}</span>
+      <span class="name">{{ this.languageService.currentLanguage?.name }}</span>
     </span>
     <svg 
       class="chevron" 
@@ -31,7 +31,7 @@
 
   
   <div class="dropdown-menu">
-     @for(lang of languages; track lang){
+     @for(lang of this.languageService.languages; track lang){
     <button
       class="dropdown-item"
       [class.active]="lang.code === translateService.currentLang"

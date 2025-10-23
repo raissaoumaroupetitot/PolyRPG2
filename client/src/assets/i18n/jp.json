@@ -233,7 +233,13 @@
         "NOTIF_REQUEST_RECEIVED": "{{username}}があなたに友達リクエストを送信しました",
         "NOTIF_REQUEST_ACCEPTED": "{{username}}があなたの友達リクエストを承認しました",
         "NOTIF_REMOVED": "{{username}}があなたを友達から削除しました",
-        "CLOSE": "閉じる"
+        "CLOSE": "閉じる",
+        "BLOCKED_USERS": "ブロックしたユーザー",
+        "NO_BLOCKED_USERS": "ブロックしているユーザーはいません",
+        "UNBLOCK": "ブロック解除",
+        "BLOCK_SUCCESS": "ユーザーを正常にブロックしました",
+        "UNBLOCK_SUCCESS": "ユーザーのブロックを解除しました",
+        "BLOCKED_MESSAGE": "ユーザーにブロックされています"
     },
     "USER": {
         "LOG_OUT": "ログアウト",

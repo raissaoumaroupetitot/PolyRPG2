@@ -1782,11 +1782,11 @@ body[data-theme="arctic"] {
 
 body[data-theme="total-dark"] {
     --main-text-color: white;
-    --inverted-text-color: black;
+    --inverted-text-color: white;
 
     --primary-light: rgb(133, 140, 153);
     --primary: rgb(120, 130, 140);
-    --primary-text: rgb(175, 182, 196);
+    --primary-text: white;
     --primary-box-shadow: rgba(0, 0, 0, 0.7);
     --primary-dark: rgb(35, 38, 45);
     --primary-very-dark: rgb(20, 22, 26);
