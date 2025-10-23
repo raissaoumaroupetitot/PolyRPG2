@@ -1,4 +1,7 @@
-<div class="background-image justified">
+<div
+    class="background-image justified"
+    [style.background-image]="'url(' + backgroundImageUrl + ')'"
+>
     <app-header></app-header>
     <img
         class="game-logo"
@@ -6,47 +9,24 @@
         alt="Logo Projet"
     />
     <section id="server-message" class="justified">
-        <div class="justified title-pg-links">
+        <nav class="justified title-pg-links">
+            @for(item of menuItems; track item.labelKey) {
             <div class="button-container">
                 <img
                     class="hover-arrow"
                     src="./assets/images/icones/golden-arrow.png"
-                    alt="Logo Projet"
+                    alt=""
+                    aria-hidden="true"
                 />
-                <p class="button" routerLink="/game-creation">
-                    Créer une partie
-                </p>
+                <div class="button" [routerLink]="item.route" type="button">
+                    {{ item.labelKey | translate}}
+                </div>
             </div>
-            <div class="button-container">
-                <img
-                    class="hover-arrow"
-                    src="./assets/images/icones/golden-arrow.png"
-                    alt="Logo Projet"
-                />
-                <p class="button" routerLink="/administration">
-                    Administrer les jeux
-                </p>
-            </div>
-            <div class="button-container">
-                <img
-                    class="hover-arrow"
-                    src="./assets/images/icones/golden-arrow.png"
-                    alt="Logo Projet"
-                />
-                <p class="button" routerLink="/waiting-rooms">Voir les parties en attente</p>
-            </div>
-            <div class="button-container">
-                <img
-                    class="hover-arrow"
-                    src="./assets/images/icones/golden-arrow.png"
-                    alt="Logo Projet"
-                />
-                <p class="button" routerLink="/join-game">Joindre avec un code</p>
-            </div>
-        </div>
+            }
+        </nav>
     </section>
     <footer class="footer-item">
-        <h4 class="team-name">Équipe 104</h4>
+        <h4 class="team-name">{{ 'FOOTER.TEAM' | translate }}</h4>
         <p>
             <span>Aziz Hidri</span>, <span>Joey Hasrouny</span>,
             <span>Éloic Côté</span>, <span>Raissa Oumarou Petitot</span>,

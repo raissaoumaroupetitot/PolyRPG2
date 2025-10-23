@@ -2,11 +2,14 @@ import { Injectable } from '@angular/core';
 import { DEFAULT_ATTRIBUTE, DICE_4, DICE_6, ErrorMessages, HIGH_ATTRIBUTE } from '@app/constants';
 import { defaultAttributes } from '@app/default-attributes';
 import { Attributes } from '@common/interfaces/player';
+import { TranslateService } from '@ngx-translate/core';
 
 @Injectable({
     providedIn: 'root',
 })
 export class AttributesService {
+    constructor(private translate: TranslateService){}
+
     name: string = '';
     attributes: Attributes = { ...defaultAttributes };
 
@@ -52,10 +55,10 @@ export class AttributesService {
 
     saveAttributesValue() {
         if (!this.hasName()) {
-            return ErrorMessages.MissingName;
+            return this.translate.instant(ErrorMessages.MissingName);
         }
         if (!this.hasSelectedAttributes()) {
-            return ErrorMessages.MissingAttributes;
+            return this.translate.instant(ErrorMessages.MissingAttributes);
         }
         return '';
     }

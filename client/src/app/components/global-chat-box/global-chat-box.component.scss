@@ -1,7 +1,7 @@
 #chat-input {
     background: none;
-    color: white;
-    border: 0.075rem solid rgb(135, 125, 79);
+    color: var(--main-text-color);
+    border: 0.075rem solid var(--primary);
     border-radius: 3rem;
     padding: 0.5rem 1rem;
     margin: 0.6rem;
@@ -14,7 +14,7 @@
 .past-messages {
     position: absolute;
     bottom: 100%;
-    background: linear-gradient(to bottom, rgba(35, 33, 33, 1), rgba(44, 39, 39, 0.93) 33%, rgba(62, 55, 55, 0.86) 67%, rgba(105, 96, 96, 0.79));
+    background: var(--chat-box-color);
     display: block;
     z-index: 10000;
     width: 222%;
@@ -39,8 +39,8 @@
     align-items: center;
 }
 
-#chat-input:hover{
-    background: linear-gradient(to right, rgba(111, 109, 56, 0.4), rgba(177, 168, 131, 0.1));
+#chat-input:hover {
+    background-color: var(--secondary-dark);
 }
 
 .input-container.logs-active {
@@ -61,7 +61,7 @@
     cursor: pointer;
     margin-right: 0.5rem;
     font-size: 20px;
-    color: white;
+    color: var(--main-text-color);
     width: 2rem;
     height: 2rem;
     display: inline-block;
@@ -70,7 +70,7 @@
 }
 
 .icon-chat {
-    background-image: url('../../../assets/images/icones/chat-message.png');
+    background-image: url("../../../assets/images/icones/chat-message.png");
 }
 
 .icon-chat:hover {
@@ -78,7 +78,7 @@
 }
 
 .icon-logs {
-    background-image: url('../../../assets/images/icones/logs.png');
+    background-image: url("../../../assets/images/icones/logs.png");
 }
 
 .icon-logs:hover {
@@ -89,7 +89,7 @@
     cursor: pointer;
     margin-right: 0.5rem;
     font-size: 20px;
-    color: white;
+    color: var(--main-text-color);
     width: 2rem;
     height: 2rem;
     display: inline-block;
@@ -98,6 +98,19 @@
 }
 
 input::placeholder {
-    color: rgb(175, 158, 83);
+    color: var(--primary-text);
     opacity: 1;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--primary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
 }

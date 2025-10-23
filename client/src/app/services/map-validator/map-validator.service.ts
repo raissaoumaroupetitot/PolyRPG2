@@ -21,6 +21,7 @@ import { GameListService } from '@app/services/game-list/game-list.service';
 import { GameObjectService } from '@app/services/game-object/game-object.service';
 import { ObjectType } from '@common/avatars-info';
 import { GameMode, TileType } from '@common/constants';
+import { TranslateService } from '@ngx-translate/core';
 
 @Injectable({
     providedIn: 'root',
@@ -34,6 +35,7 @@ export class MapValidatorService {
         private dialog: MatDialog,
         private gameObjectService: GameObjectService,
         private gameListService: GameListService,
+        private translate: TranslateService
     ) {
         this.gameObjectService.initObjectsArray();
     }
@@ -70,7 +72,8 @@ export class MapValidatorService {
         const isTerrainLeft = array[row]?.[col - 1] < TileType.Wall;
         const isTerrainRight = array[row]?.[col + 1] < TileType.Wall;
 
-        return (isWallBelow && isWallAbove && isTerrainLeft && isTerrainRight) || (isWallLeft && isWallRight && isTerrainAbove && isTerrainBelow);
+        return (isWallBelow && isWallAbove && isTerrainLeft && isTerrainRight) ||
+               (isWallLeft && isWallRight && isTerrainAbove && isTerrainBelow);
     }
 
     private getMaxItems(objects: number[][]) {
@@ -99,26 +102,38 @@ export class MapValidatorService {
         }
 
         if (currentNumberItems > maxNbItems) {
-            this.errorMessages.push(`- Il y a trop d'objets sur cette carte. ${currentNumberItems} objets au lieu de ${maxNbItems}.`);
+            this.errorMessages.push(
+                this.translate.instant('MAP_VALIDATOR.ERROR_TOO_MANY_OBJECTS', {
+                    current: currentNumberItems,
+                    max: maxNbItems,
+                })
+            );
         }
 
         if (currentNumberItems < MIN_NB_ITEMS) {
             this.errorMessages.push(
-                `Il n'y a pas assez d'objets sur la carte. Le minimum est ${MIN_NB_ITEMS} et il y en a présentement ${currentNumberItems}.`,
+                this.translate.instant('MAP_VALIDATOR.ERROR_TOO_FEW_OBJECTS', {
+                    min: MIN_NB_ITEMS,
+                    current: currentNumberItems,
+                })
             );
         }
     }
 
     private showValidationResult() {
         setTimeout(() => {
-            const dialogTitle: string = this.errorMessages.length > 0 ? 'Carte invalide' : 'Sauvegarde réussie';
+            const dialogTitle =
+                this.errorMessages.length > 0
+                    ? this.translate.instant('MAP_VALIDATOR.INVALID_MAP')
+                    : this.translate.instant('MAP_VALIDATOR.SAVE_SUCCESS');
 
-            if (dialogTitle === 'Sauvegarde réussie') {
-                this.errorMessages = ["Vous allez être redirigé vers la page d'administration"];
+            if (dialogTitle === this.translate.instant('MAP_VALIDATOR.SAVE_SUCCESS')) {
+                this.errorMessages = [this.translate.instant('MAP_VALIDATOR.REDIRECT_MESSAGE')];
                 this.validMap = true;
             } else {
                 this.validMap = false;
             }
+
             this.openDialog(this.errorMessages, dialogTitle);
         }, VALIDATION_DURATION);
     }
@@ -128,7 +143,7 @@ export class MapValidatorService {
         this.gameListService.getAllGames().subscribe((allMaps) => {
             for (const index in allMaps) {
                 if (allMaps[index].name === trimmedNameToCheck) {
-                    this.errorMessages.push('- Une carte avec le même nom existe déjà');
+                    this.errorMessages.push(this.translate.instant('MAP_VALIDATOR.ERROR_DUPLICATE_NAME'));
                 }
             }
         });
@@ -138,8 +153,8 @@ export class MapValidatorService {
         for (let row = 0; row < array.length; row++) {
             for (let col = 0; col < array[row].length; col++) {
                 if (array[row][col] > TileType.Wall && !this.isDoorPlacementValid(array, row, col)) {
-                    this.errorMessages.push("- Au moins une porte n'est pas valide: ");
-                    this.errorMessages.push("Chacune doit être située entre deux murs sur un axe, et entre deux tuiles de terrain sur l'autre.");
+                    this.errorMessages.push(this.translate.instant('MAP_VALIDATOR.ERROR_INVALID_DOOR'));
+                    this.errorMessages.push(this.translate.instant('MAP_VALIDATOR.ERROR_INVALID_DOOR_DETAILS'));
                 }
             }
         }
@@ -149,13 +164,12 @@ export class MapValidatorService {
         let nTerrainTiles = 0;
         for (const row of array) {
             for (const tile of row) {
-                if (tile < TileType.Wall) {
-                    nTerrainTiles++;
-                }
+                if (tile < TileType.Wall) nTerrainTiles++;
             }
         }
+
         if (!(nTerrainTiles > array.length ** 2 / 2)) {
-            this.errorMessages.push('- Au moins la moitié des tuiles doivent être couverts de tuiles de terrain (gazon, eau, glace, eau)');
+            this.errorMessages.push(this.translate.instant('MAP_VALIDATOR.ERROR_INSUFFICIENT_TERRAIN'));
         }
     }
 
@@ -163,11 +177,10 @@ export class MapValidatorService {
         const visited = this.createVisitedArray(array);
         const directions = [...DIRECTIONS];
         const start = this.findStartPoint(array);
-        if (start) {
-            this.dfs(array, visited, start.row, start.col, directions);
-        }
+        if (start) this.dfs(array, visited, start.row, start.col, directions);
+
         if (!this.allTilesAccessible(array, visited)) {
-            this.errorMessages.push('- Pas toutes les tuiles de terrain sont accessibles');
+            this.errorMessages.push(this.translate.instant('MAP_VALIDATOR.ERROR_INACCESSIBLE_TILES'));
         }
     }
 
@@ -176,7 +189,7 @@ export class MapValidatorService {
         const mapHasFlag = this.mapObjects.some((row) => row.includes(ObjectType.Flag));
 
         if (!mapHasFlag) {
-            this.errorMessages.push('- Le drapeau doit être placé sur la carte lors du mode CTF.');
+            this.errorMessages.push(this.translate.instant('MAP_VALIDATOR.ERROR_MISSING_FLAG'));
         }
     }
 
@@ -204,9 +217,7 @@ export class MapValidatorService {
 
     private validateTitle(title: string) {
         if (!(this.isTitleValidLength(title) && this.containsAcharacter(title))) {
-            this.errorMessages.push(
-                '- Le titre de la carte doit avoir une longueur entre 3 et 30 caractères et ne pas uniquement contenir des espaces',
-            );
+            this.errorMessages.push(this.translate.instant('MAP_VALIDATOR.ERROR_INVALID_TITLE'));
         }
     }
 
@@ -216,14 +227,16 @@ export class MapValidatorService {
 
     private validateDescription(description: string) {
         if (!this.isDescriptionValid(description)) {
-            this.errorMessages.push(
-                '- La description de la carte doit avoir une longueur entre 10 et 128 charactères et ne pas uniquement contenir des espaces',
-            );
+            this.errorMessages.push(this.translate.instant('MAP_VALIDATOR.ERROR_INVALID_DESCRIPTION'));
         }
     }
 
     private isDescriptionValid(description: string): boolean {
-        return description.length >= MIN_LEN_MAP_DESCRIPTION && description.length <= MAX_LEN_MAP_DESCRIPTION && this.containsAcharacter(description);
+        return (
+            description.length >= MIN_LEN_MAP_DESCRIPTION &&
+            description.length <= MAX_LEN_MAP_DESCRIPTION &&
+            this.containsAcharacter(description)
+        );
     }
 
     private validateAllSpawnPointsPlaced() {
@@ -231,7 +244,7 @@ export class MapValidatorService {
         const spawnObjectCount = this.countSpawnPoints();
 
         if (spawnObjectCount !== this.gameObjectService.maxCount) {
-            this.errorMessages.push('- Tous les points de départ doivent être placés sur la carte.');
+            this.errorMessages.push(this.translate.instant('MAP_VALIDATOR.ERROR_MISSING_SPAWN_POINTS'));
         }
     }
 
@@ -281,9 +294,7 @@ export class MapValidatorService {
         let spawnObjectCount = 0;
         for (const row of this.mapObjects) {
             for (const cell of row) {
-                if (cell === ObjectType.Spawn) {
-                    spawnObjectCount++;
-                }
+                if (cell === ObjectType.Spawn) spawnObjectCount++;
             }
         }
         return spawnObjectCount;

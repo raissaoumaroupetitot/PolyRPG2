@@ -5,22 +5,22 @@
             <img class="big-image" [src]="gameTileInfoService.selectedPlayer.avatar?.src" alt="player image">
             <div class="stats">
                 <ul class="stats-list">
-                    <p class="center-text">Bilan de combat </p>
-                    <li>Victoires: {{ gameTileInfoService.selectedPlayer.postGameStats.victories }}</li>
-                    <li>Évasions: {{ gameTileInfoService.selectedPlayer.postGameStats.evasions }}</li>
-                    <li>Défaites: {{ gameTileInfoService.selectedPlayer.postGameStats.defeats }}</li>
-                    <li>Dégats infligés: {{ gameTileInfoService.selectedPlayer.postGameStats.damageDealt }}</li>
-                    <li>Dégats subis: {{ gameTileInfoService.selectedPlayer.postGameStats.damageTaken }} </li>
+                    <p class="center-text">{{ 'TILE_INFO.COMBAT_STATS' | translate }} </p>
+                    <li>{{ 'TILE_INFO.VICTORIES' | translate }} {{ gameTileInfoService.selectedPlayer.postGameStats.victories }}</li>
+                    <li>{{ 'TILE_INFO.EVADES' | translate }} {{ gameTileInfoService.selectedPlayer.postGameStats.evasions }}</li>
+                    <li>{{ 'TILE_INFO.DEFEATS' | translate }} {{ gameTileInfoService.selectedPlayer.postGameStats.defeats }}</li>
+                    <li>{{ 'TILE_INFO.DMG_DEALT' | translate }} {{ gameTileInfoService.selectedPlayer.postGameStats.damageDealt }}</li>
+                    <li>{{ 'TILE_INFO.DMG_TAKEN' | translate }} {{ gameTileInfoService.selectedPlayer.postGameStats.damageTaken }} </li>
                 </ul>
             </div> 
         </div>
     }   
     @else {
         <div class="info">
-            <h4> {{ gameTileInfoService.getTile()?.name}}</h4>
+            <h4> {{ gameTileInfoService.getTile()?.name | translate }}</h4>
             <ul>
                 @for(description of gameTileInfoService.getTile()?.descriptions; let i = $index; track description){
-                    <li class="small-text"> {{ description }}</li>
+                    <li class="small-text"> {{ description | translate }}</li>
                 }
             </ul>
             <div class="img-container">
@@ -30,10 +30,10 @@
                 }
             </div> 
             @if(gameTileInfoService.getItem()){
-                <h4> {{ gameTileInfoService.getItem()?.name }}</h4>
-                <p class="small-text"> {{ gameTileInfoService.getItem()?.description }}</p>
+                <h4> {{ gameTileInfoService.getItem()?.name | translate }}</h4>
+                <p class="small-text"> {{ gameTileInfoService.getItem()?.description | translate}}</p>
             }
         </div>
     }
-    <button class="close-button" (click)="close()">Fermer</button>
+    <button class="close-button" (click)="close()">{{ 'DIALOG.CLOSE' | translate }}</button>
 </div>

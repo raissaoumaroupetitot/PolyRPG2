@@ -8,11 +8,12 @@ import { CombatService } from '@app/services/sockets/combat/combat.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { Player } from '@common/interfaces/player';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 @Component({
     selector: 'app-combat-modal',
     standalone: true,
-    imports: [TimerComponent, DiceComponent, CommonModule, CombatStatsBarComponent],
+    imports: [TimerComponent, DiceComponent, CommonModule, CombatStatsBarComponent, TranslateModule],
     templateUrl: './combat-modal.component.html',
     styleUrl: './combat-modal.component.scss',
 })

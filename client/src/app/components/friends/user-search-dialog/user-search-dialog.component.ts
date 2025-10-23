@@ -5,11 +5,12 @@ import { UserListComponent } from "../user-list/user-list.component";
 import { UserListType } from "../friends-bar/friends-bar.component";
 import { LucideAngularModule, Search } from "lucide-angular";
 import { UserAccount } from "../../../../../../common/interfaces/user-account";
+import { TranslateModule } from "@ngx-translate/core";
 
 @Component({
     selector: "app-user-search-dialog",
     standalone: true,
-    imports: [CommonModule, UserListComponent, LucideAngularModule, FormsModule],
+    imports: [CommonModule, UserListComponent, LucideAngularModule, FormsModule, TranslateModule],
     templateUrl: "./user-search-dialog.component.html",
     styleUrl: "./user-search-dialog.component.scss",
 })

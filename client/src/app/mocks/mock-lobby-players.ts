@@ -1,13 +1,13 @@
 import { defaultAttributes, defaultPostGameStats } from '@app/default-attributes';
-import { avatars } from '@common/avatars-info';
+import { DEFAULT_AVATARS } from '@common/avatars-info';
 import { Avatar, Behavior, Player, Status } from '@common/interfaces/player';
 
-export const mockAvatar: Avatar = avatars[0];
+export const mockAvatar: Avatar = DEFAULT_AVATARS[0];
 export const mockLobbyPlayers: Player[] = [
     {
         id: 'admin',
         name: 'Jar Jar Binks',
-        avatar: avatars[0],
+        avatar: DEFAULT_AVATARS[0],
         attributes: { ...defaultAttributes },
         status: Status.Admin,
         isActive: true,
@@ -21,7 +21,7 @@ export const mockLobbyPlayers: Player[] = [
     {
         id: 'mefe',
         name: 'Obi-Wan Kenobi',
-        avatar: avatars[1],
+        avatar: DEFAULT_AVATARS[1],
         attributes: { ...defaultAttributes },
         status: Status.Player,
         isActive: false,
@@ -35,7 +35,7 @@ export const mockLobbyPlayers: Player[] = [
     {
         id: 'ur32n',
         name: 'General Grievous',
-        avatar: avatars[2],
+        avatar: DEFAULT_AVATARS[2],
         attributes: { ...defaultAttributes },
         status: Status.Player,
         isActive: false,
@@ -49,7 +49,7 @@ export const mockLobbyPlayers: Player[] = [
     {
         id: 'luke0324',
         name: 'Luke Skywalker',
-        avatar: avatars[3],
+        avatar: DEFAULT_AVATARS[3],
         attributes: { ...defaultAttributes },
         status: Status.Player,
         isActive: false,
@@ -63,7 +63,7 @@ export const mockLobbyPlayers: Player[] = [
     {
         id: 'leia1214',
         name: 'Leia Organa',
-        avatar: avatars[4],
+        avatar: DEFAULT_AVATARS[4],
         attributes: { ...defaultAttributes },
         status: Status.Player,
         isActive: false,
@@ -77,7 +77,7 @@ export const mockLobbyPlayers: Player[] = [
     {
         id: 'chew0242',
         name: 'Chewbacca',
-        avatar: avatars[5],
+        avatar: DEFAULT_AVATARS[5],
         attributes: { ...defaultAttributes },
         status: Status.Player,
         isActive: false,

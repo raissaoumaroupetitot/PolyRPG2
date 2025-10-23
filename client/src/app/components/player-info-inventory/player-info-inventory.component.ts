@@ -6,11 +6,12 @@ import { ObjectType } from '@common/constants';
 import { Player } from '@common/interfaces/player';
 import { Room } from '@common/interfaces/room';
 import { ServerToClientEvent } from '@common/socket.events';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-player-info-inventory',
     standalone: true,
-    imports: [GameObjectComponent, GameObjectComponent],
+    imports: [GameObjectComponent, GameObjectComponent, TranslateModule],
     templateUrl: './player-info-inventory.component.html',
     styleUrl: './player-info-inventory.component.scss',
 })

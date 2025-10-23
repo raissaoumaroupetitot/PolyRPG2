@@ -1,7 +1,7 @@
 @if(userListType === 'friends'){
 <div class="friends-list">
     @if(users.length === 0){
-        <div class="no-friends-text">Vous n'avez pas d'amis</div>
+        <div class="no-friends-text">{{ 'FRIENDS.NO_FRIENDS' | translate }}</div>
     }
     @for(friend of users; track friend.uid){
     <div class="friend">
@@ -78,6 +78,29 @@
             title="Reject friend request"
         >
         </lucide-icon>
+    </div>
+    }
+</div>
+}
+@else if(userListType === 'blockedUsers'){
+<div class="blocked-users-list">
+    @if(users.length === 0){
+        <div class="no-blocked-text">Vous n'avez bloqué aucun utilisateur</div>
+    }
+    @for(blockedUser of users; track blockedUser.uid){
+    <div class="blocked-user">
+        <img
+            [src]="blockedUser?.avatarURL"
+            alt="{{ blockedUser?.username || 'User' }}"
+        />
+        <span class="username">{{ blockedUser?.username || 'Unknown User' }}</span>
+        <button 
+            class="unblock-button"
+            (click)="unblockPlayer(blockedUser); $event.stopPropagation()"
+            title="Débloquer cet utilisateur"
+        >
+            Débloquer
+        </button>
     </div>
     }
 </div>

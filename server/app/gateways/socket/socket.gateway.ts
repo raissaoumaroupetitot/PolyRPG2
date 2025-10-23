@@ -10,7 +10,7 @@ import {
     JoinPrivateRoomDto,
 } from "@app/services/private-room/private-room.service";
 import { Game } from "@common/interfaces/game";
-import { Avatar, Behavior, Player, Position } from "@common/interfaces/player";
+import { Avatar, Behavior, Player, Position, Status } from "@common/interfaces/player";
 import { ActionData } from "@common/interfaces/socket-data.interface";
 import {
     ClientToServerEvent,
@@ -28,6 +28,7 @@ import { Server, Socket } from "socket.io";
 import * as admin from "firebase-admin";
 import { GameAvailability, Room } from "@common/interfaces/room";
 import { FriendService } from "@app/services/friend/friend.service";
+import { ConnectedSocket, MessageBody } from "@nestjs/websockets/decorators";
 
 @WebSocketGateway({ cors: { origin: "*" } })
 @Injectable()
@@ -52,90 +53,34 @@ export class SocketGateway
     @SubscribeMessage(ClientToServerEvent.CreateRoom)
     handleCreateRoom(
         client: Socket,
-        roomData: { game: Game; gameAvailability: GameAvailability }
+        roomData: { game: Game; gameAvailability: GameAvailability, entryFee: number }
     ): void {
         const room = this.roomService.createRoom(
             client,
             roomData.game,
-            roomData.gameAvailability
+            roomData.gameAvailability,
+            roomData.entryFee,
         );
         client.emit(ServerToClientEvent.RoomCreated, room);
         this.logger.log(`Room ${room.roomId} created by admin: ${client.id}`);
     }
 
-    @SubscribeMessage(ClientToServerEvent.JoinRoom)
-    async handleJoinRoom(client: Socket, roomId: string): Promise<void> {
-        try {
-            const room = this.roomService.getRoom({
-                data: { roomCode: roomId },
-            } as Socket);
-            if (!room) {
-                client.emit(ServerToClientEvent.JoinError, "roomNotFound");
-                return;
-            }
+  @SubscribeMessage(ClientToServerEvent.JoinRoom)
+  async handleJoinRoom(client: Socket, payload: { roomId: string; forceJoin?: boolean }): Promise<void> {
+      try {
+        const roomId = typeof payload === 'string' ? payload : payload.roomId;
+        const forceJoin = typeof payload === 'object' ? payload.forceJoin : false;
+        this.gameService.validateAndJoinRoom(client, roomId, this.server, forceJoin);
+      } catch (error) {
+          client.emit(ServerToClientEvent.JoinError, "serverError");
+          this.logger.error(`Error joining room: ${error.message}`);
+      }
+  }
 
-            // Check if room is friends-only
-            if (room.gameAvailability === GameAvailability.FriendsOnly) {
-                const canJoin = await this.checkFriendsOnlyAccess(client, room);
-                if (!canJoin) {
-                    client.emit(
-                        ServerToClientEvent.JoinError,
-                        "friendsOnlyAccess"
-                    );
-                    return;
-                }
-            }
-
-            this.gameService.handleJoinGame(client, roomId);
-            this.logger.debug(`client ${client.id} joined room ${roomId}`);
-        } catch (error) {
-            client.emit(ServerToClientEvent.JoinError, "serverError");
-            this.logger.error(`Error joining room: ${error.message}`);
-        }
-    }
-
-    private async checkFriendsOnlyAccess(
-        client: Socket,
-        room: Room
-    ): Promise<boolean> {
-        try {
-            // Admin can always join their own room
-            if (room.adminId === client.id) {
-                return true;
-            }
-
-            // Get admin's socket to access their userId
-            const adminSocket = this.server.sockets.sockets.get(room.adminId);
-            if (!adminSocket || !adminSocket.data.userId) {
-                return false;
-            }
-
-            // Get joining user's userId
-            const joiningUserId = client.data.userId;
-            if (!joiningUserId) {
-                return false;
-            }
-
-            // Get admin's friends list
-            const adminFriends = await this.userService.getFriends(
-                adminSocket.data.userId
-            );
-
-            // Check if joining user is in admin's friends list
-            return adminFriends.some((friend) => friend.uid === joiningUserId);
-        } catch (error) {
-            this.logger.error(
-                `Error checking friends-only access: ${error.message}`
-            );
-            return false;
-        }
-    }
-
-    @SubscribeMessage(ClientToServerEvent.LeaveRoom)
-    handleLeaveRoom(client: Socket, roomId: string): void {
-        this.logger.debug(`client ${client.id} left room ${roomId}`);
-        this.gameService.leavePlayerFromGame(roomId, client);
-    }
+  @SubscribeMessage(ClientToServerEvent.LeaveRoom)
+  async handleLeaveRoom(client: Socket, roomId: string): Promise<void> {
+      await this.gameService.leavePlayerFromGame(roomId, client);
+  }
 
     @SubscribeMessage(ClientToServerEvent.ChangeLockRoom)
     handleLockRoom(client: Socket, isLocked: boolean) {
@@ -512,6 +457,7 @@ export class SocketGateway
       client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la suppression: ${error.message}`);
     }
   }
+
   @SubscribeMessage(ClientToServerEvent.GetRoom)
   handleGetRoom(client: Socket) {
     const room = this.roomService.getRoom(client);
@@ -521,7 +467,8 @@ export class SocketGateway
 
     @SubscribeMessage(ClientToServerEvent.GetAllUsers)
     handleGetAllUsers(client: Socket) {
-        this.friendService.getAllUsers(client);
+        const uid = this.getUserId(client);
+        this.friendService.getAllUsers(client, uid);
     }
 
     @SubscribeMessage(ClientToServerEvent.SendFriendRequest)
@@ -578,9 +525,68 @@ export class SocketGateway
     handleGetAdminFriends(client: Socket, roomId: string) {
         this.friendService.getAdminFriends(client, this.server, roomId);
     }
+
+    @SubscribeMessage(ClientToServerEvent.BlockUser)
+    handleBlockUser(
+        @ConnectedSocket() client: Socket,
+        @MessageBody() data: { blockedUid: string }
+    ) {
+        this.friendService.blockUser(client, this.server, data.blockedUid);
+    }
+
+    @SubscribeMessage(ClientToServerEvent.UnblockUser)
+    handleUnblockUser(
+        @ConnectedSocket() client: Socket,
+        @MessageBody() data: { blockedUid: string }
+    ) {
+        this.friendService.unblockUser(client, this.server, data.blockedUid);
+    }
+
+    @SubscribeMessage(ClientToServerEvent.GetBlockedUsers)
+    handleGetBlockedUsers(@ConnectedSocket() client: Socket) {
+        this.friendService.getBlockedUsers(client);
+    }
+
+    private getSocketByUid(uid: string): Socket | undefined {
+      const sockets = this.server.sockets.sockets;
+      for (const [_, socket] of sockets) {
+        if (socket.data.uid === uid) {
+          return socket;
+        }
+      }
+      return undefined;
+    }
     
     onModuleInit() {
         this.roomService.setServer(this.server);
+    }
+
+    @SubscribeMessage(ClientToServerEvent.UpdateUserBalance)
+    async handleUpdateUserBalance(
+      client: Socket,
+      amount: number
+    ) {
+      try {
+        const uid = this.getUserId(client);
+        if (!uid) {
+          return { success: false, error: 'User not authenticated' };
+        }
+        
+        await this.userService.updateUserBalance(uid, amount);
+        
+        client.emit(ServerToClientEvent.BalanceUpdated, {
+          balance: amount
+        });
+        
+        return { success: true, balance: amount };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    }
+
+    @SubscribeMessage(ClientToServerEvent.ForceEndGame)
+    handleForceEndGame(client: Socket) {
+        this.gameService.forceEndGame(client);
     }
 
   async handleConnection(client: Socket) {
@@ -598,6 +604,8 @@ export class SocketGateway
       `Client ${client.id} authenticated as ${client.data.username}`
     );
   }
+
+  
 
     handleDisconnect(client: Socket) {
         const room = this.roomService.getRoom(client);
@@ -652,17 +660,14 @@ export class SocketGateway
         }
     }
 
-    // Helper pour vérifier si un socket est authentifié
     private isAuthenticated(socket: Socket): boolean {
         return socket.data?.isAuthenticated === true;
     }
 
-    // Helper pour récupérer l'UID utilisateur
     private getUserId(socket: Socket): string | null {
         return socket.data?.userId || null;
     }
 
-    // Helper pour récupérer le nom d'utilisateur
     private getUsername(socket: Socket): string | null {
         return socket.data?.username || null;
     }

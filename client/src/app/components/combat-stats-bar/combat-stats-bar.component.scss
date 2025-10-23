@@ -60,11 +60,11 @@
 }
 .individual-stat {
     height: 33%;
-    color: rgb(255, 245, 194);
+    color: var(--primary-text);
 }
 
 progress::-webkit-progress-bar {
-    background-color: rgb(197, 197, 197);
+    background-color: var(--secondary-very-light);
     border-radius: 0.5rem;
 }
 
@@ -81,12 +81,12 @@ progress::-webkit-progress-value {
 }
 
 .player-name.damaged {
-    color: #f95e4d;
+    color: var(--warning-color);
     transform: scale(1);
 }
 
 .hp-value.damaged {
-    color: #f95e4d;
+    color: var(--warning-color);
     transform: scale(1.05);
 }
 

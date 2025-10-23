@@ -4,7 +4,7 @@
             <lucide-icon [img]="Plus" class="icon"></lucide-icon>
         </div>
         <div class="search-channel" (click)="openChannelSearchDialog()">
-            <div class="search-channel-text">Rechercher un canal</div>
+            <div class="search-channel-text">{{ 'CHANNELS.SEARCH' | translate }}</div>
             <lucide-icon [img]="Search" class="icon"></lucide-icon>
         </div>
     </div>
@@ -47,7 +47,7 @@
                 <div class="channel-item new-channel-block">
                     <input 
                         [(ngModel)]="newChannelName" 
-                        placeholder="Nom du canal"
+                        placeholder="{{ 'CHANNELS.NAME_PLACEHOLDER' | translate }}"
                         class="channel-name-input"
                         #channelInput
                         (keyup.enter)="confirmCreating()"

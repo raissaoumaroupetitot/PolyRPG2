@@ -5,10 +5,11 @@ import { CombatPlayers } from '@common/interfaces/combat-info';
 import { Player, Status } from '@common/interfaces/player';
 import { gameObjects } from '@common/objects-info';
 import { ServerToClientEvent } from '@common/socket.events';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Server } from 'socket.io';
 @Injectable()
 export class GameLogsService {
+    private readonly logger = new Logger(GameLogsService.name);
     logs = new Map<string, ILogMessage[]>();
     lastLog = new Map<string, string>();
 
@@ -58,7 +59,11 @@ export class GameLogsService {
 
     private generateItemPickupMessage(player: Player, item: number) {
         const fullItem = gameObjects.find((object) => object.id === item);
-        return `${player.name} a ramassé ${fullItem.name}`;
+        const message = `GAME.LOGS.ITEM_PICKED_UP|playerName:${player.name}|itemKey:${fullItem.name}`;
+        // this.logger.log('Generated item pickup message:', message);
+        // this.logger.log('Player name:', player.name);
+        // this.logger.log('Item name:', fullItem.name);
+        return message;
     }
 
     private createLog(players: Player[], message: string, roomId: string) {
@@ -74,47 +79,47 @@ export class GameLogsService {
     private generateCombatResultMessage(combatPlayers: CombatPlayers): string {
         const { attacker, defender, combatResultDetails } = combatPlayers;
         const { attackValues, defenseValues } = combatResultDetails;
-        return (
-            `Résultat de l'attaque : ${attacker.attributes.attack} + ${attackValues.diceValue} (dé) = ${attackValues.total}\n` +
-            `Résultat de la défense :  ${defender.attributes.defense} + ${defenseValues.diceValue} (dé) = ${defenseValues.total}`
-        );
+        return `GAME.LOGS.COMBAT_RESULT|attack:${attacker.attributes.attack}|attackDice:${attackValues.diceValue}|attackTotal:${attackValues.total}|defense:${defender.attributes.defense}|defenseDice:${defenseValues.diceValue}|defenseTotal:${defenseValues.total}`;
     }
 
     private generateDebugMessage(isDebugMode: boolean): string {
-        return isDebugMode ? 'Début du mode débogage.' : 'Fin du mode débogage.';
+        return isDebugMode ? 'GAME.LOGS.DEBUG_START' : 'GAME.LOGS.DEBUG_END';
     }
 
     private generateEndGameMessage(players: Player[]): string {
-        const activePlayerNames = players.filter((player) => player.status !== Status.Disconnected).map((player) => player.name);
-        return `Fin de partie : ${activePlayerNames.join(', ')}`;
+        const activePlayerNames = players
+            .filter((player) => player.status !== Status.Disconnected)
+            .map((player) => player.name)
+            .join(', ');
+        return `GAME.LOGS.END_GAME|playerNames:${activePlayerNames}`;
     }
 
     private generatePlayerLogMessage(logType: LogType, playerName: string, defenderName?: string): string {
         switch (logType) {
             case LogType.StartTurn:
-                return `Début du tour du joueur ${playerName}.`;
+                return `GAME.LOGS.START_TURN|playerName:${playerName}`;
             case LogType.GiveUp:
-                return `${playerName} a abandonné la partie.`;
+                return `GAME.LOGS.GIVE_UP|playerName:${playerName}`;
             case LogType.OpenDoor:
-                return `${playerName} a ouvert une porte.`;
+                return `GAME.LOGS.OPEN_DOOR|playerName:${playerName}`;
             case LogType.CloseDoor:
-                return `${playerName} a fermé une porte.`;
+                return `GAME.LOGS.CLOSE_DOOR|playerName:${playerName}`;
             case LogType.WinCombat:
-                return `${playerName} a gagné le combat. Le combat est terminé !`;
+                return `GAME.LOGS.WIN_COMBAT|playerName:${playerName}`;
             case LogType.EvadeCombatFail:
-                return `${playerName} a échoué son évasion.`;
+                return `GAME.LOGS.EVADE_COMBAT_FAIL|playerName:${playerName}`;
             case LogType.EvadeCombatSuccess:
-                return `${playerName} s'est évadé avec succès.`;
+                return `GAME.LOGS.EVADE_COMBAT_SUCCESS|playerName:${playerName}`;
             case LogType.NoWinnerCombat:
-                return `Combat termniné sans gagnant entre ${playerName} et ${defenderName}.`;
+                return `GAME.LOGS.NO_WINNER_COMBAT|playerName:${playerName}|defenderName:${defenderName}`;
             case LogType.StartCombat:
-                return `${playerName} et ${defenderName} sont entrés en combat.`;
+                return `GAME.LOGS.START_COMBAT|playerName:${playerName}|defenderName:${defenderName}`;
             case LogType.AttackFail:
-                return `${playerName} a échoué son attaque.`;
+                return `GAME.LOGS.ATTACK_FAIL|playerName:${playerName}`;
             case LogType.AttackSuccess:
-                return `${playerName} a réussi son attaque.`;
+                return `GAME.LOGS.ATTACK_SUCCESS|playerName:${playerName}`;
             default:
-                return 'Message de log inconnu.';
+                return `GAME.LOGS.UNKNOWN`;
         }
     }
 

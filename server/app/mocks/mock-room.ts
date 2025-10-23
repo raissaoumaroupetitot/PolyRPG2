@@ -1,4 +1,4 @@
-import { avatars } from '@common/avatars-info';
+import { DEFAULT_AVATARS } from '@common/avatars-info';
 import { Player, Status } from '@common/interfaces/player';
 import { GameStatus, Room } from '@common/interfaces/room';
 import { defaultGlobalStats } from './default-global-stats';
@@ -10,7 +10,7 @@ export const mockRoom: Room = {
     gameMap: mockGame,
     roomId: '1234',
     listPlayers: mockPlayers,
-    availableAvatars: avatars,
+    availableAvatars: DEFAULT_AVATARS,
     adminId: 'admin1234',
     isLocked: false,
     gameStatus: GameStatus.Lobby,
@@ -23,7 +23,7 @@ export const mockRooms: Room[] = [
         gameMap: mockGame,
         roomId: '1234',
         listPlayers: [],
-        availableAvatars: avatars,
+        availableAvatars: DEFAULT_AVATARS,
         adminId: 'admin1234',
         isLocked: false,
         gameStatus: GameStatus.Lobby,
@@ -34,7 +34,7 @@ export const mockRooms: Room[] = [
         gameMap: mockGame,
         roomId: '2345',
         listPlayers: [],
-        availableAvatars: avatars,
+        availableAvatars: DEFAULT_AVATARS,
         adminId: 'admin2345',
         isLocked: false,
         gameStatus: GameStatus.Lobby,
@@ -49,10 +49,10 @@ export const mockRooms: Room[] = [
                 id: 'bot',
                 name: 'Bot-Player',
                 status: Status.Bot, // Assuming Status.Bot represents a bot player
-                avatar: avatars[0], // Assigning an avatar to the bot player
+                avatar: DEFAULT_AVATARS[0], // Assigning an avatar to the bot player
             } as Player, // Cast to the Player type
         ],
-        availableAvatars: avatars,
+        availableAvatars: DEFAULT_AVATARS,
         adminId: 'admin1234',
         isLocked: false,
         gameStatus: GameStatus.Lobby,
@@ -65,7 +65,7 @@ export const mockRoomDebug: Room[] = [
         gameMap: mockGameDebug,
         roomId: '1234',
         listPlayers: [],
-        availableAvatars: avatars,
+        availableAvatars: DEFAULT_AVATARS,
         adminId: 'admin1234',
         isLocked: false,
         gameStatus: GameStatus.Lobby,
@@ -77,7 +77,7 @@ export const mockRoomDebug: Room[] = [
         gameMap: mockGame,
         roomId: '1234',
         listPlayers: [],
-        availableAvatars: avatars,
+        availableAvatars: DEFAULT_AVATARS,
         adminId: 'admin1234',
         isLocked: false,
         gameStatus: GameStatus.Lobby,
