@@ -56,7 +56,55 @@ class _WaitingPageState extends State<WaitingPage> {
 
   Future<void> _onAddBotPressed() async {
     if (!_isAdmin) return;
-    final choice = await showDialog<String>(
+    if (_service.isLobbyFull) {
+      await _showMaxPlayersReachedDialog();
+      return;
+    }
+    final choice = await _openBotChoiceDialog();
+    if (choice == 'aggressive' || choice == 'defensive') {
+      if (_service.isLobbyFull) {
+        await _showMaxPlayersReachedDialog();
+        return;
+      }
+      _service.createBot(choice!);
+    }
+  }
+
+  Future<void> _showMaxPlayersReachedDialog() async {
+    await showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.grey[900],
+        title: const Text(
+          'Nombre de joueurs maximal atteint',
+          style: TextStyle(
+            color: Colors.red,
+            fontFamily: FontFamily.PAPYRUS,
+            fontWeight: FontWeight.w700,
+            fontSize: 32,
+          ),
+        ),
+        content: const Text(
+          'Vous ne pouvez plus ajouter de joueurs virtuels',
+          style: TextStyle(
+            color: Colors.white,
+            fontFamily: FontFamily.PAPYRUS,
+            fontSize: 24,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('OK', style: TextStyle(color: Colors.amber)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<String?> _openBotChoiceDialog() async {
+    return showDialog<String>(
       context: context,
       barrierDismissible: true,
       barrierColor: Colors.black.withOpacity(0.85),
@@ -190,9 +238,6 @@ class _WaitingPageState extends State<WaitingPage> {
         );
       },
     );
-    if (choice == 'aggressive' || choice == 'defensive') {
-      _service.createBot(choice!);
-    }
   }
 
   void _bindToService() {
@@ -417,6 +462,8 @@ class _WaitingPageState extends State<WaitingPage> {
                               style: TextStyle(
                                 color: Colors.red,
                                 fontFamily: FontFamily.PAPYRUS,
+                                fontSize: 32,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                             content: const Text(
@@ -424,6 +471,7 @@ class _WaitingPageState extends State<WaitingPage> {
                               style: TextStyle(
                                 color: Colors.white,
                                 fontFamily: FontFamily.PAPYRUS,
+                                fontSize: 24,
                               ),
                             ),
                             actions: [

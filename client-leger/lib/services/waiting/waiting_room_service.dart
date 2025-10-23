@@ -244,7 +244,11 @@ class WaitingRoomService {
     _playersCtrl.add(_players);
     _applyEffectiveLock();
     final isNowFull = _isLobbyFull();
-    if (_wasFull && !isNowFull) {
+    if (!_wasFull && isNowFull) {
+      SocketService.I.emit('changeLockRoom', true);
+      _serverIsLocked = true;
+      _applyEffectiveLock();
+    } else if (_wasFull && !isNowFull) {
       SocketService.I.emit('changeLockRoom', false);
       _serverIsLocked = false;
       _applyEffectiveLock();
@@ -301,6 +305,8 @@ class WaitingRoomService {
     if (_maxPlayers <= 0) return false;
     return _players.length >= _maxPlayers;
   }
+
+  bool get isLobbyFull => _isLobbyFull();
 
   void _applyEffectiveLock() {
     final effective = _serverIsLocked || _isLobbyFull();
