@@ -163,6 +163,7 @@ export class UserService {
         avatarURL: avatarURL ?? null,
         createdAt: createdAt as any,
         balance: 0,
+        selectedLanguage: 'fr',
       };
       await this.firebaseAdmin
         .firestore()
