@@ -27,6 +27,7 @@ export enum Behavior {
 
 export interface Player {
     id: string;
+    uid?:string;
     attributes: Attributes;
     avatar?: Avatar;
     isActive: boolean;

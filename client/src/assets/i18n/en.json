@@ -270,7 +270,8 @@
         "TITLE": "Settings",
         "TABS": {
             "VISUAL": "Visual & Languages",
-            "ACCOUNT": "Account Settings"
+            "ACCOUNT": "Account Settings",
+            "STATS": "Account Statistics"
         },
         "SECTIONS": {
             "BACKGROUND": {
@@ -290,13 +291,31 @@
                 "UPLOAD": "Upload Image"
             },
             "ACCOUNT_INFO": {
+                "TITLE": "Account Information",
                 "USERNAME": "Username",
-                "USERNAME_PLACEHOLDER": "Your username",
+                "USERNAME_PLACEHOLDER": "3-20 characters",
+                "USERNAME_REQUIRED": "Username is required",
+                "USERNAME_MIN": "Minimum 3 characters",
+                "USERNAME_NO_SPACES": "Username must not contain spaces",
+                "USERNAME_NO_SPACES_MIN": "Minimum 3 characters, must not contain spaces",
+
                 "EMAIL": "Email Address",
-                "EMAIL_PLACEHOLDER": "your.email@example.com"
+                "EMAIL_PLACEHOLDER": "your.email@example.com",
+                "EMAIL_REQUIRED": "Email address is required",
+                "EMAIL_INVALID": "Invalid format",
+                "EMAIL_NO_SPACES": "Email address must not contain spaces",
+
+                "PASSWORD": "Password",
+                "PASSWORD_PLACEHOLDER": "8-20 characters",
+                "PASSWORD_REQUIRED": "Password is required",
+                "PASSWORD_MIN": "Minimum 8 characters",
+                "PASSWORD_NO_SPACES": "Password must not contain spaces",
+                "PASSWORD_NO_SPACES_MIN": "Minimum 8 characters, must not contain spaces",
+
+                "SHOW_PASSWORD": "Show password"
             },
             "STATS": {
-                "TITLE": "Statistics",
+                "TITLE": "Account Statistics",
                 "GAMES_CLASSIC": "Games Played (Classic)",
                 "GAMES_CTF": "Games Played (CTF)",
                 "GAMES_WON": "Games Won",
