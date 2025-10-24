@@ -197,3 +197,69 @@
     border-radius: 3rem;
     background-color: var(--primary);
 }
+
+
+// Sidebar push transitions for header
+.header {
+    transition: margin-right 0.3s ease;
+    margin-right: 0;
+}
+
+// Adjust header when sidebars are open
+:host-context(body.friends-open) .header {
+    margin-right: 20rem;
+}
+
+:host-context(body.chat-open) .header {
+    margin-right: 25rem;
+}
+
+:host-context(body.both-open) .header {
+    margin-right: 45rem;
+}
+
+// Update fixed positioned elements
+.top-right-icons {
+    transition: right 0.3s ease;
+}
+
+:host-context(body.friends-open) .top-right-icons {
+    right: calc(1rem + 20rem);
+}
+
+:host-context(body.chat-open) .top-right-icons {
+    right: calc(1rem + 25rem);
+}
+
+:host-context(body.both-open) .top-right-icons {
+    right: calc(1rem + 45rem);
+}
+
+// Update sidebar buttons positioning
+.sidebar-button {
+    transition: right 0.3s ease;
+}
+
+:host-context(body.friends-open) .chat-button {
+    right: calc(2rem + 20rem);
+}
+
+:host-context(body.friends-open) .friends-button {
+    right: calc(7rem + 20rem);
+}
+
+:host-context(body.chat-open) .chat-button {
+    right: calc(2rem + 25rem);
+}
+
+:host-context(body.chat-open) .friends-button {
+    right: calc(7rem + 25rem);
+}
+
+:host-context(body.both-open) .chat-button {
+    right: calc(2rem + 45rem);
+}
+
+:host-context(body.both-open) .friends-button {
+    right: calc(7rem + 45rem);
+}

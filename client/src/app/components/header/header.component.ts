@@ -11,7 +11,6 @@ import { FriendsBarComponent } from "../friends/friends-bar/friends-bar.componen
 import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component";
 import { LucideAngularModule, Store, Settings } from "lucide-angular";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
-import { LanguageSelectorComponent } from "../language-selector/language-selector.component";
 
 @Component({
     selector: "app-header",
@@ -24,7 +23,6 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
         LucideAngularModule,
         RouterLink,
         TranslateModule,
-        LanguageSelectorComponent
     ],
     templateUrl: "./header.component.html",
     styleUrls: ["./header.component.scss"],
