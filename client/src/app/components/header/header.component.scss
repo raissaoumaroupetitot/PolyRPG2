@@ -19,6 +19,9 @@
     }
 
     .title {
+        display: flex;
+        justify-content: center;
+        align-items: center;
         font-family: "Franklin Gothic Medium";
         font-size: 2.5rem;
         font-weight: bold;
