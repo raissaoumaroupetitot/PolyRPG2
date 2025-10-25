@@ -140,9 +140,11 @@
     <footer>
         @if(!isBotProfileVisible){
         <div id="footer-container">
-            <div class="chat">
-                <app-chat-box [isToggleable]="false"></app-chat-box>
-            </div>
+            @if(!isFriendsBarOpen) {
+                <div class="chat">
+                    <app-chat-box [isToggleable]="false"></app-chat-box>
+                </div>
+            }
             <div id="start-container">
                 <button
                     id="start"

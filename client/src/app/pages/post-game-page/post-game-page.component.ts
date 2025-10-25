@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit, ViewChild } from "@angular/core";
 import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 import { PlayerStatisticsComponent } from "@app/components/player-statistics/player-statistics.component";
 import { PostGameAttributeComponent } from "@app/components/post-game-attribute/post-game-attribute.component";
@@ -30,6 +30,8 @@ import { TranslateModule, TranslateService } from "@ngx-translate/core";
     styleUrl: "./post-game-page.component.scss",
 })
 export class PostGamePageComponent implements OnInit, OnDestroy {
+    @ViewChild(HeaderComponent) headerComponent!: HeaderComponent;
+    
     globalStats: GlobalPostGameStat[] = GLOBAL_STAT_TYPES;
     balanceVariation: number = 0;
 
@@ -52,6 +54,10 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
 
     get balanceUpdate(): number {
         return this.balanceVariation;
+    }
+
+    get isFriendsBarOpen(): boolean {
+        return this.headerComponent?.friendsBarOpen ?? false;
     }
 
     ngOnInit() {
