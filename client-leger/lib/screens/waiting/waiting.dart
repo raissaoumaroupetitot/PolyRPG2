@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:client_leger/screens/game/game.dart';
+import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
@@ -51,9 +52,19 @@ class _WaitingPageState extends State<WaitingPage> {
     });
     _startSub = _service.startGame$.listen((room) {
       if (!mounted) return;
+      _service.dispose();
+      final gameRoomService = GameRoomService();
+      gameRoomService.initialize();
+
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => Game(waitingRoomService: _service, room: room),
+          builder: (_) {
+            return Game(
+              room: room,
+              accesCode: widget.roomCode,
+              gameRoomService: gameRoomService,
+            );
+          },
         ),
       );
     });
