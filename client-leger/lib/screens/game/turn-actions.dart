@@ -1,8 +1,10 @@
 import 'package:client_leger/screens/game/turn-action.dart';
+import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:flutter/material.dart';
 
 class TurnActions extends StatefulWidget {
-  const TurnActions({super.key});
+  final GameRoomService gameRoomService;
+  const TurnActions({super.key, required this.gameRoomService});
 
   @override
   State<TurnActions> createState() => _TurnActionsState();
@@ -28,6 +30,7 @@ class _TurnActionsState extends State<TurnActions> {
         TurnAction(
           actionText: 'Fin de tour',
           imagePath: 'assets/images/icones/next-turn.png',
+          onTap: () => widget.gameRoomService.emitFinishTurn(),
         ),
       ],
     );
