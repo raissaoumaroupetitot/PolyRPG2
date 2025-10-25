@@ -1,17 +1,13 @@
 <header class="header">
     <div class="left-section">
         <div class="user">
-            @if(!isWaitingRoom){
-            <button class="logout-button" mat-menu-item (click)="signOut()">
-                <mat-icon>logout</mat-icon>
-            </button>
-            }
             <div class="menu-trigger" [matMenuTriggerFor]="isWaitingRoom ? null : menu">
                 <img [src]="photoURL()" alt="User Avatar" class="avatar" />
             </div>
             <div className="username">
                 {{ username() }}
             </div>
+            <div class="balance">{{ balance() }} $</div>
         </div>
         <mat-menu #menu="matMenu" class="menu">
             <button mat-menu-item (click)="signOut()">
@@ -24,8 +20,10 @@
             </button>
         </mat-menu>
     </div>
+    @if(title) {
+    <h1 class="title">{{ title | translate}}</h1>
+    }
     <div class="top-right-icons">
-        <div class="balance">{{ balance() }} $</div>
         @if(!isWaitingRoom){
         <lucide-icon
             routerLink="/store-page"
@@ -43,11 +41,17 @@
             title="Navigate to settings"
         >
         </lucide-icon>
+        <lucide-icon
+            (click)="signOut()"
+            class="logout-icon"
+            [img]="LogOut"
+            stroke="white"
+            title="Navigate to settings"
+        >
+        </lucide-icon>
         } 
     </div>
-    @if(title) {
-    <h1 class="title">{{ title | translate}}</h1>
-    } @if(accountDetails) {
+     @if(accountDetails) {
     <div class="right-section">
         @if(!friendsBarOpen){
             @if(!isWaitingRoom){
