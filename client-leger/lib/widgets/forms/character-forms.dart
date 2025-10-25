@@ -175,14 +175,14 @@ class _CharacterFormsState extends State<CharacterForms> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 SizedBox(
-                                  width: 143,
+                                  width: 78,
                                   child: Image.asset(
                                     AppAssets.leaves[leftLeafIndex],
                                     fit: BoxFit.contain,
                                   ),
                                 ),
                                 SizedBox(
-                                  width: 220,
+                                  width: 155,
                                   child: Container(
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(20),
@@ -195,7 +195,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                   ),
                                 ),
                                 SizedBox(
-                                  width: 143,
+                                  width: 78,
                                   child: Image.asset(
                                     AppAssets.leaves[rightLeafIndex],
                                     fit: BoxFit.contain,
