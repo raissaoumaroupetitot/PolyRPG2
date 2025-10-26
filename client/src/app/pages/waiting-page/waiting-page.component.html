@@ -63,7 +63,7 @@
 
 <div id="waiting-page" [ngClass]="{ disabled: isBotProfileVisible }">
     <div class="disabled-overlay"></div>
-    <app-header title="{{ accessCode }}" [isWaitingRoom]="true"></app-header>
+    <app-header title="{{ accessCode }}" [hasOnlyChat]="true"></app-header>
     <header>
         <div id="game-info-container">
             @if(chosenGame){

@@ -1,5 +1,12 @@
 <div class="background" (dragover)="onDragOver($event)" (drop)="onDropOutside($event)" (dragend)="onDragEnd()">
     <div class="page-element">
+        <div class="header">
+            <app-header
+                title=""
+                [hasOnlyChat]="false"
+                [isHeaderHidden]="true"
+            />
+        </div>
         <div class="left-container">
             <form #mapForm="ngForm">
                 <div class="map-input">

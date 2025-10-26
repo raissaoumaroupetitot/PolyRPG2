@@ -29,7 +29,8 @@ import { TranslateModule, TranslateService } from "@ngx-translate/core";
 })
 export class HeaderComponent {
     @Input() title: string = "";
-    @Input() isWaitingRoom?: boolean = false;
+    @Input() hasOnlyChat?: boolean = false;
+    @Input() isHeaderHidden?: boolean = false;
     @ViewChild("friendsBar") friendsBar!: FriendsBarComponent;
 
     readonly Store = Store;

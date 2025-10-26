@@ -15,6 +15,7 @@ import html2canvas from 'html2canvas';
 import { GameCreationService } from '@app/services/game-creation/game-creation.service';
 import { PathRoute } from '@common/interfaces/route';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { HeaderComponent } from '@app/components/header/header.component';
 
 @Component({
     selector: 'app-map-editor-page',
@@ -22,7 +23,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
     templateUrl: './map-editor-page.component.html',
     styleUrls: ['./map-editor-page.component.scss'],
     providers: [GameGridComponent],
-    imports: [GameObjectsContainerComponent, FormsModule, GameGridComponent, ToolbarComponent, TranslateModule],
+    imports: [GameObjectsContainerComponent, FormsModule, GameGridComponent, ToolbarComponent, TranslateModule, HeaderComponent],
 })
 export class MapEditorPageComponent implements OnInit {
     @Input() selectedSize: string | null;

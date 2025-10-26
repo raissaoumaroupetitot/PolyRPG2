@@ -2,6 +2,13 @@
     @if (isCombatStarted()){
         <app-combat-modal [isInCombat]="isCombatStarted()"></app-combat-modal>
     }
+    <div class="header">
+        <app-header
+            title=""
+            [hasOnlyChat]="true"
+            [isHeaderHidden]="true"
+        />
+    </div>
     <div class="left-container">
         <div class="player-bar">
             <app-player-info-inventory
