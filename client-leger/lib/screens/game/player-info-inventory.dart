@@ -1,22 +1,49 @@
+import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:flutter/material.dart';
 
 class PlayerInfoInventory extends StatefulWidget {
-  const PlayerInfoInventory({super.key});
+  const PlayerInfoInventory({
+    super.key,
+    required this.gameRoomService,
+    this.room,
+  });
+  final GameRoomService gameRoomService;
+  final Map<String, dynamic>? room;
 
   @override
   State<PlayerInfoInventory> createState() => _PlayerInfoInventoryState();
 }
 
 class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
+  List<dynamic>? listAllPlayers;
+  dynamic localPlayer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.room != null) {
+      listAllPlayers = widget.room!["listPlayers"];
+      localPlayer = getLocalPlayer();
+    }
+  }
+
+  dynamic getLocalPlayer() {
+    if (widget.room == null) return null;
+    String? socketId = widget.gameRoomService.socket.id;
+    if (socketId == null || listAllPlayers == null) return null;
+
+    return listAllPlayers!.firstWhere(
+      (player) => player["id"] == socketId,
+      orElse: () => null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    String playerName = "Player 1";
-    String profileImage = 'assets/images/characters/Artemis.webp';
-
     int currentHealth = 3;
     int maxHealth = 4;
     double healthPercentage = currentHealth / maxHealth;
-    bool isD4Attack = true;
+    // bool isD4Attack = true;
     int movementPoints = 6;
     int actionPoints = 1;
 
@@ -31,7 +58,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            playerName,
+            localPlayer["name"],
             style: const TextStyle(
               color: Colors.white,
               fontSize: 18,
@@ -49,7 +76,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: Image.asset(
-                    profileImage,
+                    localPlayer["avatar"]["src"],
                     width: 100,
                     height: 100,
                     fit: BoxFit.cover,
@@ -159,9 +186,9 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                           ),
                         ),
                         Image.asset(
-                          isD4Attack
-                              ? 'assets/images/icones/D4.png'
-                              : 'assets/images/icones/D6.png',
+                          // isD4Attack ?
+                          'assets/images/icones/D4.png',
+                          // : 'assets/images/icones/D6.png',
                           width: 20,
                           height: 20,
                           fit: BoxFit.cover,
@@ -184,9 +211,9 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                           ),
                         ),
                         Image.asset(
-                          isD4Attack
-                              ? 'assets/images/icones/D6.png'
-                              : 'assets/images/icones/D4.png',
+                          // isD4Attack?
+                          'assets/images/icones/D6.png',
+                          // : 'assets/images/icones/D4.png',
                           width: 20,
                           height: 20,
                           fit: BoxFit.cover,
@@ -282,34 +309,40 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                    width: 75,
-                    height: 75,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: object1 == "" ? Color.fromRGBO(40, 37, 37, 1) : null,
-                      image: object1 != ""
-                          ? DecorationImage(
-                              image: AssetImage(object1),
-                              fit: BoxFit.cover,
-                            )
-                          : null,
-                    )),
+                      width: 75,
+                      height: 75,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        color: object1 == ""
+                            ? Color.fromRGBO(40, 37, 37, 1)
+                            : null,
+                        image: object1 != ""
+                            ? DecorationImage(
+                                image: AssetImage(object1),
+                                fit: BoxFit.cover,
+                              )
+                            : null,
+                      ),
+                    ),
                     const SizedBox(width: 20),
                     Container(
-                    width: 75,
-                    height: 75,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: object2 == "" ? Color.fromRGBO(40, 37, 37, 1) : null,
-                      image: object2 != ""
-                          ? DecorationImage(
-                              image: AssetImage(object2),
-                              fit: BoxFit.cover,
-                            )
-                          : null,
-                    )),
-                  ]
-                )
+                      width: 75,
+                      height: 75,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        color: object2 == ""
+                            ? Color.fromRGBO(40, 37, 37, 1)
+                            : null,
+                        image: object2 != ""
+                            ? DecorationImage(
+                                image: AssetImage(object2),
+                                fit: BoxFit.cover,
+                              )
+                            : null,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
