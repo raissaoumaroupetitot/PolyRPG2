@@ -73,10 +73,13 @@ flutter:
     - assets/images/characters/Athena.webp
     - assets/images/characters/default-avatar.png
     - assets/images/characters/Demeter.webp
+    - assets/images/characters/Dionysus.webp
+    - assets/images/characters/Hades.webp
     - assets/images/characters/Hephaestus.webp
     - assets/images/characters/Hera.webp
     - assets/images/characters/Hermes.webp
     - assets/images/characters/Hestia.webp
+    - assets/images/characters/Persephone.webp
     - assets/images/characters/Poseidon.webp
     - assets/images/characters/Zeus.webp
     - assets/images/leaves/leafL_light.webp

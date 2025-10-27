@@ -1,0 +1,92 @@
+import 'dart:convert';
+
+import 'package:client_leger/services/authentification/auth.dart';
+import 'package:client_leger/models/shop/shop_items.dart';
+import 'package:http/http.dart' as http;
+
+class ShopService {
+  final AuthService auth;
+  final http.Client httpClient;
+  final String serverBaseUrl;
+
+  ShopService({
+    required this.auth,
+    required this.httpClient,
+    required this.serverBaseUrl,
+  });
+
+  String _resolveAssetUrl(String path) {
+    var p = path.trim();
+    if (p.startsWith('./')) p = p.substring(2);
+    if (p.startsWith('/')) p = p.substring(1);
+    return '$serverBaseUrl/$p';
+  }
+
+  Future<List<ShopAvatarItem>> getAvailableAvatars() async {
+    final token = await auth.getToken(forceRefresh: false);
+    final resp = await httpClient.get(
+      Uri.parse('$serverBaseUrl/api/user/avatars/available'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 200) {
+      throw Exception('Failed to load avatars: ${resp.statusCode}');
+    }
+    final body = jsonDecode(resp.body) as Map<String, dynamic>;
+    final list = (body['availableAvatars'] as List<dynamic>? ?? []);
+    return list.map((e) {
+      final m = e as Map<String, dynamic>;
+      return ShopAvatarItem(
+        id: (m['id'] as num?)?.toInt() ?? -1,
+        name: (m['name'] as String?) ?? '',
+        imageUrl: _resolveAssetUrl((m['src'] as String?) ?? ''),
+        price: (m['price'] as num?)?.toInt() ?? 0,
+        title: (m['title'] as String?) ?? '',
+        isTaken: m['isTaken'] as bool?,
+      );
+    }).toList();
+  }
+
+  Future<List<ShopBackgroundItem>> getAvailableBackgrounds() async {
+    final token = await auth.getToken(forceRefresh: false);
+    final resp = await httpClient.get(
+      Uri.parse('$serverBaseUrl/api/user/backgrounds/available'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 200) {
+      throw Exception('Failed to load backgrounds: ${resp.statusCode}');
+    }
+    final body = jsonDecode(resp.body) as Map<String, dynamic>;
+    final list = (body['availableBackgrounds'] as List<dynamic>? ?? []);
+    return list.map((e) {
+      final m = e as Map<String, dynamic>;
+      return ShopBackgroundItem(
+        imageUrl: _resolveAssetUrl((m['url'] as String?) ?? ''),
+        price: (m['price'] as num?)?.toInt() ?? 0,
+        title: (m['title'] as String?) ?? '',
+      );
+    }).toList();
+  }
+
+  Future<List<ShopThemeItem>> getAvailableThemes() async {
+    final token = await auth.getToken(forceRefresh: false);
+    final resp = await httpClient.get(
+      Uri.parse('$serverBaseUrl/api/user/themes/available'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 200) {
+      throw Exception('Failed to load themes: ${resp.statusCode}');
+    }
+    final body = jsonDecode(resp.body) as Map<String, dynamic>;
+    final list = (body['availableThemes'] as List<dynamic>? ?? []);
+    return list.map((e) {
+      final m = e as Map<String, dynamic>;
+      return ShopThemeItem(
+        id: (m['id'] as num?)?.toInt() ?? -1,
+        label: (m['label'] as String?) ?? '',
+        price: (m['price'] as num?)?.toInt() ?? 0,
+        owned: (m['owned'] as bool?) ?? false,
+        colorClass: m['colorClass'] as String?,
+      );
+    }).toList();
+  }
+}
