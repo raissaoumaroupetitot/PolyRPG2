@@ -1,6 +1,7 @@
 import 'package:client_leger/services/feedback/feedback_service.dart';
 import 'package:client_leger/services/join_game/join_game_service.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/models/lobby_player.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/buttons/game-code-button.dart';
 import 'package:client_leger/widgets/forms/character-forms.dart';
@@ -37,11 +38,14 @@ class _JoinSessionState extends State<JoinSession> {
     _joinService.connect();
   }
 
-  Future<bool> _openCharacterForm() async {
+  Future<bool> _openCharacterForm({
+    Set<String> disabledNames = const {},
+  }) async {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       barrierDismissible: false,
       builder: (_) => CharacterForms(
+        disabledAvatarNames: disabledNames,
         onSelectAvatar: (avatarPath) {
           _selectedAvatar = avatarPath;
           _joinService.selectCharacter(avatarPath);
@@ -52,7 +56,6 @@ class _JoinSessionState extends State<JoinSession> {
               required String avatarPath,
               required Map<String, int> stats,
             }) {
-              // Ignore form name; we'll use Firebase profile username instead
               _selectedAvatar = avatarPath;
               _playerStats = stats;
             },
@@ -77,14 +80,19 @@ class _JoinSessionState extends State<JoinSession> {
     final code = codeController.text.trim();
     _joinService.handleJoinGame(context, code, (room, message) async {
       if (room != null) {
-        final confirmed = await _openCharacterForm();
+        final disabledNames = room.availableAvatars
+            .where((a) => (a['isTaken'] ?? false) == true)
+            .map((a) => (a['name'] ?? '').toString().toLowerCase())
+            .toSet();
+
+        final confirmed = await _openCharacterForm(
+          disabledNames: disabledNames,
+        );
         if (!confirmed) {
-          // User closed the form without choosing; leave the room and stop here
           _joinService.leaveRoom(room.roomId);
           return;
         }
 
-        // Fetch username from Firebase profile (fallback to email or 'Player')
         final profile = await AuthService().getCurrentUserProfile();
         final firebaseUser = FirebaseAuth.instance.currentUser;
         final username = profile?.username ?? firebaseUser?.email ?? 'Player';
@@ -100,12 +108,52 @@ class _JoinSessionState extends State<JoinSession> {
           roomId: room.roomId,
           player: player,
           onNavigateToLobby: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => WaitingPage(roomCode: room.roomId),
-              ),
-            );
+            SocketService.I.off('obtainRoomInfo');
+            SocketService.I.once('obtainRoomInfo', (data) {
+              final roomMap = Map<String, dynamic>.from(data as Map);
+              final players = LobbyPlayer.fromRoom(roomMap);
+
+              String initialMapName = '';
+              String initialMode = '';
+              String initialAvailability = '';
+              final gm = roomMap['gameMap'];
+              if (gm is Map) {
+                initialMapName = (gm['name'] ?? gm['mapName'] ?? '').toString();
+                initialMode = (gm['mode'] ?? '').toString();
+              } else if (gm is String) {
+                initialMapName = gm;
+              }
+              final av = roomMap['gameAvailability'];
+              if (av is String) initialAvailability = av;
+
+              final selfId = SocketService.I.id ?? '';
+              final initialSelf = LobbyPlayer(
+                id: selfId,
+                name: username,
+                avatarPath: _selectedAvatar ?? '',
+                isBot: false,
+                status: 'regular-player',
+                behavior: 'sentient',
+              );
+
+              if (context.mounted) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => WaitingPage(
+                      roomCode: room.roomId,
+                      initialIsAdmin: false,
+                      initialSelf: initialSelf,
+                      initialPlayers: players,
+                      initialMapName: initialMapName,
+                      initialMode: initialMode,
+                      initialAvailability: initialAvailability,
+                    ),
+                  ),
+                );
+              }
+            });
+            SocketService.I.emit('GetRoom');
           },
         );
       } else if (message.isNotEmpty) {
@@ -161,6 +209,7 @@ class _JoinSessionState extends State<JoinSession> {
                           GameCodeButton(controller: codeController),
                           SizedBox(height: 27.0),
                           ElevatedButton(
+                            onPressed: _onJoinPressed,
                             child: Text(
                               buttonText,
                               style: TextStyle(
@@ -170,7 +219,6 @@ class _JoinSessionState extends State<JoinSession> {
                                 fontSize: textFontSize,
                               ),
                             ),
-                            onPressed: _onJoinPressed,
                           ),
                         ],
                       ),
