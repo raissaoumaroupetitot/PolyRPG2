@@ -89,4 +89,23 @@ class ShopService {
       );
     }).toList();
   }
+
+  // Returns the user's owned backgrounds as filenames (e.g., "title_page_bgd16.jpg").
+  Future<List<String>> getOwnedBackgroundFilenames() async {
+    final token = await auth.getToken(forceRefresh: false);
+    final resp = await httpClient.get(
+      Uri.parse('$serverBaseUrl/api/user/backgrounds/owned'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 200) {
+      throw Exception('Failed to load owned backgrounds: ${resp.statusCode}');
+    }
+    final body = jsonDecode(resp.body) as Map<String, dynamic>;
+    final list = (body['ownedBackgrounds'] as List<dynamic>? ?? []);
+    return list
+        .map((e) => (e as String?)?.trim() ?? '')
+        .where((s) => s.isNotEmpty)
+        .map((s) => s.split('/').last.trim())
+        .toList();
+  }
 }

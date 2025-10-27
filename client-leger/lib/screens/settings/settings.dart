@@ -177,10 +177,6 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                 onChanged: (v) => setState(() => _language = v ?? 'fr'),
               ),
               const SizedBox(width: 16),
-              const Text(
-                '(non lié pour le moment)',
-                style: TextStyle(color: Colors.white54),
-              ),
             ],
           ),
           const SizedBox(height: 24),
@@ -189,7 +185,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
           const _SectionTitle("Fonds d'écran"),
           const SizedBox(height: 8),
           FutureBuilder(
-            future: widget.shop.getAvailableBackgrounds(),
+            future: _loadOwnedBackgroundItems(),
             builder: (context, snapshot) {
               if (snapshot.connectionState != ConnectionState.done) {
                 return const Center(child: CircularProgressIndicator());
@@ -201,6 +197,12 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                 );
               }
               final items = snapshot.data!;
+              if (items.isEmpty) {
+                return Text(
+                  "Vous ne possédez aucun fond d'écran. Visitez la boutique pour en acheter!",
+                  style: TextStyle(color: Colors.white70),
+                );
+              }
               return LayoutBuilder(
                 builder: (context, constraints) {
                   const desiredTileWidth = 260.0;
@@ -289,6 +291,24 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
         ],
       ),
     );
+  }
+
+  Future<List<dynamic>> _loadOwnedBackgroundItems() async {
+    final all = await widget.shop.getAvailableBackgrounds();
+    final ownedFilenames = (await widget.shop.getOwnedBackgroundFilenames())
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toSet();
+
+    if (ownedFilenames.isEmpty) return <dynamic>[];
+
+    final filtered = all.where((b) {
+      final assetPath = _assetForBackgroundUrl(b.imageUrl);
+      final filename = _filenameFromAny(assetPath);
+      return ownedFilenames.contains(filename);
+    }).toList();
+
+    return filtered;
   }
 
   void _applyBackground(String filename) {
