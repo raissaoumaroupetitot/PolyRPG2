@@ -2,7 +2,7 @@
     @if(!isHeaderHidden){
     <div class="left-section">
         <div class="user">
-            <div class="menu-trigger" [matMenuTriggerFor]="hasOnlyChat ? null : menu">
+            <div class="menu-trigger">
                 <img [src]="photoURL()" alt="User Avatar" class="avatar" />
             </div>
             <div className="username">
@@ -10,16 +10,6 @@
             </div>
             <div class="balance">{{ balance() }} $</div>
         </div>
-        <mat-menu #menu="matMenu" class="menu">
-            <button mat-menu-item (click)="signOut()">
-                <mat-icon>logout</mat-icon>
-                <span>{{ 'USER.LOG_OUT' | translate }}</span>
-            </button>
-            <button mat-menu-item (click)="deleteUserAccount()">
-                <mat-icon>delete</mat-icon>
-                <span>{{ 'USER.DELETE' | translate }}</span>
-            </button>
-        </mat-menu>
     </div>
     @if(title) {
     <h1 class="title">{{ title | translate}}</h1>
