@@ -110,19 +110,79 @@ class _ShopPageState extends State<ShopPage> {
   }
 }
 
-class _AvatarsTab extends StatelessWidget {
+class _AvatarsTab extends StatefulWidget {
   final ShopService shop;
   const _AvatarsTab({required this.shop});
 
   @override
-  Widget build(BuildContext context) {
-    String _assetForAvatarName(String name) {
-      final safe = name.trim();
-      return 'assets/images/characters/$safe.webp';
-    }
+  State<_AvatarsTab> createState() => _AvatarsTabState();
+}
 
+class _AvatarsTabState extends State<_AvatarsTab> {
+  late Future<void> _loadFuture;
+  List<dynamic> _items = [];
+  Set<String> _owned = {};
+  int _balance = 0;
+  final Set<String> _purchasing = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFuture = _loadData();
+  }
+
+  Future<void> _loadData() async {
+    final items = await widget.shop.getAvailableAvatars();
+    final ownedUrls = await widget.shop.getOwnedAvatarUrls();
+    final owned = ownedUrls.map((s) => s.split('/').last.trim()).toSet();
+    final balance = await ServiceLocator.userAccount.getBalance();
+    setState(() {
+      _items = items;
+      _owned = owned;
+      _balance = balance;
+    });
+  }
+
+  String _assetForAvatarName(String name) {
+    final safe = name.trim();
+    return 'assets/images/characters/$safe.webp';
+  }
+
+  String _filenameForAvatarName(String name) => '${name.trim()}.webp';
+
+  Future<void> _purchase(String filename, int price) async {
+    if (_purchasing.contains(filename)) return;
+    setState(() => _purchasing.add(filename));
+    try {
+      final updatedOwned = await widget.shop.purchaseAvatarByFilename(
+        filename,
+        price,
+      );
+      final newBalance = await ServiceLocator.userAccount.getBalance();
+      setState(() {
+        _owned = updatedOwned.toSet();
+        _balance = newBalance;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Achat réussi')));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Achat échoué: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _purchasing.remove(filename));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return FutureBuilder(
-      future: shop.getAvailableAvatars(),
+      future: _loadFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
@@ -135,7 +195,7 @@ class _AvatarsTab extends StatelessWidget {
             ),
           );
         }
-        final items = snapshot.data!;
+        final items = _items;
         return Padding(
           padding: const EdgeInsets.all(16.0),
           child: LayoutBuilder(
@@ -147,19 +207,80 @@ class _AvatarsTab extends StatelessWidget {
                   crossAxisCount: columns,
                   mainAxisSpacing: 24,
                   crossAxisSpacing: 24,
-                  childAspectRatio:
-                      0.6, // taller tiles to prevent bottom overflow
+                  childAspectRatio: 0.6,
                 ),
                 itemCount: items.length,
                 itemBuilder: (context, i) {
                   final a = items[i];
+                  final assetPath = _assetForAvatarName(a.name);
+                  final filename = _filenameForAvatarName(a.name);
+                  final owned = _owned.contains(filename);
+                  final affordable = _balance >= (a.price as int);
+                  final busy = _purchasing.contains(filename);
+
+                  Widget action;
+                  if (owned) {
+                    action = ElevatedButton(
+                      onPressed: null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green,
+                        disabledBackgroundColor: Colors.green,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: const Text('Possédé'),
+                    );
+                  } else if (!affordable) {
+                    action = ElevatedButton(
+                      onPressed: null,
+                      style: ElevatedButton.styleFrom(
+                        disabledBackgroundColor: Colors.grey.shade700,
+                        foregroundColor: Colors.white70,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: const Text('Solde insuffisant'),
+                    );
+                  } else {
+                    action = ElevatedButton(
+                      onPressed: busy
+                          ? null
+                          : () => _purchase(filename, a.price as int),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.amber,
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: busy
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Acheter'),
+                    );
+                  }
+
                   return ShopCard(
-                    imageUrl: _assetForAvatarName(a.name),
+                    imageUrl: assetPath,
                     title: a.name,
                     subtitle: '${a.price} drachma',
                     useAsset: true,
-                    imageScale: 1.0, // zoom for avatars
-                    imageFlex: 3, // make the image area taller
+                    imageScale: 1.0,
+                    imageFlex: 3,
+                    dimmed: owned,
+                    badgeText: owned ? 'Possédé' : null,
+                    centerAction: true,
+                    actionFullWidth: true,
+                    action: action,
                   );
                 },
               );

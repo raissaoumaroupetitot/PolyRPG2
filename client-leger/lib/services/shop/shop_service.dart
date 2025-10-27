@@ -63,6 +63,44 @@ class ShopService {
         .toList();
   }
 
+  Future<List<String>> purchaseAvatarByFilename(
+    String filename,
+    int price,
+  ) async {
+    final token = await auth.getToken(forceRefresh: false);
+    final avatarURL = './assets/images/characters/$filename';
+
+    final resp = await httpClient.post(
+      Uri.parse('$serverBaseUrl/api/user/avatars/purchase'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({'avatarURL': avatarURL, 'price': price}),
+    );
+
+    if (resp.statusCode != 200 && resp.statusCode != 201) {
+      // Try to surface server error message
+      try {
+        final body = jsonDecode(resp.body);
+        final msg = body is Map<String, dynamic>
+            ? (body['message'] ?? resp.body).toString()
+            : resp.body.toString();
+        throw Exception(msg);
+      } catch (_) {
+        throw Exception('Failed to purchase avatar: ${resp.statusCode}');
+      }
+    }
+
+    final data = jsonDecode(resp.body) as Map<String, dynamic>;
+    final list = (data['ownedPurchasableAvatars'] as List<dynamic>? ?? []);
+    return list
+        .map((e) => (e as String?)?.trim() ?? '')
+        .where((s) => s.isNotEmpty)
+        .map((s) => s.split('/').last.trim())
+        .toList();
+  }
+
   Future<List<ShopBackgroundItem>> getAvailableBackgrounds() async {
     final token = await auth.getToken(forceRefresh: false);
     final resp = await httpClient.get(
