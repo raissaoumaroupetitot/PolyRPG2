@@ -18,12 +18,13 @@ import { LogMessage } from "@app/interfaces/log-message";
 import { ChatService } from "@app/services/sockets/chat/chat.service";
 import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
 import { MessageType } from '@common/interfaces/message-type';
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { Subscription } from "rxjs";
 
 @Component({
     selector: "app-chat-box",
     standalone: true,
-    imports: [ChatMessageComponent, CommonModule, FormsModule],
+    imports: [ChatMessageComponent, CommonModule, FormsModule, TranslateModule],
     templateUrl: "./chat-box.component.html",
     styleUrl: "./chat-box.component.scss",
 })
@@ -50,7 +51,8 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     constructor(
         private chatService: ChatService,
         private route: ActivatedRoute,
-        private socketCommunicationService: SocketCommunicationService
+        private socketCommunicationService: SocketCommunicationService,
+        private translate: TranslateService
     ) {}
 
     get toggleIconClass() {
@@ -85,6 +87,8 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     }
 
     ngOnInit() {
+        this.chatType = this.translate.instant('CHAT.TITLE');
+
         this.routeSub = this.route.queryParams.subscribe((params) => {
             this.roomCode = params["roomCode"];
             this.loadMessages();
@@ -96,16 +100,18 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
         });
 
         this.chatService.onLogReceived((message: LogMessage) => {
+            // Translate the log message before adding it
+            const translatedMessage = this.translateLogMessage(message.message);
+            const translatedLog = { ...message, message: translatedMessage };
+            
             if (this.isPlayerInLog(message)) {
-                this.filteredLogs.push(message);
-                this.logs.push(message);
+                this.filteredLogs.push(translatedLog);
+                this.logs.push(translatedLog);
             } else {
-                this.logs.push(message);
+                this.logs.push(translatedLog);
             }
         });
-        this.chatType = this.areLogsVisible
-            ? "Journal de jeu non filtré"
-            : "Messagerie";
+        this.chatType = this.areLogsVisible ? 'CHAT.UNFILTERED_JOURNAL' : 'CHAT.TITLE';
     }
 
     ngAfterViewChecked() {
@@ -128,17 +134,41 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     toggleChatLogs() {
         if (this.isToggleable) {
             this.areLogsVisible = !this.areLogsVisible;
-            this.chatType = this.areLogsVisible
-                ? "Journal de jeu non filtré"
-                : "Messagerie";
+            this.chatType = this.translate.instant(
+                this.areLogsVisible ? 'CHAT.UNFILTERED_JOURNAL' : 'CHAT.TITLE'
+            );
         }
     }
 
     toggleLogsFilter() {
         this.areLogsFiltered = !this.areLogsFiltered;
-        this.chatType = this.areLogsFiltered
-            ? "Journal de jeu filtré"
-            : "Journal de jeu non filtré";
+        this.chatType = this.translate.instant(
+            this.areLogsFiltered ? 'CHAT.FILTERED_JOURNAL' : 'CHAT.UNFILTERED_JOURNAL'
+        );
+    }
+
+    private translateLogMessage(message: string): string {
+        // Check if it's already a translated message (doesn't contain GAME.LOGS)
+        if (!message.includes('GAME.LOGS.')) {
+            return message;
+        }
+
+        const parts = message.split('|');
+        const translationKey = parts[0];
+        
+        const params: { [key: string]: string } = {};
+        for (let i = 1; i < parts.length; i++) {
+            const [key, value] = parts[i].split(':');
+            if (key && value) {
+                if (key === 'itemKey') {
+                    params['itemKey'] = this.translate.instant(value);
+                } else {
+                    params[key] = value;
+                }
+            }
+        }
+
+        return this.translate.instant(translationKey, params);
     }
 
     private isPlayerInLog(message: LogMessage) {

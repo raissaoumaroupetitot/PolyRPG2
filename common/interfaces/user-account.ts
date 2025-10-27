@@ -5,6 +5,15 @@ export interface UserAccount {
   username?: string;
   avatarURL: string;
   friends?: string[];
-  blocked?: string[];
+  blockedUsers?: string[];
+  blockers?: string[];
   createdAt?: Date;
+  balance?: number;
+  ownedBackgrounds?: string[];
+  selectedBackground?: string;
+  ownedPurchasableAvatars?: string[];
+  ownedThemes?: string[];
+  selectedTheme?: string;
+
+  selectedLanguage?: string;
 }

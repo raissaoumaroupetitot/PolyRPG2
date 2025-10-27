@@ -1,4 +1,4 @@
-import { avatars } from '@common/avatars-info';
+import { DEFAULT_AVATARS } from '@common/avatars-info';
 import { Behavior, Player, Status } from '@common/interfaces/player';
 import { gameObjects } from '@common/objects-info';
 import { defaultPostGameStats } from './mock-players';
@@ -18,7 +18,7 @@ export const playerNavigation: Player = {
         defDiceMax: 1,
         evasion: 2,
     },
-    avatar: { id: 20, name: 'a', src: 'a.img', isSelected: true, isTaken: true },
+    avatar: { id: 20, name: 'a', src: 'a.img', isSelected: true, isTaken: true, price: 0 },
     isActive: true,
     name: 'Hestia',
     status: Status.Player,
@@ -45,7 +45,7 @@ export const playerItemSwap: Player = {
         defDiceMax: 1,
         evasion: 2,
     },
-    avatar: avatars[0],
+    avatar: DEFAULT_AVATARS[0],
     isActive: true,
     name: 'swap item',
     status: Status.Player,

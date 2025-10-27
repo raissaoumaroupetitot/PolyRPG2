@@ -1,8 +1,8 @@
-<div class="background-image">
-    <app-header title="Joindre une partie"></app-header>
+<div class="background-image join-game-page">
+    <app-header title="{{ 'PAGE_HEADER.JOIN_GAME' | translate }}"></app-header>
     <div class="page-container">
         <div class="submit-container">
-            <p>Entrez le code de la partie</p>
+            <p>{{'JOIN_PAGE.ENTER_CODE' | translate}}</p>
             <input
                 class="input-box"
                 type="text"
@@ -20,14 +20,16 @@
                 <div class="empty">.</div>
                 }
             </div>
-            <button class="join-game" (click)="joinGame(accessCode)">Joindre</button>
+            <button class="join-game" (click)="joinGame(accessCode)">{{'JOIN_PAGE.JOIN' | translate}}</button>
         </div>
-        <button class="button" routerLink="/home">Retour</button>
+        <button class="button" routerLink="/home">{{'FOOTER.RETURN' | translate}}</button>
     </div>
     @if (isCharacterFormVisible) {
+    <div class="overlay"></div>
     <app-character-creator
         [availableAvatars]="availableAvatars"
         [showAvailabilityOptions]="false"
+        [roomEntryFee]="roomEntryFee"
         (confirmCharacterSelection)="joinLobby($event)"
         (closeCharacterCreator)="leaveGame(accessCode)"
         (selectCharacter)="selectedAvatar($event)"

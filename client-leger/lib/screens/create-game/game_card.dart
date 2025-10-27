@@ -1,4 +1,12 @@
 import 'package:client_leger/widgets/forms/character-forms.dart';
+import 'package:client_leger/screens/waiting/waiting.dart';
+import 'package:client_leger/services/create_game/create_game_service.dart';
+import 'package:client_leger/services/join_game/join_game_service.dart'
+    show Player;
+import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/models/lobby_player.dart';
+import 'package:client_leger/services/authentification/auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'game_item.dart';
@@ -11,10 +19,102 @@ class GameCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Debug print to inspect image string
     return GestureDetector(
-      onTap: () {
-        showDialog(context: context, builder: (_) => const CharacterForms());
+      onTap: () async {
+        final service = CreateGameService();
+        try {
+          await service.connect();
+
+          String? selectedAvatar;
+          Map<String, int> playerStats = {
+            'speed': 4,
+            'life': 4,
+            'attack': 4,
+            'defense': 4,
+          };
+          String availability = 'public'; // 'public' | 'friends'
+
+          final confirmed = await showDialog<Map<String, dynamic>>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => CharacterForms(
+              showAvailability: true,
+              initialAvailability: 'public',
+              disabledAvatarNames: const {},
+              onSelectAvatar: (avatarPath) {
+                selectedAvatar = avatarPath;
+              },
+              onConfirm:
+                  ({
+                    required String name,
+                    required String avatarPath,
+                    required Map<String, int> stats,
+                  }) {
+                    selectedAvatar = avatarPath;
+                    playerStats = stats;
+                  },
+            ),
+          );
+
+          if (confirmed == null) return;
+          availability = (confirmed['availability'] as String?) ?? 'public';
+          final serverAvailability = availability == 'friends'
+              ? 'friends-only'
+              : 'public';
+
+          final result = await service.createRoom(
+            game.raw,
+            gameAvailability: serverAvailability,
+            entryFee: 0,
+          );
+
+          if (selectedAvatar != null && selectedAvatar!.isNotEmpty) {
+            service.selectCharacter(selectedAvatar!);
+          }
+
+          final profile = await AuthService().getCurrentUserProfile();
+          final firebaseUser = FirebaseAuth.instance.currentUser;
+          final username = profile?.username ?? firebaseUser?.email ?? 'Player';
+
+          final player = Player(
+            name: username,
+            avatar: selectedAvatar ?? '',
+            stats: playerStats,
+          );
+
+          service.createPlayer(player);
+
+          if (context.mounted) {
+            final selfId = SocketService.I.id ?? '';
+            final initialSelf = LobbyPlayer(
+              id: selfId,
+              name: username,
+              avatarPath: selectedAvatar ?? '',
+              isBot: false,
+              status: 'admin',
+              behavior: 'sentient',
+            );
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => WaitingPage(
+                  roomCode: result.roomId,
+                  initialIsAdmin: true,
+                  initialSelf: initialSelf,
+                  initialMapName: game.name,
+                  initialMode: game.mode,
+                  initialAvailability: serverAvailability,
+                ),
+              ),
+            );
+          }
+        } catch (e) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Échec de la création de la partie: $e')),
+            );
+          }
+        }
       },
       child: Container(
         height: cardSize,

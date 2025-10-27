@@ -45,7 +45,7 @@
             [(ngModel)]="newMessage"
             (keyup.enter)="sendMessage()"
             name="chatInput"
-            placeholder="{{ chatType }}"
+            placeholder="{{ chatType | translate }}"
             maxlength="200"
             [disabled]="areLogsVisible"
             (focus)="onFocus()"

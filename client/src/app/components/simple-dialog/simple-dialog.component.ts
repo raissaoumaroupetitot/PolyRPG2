@@ -10,11 +10,12 @@ import { DialogResult } from '@app/constants';
 import { DialogData } from '@app/interfaces/dialog-data';
 import { ItemSwap } from '@common/interfaces/item-swap';
 import { PathRoute } from '@common/interfaces/route';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-simple-dialog',
     standalone: true,
-    imports: [CommonModule, MatDialogModule, MatButtonModule, SimpleDialogMessageComponent, FormsModule, GameObjectComponent],
+    imports: [CommonModule, MatDialogModule, MatButtonModule, SimpleDialogMessageComponent, FormsModule, GameObjectComponent, TranslateModule],
     templateUrl: './simple-dialog.component.html',
     styleUrl: './simple-dialog.component.scss',
 })
@@ -38,7 +39,7 @@ export class SimpleDialogComponent {
             action: this.data.confirm ? DialogResult.Left : DialogResult.Close,
             input: this.data.isInput ? this.inputValue : null,
         });
-        if (this.data.title === 'Sauvegarde réussie') {
+        if (this.data.title === 'DIALOG.TITLE.SAVE_SUCCESS') {
             this.router.navigate([PathRoute.Admin]);
         }
     }

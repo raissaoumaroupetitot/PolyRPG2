@@ -93,7 +93,7 @@ export const mockInventoryPlayerWithXiphos: Player = {
 
 export const baseBot: Player = {
     id: '0',
-    avatar: { name: 'a', src: '', isSelected: true, isTaken: true },
+    avatar: { name: 'a', src: '', isSelected: true, isTaken: true, price: 0 },
     status: Status.Bot,
     name: 'Joueur virtuel',
     postGameStats: defaultPostGameStats,

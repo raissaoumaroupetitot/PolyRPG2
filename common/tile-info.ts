@@ -4,58 +4,59 @@ import { TileType } from './constants'
 export const gameTiles: GameTile[] = [
     {
         id: TileType.Ground,
-        name: 'Gazon',
+        name: 'TILE_INFO.GROUND.NAME',
         image: './assets/images/tiles/grass.jpg',
         descriptions: [
-            'Tuile par défaut du jeu (tuile de terrain)', 
-            'Les joueurs et les objects peuvent y être posés dessus', 'coût: 1'
+            'TILE_INFO.GROUND.DESC1',
+            'TILE_INFO.GROUND.DESC2',
+            'TILE_INFO.GROUND.DESC3',
         ],
     },
     {
         id: TileType.Ice,
-        name: 'Glace',
+        name: 'TILE_INFO.ICE.NAME',
         image: './assets/images/tiles/ice.jpg',
         descriptions: [
-            'Un joueur qui y marche dessus à 10% de chance de perdre pied et tomber, terminant instantanément le tour du joueur',
-            'tant que le joueur se trouve sur de la glace, ses attributs « attaque » et « défense » souffrent d’un malus de 2.',
-            'coût: 0',
+            'TILE_INFO.ICE.DESC1',
+            'TILE_INFO.ICE.DESC2',
+            'TILE_INFO.ICE.DESC3',
         ],
     },
     {
         id: TileType.Water,
-        name: 'Eau',
+        name: 'TILE_INFO.WATER.NAME',
         image: './assets/images/tiles/water.jpg',
         descriptions: [
-            'Tuile de terrain', 
-            'Coût: 2'
+            'TILE_INFO.WATER.DESC1',
+            'TILE_INFO.WATER.DESC2',
         ],
     },
     {
         id: TileType.Wall,
-        name: 'Mur',
+        name: 'TILE_INFO.WALL.NAME',
         image: './assets/images/tiles/wall.jpg',
         descriptions: [
-            'Obstacles infranchissables par les joueurs à moins que le joueur obtienne un item spécial',
-            'Aucun objet y est placé dessus',
-            'Pas considée comme une tuile de terrain',
+            'TILE_INFO.WALL.DESC1',
+            'TILE_INFO.WALL.DESC2',
+            'TILE_INFO.WALL.DESC3',
         ],
     },
     {
         id: TileType.ClosedDoor,
-        name: 'Porte fermée',
+        name: 'TILE_INFO.CLOSED_DOOR.NAME',
         image: './assets/images/tiles/closed-door.jpg',
         descriptions: [
-            "Une porte fermée doit être ouverte par le joueur en interagissant avent le bouton 'Porte' s'il désire y passer à travers.",
-            "Sinon il agit comme un obstacle infranchissable comme une tuile de mur à moins qu'on détienne un item spécial",
+            'TILE_INFO.CLOSED_DOOR.DESC1',
+            'TILE_INFO.CLOSED_DOOR.DESC2',
         ],
     },
     {
         id: TileType.OpenDoor,
-        name: 'Porte ouverte',
+        name: 'TILE_INFO.OPEN_DOOR.NAME',
         image: './assets/images/tiles/open-door.jpg',
         descriptions: [
-            "Une porte fermée doit être ouverte par le joueur en interagissant avent le bouton 'Porte' s'il désire y passer à travers.",
-            "Sinon il agit comme un obstacle infranchissable comme une tuile de mur à moins qu'on détienne un item spécial",
+            'TILE_INFO.OPEN_DOOR.DESC1',
+            'TILE_INFO.OPEN_DOOR.DESC2',
         ],
     },
 ]

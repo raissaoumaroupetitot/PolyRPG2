@@ -19,6 +19,9 @@ const godNameToObjectType = new Map<string, ObjectType>([
     ['Apollo', ObjectType.Apollo],
     ['Ares', ObjectType.Ares],
     ['Aphrodite', ObjectType.Aphrodite],
+    ['Dionysus', ObjectType.Dionysus],
+    ['Hades', ObjectType.Hades],
+    ['Persephone', ObjectType.Persephone],
 ]);
 
 @Injectable({

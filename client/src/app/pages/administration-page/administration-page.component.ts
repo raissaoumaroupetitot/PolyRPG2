@@ -9,13 +9,14 @@ import { SimpleDialogComponent } from '@app/components/simple-dialog/simple-dial
 import { ErrorMessages, HEIGHT_DIALOG, MAX_FILE_SIZE_BYTES, WIDTH_DIALOG } from '@app/constants';
 import { SaveGameService } from '@app/services/save-game/save-game.service';
 import { Game } from '@common/interfaces/game';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-administration-page',
     standalone: true,
     templateUrl: './administration-page.component.html',
     styleUrls: ['./administration-page.component.scss', '../../../common/css/game-list-page.scss'],
-    imports: [CommonModule, RouterLink, GameListComponent,HeaderComponent],
+    imports: [CommonModule, RouterLink, GameListComponent,HeaderComponent, TranslateModule],
 })
 export class AdministrationPageComponent {
     @ViewChild('fileInput') fileInput!: ElementRef;
