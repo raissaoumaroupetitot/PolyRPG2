@@ -40,6 +40,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     @Input() selectedSize: string | null = 'small';
     @ViewChildren('pageElement') pageDiv: QueryList<ElementRef<HTMLDivElement>>;
     @ViewChild('turnTimer') turnTimer!: TimerComponent;
+    @ViewChild(HeaderComponent) headerComponent!: HeaderComponent;
 
     allPlayers: Player[];
     mapName: string;
@@ -73,6 +74,10 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
 
     getSocketId() {
         return this.socketCommunicationService.socket.id;
+    }
+
+    get isChannelsBarOpen(): boolean {
+        return this.headerComponent?.friendsBarOpen ?? false;
     }
 
     ngOnInit() {

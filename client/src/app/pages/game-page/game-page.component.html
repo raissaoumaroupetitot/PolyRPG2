@@ -18,13 +18,28 @@
             </app-player-info-inventory>
         </div>
 
-        <div class="chat">
-            <app-chat-box
-                [isToggleable]="true"
-                [areLogsVisible]="true"
-                (chatFocusChange)="onChatFocus($event)">
-            </app-chat-box>
-        </div>
+        @if(!isChannelsBarOpen){
+            <div class="chat">
+                <app-chat-box
+                    [isToggleable]="true"
+                    [areLogsVisible]="true"
+                    (chatFocusChange)="onChatFocus($event)">
+                </app-chat-box>
+            </div>
+        } @else {
+            <div class="timer-container">
+                @if (combatInProgress){
+                    <div class="combat">
+                        <span class="flashing-text">{{ 'GAME.IN_COMBAT' | translate }}</span>
+                    </div>
+                }
+                <app-timer
+                    [totalTime]="turnTotalTime"
+                    [timeRemaining]="timeRemainingStartTurn"
+                    #turnTimer>
+                </app-timer>
+            </div>
+        }
 
         <div class="quit" (click)="handleExit()">
             <p>{{ 'GAME.QUIT_GAME' | translate }}</p>
@@ -44,7 +59,7 @@
         </div>
 
         @if (isTurnStartShowed) {
-            <div id="turn-start-timer" class="turn-start">
+            <div class="turn-start-timer" class="turn-start">
                 <p>{{ 'GAME.TURN_START_WARNING' | translate }}</p>
                 <app-timer
                     [totalTime]="beforeTurnTotalTime"
