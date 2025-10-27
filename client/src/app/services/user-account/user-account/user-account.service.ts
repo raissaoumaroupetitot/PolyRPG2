@@ -4,61 +4,107 @@ import { FireAuthService } from "@app/services/user-account/fire-auth/fire-auth.
 import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
 import { environment } from "src/environments/environment";
 import { UserAccount } from "@common/interfaces/user-account";
-import { ClientToServerEvent, ServerToClientEvent } from "@common/socket.events";
+import {
+  ClientToServerEvent,
+  ServerToClientEvent,
+} from "@common/socket.events";
 import { BehaviorSubject, Subject, firstValueFrom } from "rxjs";
 
 @Injectable({
-    providedIn: "root",
+  providedIn: "root",
 })
 export class UserAccountService {
-    readonly accountDetails: any = signal(null);
-    private userURL: string = `${environment.serverUrl}/user`;
-    private listenersInitialized = false;
+  readonly accountDetails: any = signal(null);
+  private userURL: string = `${environment.serverUrl}/user`;
+  private listenersInitialized = false;
 
-    private friendsSource = new BehaviorSubject<UserAccount[]>([]);
-    private friendRequestsSource = new BehaviorSubject<UserAccount[]>([]);
-    private onlineFriendsSource = new BehaviorSubject<UserAccount[]>([]);
-    private searchResultsSource = new BehaviorSubject<UserAccount[]>([]);
-    private allUsersSource = new BehaviorSubject<UserAccount[]>([]);
+  private friendsSource = new BehaviorSubject<UserAccount[]>([]);
+  private friendRequestsSource = new BehaviorSubject<UserAccount[]>([]);
+  private onlineFriendsSource = new BehaviorSubject<UserAccount[]>([]);
+  private searchResultsSource = new BehaviorSubject<UserAccount[]>([]);
+  private allUsersSource = new BehaviorSubject<UserAccount[]>([]);
+  private blockedUsersSource = new BehaviorSubject<UserAccount[]>([]);
 
-    friends$ = this.friendsSource.asObservable();
-    friendRequests$ = this.friendRequestsSource.asObservable();
-    onlineFriends$ = this.onlineFriendsSource.asObservable();
-    searchResults$ = this.searchResultsSource.asObservable();
-    allUsers$ = this.allUsersSource.asObservable();
+  friends$ = this.friendsSource.asObservable();
+  friendRequests$ = this.friendRequestsSource.asObservable();
+  onlineFriends$ = this.onlineFriendsSource.asObservable();
+  searchResults$ = this.searchResultsSource.asObservable();
+  allUsers$ = this.allUsersSource.asObservable();
+  blockedUsers$ = this.blockedUsersSource.asObservable();
 
-    private friendRequestReceivedSource = new Subject<{ senderUid: string; senderInfo: UserAccount }>();
-    private friendRequestAcceptedSource = new Subject<{ accepterUid: string; accepterInfo: UserAccount }>();
-    private friendRemovedSource = new Subject<{ removedByUid: string; removedByInfo: UserAccount }>();
-    private friendStatusChangedSource = new Subject<{ friendUid: string; isOnline: boolean }>();
-    
-    private friendRequestSentSource = new Subject<{ receiverUid: string; result: any }>();
-    private friendRequestRejectedSource = new Subject<{ requesterUid: string; result: any }>();
-    private friendRequestRejectedByUserSource = new Subject<{ rejecterUid: string }>();
+  private friendRequestReceivedSource = new Subject<{
+    senderUid: string;
+    senderInfo: UserAccount;
+  }>();
+  private friendRequestAcceptedSource = new Subject<{
+    accepterUid: string;
+    accepterInfo: UserAccount;
+  }>();
+  private friendRemovedSource = new Subject<{
+    removedByUid: string;
+    removedByInfo: UserAccount;
+  }>();
+  private friendStatusChangedSource = new Subject<{
+    friendUid: string;
+    isOnline: boolean;
+  }>();
 
-    friendRequestReceived$ = this.friendRequestReceivedSource.asObservable();
-    friendRequestAccepted$ = this.friendRequestAcceptedSource.asObservable();
-    friendRemoved$ = this.friendRemovedSource.asObservable();
-    friendStatusChanged$ = this.friendStatusChangedSource.asObservable();
-    friendRequestSent$ = this.friendRequestSentSource.asObservable();
-    friendRequestRejected$ = this.friendRequestRejectedSource.asObservable();
-    friendRequestRejectedByUser$ = this.friendRequestRejectedByUserSource.asObservable();
+  // New observables for real-time updates
+  private friendRequestSentSource = new Subject<{
+    receiverUid: string;
+    result: any;
+  }>();
+  private friendRequestRejectedSource = new Subject<{
+    requesterUid: string;
+    result: any;
+  }>();
+  private friendRequestRejectedByUserSource = new Subject<{
+    rejecterUid: string;
+  }>();
 
-    get friends(): UserAccount[] {
-        return this.friendsSource.value;
-    }
+  private balanceUpdatedSource = new Subject<{ balance: number }>();
+  private userBlockedSource = new Subject<{
+    blockedUid: string;
+    result: any;
+  }>();
+  private userUnblockedSource = new Subject<{
+    blockedUid: string;
+    result: any;
+  }>();
+  private blockedByUserSource = new Subject<{ blockerUid: string }>();
 
-    get friendRequests(): UserAccount[] {
-        return this.friendRequestsSource.value;
-    }
+  friendRequestReceived$ = this.friendRequestReceivedSource.asObservable();
+  friendRequestAccepted$ = this.friendRequestAcceptedSource.asObservable();
+  friendRemoved$ = this.friendRemovedSource.asObservable();
+  friendStatusChanged$ = this.friendStatusChangedSource.asObservable();
+  friendRequestSent$ = this.friendRequestSentSource.asObservable();
+  friendRequestRejected$ = this.friendRequestRejectedSource.asObservable();
+  friendRequestRejectedByUser$ =
+    this.friendRequestRejectedByUserSource.asObservable();
+  balanceUpdated$ = this.balanceUpdatedSource.asObservable();
+  userBlocked$ = this.userBlockedSource.asObservable();
+  userUnblocked$ = this.userUnblockedSource.asObservable();
+  blockedByUser$ = this.blockedByUserSource.asObservable();
 
-    get onlineFriends(): UserAccount[] {
-        return this.onlineFriendsSource.value;
-    }
+  get friends(): UserAccount[] {
+    return this.friendsSource.value;
+  }
 
-    get allUsers(): UserAccount[] {
-        return this.allUsersSource.value;
-    }
+  get friendRequests(): UserAccount[] {
+    return this.friendRequestsSource.value;
+  }
+
+  get onlineFriends(): UserAccount[] {
+    return this.onlineFriendsSource.value;
+  }
+
+  get allUsers(): UserAccount[] {
+    return this.allUsersSource.value;
+  }
+
+  get blockedUsers(): UserAccount[] {
+    return this.blockedUsersSource.value;
+  }
 
   constructor(
     private authService: FireAuthService,
@@ -69,262 +115,436 @@ export class UserAccountService {
       const user = this.authService.currentUserSignal();
       if (user) {
         this.fetchAccountDetails();
+        this.connectAndInitialize();
+      } else {
+        this.socketService.disconnect();
+        this.accountDetails.set(null);
+        this.removeSocketListeners();
       }
     });
   }
 
-    private isSocketConnected(): boolean {
-        return this.socketService.isSocketAlive?.() || false;
+  private async connectAndInitialize() {
+    try {
+      console.log("User authenticated, connecting socket...");
+      await this.socketService.connect();
+      console.log(
+        "Socket connected, initializing listeners and loading data..."
+      );
+      this.initSocketListeners();
+      this.loadInitialData();
+    } catch (error) {
+      console.error("Failed to connect socket:", error);
     }
-
-
-    private _searchResults: UserAccount[] = [];
-
-    setSearchResults(results: UserAccount[]): void {
-        this._searchResults = results;
-    }
-
-    clearSearchResults(): void {
-        this._searchResults = [];
-    }
-
-    get searchResults(): UserAccount[] {
-      return this._searchResults;
   }
 
-    initSocketListeners() {
-        if (this.listenersInitialized) {
-            // console.log('Socket listeners already initialized, skipping...');
-            return;
-        }
+  // Check if socket is connected
+  private isSocketConnected(): boolean {
+    return this.socketService.isSocketAlive?.() || false;
+  }
 
-        // console.log('Initializing socket listeners...');
+  private _searchResults: UserAccount[] = [];
 
-        this.socketService.on(ServerToClientEvent.AllUsers, (users: UserAccount[]) => {
-            // console.log('Received all users response:', users);
-            this.allUsersSource.next(users);
-        });
+  setSearchResults(results: UserAccount[]): void {
+    this._searchResults = results;
+  }
 
-        this.socketService.on(ServerToClientEvent.Friends, (friends: UserAccount[]) => {
-            // console.log('Received friends response:', friends);
-            this.friendsSource.next(friends);
-        });
+  clearSearchResults(): void {
+    this._searchResults = [];
+  }
 
-        this.socketService.on(ServerToClientEvent.FriendRequests, (friendRequests: UserAccount[]) => {
-            // console.log('Received friend requests response:', friendRequests);
-            this.friendRequestsSource.next(friendRequests);
-        });
+  get searchResults(): UserAccount[] {
+    return this._searchResults;
+  }
 
-        this.socketService.on(ServerToClientEvent.OnlineFriends, (data: { friends: UserAccount[] }) => {
-            // console.log('Received online friends response:', data.friends);
-            this.onlineFriendsSource.next(data.friends);
-        });
-
-        this.socketService.on(ServerToClientEvent.UserSearchResults, (data: { message: string; users: UserAccount[] }) => {
-            // console.log('Received search results:', data.users);
-            this.searchResultsSource.next(data.users);
-        });
-
-        this.socketService.on(ServerToClientEvent.FriendRequestReceived, (data: { senderUid: string; senderInfo: UserAccount }) => {
-            this.friendRequestReceivedSource.next(data);
-            this.getFriendRequests();
-        });
-
-        this.socketService.on(ServerToClientEvent.FriendRequestAcceptedByUser, (data: { accepterUid: string; accepterInfo: UserAccount }) => {
-            this.friendRequestAcceptedSource.next(data);
-            this.getFriends();
-        });
-
-        this.socketService.on(ServerToClientEvent.RemovedAsFriend, (data: { removedByUid: string; removedByInfo: UserAccount }) => {
-            this.friendRemovedSource.next(data);
-            this.getFriends();
-        });
-
-        this.socketService.on(ServerToClientEvent.FriendStatusChanged, (data: { friendUid: string; isOnline: boolean }) => {
-            this.friendStatusChangedSource.next(data);
-        });
-
-        this.socketService.on(ServerToClientEvent.FriendRequestSent, (data: { receiverUid: string; result: any }) => {
-            // console.log('Friend request sent successfully:', data);
-        });
-
-        this.socketService.on(ServerToClientEvent.FriendRequestAccepted, (data: { requesterUid: string; result: any }) => {
-            // console.log('Friend request accepted:', data);
-            this.getFriends();
-            this.getFriendRequests();
-        });
-
-        this.socketService.on(ServerToClientEvent.FriendRequestRejected, (data: { requesterUid: string; result: any }) => {
-            // console.log('Friend request rejected:', data);
-            this.getFriendRequests();
-        });
-
-        this.socketService.on(ServerToClientEvent.FriendRemoved, (data: { friendUid: string; result: any }) => {
-            // console.log('Friend removed:', data);
-            this.getFriends();
-        });
-
-        this.socketService.on(ServerToClientEvent.ErrorMessage, (errorMessage: string) => {
-            console.error('User service socket error:', errorMessage);
-        });
-
-        this.listenersInitialized = true;
-        // console.log('Socket listeners initialized successfully');
+  initSocketListeners() {
+    if (this.listenersInitialized) {
+      // console.log('Socket listeners already initialized, skipping...');
+      return;
     }
 
-    removeSocketListeners() {
-        if (!this.listenersInitialized) {
-            return;
-        }
+    // console.log('Initializing socket listeners...');
 
-        this.socketService.off(ServerToClientEvent.AllUsers);
-        this.socketService.off(ServerToClientEvent.Friends);
-        this.socketService.off(ServerToClientEvent.FriendsUpdated);
-        this.socketService.off(ServerToClientEvent.FriendRequests);
-        this.socketService.off(ServerToClientEvent.OnlineFriends);
-        this.socketService.off(ServerToClientEvent.UserSearchResults);
-        this.socketService.off(ServerToClientEvent.FriendRequestReceived);
-        this.socketService.off(ServerToClientEvent.FriendRequestAcceptedByUser);
-        this.socketService.off(ServerToClientEvent.RemovedAsFriend);
-        this.socketService.off(ServerToClientEvent.FriendStatusChanged);
-        this.socketService.off(ServerToClientEvent.FriendRequestSent);
-        this.socketService.off(ServerToClientEvent.FriendRequestAccepted);
-        this.socketService.off(ServerToClientEvent.FriendRequestRejected);
-        this.socketService.off(ServerToClientEvent.FriendRemoved);
-        this.socketService.off(ServerToClientEvent.ErrorMessage);
+    this.socketService.on(
+      ServerToClientEvent.AllUsers,
+      (users: UserAccount[]) => {
+        // console.log('Received all users response:', users);
+        this.allUsersSource.next(users);
+      }
+    );
 
-        this.listenersInitialized = false;
-    }
+    this.socketService.on(
+      ServerToClientEvent.Friends,
+      (friends: UserAccount[]) => {
+        // console.log('Received friends response:', friends);
+        this.friendsSource.next(friends);
+      }
+    );
 
-    getAllUsers() {
-        // console.log('Requesting all users via socket...');
-        if (!this.isSocketConnected()) {
-            console.error('Socket not connected, cannot request all users');
-            return;
-        }
-        this.socketService.send(ClientToServerEvent.GetAllUsers);
-    }
+    this.socketService.on(
+      ServerToClientEvent.FriendRequests,
+      (friendRequests: UserAccount[]) => {
+        // console.log('Received friend requests response:', friendRequests);
+        this.friendRequestsSource.next(friendRequests);
+      }
+    );
 
-    sendFriendRequest(receiverUid: string) {
-        if (!this.isSocketConnected()) {
-            console.error('Socket not connected, cannot send friend request');
-            return;
-        }
-        this.socketService.send(ClientToServerEvent.SendFriendRequest, { receiverUid });
-    }
+    this.socketService.on(
+      ServerToClientEvent.OnlineFriends,
+      (data: { friends: UserAccount[] }) => {
+        // console.log('Received online friends response:', data.friends);
+        this.onlineFriendsSource.next(data.friends);
+      }
+    );
 
-    acceptFriendRequest(requesterUid: string) {
-        if (!this.isSocketConnected()) {
-            console.error('Socket not connected, cannot accept friend request');
-            return;
-        }
-        this.socketService.send(ClientToServerEvent.AcceptFriendRequest, { requesterUid });
-    }
+    this.socketService.on(
+      ServerToClientEvent.UserSearchResults,
+      (data: { message: string; users: UserAccount[] }) => {
+        // console.log('Received search results:', data.users);
+        this.searchResultsSource.next(data.users);
+      }
+    );
 
-    rejectFriendRequest(requesterUid: string) {
-        if (!this.isSocketConnected()) {
-            console.error('Socket not connected, cannot reject friend request');
-            return;
-        }
-        this.socketService.send(ClientToServerEvent.RejectFriendRequest, { requesterUid });
-    }
+    this.socketService.on(
+      ServerToClientEvent.FriendRequestReceived,
+      (data: { senderUid: string; senderInfo: UserAccount }) => {
+        this.friendRequestReceivedSource.next(data);
+        this.getFriendRequests();
+      }
+    );
 
-    getFriendRequests() {
-        // console.log('Requesting friend requests via socket...');
-        if (!this.isSocketConnected()) {
-            console.error('Socket not connected, cannot get friend requests');
-            return;
-        }
-        this.socketService.send(ClientToServerEvent.GetFriendRequests);
-    }
+    this.socketService.on(
+      ServerToClientEvent.FriendRequestAcceptedByUser,
+      (data: { accepterUid: string; accepterInfo: UserAccount }) => {
+        this.friendRequestAcceptedSource.next(data);
+        this.getFriends();
+      }
+    );
 
-    getFriends() {
-        // console.log('Requesting friends via socket...');
-        if (!this.isSocketConnected()) {
-            console.error('Socket not connected, cannot get friends');
-            return;
-        }
-        this.socketService.send(ClientToServerEvent.GetFriends);
-    }
+    this.socketService.on(
+      ServerToClientEvent.RemovedAsFriend,
+      (data: { removedByUid: string; removedByInfo: UserAccount }) => {
+        this.friendRemovedSource.next(data);
+        this.getFriends();
+      }
+    );
 
-    removeFriend(friendUid: string) {
-        if (!this.isSocketConnected()) {
-            console.error('Socket not connected, cannot remove friend');
-            return;
-        }
-        this.socketService.send(ClientToServerEvent.RemoveFriend, { friendUid });
-    }
+    this.socketService.on(
+      ServerToClientEvent.FriendStatusChanged,
+      (data: { friendUid: string; isOnline: boolean }) => {
+        this.friendStatusChangedSource.next(data);
+      }
+    );
 
-    searchUsers(username: string) {
-        if (!this.isSocketConnected()) {
-            console.error('Socket not connected, cannot search users');
-            return;
-        }
-        this.socketService.send(ClientToServerEvent.SearchUsers, { username });
-    }
+    this.socketService.on(
+      ServerToClientEvent.FriendRequestSent,
+      (data: { receiverUid: string; result: any }) => {
+        // console.log('Friend request sent successfully:', data);
+      }
+    );
 
-    getOnlineFriends() {
-        // console.log('Requesting online friends via socket...');
-        if (!this.isSocketConnected()) {
-            console.error('Socket not connected, cannot get online friends');
-            return;
-        }
-        this.socketService.send(ClientToServerEvent.GetOnlineFriends);
-    }
-
-    isUserOnline(userId: string): boolean {
-        return this.onlineFriends.some(friend => friend.uid === userId);
-    }
-
-    getFriendByUid(uid: string): UserAccount | undefined {
-        return this.friends.find(friend => friend.uid === uid);
-    }
-
-    loadInitialData() {
-        // console.log('Loading initial data...');
-        
-        if (!this.isSocketConnected()) {
-            console.warn('Socket not connected, retrying in 1 second...');
-            setTimeout(() => this.loadInitialData(), 1000);
-            return;
-        }
-
-        // console.log('Socket connected, requesting initial data...');
-        this.getAllUsers();
+    this.socketService.on(
+      ServerToClientEvent.FriendRequestAccepted,
+      (data: { requesterUid: string; result: any }) => {
+        // console.log('Friend request accepted:', data);
         this.getFriends();
         this.getFriendRequests();
+      }
+    );
+
+    this.socketService.on(
+      ServerToClientEvent.FriendRequestRejected,
+      (data: { requesterUid: string; result: any }) => {
+        // console.log('Friend request rejected:', data);
+        this.getFriendRequests();
+      }
+    );
+
+    this.socketService.on(
+      ServerToClientEvent.FriendRemoved,
+      (data: { friendUid: string; result: any }) => {
+        // console.log('Friend removed:', data);
+        this.getFriends();
+      }
+    );
+
+    this.socketService.on(
+      ServerToClientEvent.BalanceUpdated,
+      (data: { balance: number }) => {
+        console.log("Balance updated:", data.balance);
+        const currentDetails = this.accountDetails();
+        if (currentDetails) {
+          this.accountDetails.set({
+            ...currentDetails,
+            balance: data.balance,
+          });
+        }
+        this.balanceUpdatedSource.next(data);
+      }
+    );
+
+    this.socketService.on(
+      ServerToClientEvent.ErrorMessage,
+      (errorMessage: string) => {
+        console.error("User service socket error:", errorMessage);
+      }
+    );
+
+    this.socketService.on(
+      ServerToClientEvent.BlockedUsers,
+      (users: UserAccount[]) => {
+        console.log("Received blocked users response:", users);
+        this.blockedUsersSource.next(users);
+      }
+    );
+
+    this.socketService.on(
+      ServerToClientEvent.UserBlocked,
+      (data: { blockedUid: string; result: any }) => {
+        console.log("User blocked:", data);
+        this.userBlockedSource.next(data);
+        this.getBlockedUsers();
+        this.getAllUsers();
+      }
+    );
+
+    this.socketService.on(
+      ServerToClientEvent.UserUnblocked,
+      (data: { blockedUid: string; result: any }) => {
+        console.log("User unblocked:", data);
+        this.userUnblockedSource.next(data);
+        this.getBlockedUsers();
+        this.getAllUsers();
+      }
+    );
+
+    this.socketService.on(
+      ServerToClientEvent.BlockedByUser,
+      (data: { blockerUid: string }) => {
+        console.log("Blocked by user:", data);
+        this.blockedByUserSource.next(data);
+        this.getAllUsers(); // Rafraîchir pour retirer le bloqueur de la liste
+      }
+    );
+
+    this.socketService.on(
+      ServerToClientEvent.ModifiedUserAccount,
+      (uid: string) => {
+        if (uid === this.accountDetails.uid) return;
+        if (this.friends.find((friend) => friend.uid === uid))
+          this.getFriends();
+        if (this.friendRequests.find((friend) => friend.uid === uid))
+          this.getFriendRequests();
+        if (this.onlineFriends.find((friend) => friend.uid === uid))
+          this.getOnlineFriends();
+        if (this.allUsers.find((friend) => friend.uid === uid))
+          this.getAllUsers();
+      }
+    );
+    this.socketService.on(ServerToClientEvent.UserDeleted, (uid: string) => {
+      console.log("A user was deleted:", uid);
+      if (uid === this.accountDetails.uid) return;
+      if (this.friends.find((friend) => friend.uid === uid)) this.getFriends();
+      if (this.friendRequests.find((friend) => friend.uid === uid))
+        this.getFriendRequests();
+      if (this.onlineFriends.find((friend) => friend.uid === uid))
         this.getOnlineFriends();
+      if (this.allUsers.find((friend) => friend.uid === uid))
+        this.getAllUsers();
+      if (this.blockedUsers.find((friend) => friend.uid === uid))
+        this.getBlockedUsers();
+    });
+
+    this.socketService.on(ServerToClientEvent.NewUserCreated, () => {
+      console.log("New user created");
+      this.getAllUsers();
+    });
+
+    this.listenersInitialized = true;
+    // console.log('Socket listeners initialized successfully');
+  }
+
+  removeSocketListeners() {
+    if (!this.listenersInitialized) {
+      return;
     }
 
-    initializeAndLoadData() {
-        // console.log('Initializing UserAccountService...');
-        
-        this.initSocketListeners();
-        
-        setTimeout(() => {
-            this.loadInitialData();
-        }, 300);
+    this.socketService.off(ServerToClientEvent.AllUsers);
+    this.socketService.off(ServerToClientEvent.Friends);
+    this.socketService.off(ServerToClientEvent.FriendsUpdated);
+    this.socketService.off(ServerToClientEvent.FriendRequests);
+    this.socketService.off(ServerToClientEvent.OnlineFriends);
+    this.socketService.off(ServerToClientEvent.UserSearchResults);
+    this.socketService.off(ServerToClientEvent.FriendRequestReceived);
+    this.socketService.off(ServerToClientEvent.FriendRequestAcceptedByUser);
+    this.socketService.off(ServerToClientEvent.RemovedAsFriend);
+    this.socketService.off(ServerToClientEvent.FriendStatusChanged);
+    this.socketService.off(ServerToClientEvent.FriendRequestSent);
+    this.socketService.off(ServerToClientEvent.FriendRequestAccepted);
+    this.socketService.off(ServerToClientEvent.FriendRequestRejected);
+    this.socketService.off(ServerToClientEvent.FriendRemoved);
+    this.socketService.off(ServerToClientEvent.BalanceUpdated);
+    this.socketService.off(ServerToClientEvent.ErrorMessage);
+    this.socketService.off(ServerToClientEvent.BlockedUsers);
+    this.socketService.off(ServerToClientEvent.UserBlocked);
+    this.socketService.off(ServerToClientEvent.UserUnblocked);
+    this.socketService.off(ServerToClientEvent.BlockedByUser);
+    this.socketService.off(ServerToClientEvent.ModifiedUserAccount);
+    this.socketService.off(ServerToClientEvent.UserDeleted);
+    this.socketService.off(ServerToClientEvent.NewUserCreated);
+
+    this.listenersInitialized = false;
+  }
+
+  getAllUsers() {
+    // console.log('Requesting all users via socket...');
+    if (!this.isSocketConnected()) {
+      console.error("Socket not connected, cannot request all users");
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.GetAllUsers);
+  }
+
+  sendFriendRequest(receiverUid: string) {
+    if (!this.isSocketConnected()) {
+      console.error("Socket not connected, cannot send friend request");
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.SendFriendRequest, {
+      receiverUid,
+    });
+  }
+
+  acceptFriendRequest(requesterUid: string) {
+    if (!this.isSocketConnected()) {
+      console.error("Socket not connected, cannot accept friend request");
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.AcceptFriendRequest, {
+      requesterUid,
+    });
+  }
+
+  rejectFriendRequest(requesterUid: string) {
+    if (!this.isSocketConnected()) {
+      console.error("Socket not connected, cannot reject friend request");
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.RejectFriendRequest, {
+      requesterUid,
+    });
+  }
+
+  getFriendRequests() {
+    // console.log('Requesting friend requests via socket...');
+    if (!this.isSocketConnected()) {
+      console.error("Socket not connected, cannot get friend requests");
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.GetFriendRequests);
+  }
+
+  getFriends() {
+    // console.log('Requesting friends via socket...');
+    if (!this.isSocketConnected()) {
+      console.error("Socket not connected, cannot get friends");
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.GetFriends);
+  }
+
+  removeFriend(friendUid: string) {
+    if (!this.isSocketConnected()) {
+      console.error("Socket not connected, cannot remove friend");
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.RemoveFriend, { friendUid });
+  }
+
+  searchUsers(username: string) {
+    if (!this.isSocketConnected()) {
+      console.error("Socket not connected, cannot search users");
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.SearchUsers, { username });
+  }
+
+  getOnlineFriends() {
+    // console.log('Requesting online friends via socket...');
+    if (!this.isSocketConnected()) {
+      console.error("Socket not connected, cannot get online friends");
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.GetOnlineFriends);
+  }
+
+  isUserOnline(userId: string): boolean {
+    return this.onlineFriends.some((friend) => friend.uid === userId);
+  }
+
+  getFriendByUid(uid: string): UserAccount | undefined {
+    return this.friends.find((friend) => friend.uid === uid);
+  }
+
+  loadInitialData() {
+    // console.log('Loading initial data...');
+
+    if (!this.isSocketConnected()) {
+      console.warn("Socket not connected, retrying in 1 second...");
+      setTimeout(() => this.loadInitialData(), 1000);
+      return;
     }
 
-    async getAccountDetails() {
-        return this.accountDetails;
-    }
+    // console.log('Socket connected, requesting initial data...');
+    this.getAllUsers();
+    this.getFriends();
+    this.getFriendRequests();
+    this.getOnlineFriends();
+    this.getBlockedUsers();
+  }
 
-    async isUserConnected() {
-        return this.authService.isUserConnected();
-    }
+  initializeAndLoadData() {
+    console.log("Initializing UserAccountService...");
+
+    this.initSocketListeners();
+
+    setTimeout(() => {
+      this.loadInitialData();
+    }, 300);
+  }
+
+  async getAccountDetails() {
+    return this.accountDetails;
+  }
+
+  async isUserConnected() {
+    return this.authService.isUserConnected();
+  }
 
   async fetchAccountDetails() {
-      const token = await this.authService.getToken();
-      const response: any = await firstValueFrom(
-        this.http.get(`${this.userURL}/infos`, {
-          headers: new HttpHeaders({
-            Authorization: `Bearer ${token}`,
-          }),
-        })
-      );
-      // console.log("signin successful!");
-      this.accountDetails.set(response.user);
+    const token = await this.authService.getToken();
+    const response: any = await firstValueFrom(
+      this.http.get(`${this.userURL}/signin`, {
+        headers: new HttpHeaders({
+          Authorization: `Bearer ${token}`,
+        }),
+      })
+    );
+    // console.log("signin successful!");
+    this.accountDetails.set(response.user);
+  }
+
+  async fetchAccountDetailsAfterAuth() {
+    const token = await this.authService.getToken();
+    const response: any = await firstValueFrom(
+      this.http.get(`${this.userURL}/infos`, {
+        headers: new HttpHeaders({
+          Authorization: `Bearer ${token}`,
+        }),
+      })
+    );
+    // console.log("fetch account details successful!");
+    this.accountDetails.set(response.user);
   }
 
   async signOut(): Promise<void> {
@@ -348,13 +568,16 @@ export class UserAccountService {
   }
 
   async signIn(email: string, password: string): Promise<void> {
-      await this.authService.signInWithEmailAndPassword(email, password);
-      await this.fetchAccountDetails();
+    await this.authService.signInWithEmailAndPassword(email, password);
+    await this.fetchAccountDetails();
   }
 
-  async signInWithUsernameAndPassword(username: string, password: string): Promise<void> {
-      await this.authService.signInWithUsernameAndPassword(username, password);
-      await this.fetchAccountDetails();
+  async signInWithUsernameAndPassword(
+    username: string,
+    password: string
+  ): Promise<void> {
+    await this.authService.signInWithUsernameAndPassword(username, password);
+    await this.fetchAccountDetails();
   }
 
   async signUp(
@@ -363,39 +586,101 @@ export class UserAccountService {
     username: string,
     avatarURL: string
   ): Promise<void> {
-      const response: any = await firstValueFrom(
-        this.http.post(`${this.userURL}/signup`, {
-          email,
-          password,
-          username,
-          avatarURL,
-        })
-      );
-      // console.log("signup successful!");
-      await this.authService.signInWithCustomToken(response.token);
-      this.accountDetails.set(response.user);
-    }
-
-  async deleteUserAccount(): Promise<void> {
-      const token = await this.authService.getToken();
-      await firstValueFrom(
-        this.http.delete(`${this.userURL}/deleteAccount`, {
-          headers: new HttpHeaders({
-            Authorization: `Bearer ${token}`,
-          }),
-        })
-      );
-      // console.log("delete successful!");
-      await this.authService.signOut();
-      this.socketService.disconnect();
-      this.accountDetails.set(null);
+    const response: any = await firstValueFrom(
+      this.http.post(`${this.userURL}/signup`, {
+        email,
+        password,
+        username,
+        avatarURL,
+      })
+    );
+    // console.log("signup successful!");
+    await this.authService.signInWithCustomToken(response.token);
+    this.accountDetails.set(response.user);
   }
 
-    // private clearSocketState() {
-    //     this.friendsSource.next([]);
-    //     this.friendRequestsSource.next([]);
-    //     this.onlineFriendsSource.next([]);
-    //     this.searchResultsSource.next([]);
-    //     this.allUsersSource.next([]);
-    // }
+  async deleteUserAccount(): Promise<void> {
+    const token = await this.authService.getToken();
+    await firstValueFrom(
+      this.http.delete(this.userURL, {
+        headers: new HttpHeaders({
+          Authorization: `Bearer ${token}`,
+        }),
+      })
+    );
+    // console.log("delete successful!");
+    await this.authService.signOut();
+    this.socketService.disconnect();
+    this.accountDetails.set(null);
+  }
+
+  updateBalance(amount: number) {
+    if (!this.isSocketConnected()) {
+      console.error("Socket not connected, cannot update balance");
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.UpdateUserBalance, amount);
+  }
+
+  adjustBalance(delta: number) {
+    const currentBalance = this.accountDetails()?.balance ?? 0;
+    const newBalance = currentBalance + delta;
+    this.updateBalance(newBalance);
+  }
+
+  blockUser(blockedUid: string) {
+    if (!this.isSocketConnected()) {
+      console.error("Socket not connected, cannot block user");
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.BlockUser, { blockedUid });
+  }
+
+  unblockUser(blockedUid: string) {
+    if (!this.isSocketConnected()) {
+      console.error("Socket not connected, cannot unblock user");
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.UnblockUser, { blockedUid });
+  }
+
+  getBlockedUsers() {
+    console.log("Requesting blocked users via socket...");
+    if (!this.isSocketConnected()) {
+      console.error("Socket not connected, cannot get blocked users");
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.GetBlockedUsers);
+  }
+
+  isUserBlocked(userId: string): boolean {
+    return this.blockedUsers.some((user) => user.uid === userId);
+  }
+
+  async updateAccountDetails(
+    email: string,
+    password: string,
+    username: string,
+    avatarURL: string
+  ): Promise<void> {
+    if (
+      email === this.accountDetails.email &&
+      password === this.accountDetails.password &&
+      username === this.accountDetails.username &&
+      avatarURL === this.accountDetails.avatarURL
+    )
+      return;
+    if (!this.isSocketConnected()) {
+      console.error(
+        "Socket not connected, cannot send update account details request"
+      );
+      return;
+    }
+    this.socketService.send(ClientToServerEvent.ModifyUserAccount, {
+      email,
+      password,
+      username,
+      avatarURL,
+    });
+  }
 }

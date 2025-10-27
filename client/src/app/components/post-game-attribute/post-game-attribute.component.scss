@@ -16,7 +16,7 @@
 }
 
 .attribute:hover .attr-txt {
-    color: rgb(255, 240, 152);
+    color: var(--primary-text);
     font-size: 0.77rem;
 }
 
@@ -27,7 +27,7 @@
 }
 
 .sort-button {
-    z-index: 999;
+    z-index: 10;
     background-size: 100%;
     display: flex;
     justify-content: center;

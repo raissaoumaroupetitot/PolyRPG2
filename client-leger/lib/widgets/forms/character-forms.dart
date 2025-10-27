@@ -3,12 +3,20 @@ import 'package:client_leger/services/forms/form-validators.dart';
 import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/widgets/buttons/text-button.dart';
 import 'package:client_leger/widgets/statistics/player-creation-stats.dart';
+import 'package:client_leger/widgets/statistics/stat_action_button.dart';
 import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/widgets/forms/character-grid.dart';
 import 'package:flutter/material.dart';
 
 class CharacterForms extends StatefulWidget {
-  const CharacterForms({super.key, this.onSelectAvatar, this.onConfirm});
+  const CharacterForms({
+    super.key,
+    this.onSelectAvatar,
+    this.onConfirm,
+    this.disabledAvatarNames = const {},
+    this.showAvailability = false,
+    this.initialAvailability = 'public',
+  });
 
   final void Function(String avatarPath)? onSelectAvatar;
   final void Function({
@@ -17,6 +25,9 @@ class CharacterForms extends StatefulWidget {
     required Map<String, int> stats,
   })?
   onConfirm;
+  final Set<String> disabledAvatarNames;
+  final bool showAvailability;
+  final String initialAvailability; // 'public' | 'friends'
   @override
   State<CharacterForms> createState() => _CharacterFormsState();
 }
@@ -30,6 +41,13 @@ class _CharacterFormsState extends State<CharacterForms> {
   int selectedIndex = 0;
   int leftLeafIndex = 0;
   int rightLeafIndex = 1;
+  String _availability = 'public';
+
+  @override
+  void initState() {
+    super.initState();
+    _availability = widget.initialAvailability;
+  }
 
   Map<String, int> _currentStats(PlayerCreationStatisticState s) {
     // Map attack/defense to simple ints based on chosen die, fallback 4
@@ -82,6 +100,7 @@ class _CharacterFormsState extends State<CharacterForms> {
       'name': name,
       'avatarPath': avatarPath,
       'stats': stats,
+      if (widget.showAvailability) 'availability': _availability,
     });
   }
 
@@ -122,6 +141,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                       mainAxisSpacing: 12,
                       characters: characters,
                       selectedIndex: selectedIndex,
+                      disabledNames: widget.disabledAvatarNames,
                       onSelect: (index) {
                         setState(() {
                           selectedIndex = index;
@@ -155,14 +175,14 @@ class _CharacterFormsState extends State<CharacterForms> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 SizedBox(
-                                  width: 143,
+                                  width: 78,
                                   child: Image.asset(
                                     AppAssets.leaves[leftLeafIndex],
                                     fit: BoxFit.contain,
                                   ),
                                 ),
                                 SizedBox(
-                                  width: 220,
+                                  width: 155,
                                   child: Container(
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(20),
@@ -175,7 +195,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                   ),
                                 ),
                                 SizedBox(
-                                  width: 143,
+                                  width: 78,
                                   child: Image.asset(
                                     AppAssets.leaves[rightLeafIndex],
                                     fit: BoxFit.contain,
@@ -187,6 +207,60 @@ class _CharacterFormsState extends State<CharacterForms> {
                           const SizedBox(height: 50),
                           PlayerCreationStatistic(key: playerStatsKey),
                           const SizedBox(height: 10),
+
+                          if (widget.showAvailability) ...[
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8.0,
+                                ),
+                                child: Text(
+                                  'Disponibilité',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 36,
+                                    child: StatActionButton(
+                                      buttonText: 'Tout le monde',
+                                      minHeight: 36,
+                                      selected: _availability == 'public',
+                                      onPressed: () => setState(
+                                        () => _availability = 'public',
+                                      ),
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 36,
+                                    child: StatActionButton(
+                                      buttonText: 'Amis seulement',
+                                      minHeight: 36,
+                                      selected: _availability == 'friends',
+                                      onPressed: () => setState(
+                                        () => _availability = 'friends',
+                                      ),
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                          ],
 
                           Padding(
                             padding: const EdgeInsets.only(right: 25),

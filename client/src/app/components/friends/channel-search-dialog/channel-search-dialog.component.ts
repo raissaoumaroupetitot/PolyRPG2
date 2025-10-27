@@ -5,13 +5,14 @@ import { PrivateRoomService, PrivateRoom } from "@app/services/sockets/private-r
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 
 type Account = { id?: string; _id?: string; uid?: string; username?: string };
+import { TranslateModule } from "@ngx-translate/core";
 
 @Component({
-  selector: "app-channel-search-dialog",
-  standalone: true,
-  imports: [LucideAngularModule],
-  templateUrl: "./channel-search-dialog.component.html",
-  styleUrl: "./channel-search-dialog.component.scss",
+    selector: "app-channel-search-dialog",
+    standalone: true,
+    imports: [LucideAngularModule, TranslateModule],
+    templateUrl: "./channel-search-dialog.component.html",
+    styleUrl: "./channel-search-dialog.component.scss",
 })
 export class ChannelSearchDialogComponent implements OnInit {
   readonly X = X;

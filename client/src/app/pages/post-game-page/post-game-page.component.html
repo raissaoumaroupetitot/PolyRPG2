@@ -1,15 +1,10 @@
 <div class="post-game-lobby">
-    <div class="top-container">
-        <p class="title">Statistiques de fin de partie</p>
-        @if(isFlagMode()){
-        <p class="title">CTF</p>
-        } @else {
-        <p class="title">Partie Classique</p>
-        }
-        <p class="explanations">{{ getExplanations() }}</p>
-    </div>
+    <app-header [title]="titre()"></app-header>
     <div class="middle-container">
         <div class="left-container">
+            <div class="balance-variation">
+                {{ 'POST_GAME_LOBBY.REWARD' | translate }}: {{ balanceUpdate }} $
+            </div>
             <div class="global-stats">
                 @for(globalStat of globalStats; track globalStat.id){
                 <app-single-global-stat [globalStat]="globalStat"></app-single-global-stat>
@@ -34,6 +29,6 @@
         </div>
     </div>
     <div class="bottom-container">
-        <button class="quit" (click)="quitPostGameLobby()">Quitter</button>
+        <button class="quit" (click)="quitPostGameLobby()">{{ 'FOOTER.QUIT' | translate }}</button>
     </div>
 </div>

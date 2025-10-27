@@ -1,32 +1,29 @@
 <div class="dialog-container">
-  <div class="dialog-header">
-    <div class="title">Recherche de Canal</div>
-    <button class="close-btn" (click)="closeDialog()">
-      <lucide-icon [img]="X"></lucide-icon>
-    </button>
-  </div>
-
-  <div class="dialog-body">
-    <div class="search-input">
-      <input
-        type="text"
-        placeholder="Chercher un canal"
-        maxlength="20"
-        minlength="1"
-        (input)="onSearchChange($event)"
-      />
-      <lucide-icon [img]="Search" class="search-icon"></lucide-icon>
+    <div class="dialog-header">
+        <div class="title">{{ 'CHANNELS.SEARCH_2' | translate }}</div>
+        <button class="close-btn" (click)="closeDialog()">
+            <lucide-icon [img]="X"></lucide-icon>
+        </button>
     </div>
-
-    <div class="channel-list">
-    @for(channel of filteredChannels; track channel.roomId){
-    <div class="channel">
-      <span>{{ channel.name }}</span>
-      @if(canJoin(channel)) {
-        <lucide-icon [img]="Plus" class="icon" (click)="joinChannel(channel)"></lucide-icon>
-      }
+    <div class="dialog-body">
+        <div class="search-input">
+            <input
+                type="text"
+                placeholder="{{ 'CHANNELS.SEARCH' | translate }}"
+                maxlength="20"
+                minlength="1"
+            />
+            <lucide-icon [img]="Search" class="search-icon"></lucide-icon>
+        </div>
+        <div class="channel-list">
+            @for(channel of allChannels; track channel.roomId){
+            <div class="channel">
+                <span>
+                    {{ channel.name }}
+                </span>
+                <lucide-icon [img]="Plus" class="icon"></lucide-icon>
+            </div>
+            }
+        </div>
     </div>
-    }
-    </div>
-  </div>
 </div>

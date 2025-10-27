@@ -1,11 +1,11 @@
-<body class="background-image">
+<body class="background-image admin-page">
     <div class="create-game-page">
-    <app-header title="Administration"></app-header>
+    <app-header title="{{ 'PAGE_HEADER.MANAGE_GAME' | translate }}"></app-header>
         <app-game-list [usingPage]="'administration-page'"></app-game-list>
         <div class="button-group">
-            <p class="button" routerLink="/">Retour</p>
-            <p class="button" (click)="importGame()">Importer un jeu</p>
-            <p class="button" (click)="openPopUp()">Créer un nouveau jeu</p>
+            <p class="button" routerLink="/">{{'FOOTER.RETURN' | translate}}</p>
+            <!-- <p class="button" (click)="importGame()">Importer un jeu</p> -->
+            <p class="button" (click)="openPopUp()">{{'FOOTER.CREATE_NEW_MAP' | translate}}</p>
             <input type="file" #fileInput accept=".json" style="display: none" (change)="handleFileInput($event)" />
         </div>
     </div>

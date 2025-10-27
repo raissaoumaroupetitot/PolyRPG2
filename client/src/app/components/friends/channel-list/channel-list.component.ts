@@ -16,11 +16,12 @@ import { PrivateRoomService, PrivateRoom} from "@app/services/sockets/private-ro
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 
 type Account = { id?: string; _id?: string; uid?: string; username?: string };
+import { TranslateModule } from "@ngx-translate/core";
 
 @Component({
     selector: "app-channel-list",
     standalone: true,
-    imports: [LucideAngularModule, FormsModule],
+    imports: [LucideAngularModule, FormsModule, TranslateModule],
     templateUrl: "./channel-list.component.html",
     styleUrl: "./channel-list.component.scss",
 })

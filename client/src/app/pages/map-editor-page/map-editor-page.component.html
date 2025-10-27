@@ -3,13 +3,13 @@
         <div class="left-container">
             <form #mapForm="ngForm">
                 <div class="map-input">
-                    <label for="mapName">Nom de la carte : </label>
+                    <label for="mapName">{{ 'MANAGE_GAME.MAP_NAME' | translate }}</label>
                     <input
                         class="input-box"
                         id="mapName"
                         type="text"
                         maxlength="{{ maxLenMapTitle }}"
-                        placeholder="Entrez le nom de votre carte"
+                        placeholder="{{ 'MANAGE_GAME.MAP_NAME_PLACEHOLDER' | translate }}"
                         [(ngModel)]="mapName"
                         (ngModelChange)="updateMapName($event)"
                         name="mapName"
@@ -17,13 +17,13 @@
                     />
                 </div>
                 <div class="map-input">
-                    <label for="mapDescription">Description de la carte : </label>
+                    <label for="mapDescription">{{ 'MANAGE_GAME.MAP_DESCRIPTION' | translate }} </label>
                     <textarea
                         class="input-box map-description-box"
                         id="mapDescription"
                         type="text"
                         maxlength="{{ maxLenMapDescription }}"
-                        placeholder="Entrez la description de votre carte"
+                        placeholder="{{ 'MANAGE_GAME.MAP_DESCRIPTION_PLACEHOLDER' | translate }}"
                         [(ngModel)]="mapDescription"
                         (ngModelChange)="updateMapDescription($event)"
                         name="mapDescription"
@@ -32,9 +32,9 @@
                 </div>
             </form>
             <div class="buttons-container">
-                <button class="button" id="save-button" (click)="handleSave()">Sauvegarder</button>
-                <button class="button" id="reset-button" (click)="handleReset()">Réinitialiser</button>
-                <button class="button" id="return-button" (click)="handleExit()">Retour</button>
+                <button class="button" id="save-button" (click)="handleSave()">{{'FOOTER.SAVE' | translate}}</button>
+                <button class="button" id="reset-button" (click)="handleReset()">{{'FOOTER.RESET' | translate}}</button>
+                <button class="button" id="return-button" (click)="handleExit()">{{'FOOTER.RETURN' | translate}}</button>
             </div>
         </div>
         <div class="grid-element" id="game-grid-and-toolbar-container">

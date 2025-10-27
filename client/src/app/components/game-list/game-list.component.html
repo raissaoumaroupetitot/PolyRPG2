@@ -9,7 +9,7 @@
             <p class="game-name">{{ game.name }}</p>
             <div class="game-info">
                 <p>{{ game.dimension }} x {{ game.dimension }}</p>
-                <p>{{ game.mode }}</p>
+                <p>{{ game.mode | translate }}</p>
                 <p>{{ getTrimedDate(game) }}</p>
             </div>
         </div>

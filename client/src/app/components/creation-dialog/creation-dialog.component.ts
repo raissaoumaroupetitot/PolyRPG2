@@ -6,9 +6,12 @@ import { MESSAGE_DURATION_SAVE_CHOICE } from '@app/constants';
 import { GameCreationService } from '@app/services/game-creation/game-creation.service';
 import { GameMode, MapSize } from '@common/constants';
 import { PathRoute } from '@common/interfaces/route';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-creation-dialog',
+    standalone: true,
+    imports: [TranslateModule],
     templateUrl: './creation-dialog.component.html',
     styleUrls: ['./creation-dialog.component.scss'],
 })
@@ -23,6 +26,7 @@ export class CreationDialogComponent {
         private router: Router,
         private gameCreationService: GameCreationService,
         private snackBar: MatSnackBar,
+        private translate: TranslateService
     ) {}
 
     selectSize(size: MapSize) {
@@ -46,7 +50,7 @@ export class CreationDialogComponent {
 
     changePage() {
         if (this.isSubmitDisabled()) {
-            this.snackBar.open('Veuillez choisir la taille et le mode de jeu', 'Fermer', {
+            this.snackBar.open(this.translate.instant('MAP_SIZE_AND_MODE_PROMPT'), this.translate.instant('DIALOG.CLOSE'), {
                 duration: MESSAGE_DURATION_SAVE_CHOICE,
             });
         } else {

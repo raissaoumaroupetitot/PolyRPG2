@@ -16,12 +16,12 @@
 
 .background-circle {
     fill: none;
-    stroke: #645959;
+    stroke: none;
 }
 
 .foreground-circle {
     fill: none;
-    stroke: #fff199;
+    stroke: var(--primary);
     stroke-linecap: round;
     transition: stroke-dashoffset 1s linear;
 }
@@ -34,9 +34,9 @@
 }
 
 .red-text {
-    color: #f95e4d;
+    color: var(--warning-color);
 }
 
 .red-circle {
-    stroke: #f95e4d;
+    stroke: var(--warning-color);
 }

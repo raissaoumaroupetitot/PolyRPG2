@@ -28,6 +28,8 @@ class JoinGameService {
     'invalidFormat': 'Le code doit être composé de 4 chiffres',
     'roomNotFound': 'La partie est inexistante',
     'roomLocked': 'La partie est verrouillée',
+    'friendsOnlyAccess':
+        'Cette partie est réservée aux amis du créateur. Vous ne pouvez pas la rejoindre.',
   };
 
   // Cache avatars from server to build valid payloads

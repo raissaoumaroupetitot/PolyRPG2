@@ -2,10 +2,13 @@ import { GameObject } from '@common/interfaces/game-object';
 
 export interface Avatar {
     id?: number;
+    title?: string;
     name: string;
     src: string;
     isSelected?: boolean;
     isTaken?: boolean;
+    price: number;
+    owned?: boolean;
 }
 
 export enum Status {
@@ -24,6 +27,7 @@ export enum Behavior {
 
 export interface Player {
     id: string;
+    uid?:string;
     attributes: Attributes;
     avatar?: Avatar;
     isActive: boolean;

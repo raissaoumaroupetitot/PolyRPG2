@@ -18,10 +18,12 @@
     object-fit: cover;
     border-radius: 1rem;
     border: none;
-    border-bottom: 0.25rem solid black;
-    border-right: 0.25rem solid black;
+    border-bottom: 0.25rem solid var(--inverted-text-color);
+    border-right: 0.25rem solid var(--inverted-text-color);
     z-index: 1;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease;
 }
 
 .image-container img {
@@ -30,7 +32,7 @@
         box-shadow:
             0 0 0.2rem rgba(255, 251, 196, 0.9),
             0 0 0.2rem rgba(255, 243, 150, 0.9);
-        cursor: pointer; 
+        cursor: pointer;
     }
 }
 
@@ -42,7 +44,7 @@
 
 .object-count {
     position: absolute;
-    background-color: white;
+    background-color: var(--main-text-color);
     border: 2px solid;
     border-radius: 50%;
     bottom: 5%;
@@ -88,15 +90,15 @@
 
 .object-description-container {
     position: absolute;
-    font-family: 'Franklin Gothic Medium';
+    font-family: "Franklin Gothic Medium";
     transition: opacity 0.3s ease;
     display: none;
-    border-bottom: solid 6px black;
-    border-right: solid 6px black;
+    border-bottom: solid 6px var(--inverted-text-color);
+    border-right: solid 6px var(--inverted-text-color);
     border-radius: 0.75rem;
-    color: black;
+    color: var(--inverted-text-color);
     padding: 10%;
-    background: linear-gradient(to left, rgb(138, 135, 93), rgb(194, 185, 134) 25%, rgb(224, 216, 173) 75%, rgb(124, 121, 83) 100%);
+    background: var(--primary-light);
     z-index: 10;
 }
 
@@ -116,8 +118,8 @@
 
 .disabled img:hover {
     transform: none;
-    border-bottom: 0.25rem solid black;
-    border-right: 0.25rem solid black;
+    border-bottom: 0.25rem solid var(--inverted-text-color);
+    border-right: 0.25rem solid var(--inverted-text-color);
     box-shadow: none;
 }
 

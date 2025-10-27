@@ -184,19 +184,20 @@ describe('CharacterCreatorComponent', () => {
 
         expect(component.player).toBeDefined();
         expect(component.player).toEqual({
-            id: 'test',
-            attributes: component.attributes,
-            avatar: component.clickedAvatar,
-            isActive: false,
-            name: component.characterName,
-            status: Status.Player,
-            inventory: [],
-            position: { x: -1, y: -1 },
-            behavior: Behavior.Sentient,
-            spawnPosition: { x: -1, y: -1 },
-            postGameStats: defaultPostGameStats,
-            positionHistory: [],
-            collectedItems: [],
+          id: "test",
+          uid: "test",
+          attributes: component.attributes,
+          avatar: component.clickedAvatar,
+          isActive: false,
+          name: component.characterName,
+          status: Status.Player,
+          inventory: [],
+          position: { x: -1, y: -1 },
+          behavior: Behavior.Sentient,
+          spawnPosition: { x: -1, y: -1 },
+          postGameStats: defaultPostGameStats,
+          positionHistory: [],
+          collectedItems: [],
         });
     });
 

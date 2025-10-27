@@ -1,6 +1,6 @@
 #dialog-box {
-    background: linear-gradient(to left, rgb(49, 45, 34), rgb(79, 73, 62));
-    color: white;
+    background: var(--dark-gradient);
+    color: var(--main-text-color);
 }
 
 .messages-container {
@@ -12,10 +12,10 @@
     font-family: papyrus;
     font-weight: 900;
     text-align: center;
-    color: black;
+    color: var(--inverted-text-color);
     height: 1%;
     font-size: 20px;
-    background: linear-gradient(to left, rgb(138, 135, 93), rgb(164, 156, 113) 25%, rgb(224, 216, 173) 75%, rgb(124, 121, 83) 100%);
+    background: var(--primary-gradient);
     margin-top: -1%;
 }
 
@@ -27,13 +27,13 @@
 
 .button {
     font-weight: 900;
-    font-family: 'Papyrus';
-    background: linear-gradient(to right, rgb(164, 156, 113), rgb(224, 216, 173));
+    font-family: "Papyrus";
+    background-color: var(--primary);
 }
 
 .button:hover {
-    color: white;
-    background: linear-gradient(to right, rgb(93, 89, 64), rgb(122, 118, 94));
+    color: var(--main-text-color);
+    background-color: var(--primary-dark);
 }
 
 .messages-container {
@@ -48,25 +48,25 @@
     width: 80%;
     padding: 10px;
     margin-top: 10px;
-    border: 2px solid rgb(138, 135, 93);
+    border: 2px solid var(--primary-dark);
     border-radius: 5px;
-    background: linear-gradient(to left, rgb(224, 216, 173), rgb(164, 156, 113));
-    color: white;
+    background-color: var(--primary);
+    color: var(--main-text-color);
     font-size: 16px;
-    font-family: 'Papyrus', sans-serif;
+    font-family: "Papyrus", sans-serif;
     font-weight: 700;
     box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
 }
 
 #dialog-input:focus {
     outline: none;
-    border-color: rgb(224, 216, 173);
-    box-shadow: 0 0 10px rgba(224, 216, 173, 0.8);
-    background: linear-gradient(to left, rgb(164, 156, 113), rgb(138, 135, 93));
+    border-color: var(--primary-text);
+    box-shadow: 0 0 10px var(--primary-box-shadow);
+    background: var(--primary-dark);
 }
 
 #dialog-input::placeholder {
-    color: rgb(93, 89, 64);
+    color: var(--very-dark);
     font-style: italic;
     font-weight: 400;
     font-size: 14px;
@@ -103,10 +103,10 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    
+
     height: 6rem;
     width: 20rem;
-    background: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(217, 217, 217, 0.3) 30%, rgba(161, 161, 161, 0.3) 70%, rgba(0, 0, 0, 0) 100%);
+    background: var(--secondary-fade);
 }
 
 .inventory-item {
@@ -114,16 +114,16 @@
     height: 4rem;
     margin: 1rem;
     border-radius: 1rem;
-    border: 0.1rem solid rgb(73, 73, 73);
+    border: 0.1rem solid var(--secondary-dark);
 
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease;
 
     &:hover {
         transform: scale(1.1);
-        box-shadow:
-            0 0 0.3rem rgba(255, 248, 222, 0.8),
-            0 0 0.3rem rgba(255, 226, 83, 0.9);
-        cursor: pointer; 
+        box-shadow: var(--primary-box-shadow);
+        cursor: pointer;
     }
 }
 
@@ -144,7 +144,7 @@
     height: 15rem;
     width: 15rem;
     border-radius: 5rem;
-    border: 0.2rem solid rgb(255, 238, 142);
+    border: 0.2rem solid var(--primary);
     display: flex;
     align-items: center;
     justify-content: center;
