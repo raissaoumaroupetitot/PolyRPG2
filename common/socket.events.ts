@@ -154,4 +154,5 @@ export enum ServerToClientEvent {
   ModifiedUserAccount = "ModifiedUserAccount",
   UserDeleted = "UserDeleted",
   NewUserCreated = "NewUserCreated",
+  ModifyUserAccountErrorMessage = "ModifyUserAccountErrorMessage",
 }
