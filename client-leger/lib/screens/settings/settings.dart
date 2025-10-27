@@ -30,14 +30,9 @@ class _SettingsPageState extends State<SettingsPage> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF121212), Color(0xFF1E1E1E)],
-                ),
-              ),
+            child: Image(
+              image: AppMenuBackground.getOrCreate(context),
+              fit: BoxFit.cover,
             ),
           ),
           SafeArea(
@@ -47,13 +42,15 @@ class _SettingsPageState extends State<SettingsPage> {
                 AppHeader(
                   title: 'Paramètres',
                   onBack: () => Navigator.of(context).maybePop(),
+                  onTapLogout: () => performLogoutFlow(context),
                   onTapShop: () {
                     Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(builder: (_) => const ShopPage()),
                     );
                   },
-                  onTapLogout: () => performLogoutFlow(context),
+                  // We're already on settings; hide the settings button here
+                  showSettings: false,
                 ),
                 const Divider(color: Colors.white, height: 16, thickness: 1),
                 const SizedBox(height: 8),
@@ -536,7 +533,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                     crossAxisCount: columns,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 2.0,
+                    childAspectRatio: 1.0,
                   ),
                   itemCount: _availableAvatars.length,
                   itemBuilder: (context, i) {
@@ -544,36 +541,26 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                     final selected = path == _selectedAvatar;
                     return InkWell(
                       onTap: () => setState(() => _selectedAvatar = path),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.35),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: selected ? Colors.amber : Colors.white24,
-                            width: selected ? 2 : 1,
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: FractionallySizedBox(
+                          widthFactor: 0.8,
+                          heightFactor: 0.8,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: selected
+                                    ? Colors.amber
+                                    : Colors.transparent,
+                                width: 2,
+                              ),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Image.asset(path, fit: BoxFit.cover),
+                            ),
                           ),
-                        ),
-                        padding: const EdgeInsets.all(8),
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Image.asset(path, fit: BoxFit.cover),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              path.split('/').last.replaceAll('.webp', ''),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: selected ? Colors.amber : Colors.white70,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
                         ),
                       ),
                     );

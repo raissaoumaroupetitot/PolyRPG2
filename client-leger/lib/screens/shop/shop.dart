@@ -45,6 +45,7 @@ class _ShopPageState extends State<ShopPage> {
               children: [
                 AppHeader(
                   title: 'Boutique',
+                  showShop: false,
                   onBack: () => Navigator.of(context).maybePop(),
                   onTapSettings: () {
                     Navigator.pushReplacement(
