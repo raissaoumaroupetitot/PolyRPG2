@@ -1,5 +1,6 @@
 import 'package:client_leger/screens/game/turn-actions.dart';
-import 'package:client_leger/services/waiting/waiting_room_service.dart';
+import 'package:client_leger/screens/menu/menu.dart';
+import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/screens/game/game-grid.dart';
 import 'package:client_leger/screens/game/timer.dart';
@@ -7,9 +8,15 @@ import 'package:client_leger/screens/game/player-info-inventory.dart';
 import 'package:client_leger/screens/game/ingame-player-sidebar.dart';
 
 class Game extends StatefulWidget {
-  final WaitingRoomService waitingRoomService;
   final Map<String, dynamic>? room;
-  const Game({super.key, required this.waitingRoomService, this.room});
+  final String accesCode;
+  final GameRoomService gameRoomService;
+  const Game({
+    super.key,
+    this.room,
+    required this.gameRoomService,
+    required this.accesCode,
+  });
 
   @override
   State<Game> createState() => _GameState();
@@ -39,7 +46,10 @@ class _GameState extends State<Game> {
                 child: Column(
                   children: [
                     const SizedBox(height: 20),
-                    const PlayerInfoInventory(),
+                    PlayerInfoInventory(
+                      gameRoomService: widget.gameRoomService,
+                      room: widget.room,
+                    ),
 
                     Container(
                       height: 250,
@@ -109,8 +119,102 @@ class _GameState extends State<Game> {
                         color: Colors.transparent,
                         child: InkWell(
                           borderRadius: BorderRadius.circular(25),
-                          onTap: () {
-                            print("Abandonner la partie pressed");
+                          // TODO : REFACTOR CE DIALOG !
+                          onTap: () async {
+                            // final players =
+                            //     widget.gameRoomService.lastKnownPlayers;
+
+                            final result = await showDialog<bool>(
+                              context: context,
+                              builder: (context) {
+                                return AlertDialog(
+                                  backgroundColor: const Color.fromRGBO(
+                                    30,
+                                    30,
+                                    30,
+                                    0.9,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                  title: const Text(
+                                    "Abandonner la partie",
+                                    style: TextStyle(
+                                      fontFamily: 'Papyrus',
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 20,
+                                      color: Color.fromRGBO(255, 245, 220, 1),
+                                      shadows: [
+                                        Shadow(
+                                          blurRadius: 3.0,
+                                          color: Color.fromRGBO(0, 0, 0, 0.8),
+                                          offset: Offset(1.0, 1.0),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  content: const Text(
+                                    "Voulez-vous quitter la partie ?",
+                                    style: TextStyle(
+                                      fontFamily: 'Papyrus',
+                                      fontSize: 16,
+                                      color: Color.fromRGBO(255, 255, 255, 0.9),
+                                    ),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(true),
+                                      child: const Text(
+                                        "Quitter",
+                                        style: TextStyle(
+                                          fontFamily: 'Papyrus',
+                                          fontWeight: FontWeight.bold,
+                                          color: Color.fromRGBO(
+                                            222,
+                                            207,
+                                            129,
+                                            1,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(false),
+                                      child: const Text(
+                                        "Rester",
+                                        style: TextStyle(
+                                          fontFamily: 'Papyrus',
+                                          fontWeight: FontWeight.bold,
+                                          color: Color.fromRGBO(
+                                            222,
+                                            207,
+                                            129,
+                                            1,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 25),
+                                  ],
+                                );
+                              },
+                            );
+
+                            // TODO: RAJOUTER SI LE PLAYER EST ADMIN COMME LOURD
+
+                            if (result == true) {
+                              widget.gameRoomService.socket.disconnect();
+                              Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                  builder: (context) => const MenuPage(),
+                                ),
+                                (route) => false,
+                              );
+                              // Déconnexion socket + navigation
+                            }
                           },
                           child: Container(
                             alignment: Alignment.center,
@@ -148,7 +252,10 @@ class _GameState extends State<Game> {
               flex: 50,
               child: Padding(
                 padding: EdgeInsetsGeometry.only(top: 30),
-                child: GameGrid(room: widget.room),
+                child: GameGrid(
+                  room: widget.room,
+                  gameRoomService: widget.gameRoomService,
+                ),
               ),
             ),
 
@@ -160,9 +267,14 @@ class _GameState extends State<Game> {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    CircularTimerWidget(totalTimeInSeconds: 30),
-                    IngamePlayerSidebar(),
-                    TurnActions(),
+                    CircularTimerWidget(
+                      totalTimeInSeconds: 30,
+                      gameRoomService: widget.gameRoomService,
+                    ),
+                    IngamePlayerSidebar(
+                      gameRoomService: widget.gameRoomService,
+                    ),
+                    TurnActions(gameRoomService: widget.gameRoomService),
                   ],
                 ),
               ),
