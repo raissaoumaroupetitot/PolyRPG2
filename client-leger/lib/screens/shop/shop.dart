@@ -108,7 +108,7 @@ class _AvatarsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     String _assetForAvatarName(String name) {
       final safe = name.trim();
-      return 'assets/images/characters/' + safe + '.webp';
+      return 'assets/images/characters/$safe.webp';
     }
 
     return FutureBuilder(
@@ -128,21 +128,31 @@ class _AvatarsTab extends StatelessWidget {
         final items = snapshot.data!;
         return Padding(
           padding: const EdgeInsets.all(16.0),
-          child: GridView.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childAspectRatio: 3 / 4,
-            ),
-            itemCount: items.length,
-            itemBuilder: (context, i) {
-              final a = items[i];
-              return ShopCard(
-                imageUrl: _assetForAvatarName(a.name),
-                title: a.name,
-                subtitle: '${a.price} drachma',
-                useAsset: true,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              const desiredTileWidth = 320.0;
+              int columns = (width / desiredTileWidth).floor();
+              if (columns < 3) columns = 3;
+              if (columns > 5) columns = 5;
+
+              return GridView.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.72,
+                ),
+                itemCount: items.length,
+                itemBuilder: (context, i) {
+                  final a = items[i];
+                  return ShopCard(
+                    imageUrl: _assetForAvatarName(a.name),
+                    title: a.name,
+                    subtitle: '${a.price} drachma',
+                    useAsset: true,
+                  );
+                },
               );
             },
           ),
@@ -173,22 +183,51 @@ class _BackgroundsTab extends StatelessWidget {
           );
         }
         final items = snapshot.data!;
+        // Map server-provided image URLs to local asset paths by filename
+        String assetForBackgroundUrl(String url) {
+          try {
+            // Extract the last path segment (filename) even if the URL is absolute, relative, or has query params
+            final uri = Uri.parse(url);
+            String filename = uri.pathSegments.isNotEmpty
+                ? uri.pathSegments.last
+                : url.split('/').last;
+            // Some entries might contain accidental spaces or copies; trim and normalize
+            filename = filename.trim();
+            return 'assets/images/backgrounds/' + filename;
+          } catch (_) {
+            // Fallback: assume the string already resembles a filename
+            final fallback = url.split('/').last.trim();
+            return 'assets/images/backgrounds/' + fallback;
+          }
+        }
+
         return Padding(
           padding: const EdgeInsets.all(16.0),
-          child: GridView.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childAspectRatio: 3 / 4,
-            ),
-            itemCount: items.length,
-            itemBuilder: (context, i) {
-              final b = items[i];
-              return ShopCard(
-                imageUrl: b.imageUrl,
-                title: b.title,
-                subtitle: '${b.price} drachma',
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              const desiredTileWidth = 240.0;
+              int columns = (width / desiredTileWidth).floor();
+              if (columns < 3) columns = 3;
+              if (columns > 4) columns = 4;
+
+              return GridView.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisSpacing: 16,
+                  crossAxisSpacing: 16,
+                  childAspectRatio: 0.75,
+                ),
+                itemCount: items.length,
+                itemBuilder: (context, i) {
+                  final b = items[i];
+                  return ShopCard(
+                    imageUrl: assetForBackgroundUrl(b.imageUrl),
+                    title: b.title,
+                    subtitle: '${b.price} drachma',
+                    useAsset: true,
+                  );
+                },
               );
             },
           ),
