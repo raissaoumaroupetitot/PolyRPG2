@@ -1,6 +1,7 @@
 import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/shop/shop_service.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/shop/shop.dart';
@@ -88,7 +89,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           child: TabBarView(
                             children: [
                               _VisualAndLanguageTab(shop: _shop),
-                              _PlaceholderTab(label: 'Édition de compte'),
+                              _AccountEditTab(shop: _shop),
                               _PlaceholderTab(label: 'Statistiques du compte'),
                             ],
                           ),
@@ -351,6 +352,216 @@ class _SectionTitle extends StatelessWidget {
         fontFamily: FontFamily.PAPYRUS,
         fontSize: 20,
         fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+}
+
+class _AccountEditTab extends StatefulWidget {
+  final ShopService shop;
+  const _AccountEditTab({required this.shop});
+
+  @override
+  State<_AccountEditTab> createState() => _AccountEditTabState();
+}
+
+class _AccountEditTabState extends State<_AccountEditTab> {
+  late final List<String> _defaultAvatars;
+  List<String> _availableAvatars = [];
+  String? _initialAvatar; // current from profile
+  String? _selectedAvatar;
+  bool _loading = true;
+  String? _error;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _defaultAvatars = List<String>.from(AppAssets.characters);
+    _bootstrap();
+  }
+
+  String _normalizeAsset(String s) {
+    // remove optional leading './'
+    return s.startsWith('./') ? s.substring(2) : s;
+  }
+
+  Future<void> _bootstrap() async {
+    try {
+      // Get current profile for initial selection
+      final profile = await ServiceLocator.auth.getCurrentUserProfile();
+      final currentAvatar = _normalizeAsset(profile?.avatarURL ?? '');
+
+      // Build available list using backend features
+      // 1) All purchasable avatars (available)
+      List<String> purchasableAssets = [];
+      try {
+        final items = await widget.shop.getAvailableAvatars();
+        purchasableAssets = items.map((a) {
+          // imageUrl like http://server/.../assets/images/characters/Dionysus.webp
+          final filename = Uri.parse(a.imageUrl).pathSegments.last;
+          return 'assets/images/characters/' + filename;
+        }).toList();
+      } catch (_) {
+        purchasableAssets = [];
+      }
+
+      // 2) Optionally fetch owned purchasables (useful to style later)
+      // Ignored for now to keep UI simple
+      try {
+        await widget.shop.getOwnedAvatarUrls();
+      } catch (_) {}
+
+      // Combine defaults and purchasables (show all images)
+      final set = <String>{..._defaultAvatars, ...purchasableAssets};
+      final list = set.toList()..sort();
+
+      setState(() {
+        _availableAvatars = list;
+        _initialAvatar = currentAvatar.isNotEmpty
+            ? currentAvatar
+            : (list.isNotEmpty ? list.first : null);
+        _selectedAvatar = _initialAvatar;
+        _loading = false;
+        _error = null;
+      });
+    } catch (e) {
+      setState(() {
+        _loading = false;
+        _error = 'Erreur lors du chargement: $e';
+      });
+    }
+  }
+
+  bool get _hasChanges =>
+      _selectedAvatar != null && _selectedAvatar != _initialAvatar;
+
+  Future<void> _save() async {
+    if (!_hasChanges || _selectedAvatar == null) return;
+    setState(() => _saving = true);
+    try {
+      await ServiceLocator.userAccount.updateAvatar(_selectedAvatar!);
+      if (!mounted) return;
+      setState(() {
+        _initialAvatar = _selectedAvatar;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Avatar mis à jour avec succès"),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Échec de la mise à jour de l'avatar: $e"),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_error != null) {
+      return Center(
+        child: Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+      );
+    }
+
+    final canSave = _hasChanges && !_saving;
+
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _SectionTitle('Avatar'),
+          const SizedBox(height: 4),
+          const SizedBox(height: 8),
+          if (_selectedAvatar != null)
+            Row(
+              children: [
+                const Spacer(),
+                ElevatedButton(
+                  onPressed: canSave ? _save : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: canSave ? Colors.amber : Colors.grey,
+                    foregroundColor: Colors.black,
+                  ),
+                  child: _saving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Sauvegarder'),
+                ),
+              ],
+            ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                int columns = 4;
+                return GridView.builder(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 2.0,
+                  ),
+                  itemCount: _availableAvatars.length,
+                  itemBuilder: (context, i) {
+                    final path = _availableAvatars[i];
+                    final selected = path == _selectedAvatar;
+                    return InkWell(
+                      onTap: () => setState(() => _selectedAvatar = path),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.35),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: selected ? Colors.amber : Colors.white24,
+                            width: selected ? 2 : 1,
+                          ),
+                        ),
+                        padding: const EdgeInsets.all(8),
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.asset(path, fit: BoxFit.cover),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              path.split('/').last.replaceAll('.webp', ''),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: selected ? Colors.amber : Colors.white70,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

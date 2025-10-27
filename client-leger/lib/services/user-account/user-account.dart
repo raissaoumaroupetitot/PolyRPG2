@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:flutter/foundation.dart';
@@ -152,5 +153,80 @@ class UserAccountService {
     } catch (_) {
       throw Exception('Failed to fetch balance (${response.statusCode})');
     }
+  }
+
+  Future<void> updateAvatar(String avatarURL) async {
+    if (!SocketService.I.isConnected) {
+      try {
+        await SocketService.I.connect();
+      } catch (e) {
+        throw Exception('Impossible de se connecter au serveur (socket): $e');
+      }
+    }
+
+    Map<String, dynamic>? current = accountDetails.value;
+    if (current == null) {
+      try {
+        await fetchAccountDetails();
+        current = accountDetails.value;
+      } catch (e) {
+        throw Exception('Impossible de charger les informations du compte: $e');
+      }
+    }
+
+    if (current == null) {
+      throw Exception('Informations du compte indisponibles');
+    }
+
+    final email = (current['email'] as String?) ?? '';
+    final username = (current['username'] as String?) ?? '';
+
+    final payload = <String, dynamic>{
+      'email': email,
+      'username': username,
+      'avatarURL': avatarURL,
+    };
+
+    final c = Completer<void>();
+
+    void onSuccess(_) {
+      final currentMap = accountDetails.value;
+      if (currentMap != null) {
+        accountDetails.value = {...currentMap, 'avatarURL': avatarURL};
+      }
+      if (!c.isCompleted) c.complete();
+      SocketService.I.off('modifiedUserAccountSuccessfully');
+    }
+
+    void onError(dynamic err) {
+      if (!c.isCompleted) {
+        c.completeError(
+          Exception(err is String ? err : 'Échec de la modification du compte'),
+        );
+      }
+      SocketService.I.off('errorMessage');
+    }
+
+    SocketService.I.once('modifiedUserAccountSuccessfully', onSuccess);
+    SocketService.I.once('errorMessage', onError);
+
+    try {
+      SocketService.I.emit('ModifyUserAccount', payload);
+    } catch (e) {
+      SocketService.I.off('modifiedUserAccountSuccessfully');
+      SocketService.I.off('errorMessage');
+      rethrow;
+    }
+
+    return c.future.timeout(
+      const Duration(seconds: 8),
+      onTimeout: () {
+        SocketService.I.off('modifiedUserAccountSuccessfully');
+        SocketService.I.off('errorMessage');
+        throw TimeoutException(
+          'Aucune réponse du serveur pour la mise à jour de l\'avatar',
+        );
+      },
+    );
   }
 }

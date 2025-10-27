@@ -46,6 +46,23 @@ class ShopService {
     }).toList();
   }
 
+  Future<List<String>> getOwnedAvatarUrls() async {
+    final token = await auth.getToken(forceRefresh: false);
+    final resp = await httpClient.get(
+      Uri.parse('$serverBaseUrl/api/user/avatars/owned'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 200) {
+      throw Exception('Failed to load owned avatars: ${resp.statusCode}');
+    }
+    final body = jsonDecode(resp.body) as Map<String, dynamic>;
+    final list = (body['ownedPurchasableAvatars'] as List<dynamic>? ?? []);
+    return list
+        .map((e) => (e as String?)?.trim() ?? '')
+        .where((s) => s.isNotEmpty)
+        .toList();
+  }
+
   Future<List<ShopBackgroundItem>> getAvailableBackgrounds() async {
     final token = await auth.getToken(forceRefresh: false);
     final resp = await httpClient.get(

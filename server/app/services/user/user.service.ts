@@ -227,7 +227,6 @@ export class UserService {
     const user = await this.getUserAccount(uid);
     const email = UserAccountValidator.validateEmail(data.email);
     const username = UserAccountValidator.validateUsername(data.username);
-    const password = UserAccountValidator.validatePassword(data.password);
     const avatarURL = data.avatarURL;
 
     if (
