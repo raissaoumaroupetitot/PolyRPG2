@@ -204,14 +204,14 @@ class _BackgroundsTab extends StatelessWidget {
           padding: const EdgeInsets.all(16.0),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              int columns = 4;
+              int columns = 3;
 
               return GridView.builder(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: columns,
                   mainAxisSpacing: 16,
                   crossAxisSpacing: 16,
-                  childAspectRatio: 0.75,
+                  childAspectRatio: 1.1,
                 ),
                 itemCount: items.length,
                 itemBuilder: (context, i) {
@@ -224,7 +224,7 @@ class _BackgroundsTab extends StatelessWidget {
                     imageFit: BoxFit.cover,
                     cornerRadius: 16,
                     imageAspectRatio: 2,
-                    imageScale: 1.6, // zoom for background
+                    imageScale: 1.2, // zoom for background
                   );
                 },
               );
