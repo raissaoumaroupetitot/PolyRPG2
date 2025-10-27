@@ -49,8 +49,7 @@ class _MenuPageState extends State<MenuPage> {
 
   void _toggleChat() => setState(() => _showChat = !_showChat);
   void _closeChat() => setState(() => _showChat = false);
-  // Friends panel toggle (currently unused)
-  // void _toggleFriends() => setState(() => _showFriends = !_showFriends);
+  void _toggleFriends() => setState(() => _showFriends = !_showFriends);
   void _closeFriends() => setState(() => _showFriends = false);
 
   Future<void> _handleSignOut() async => performLogoutFlow(context);
@@ -77,6 +76,13 @@ class _MenuPageState extends State<MenuPage> {
               onPressed: _toggleChat,
               defaultIcon: Icons.chat,
               right: 20,
+              bottom: 50,
+            ),
+            BuildPositionButton(
+              state: _showFriends,
+              onPressed: _toggleFriends,
+              defaultIcon: Icons.people_alt,
+              right: 90,
               bottom: 50,
             ),
             SafeArea(
