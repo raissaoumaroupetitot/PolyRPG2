@@ -5,6 +5,12 @@ class ShopCard extends StatelessWidget {
   final String title;
   final String subtitle; // e.g., price text
   final bool useAsset;
+  final BoxFit imageFit;
+  final double cornerRadius;
+  final double? imageAspectRatio; // width / height for image area when provided
+  final double imageScale; // visual zoom (1.0 = no zoom)
+  final int imageFlex; // relative height of image area in the card column
+  final int detailsFlex; // relative height of text area in the card column
 
   const ShopCard({
     super.key,
@@ -12,6 +18,12 @@ class ShopCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.useAsset = false,
+    this.imageFit = BoxFit.contain,
+    this.cornerRadius = 48,
+    this.imageAspectRatio,
+    this.imageScale = 1.0,
+    this.imageFlex = 3,
+    this.detailsFlex = 2,
   });
 
   @override
@@ -19,7 +31,7 @@ class ShopCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.black.withOpacity(0.6),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(cornerRadius),
         border: Border.all(color: Colors.white24),
       ),
       child: Column(
@@ -27,37 +39,70 @@ class ShopCard extends StatelessWidget {
         children: [
           // Make image area smaller and avoid cropping
           Flexible(
-            flex: 3,
+            flex: imageFlex,
             child: ClipRRect(
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(12),
-                topRight: Radius.circular(12),
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(cornerRadius),
+                topRight: Radius.circular(cornerRadius),
               ),
               child: Container(
                 color: Colors.black45,
                 alignment: Alignment.center,
-                child: useAsset
-                    ? Image.asset(
-                        imageUrl,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stack) => const Icon(
-                          Icons.image_not_supported,
-                          color: Colors.white54,
+                child: imageAspectRatio != null
+                    ? AspectRatio(
+                        aspectRatio: imageAspectRatio!,
+                        child: Transform.scale(
+                          scale: imageScale,
+                          alignment: Alignment.center,
+                          child: useAsset
+                              ? Image.asset(
+                                  imageUrl,
+                                  fit: imageFit,
+                                  errorBuilder: (context, error, stack) =>
+                                      const Icon(
+                                        Icons.image_not_supported,
+                                        color: Colors.white54,
+                                      ),
+                                )
+                              : Image.network(
+                                  imageUrl,
+                                  fit: imageFit,
+                                  errorBuilder: (context, error, stack) =>
+                                      const Icon(
+                                        Icons.image_not_supported,
+                                        color: Colors.white54,
+                                      ),
+                                ),
                         ),
                       )
-                    : Image.network(
-                        imageUrl,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stack) => const Icon(
-                          Icons.image_not_supported,
-                          color: Colors.white54,
-                        ),
+                    : Transform.scale(
+                        scale: imageScale,
+                        alignment: Alignment.center,
+                        child: useAsset
+                            ? Image.asset(
+                                imageUrl,
+                                fit: imageFit,
+                                errorBuilder: (context, error, stack) =>
+                                    const Icon(
+                                      Icons.image_not_supported,
+                                      color: Colors.white54,
+                                    ),
+                              )
+                            : Image.network(
+                                imageUrl,
+                                fit: imageFit,
+                                errorBuilder: (context, error, stack) =>
+                                    const Icon(
+                                      Icons.image_not_supported,
+                                      color: Colors.white54,
+                                    ),
+                              ),
                       ),
               ),
             ),
           ),
           Flexible(
-            flex: 2,
+            flex: detailsFlex,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               child: Column(

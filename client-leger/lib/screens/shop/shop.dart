@@ -130,18 +130,15 @@ class _AvatarsTab extends StatelessWidget {
           padding: const EdgeInsets.all(16.0),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              const desiredTileWidth = 320.0;
-              int columns = (width / desiredTileWidth).floor();
-              if (columns < 3) columns = 3;
-              if (columns > 5) columns = 5;
+              int columns = 4;
 
               return GridView.builder(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: columns,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.72,
+                  mainAxisSpacing: 24,
+                  crossAxisSpacing: 24,
+                  childAspectRatio:
+                      0.6, // taller tiles to prevent bottom overflow
                 ),
                 itemCount: items.length,
                 itemBuilder: (context, i) {
@@ -151,6 +148,8 @@ class _AvatarsTab extends StatelessWidget {
                     title: a.name,
                     subtitle: '${a.price} drachma',
                     useAsset: true,
+                    imageScale: 1.0, // zoom for avatars
+                    imageFlex: 3, // make the image area taller
                   );
                 },
               );
@@ -193,11 +192,11 @@ class _BackgroundsTab extends StatelessWidget {
                 : url.split('/').last;
             // Some entries might contain accidental spaces or copies; trim and normalize
             filename = filename.trim();
-            return 'assets/images/backgrounds/' + filename;
+            return 'assets/images/backgrounds/$filename';
           } catch (_) {
             // Fallback: assume the string already resembles a filename
             final fallback = url.split('/').last.trim();
-            return 'assets/images/backgrounds/' + fallback;
+            return 'assets/images/backgrounds/$fallback';
           }
         }
 
@@ -205,11 +204,7 @@ class _BackgroundsTab extends StatelessWidget {
           padding: const EdgeInsets.all(16.0),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              const desiredTileWidth = 240.0;
-              int columns = (width / desiredTileWidth).floor();
-              if (columns < 3) columns = 3;
-              if (columns > 4) columns = 4;
+              int columns = 4;
 
               return GridView.builder(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -226,6 +221,10 @@ class _BackgroundsTab extends StatelessWidget {
                     title: b.title,
                     subtitle: '${b.price} drachma',
                     useAsset: true,
+                    imageFit: BoxFit.cover,
+                    cornerRadius: 16,
+                    imageAspectRatio: 2,
+                    imageScale: 1.6, // zoom for background
                   );
                 },
               );

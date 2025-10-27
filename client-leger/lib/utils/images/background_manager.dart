@@ -24,7 +24,7 @@ class AppBackground {
 
 class AppMenuBackground {
   static const String _defaultFilename = 'title_page_bgd17.jpg';
-  static String _assetPath = 'assets/images/backgrounds/' + _defaultFilename;
+  static String _assetPath = 'assets/images/backgrounds/$_defaultFilename';
   static AssetImage _asset = AssetImage(_assetPath);
   static ImageProvider? _provider;
   static int? _cacheWidth;
@@ -33,7 +33,7 @@ class AppMenuBackground {
   static void setByFilename(String filename) {
     if (filename.isEmpty) return;
     final clean = filename.split('/').last.trim();
-    final newPath = 'assets/images/backgrounds/' + clean;
+    final newPath = 'assets/images/backgrounds/$clean';
     if (newPath == _assetPath) return;
     _assetPath = newPath;
     _asset = AssetImage(_assetPath);
