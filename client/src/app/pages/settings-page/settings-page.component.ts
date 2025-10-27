@@ -6,9 +6,9 @@ import { HeaderComponent } from "@app/components/header/header.component";
 import { BackgroundService } from "@app/services/user-account/background/background.service";
 import { ThemeService } from "@app/services/theme/theme.service";
 import { Theme } from "@common/interfaces/theme";
-import { AVATARS } from "@app/constants";
+import { AVATARS, REVERSED_MODIFY_USER_ERRORS } from "@app/constants";
 import { ThemePurchaseService } from "@app/services/user-account/theme-purchase/theme-purchase.service";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { LanguageSelectorComponent } from "@app/components/language-selector/language-selector.component";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatFormFieldModule } from "@angular/material/form-field";
@@ -112,7 +112,8 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private userAccountService: UserAccountService,
     private socketService: SocketCommunicationService,
-    private fireStorageService: FireStorageService
+    private fireStorageService: FireStorageService,
+    private translate: TranslateService
   ) {
     effect(() => {
       this.form.patchValue(this.userAccountService.accountDetails());
@@ -124,10 +125,14 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     await this.socketService.connect();
     this.socketService.send(ClientToServerEvent.GetUserStatistics);
     this.socketService.on(
-      ServerToClientEvent.ErrorMessage,
+      ServerToClientEvent.ModifyUserAccountErrorMessage,
       (errorMessage: string) => {
-        console.log(errorMessage);
-        this.errorMessage = errorMessage;
+        console.error(errorMessage);
+        this.showErrorMessage(
+          this.translate.instant("SETTINGS_PAGE.DIALOG.ERROR_TITLE"),
+          this.translate.instant(REVERSED_MODIFY_USER_ERRORS[errorMessage]) ||
+            errorMessage
+        );
         this.isLoading = false;
       }
     );
@@ -150,14 +155,10 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       async () => {
         //   console.log('User account modified successfully:', uid);
         await this.userAccountService.fetchAccountDetailsAfterAuth();
-        this.dialog.open(SimpleDialogComponent, {
-          data: {
-            title: "Compte mis à jour",
-            message: "Compte mis à jour avec succès",
-            options: ["Fermer"],
-            confirm: false,
-          },
-        });
+        this.showErrorMessage(
+          this.translate.instant("SETTINGS_PAGE.DIALOG.SUCCESS_TITLE"),
+          this.translate.instant("SETTINGS_PAGE.DIALOG.SUCCESS_MESSAGE")
+        );
         this.isLoading = false;
         this.isEditing = false;
       }
@@ -178,7 +179,10 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       await this.themePurchaseService.getSelectedTheme();
     } catch (error) {
       console.error("Error loading theme data:", error);
-      this.errorMessage = "Impossible de charger les thèmes";
+      this.showErrorMessage(
+        this.translate.instant("SETTINGS_PAGE.DIALOG.ERROR_TITLE"),
+        this.translate.instant("SETTINGS_PAGE.DIALOG.LOAD_THEME_DATA_FAILED")
+      );
     } finally {
       this.isLoading = false;
     }
@@ -190,12 +194,15 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       await this.themePurchaseService.selectTheme(theme);
     } catch (error) {
       console.error("Error setting theme:", error);
-      this.errorMessage = "Impossible de changer le thème";
+      this.showErrorMessage(
+        this.translate.instant("SETTINGS_PAGE.DIALOG.ERROR_TITLE"),
+        this.translate.instant("SETTINGS_PAGE.DIALOG.CHANGE_THEME_FAILED")
+      );
     }
   }
 
   ngOnDestroy() {
-    this.socketService.off(ServerToClientEvent.ErrorMessage);
+    this.socketService.off(ServerToClientEvent.ModifyUserAccountErrorMessage);
     this.socketService.off(ServerToClientEvent.UserStatistics);
     this.socketService.off(ServerToClientEvent.ModifiedUserAccountSuccessfully);
   }
@@ -214,7 +221,10 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       await this.backgroundService.getSelectedBackground();
     } catch (error) {
       console.error("Error loading background data:", error);
-      this.errorMessage = "Impossible de charger les fonds d'écran";
+      this.showErrorMessage(
+        this.translate.instant("SETTINGS_PAGE.DIALOG.ERROR_TITLE"),
+        this.translate.instant("SETTINGS_PAGE.DIALOG.BACKGROUND_ERROR")
+      );
     } finally {
       this.isLoading = false;
     }
@@ -223,8 +233,10 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   async deleteAccount() {
     this.dialog.open(ConfirmationDialogComponent, {
       data: {
-        title: "Supprimer compte",
-        message: "Voulez-vous vraiment supprimer ce compte?",
+        title: this.translate.instant(
+          "SETTINGS_PAGE.DIALOG.DELETE_ACCOUNT_TITLE"
+        ),
+        message: this.translate.instant("SETTINGS_PAGE.DIALOG.DELETE_ACCOUNT"),
         onAgreed: await this.userAccountService.deleteUserAccount.bind(
           this.userAccountService
         ),
@@ -250,22 +262,15 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       current.username === this.userAccountService.accountDetails().username
     ) {
       console.log("No changes detected. Update skipped.");
-      this.dialog.open(SimpleDialogComponent, {
-        data: {
-          title: "Pas de modifications",
-          message:
-            "Pas de modifications detectées, Veuillez modifier ce compte de nouveau",
-          options: ["Fermer"],
-          confirm: false,
-        },
-      });
+      this.showErrorMessage(
+        this.translate.instant("SETTINGS_PAGE.DIALOG.NO_CHANGES_TITLE"),
+        this.translate.instant("SETTINGS_PAGE.DIALOG.NO_CHANGES_DETECTED")
+      );
       return;
     }
 
-    this.errorMessage = "";
     this.isLoading = true;
     const { email, password, username, avatarURL } = this.form.value;
-    // console.log("userAccountService : signUp");
     this.userAccountService.updateAccountDetails(
       email!,
       password!,
@@ -280,7 +285,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       !(
         this.form.value.avatarURL ===
           this.userAccountService.accountDetails().avatarURL ||
-        this.form.value.avatarURL?.startsWith("./asserts/images")
+        this.form.value.avatarURL?.startsWith("./assets/images")
       )
     ) {
       this.fireStorageService.removeImage(this.form.value.avatarURL!);
@@ -309,17 +314,22 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   async selectBackground(backgroundUrl: string) {
     if (!this.isBackgroundOwned(backgroundUrl)) {
-      this.errorMessage = "Vous ne possédez pas ce fond d'écran";
+      this.showErrorMessage(
+        this.translate.instant("SETTINGS_PAGE.DIALOG.ERROR_TITLE"),
+        this.translate.instant("SETTINGS_PAGE.DIALOG.BACKGROUND_NOT_OWNED")
+      );
       return;
     }
 
     try {
       this.isLoading = true;
-      this.errorMessage = "";
       await this.backgroundService.selectBackground(backgroundUrl);
     } catch (error) {
       console.error("Error selecting background:", error);
-      this.errorMessage = "Impossible de sélectionner ce fond d'écran";
+      this.showErrorMessage(
+        this.translate.instant("SETTINGS_PAGE.DIALOG.ERROR_TITLE"),
+        this.translate.instant("SETTINGS_PAGE.DIALOG.SELECT_BACKGROUND_FAILED")
+      );
     } finally {
       this.isLoading = false;
     }
@@ -331,5 +341,15 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   isBackgroundSelected(backgroundUrl: string): boolean {
     return this.backgroundService.selectedBackground() === backgroundUrl;
+  }
+  private showErrorMessage(title: string, message: string) {
+    this.dialog.open(SimpleDialogComponent, {
+      data: {
+        title: title,
+        messages: [message],
+        options: [this.translate.instant("DIALOG.CLOSE")],
+        confirm: false,
+      },
+    });
   }
 }

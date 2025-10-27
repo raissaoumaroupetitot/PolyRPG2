@@ -650,7 +650,7 @@ export class SocketGateway
       })
       .catch((error) => {
         this.logger.log("User account modification error");
-        client.emit(ServerToClientEvent.ErrorMessage, error.message);
+        client.emit(ServerToClientEvent.ModifyUserAccountErrorMessage, error.message);
       });
   }
 
