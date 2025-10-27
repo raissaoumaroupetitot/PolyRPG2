@@ -217,6 +217,7 @@ export class GameService {
   toggleLockRoom(roomId: string, isLocked: boolean) {
     const game = this.getRoomById(roomId);
     game.isLocked = isLocked;
+    this.roomService.emitWaitingRoomsUpdate();
   }
 
   onStartGame(socket: Socket) {
@@ -242,6 +243,7 @@ export class GameService {
       room.gameMap.mode === GameMode.Classic
     );
     this.emitStartGameEvents(room);
+    this.roomService.emitWaitingRoomsUpdate();
   }
 
   onStartTurn(room: Room) {

@@ -114,6 +114,14 @@ export class SocketGateway
     client.emit(ServerToClientEvent.IsRoomLocked, room.isLocked);
   }
 
+  @SubscribeMessage(ClientToServerEvent.GetWaitingRooms)
+  async handleGetWaitingRooms(client: Socket) {
+    this.logger.log(`Client ${client.id} requested waiting rooms list via socket`);
+    const userId = client.data?.userId;
+    const waitingRooms = await this.roomService.getWaitingRooms(userId);
+    client.emit(ServerToClientEvent.WaitingRoomsUpdated, waitingRooms);
+  }
+
   @SubscribeMessage(ClientToServerEvent.CreatePlayer)
   handleCreatePlayer(client: Socket, player: Player) {
     const room = this.roomService.getRoom(client);

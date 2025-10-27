@@ -1,8 +1,8 @@
 import { CommonModule, NgClass } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CharacterCreatorComponent } from '@app/components/character-creator/character-creator.component';
-import { WaitingRoomsService, WaitingRoom } from '@app/services/waiting-rooms/waiting-rooms.service';
+import { WaitingRoom } from '@app/services/waiting-rooms/waiting-rooms.service';
 import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { JoinGameService } from '@app/services/sockets/join-game/join-game.service';
@@ -19,7 +19,7 @@ import { DoorClosed, DoorOpen, Globe, LucideAngularModule, Users, CircleDollarSi
   templateUrl: './waiting-rooms-list.component.html',
   styleUrl: './waiting-rooms-list.component.scss',
 })
-export class WaitingRoomsListComponent implements OnInit {
+export class WaitingRoomsListComponent implements OnInit, OnDestroy {
   waitingRooms: WaitingRoom[] = [];
   selectedRoom: WaitingRoom | null = null;
   isLoading = false;
@@ -35,7 +35,6 @@ export class WaitingRoomsListComponent implements OnInit {
   readonly CircleDollarSign = CircleDollarSign
 
   constructor(
-    private waitingRoomsService: WaitingRoomsService,
     private gameService: GameService,
     private socketCommunicationService: SocketCommunicationService,
     private joinGameService: JoinGameService,
@@ -43,8 +42,9 @@ export class WaitingRoomsListComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.loadWaitingRooms();
     this.setupWebSocketListeners();
+    this.socketCommunicationService.connect();
+    this.loadWaitingRooms();
   }
 
   mockRooms: WaitingRoom[] = [{
@@ -85,6 +85,7 @@ export class WaitingRoomsListComponent implements OnInit {
         sampleIds: (rooms ?? []).slice(0, 5).map((r) => r.roomId),
       });
       this.waitingRooms = rooms;
+      this.isLoading = false;
     });
 
     this.socketCommunicationService.on(ServerToClientEvent.CharacterSelected, (availableAvatars: Avatar[]) => {
@@ -94,28 +95,13 @@ export class WaitingRoomsListComponent implements OnInit {
 
   loadWaitingRooms() {
     this.isLoading = true;
-    // Diagnostic log for HTTP ask
-    // eslint-disable-next-line no-console
-    console.log('CLIENT ASK waiting-rooms: fetching list via HTTP');
-    this.waitingRoomsService.getWaitingRooms().subscribe({
-      next: (rooms) => {
-        // eslint-disable-next-line no-console
-        console.log('CLIENT ASK waiting-rooms: response received', {
-          count: rooms?.length ?? 0,
-          sampleIds: (rooms ?? []).slice(0, 5).map((r) => r.roomId),
-        });
-        this.waitingRooms = rooms;
-        this.isLoading = false;
-      },
-      error: (error) => {
-        // eslint-disable-next-line no-console
-        console.error('CLIENT ASK waiting-rooms: error loading waiting rooms', error);
-        this.snackBar.open('Erreur lors du chargement des parties', 'Fermer', {
-          duration: 3000,
-        });
+    this.socketCommunicationService.send(ClientToServerEvent.GetWaitingRooms, null);
+    
+    setTimeout(() => {
+      if (this.isLoading) {
         this.isLoading = false;
       }
-    });
+    }, 3000);
   }
 
   selectRoom(room: WaitingRoom) {
@@ -189,6 +175,11 @@ export class WaitingRoomsListComponent implements OnInit {
     this.isCharacterFormVisible = false;
     this.socketCommunicationService.send(ClientToServerEvent.LeaveRoom, this.currentRoomId);
     this.currentRoomId = '';
+  }
+
+  ngOnDestroy() {
+    this.socketCommunicationService.off(ServerToClientEvent.WaitingRoomsUpdated);
+    this.socketCommunicationService.off(ServerToClientEvent.CharacterSelected);
   }
 
 }

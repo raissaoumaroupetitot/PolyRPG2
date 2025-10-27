@@ -327,7 +327,7 @@ export class RoomService {
    * Get all waiting rooms (rooms in Lobby status)
    * @returns Array of waiting rooms with basic information
    */
-  getWaitingRooms(): Array<{
+  async getWaitingRooms(requestingUserId?: string): Promise<Array<{
     roomId: string;
     gameName: string;
     gameImage: string;
@@ -340,7 +340,7 @@ export class RoomService {
     adminId: string;
     entryFee: number;
     dropInEnabled: boolean;
-  }> {
+  }>> {
     const waitingRooms: Array<{
       roomId: string;
       gameName: string;
@@ -356,9 +356,49 @@ export class RoomService {
       dropInEnabled: boolean;
     }> = [];
 
-    this.rooms.forEach((room, roomId) => {
-      // Only include rooms that are in Lobby status (waiting for players)
-      if (room.gameStatus === GameStatus.Lobby) {
+    let userFriends: string[] = [];
+    let usersWhoBlockedMe: string[] = [];
+    
+    if (requestingUserId) {
+      try {
+        const friends = await this.userService.getFriends(requestingUserId);
+        userFriends = friends.map(f => f.uid);
+        const userAccount = await this.userService.getUserAccount(requestingUserId);
+        usersWhoBlockedMe = userAccount?.blockers || [];
+      } catch (error) {
+        this.logger.error(`Error fetching user relationships: ${error.message}`);
+      }
+    }
+
+    for (const [roomId, room] of this.rooms.entries()) {
+      if (room.gameStatus === GameStatus.Lobby && !room.isLocked) {
+        
+        if (requestingUserId) {
+          const adminSocket = this.io.sockets.sockets.get(room.adminId);
+          const adminUserId = adminSocket?.data?.userId;
+
+          if (room.gameAvailability === GameAvailability.FriendsOnly) {
+            if (adminUserId && adminUserId !== requestingUserId && !userFriends.includes(adminUserId)) {
+              continue;
+            }
+          }
+
+          let isBlockedByRoomMember = false;
+          for (const player of room.listPlayers) {
+            const playerSocket = this.io.sockets.sockets.get(player.id);
+            const playerUserId = playerSocket?.data?.userId;
+            
+            if (playerUserId && usersWhoBlockedMe.includes(playerUserId)) {
+              isBlockedByRoomMember = true;
+              break;
+            }
+          }
+          
+          if (isBlockedByRoomMember) {
+            continue;
+          }
+        }
+
         waitingRooms.push({
           roomId: room.roomId,
           gameName: room.gameMap.name,
@@ -374,23 +414,33 @@ export class RoomService {
           dropInEnabled: false,
         });
       }
-    });
+    }
 
     return waitingRooms;
   }
 
   /**
    * Emit waiting rooms update to all connected clients
+   * Each client receives a filtered list based on their friends and blocking relationships
    */
-  emitWaitingRoomsUpdate() {
+  async emitWaitingRoomsUpdate() {
     if (this.io) {
-      const waitingRooms = this.getWaitingRooms();
-      // Diagnostic log: how many rooms and sample ids
-      const sampleIds = waitingRooms.slice(0, 5).map((r) => r.roomId).join(', ');
-      // Use server logger for visibility through NestJS
-      // eslint-disable-next-line no-console
-      console.log(`UPDATE waiting-rooms: emitting ${waitingRooms.length} room(s). Sample ids: [${sampleIds}]`);
-      this.io.emit(ServerToClientEvent.WaitingRoomsUpdated, waitingRooms);
+      try {
+        const sockets = await this.io.fetchSockets();
+        
+        for (const socket of sockets) {
+          try {
+            const userId = socket.data?.userId;
+            const waitingRooms = await this.getWaitingRooms(userId);
+            
+            socket.emit(ServerToClientEvent.WaitingRoomsUpdated, waitingRooms);
+          } catch (error) {
+            this.logger.error(`Error emitting waiting rooms to socket ${socket.id}: ${error.message}`);
+          }
+        }
+      } catch (error) {
+        this.logger.error(`Error in emitWaitingRoomsUpdate: ${error.message}`);
+      }
     }
   }
 }
