@@ -429,7 +429,10 @@ class _WaitingPageState extends State<WaitingPage> {
                       }
                       Navigator.of(context).maybePop();
                     },
+                    showShop: false,
+                    showSettings: false,
                   ),
+                  const Divider(color: Colors.white, height: 16, thickness: 1),
                   WaitingHeader(
                     roomCode: widget.roomCode,
                     mapName: _mapName,

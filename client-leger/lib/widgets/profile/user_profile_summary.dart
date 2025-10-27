@@ -6,7 +6,14 @@ import 'package:flutter/material.dart';
 
 /// Compact header widget showing the current user's avatar and username.
 class UserProfileSummary extends StatelessWidget {
-  const UserProfileSummary({super.key});
+  final bool compact;
+  final double nameMaxWidth;
+
+  const UserProfileSummary({
+    super.key,
+    this.compact = false,
+    this.nameMaxWidth = 200,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +41,7 @@ class UserProfileSummary extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const SizedBox(width: 16),
+            if (!compact) const SizedBox(width: 16),
             ClipRRect(
               borderRadius: BorderRadius.circular(80),
               child: avatarPath.isNotEmpty
@@ -51,9 +58,9 @@ class UserProfileSummary extends StatelessWidget {
                       child: const Icon(Icons.person, color: Colors.white),
                     ),
             ),
-            const SizedBox(width: 16),
-            SizedBox(
-              width: 200,
+            SizedBox(width: compact ? 8 : 16),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: nameMaxWidth),
               child: Text(
                 profile?.username ?? user.email ?? 'Utilisateur',
                 maxLines: 1,

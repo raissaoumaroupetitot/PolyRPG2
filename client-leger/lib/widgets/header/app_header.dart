@@ -7,12 +7,22 @@ class AppHeader extends StatelessWidget {
   final String title;
   final VoidCallback onBack;
   final bool showBack;
+  final VoidCallback? onTapShop;
+  final VoidCallback? onTapSettings;
+  final VoidCallback? onTapLogout;
+  final bool showShop;
+  final bool showSettings;
 
   const AppHeader({
     super.key,
     required this.title,
     required this.onBack,
     this.showBack = true,
+    this.onTapShop,
+    this.onTapSettings,
+    this.onTapLogout,
+    this.showShop = true,
+    this.showSettings = true,
   });
 
   @override
@@ -22,28 +32,37 @@ class AppHeader extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (showBack)
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(24),
-                onTap: onBack,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.7),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (showBack)
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Colors.white30),
+                    onTap: onBack,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.7),
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: Colors.white30),
+                      ),
+                      child: const Icon(Icons.arrow_back, color: Colors.white),
+                    ),
                   ),
-                  child: const Icon(Icons.arrow_back, color: Colors.white),
-                ),
-              ),
-            )
-          else
-            const SizedBox(width: 40),
+                )
+              else
+                const SizedBox(width: 40),
+              const SizedBox(width: 12),
+              const UserProfileSummary(compact: true, nameMaxWidth: 160),
+              const SizedBox(width: 36),
+              const BalancePill(),
+            ],
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -63,13 +82,56 @@ class AppHeader extends StatelessWidget {
           const SizedBox(width: 12),
           Row(
             mainAxisSize: MainAxisSize.min,
-            children: const [
-              BalancePill(),
-              SizedBox(width: 12),
-              UserProfileSummary(),
+            children: [
+              if (showShop)
+                _iconPill(
+                  icon: Icons.store_mall_directory,
+                  tooltip: 'Boutique',
+                  onTap: onTapShop,
+                ),
+              if (showShop) const SizedBox(width: 10),
+              if (showSettings)
+                _iconPill(
+                  icon: Icons.settings,
+                  tooltip: 'Paramètres',
+                  onTap: onTapSettings,
+                ),
+              if (showSettings) const SizedBox(width: 10),
+              _iconPill(
+                icon: Icons.logout,
+                tooltip: 'Déconnexion',
+                onTap: onTapLogout,
+              ),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _iconPill({
+    required IconData icon,
+    required VoidCallback? onTap,
+    String? tooltip,
+  }) {
+    final content = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.7),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white30),
+      ),
+      child: Icon(icon, color: Colors.white),
+    );
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: tooltip != null
+            ? Tooltip(message: tooltip, child: content)
+            : content,
       ),
     );
   }

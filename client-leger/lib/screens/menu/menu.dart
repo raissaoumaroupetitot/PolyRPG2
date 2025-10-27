@@ -144,30 +144,9 @@ class _MenuPageState extends State<MenuPage> {
                   const SizedBox(height: 8),
                   AppHeader(
                     title: 'Menu',
-                    onBack: () => Navigator.of(context).maybePop(),
-                    showBack: true,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8.0, left: 16),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: OutlinedButton(
-                        onPressed: _handleSignOut,
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: Colors.black,
-                          side: const BorderSide(
-                            color: Colors.black,
-                            width: 1.5,
-                          ),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                        ),
-                        child: const Icon(Icons.logout, color: Colors.white),
-                      ),
-                    ),
+                    onBack: () {},
+                    showBack: false,
+                    onTapLogout: _handleSignOut,
                   ),
                   // Main content row: left (logo/buttons) + right (chat)
                   Expanded(
