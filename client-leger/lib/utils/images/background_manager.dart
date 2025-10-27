@@ -23,11 +23,28 @@ class AppBackground {
 }
 
 class AppMenuBackground {
-  static const AssetImage _asset = AssetImage(
-    'assets/images/backgrounds/title_page_bgd17.jpg',
-  );
+  static const String _defaultFilename = 'title_page_bgd17.jpg';
+  static String _assetPath = 'assets/images/backgrounds/' + _defaultFilename;
+  static AssetImage _asset = AssetImage(_assetPath);
   static ImageProvider? _provider;
   static int? _cacheWidth;
+
+  // Update the background by filename (e.g., "title_page_bgd18.jpg").
+  static void setByFilename(String filename) {
+    if (filename.isEmpty) return;
+    final clean = filename.split('/').last.trim();
+    final newPath = 'assets/images/backgrounds/' + clean;
+    if (newPath == _assetPath) return;
+    _assetPath = newPath;
+    _asset = AssetImage(_assetPath);
+    // Invalidate cache so next getOrCreate rebuilds with the new asset
+    _provider = null;
+    _cacheWidth = null;
+  }
+
+  static void resetToDefault() {
+    setByFilename(_defaultFilename);
+  }
 
   static ImageProvider getOrCreate(BuildContext context) {
     final media = MediaQuery.of(context);
