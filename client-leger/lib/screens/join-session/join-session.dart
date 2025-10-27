@@ -10,6 +10,7 @@ import 'package:client_leger/screens/waiting/waiting.dart';
 import 'package:client_leger/services/authentification/auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
+import 'package:client_leger/screens/settings/settings.dart';
 
 class JoinSession extends StatefulWidget {
   @override
@@ -180,6 +181,12 @@ class _JoinSessionState extends State<JoinSession> {
                 AppHeader(
                   title: joinSessionTitle,
                   onBack: () => Navigator.of(context).maybePop(),
+                  onTapSettings: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SettingsPage()),
+                    );
+                  },
                 ),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.0),

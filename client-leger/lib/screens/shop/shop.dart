@@ -3,6 +3,7 @@ import 'package:client_leger/services/shop/shop_service.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/widgets/shop/shop_card.dart';
+import 'package:client_leger/screens/settings/settings.dart';
 import 'package:flutter/material.dart';
 
 class ShopPage extends StatefulWidget {
@@ -44,6 +45,12 @@ class _ShopPageState extends State<ShopPage> {
                 AppHeader(
                   title: 'Boutique',
                   onBack: () => Navigator.of(context).maybePop(),
+                  onTapSettings: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SettingsPage()),
+                    );
+                  },
                 ),
                 const Divider(color: Colors.white, height: 16, thickness: 1),
                 const SizedBox(height: 8),

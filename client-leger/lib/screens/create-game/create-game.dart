@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'game_item.dart';
 import 'game_card.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
+import 'package:client_leger/screens/settings/settings.dart';
 
 class CreateGame extends StatefulWidget {
   @override
@@ -75,6 +76,12 @@ class _CreateGameState extends State<CreateGame> {
                 AppHeader(
                   title: createGameTitle,
                   onBack: () => Navigator.of(context).maybePop(),
+                  onTapSettings: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SettingsPage()),
+                    );
+                  },
                 ),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.0),
