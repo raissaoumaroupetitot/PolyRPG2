@@ -382,23 +382,18 @@ class _AccountEditTabState extends State<_AccountEditTab> {
   }
 
   String _normalizeAsset(String s) {
-    // remove optional leading './'
     return s.startsWith('./') ? s.substring(2) : s;
   }
 
   Future<void> _bootstrap() async {
     try {
-      // Get current profile for initial selection
       final profile = await ServiceLocator.auth.getCurrentUserProfile();
       final currentAvatar = _normalizeAsset(profile?.avatarURL ?? '');
 
-      // Build available list using backend features
-      // 1) All purchasable avatars (available)
       List<String> purchasableAssets = [];
       try {
         final items = await widget.shop.getAvailableAvatars();
         purchasableAssets = items.map((a) {
-          // imageUrl like http://server/.../assets/images/characters/Dionysus.webp
           final filename = Uri.parse(a.imageUrl).pathSegments.last;
           return 'assets/images/characters/' + filename;
         }).toList();
@@ -406,14 +401,40 @@ class _AccountEditTabState extends State<_AccountEditTab> {
         purchasableAssets = [];
       }
 
-      // 2) Optionally fetch owned purchasables (useful to style later)
-      // Ignored for now to keep UI simple
+      Set<String> ownedAvatarFilenames = {};
       try {
-        await widget.shop.getOwnedAvatarUrls();
-      } catch (_) {}
+        final ownedUrls = await widget.shop.getOwnedAvatarUrls();
+        ownedAvatarFilenames = ownedUrls
+            .map((u) => u.trim())
+            .where((u) => u.isNotEmpty)
+            .map((u) {
+              try {
+                final uri = Uri.parse(u);
+                if (uri.pathSegments.isNotEmpty) {
+                  return uri.pathSegments.last.trim();
+                }
+              } catch (_) {}
+              return u.split('/').last.trim();
+            })
+            .toSet();
+      } catch (_) {
+        ownedAvatarFilenames = {};
+      }
 
-      // Combine defaults and purchasables (show all images)
-      final set = <String>{..._defaultAvatars, ...purchasableAssets};
+      const restrictedFilenames = {
+        'Dionysus.webp',
+        'Hades.webp',
+        'Persephone.webp',
+      };
+
+      // Filter purchasable assets: allow all except restricted ones unless owned
+      final filteredPurchasable = purchasableAssets.where((assetPath) {
+        final filename = assetPath.split('/').last.trim();
+        if (!restrictedFilenames.contains(filename)) return true;
+        return ownedAvatarFilenames.contains(filename);
+      }).toList();
+
+      final set = <String>{..._defaultAvatars, ...filteredPurchasable};
       final list = set.toList()..sort();
 
       setState(() {
