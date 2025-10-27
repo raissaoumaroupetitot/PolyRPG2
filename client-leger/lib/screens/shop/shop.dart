@@ -168,14 +168,87 @@ class _AvatarsTab extends StatelessWidget {
   }
 }
 
-class _BackgroundsTab extends StatelessWidget {
+class _BackgroundsTab extends StatefulWidget {
   final ShopService shop;
   const _BackgroundsTab({required this.shop});
 
   @override
+  State<_BackgroundsTab> createState() => _BackgroundsTabState();
+}
+
+class _BackgroundsTabState extends State<_BackgroundsTab> {
+  late Future<void> _loadFuture;
+  List<dynamic> _items = [];
+  Set<String> _owned = {};
+  int _balance = 0;
+  final Set<String> _purchasing = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFuture = _loadData();
+  }
+
+  Future<void> _loadData() async {
+    final items = await widget.shop.getAvailableBackgrounds();
+    final owned = (await widget.shop.getOwnedBackgroundFilenames()).toSet();
+    final balance = await ServiceLocator.userAccount.getBalance();
+    setState(() {
+      _items = items;
+      _owned = owned;
+      _balance = balance;
+    });
+  }
+
+  String _assetForBackgroundUrl(String url) {
+    try {
+      final uri = Uri.parse(url);
+      String filename = uri.pathSegments.isNotEmpty
+          ? uri.pathSegments.last
+          : url.split('/').last;
+      filename = filename.trim();
+      return 'assets/images/backgrounds/$filename';
+    } catch (_) {
+      final fallback = url.split('/').last.trim();
+      return 'assets/images/backgrounds/$fallback';
+    }
+  }
+
+  String _filenameFromAny(String pathOrUrl) => pathOrUrl.split('/').last.trim();
+
+  Future<void> _purchase(String filename, int price) async {
+    if (_purchasing.contains(filename)) return;
+    setState(() => _purchasing.add(filename));
+    try {
+      final updatedOwned = await widget.shop.purchaseBackgroundByFilename(
+        filename,
+      );
+      // Refresh balance from backend to reflect deduction
+      final newBalance = await ServiceLocator.userAccount.getBalance();
+      setState(() {
+        _owned = updatedOwned.toSet();
+        _balance = newBalance;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Achat réussi')));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Achat échoué: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _purchasing.remove(filename));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return FutureBuilder(
-      future: shop.getAvailableBackgrounds(),
+      future: _loadFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
@@ -188,25 +261,7 @@ class _BackgroundsTab extends StatelessWidget {
             ),
           );
         }
-        final items = snapshot.data!;
-        // Map server-provided image URLs to local asset paths by filename
-        String assetForBackgroundUrl(String url) {
-          try {
-            // Extract the last path segment (filename) even if the URL is absolute, relative, or has query params
-            final uri = Uri.parse(url);
-            String filename = uri.pathSegments.isNotEmpty
-                ? uri.pathSegments.last
-                : url.split('/').last;
-            // Some entries might contain accidental spaces or copies; trim and normalize
-            filename = filename.trim();
-            return 'assets/images/backgrounds/$filename';
-          } catch (_) {
-            // Fallback: assume the string already resembles a filename
-            final fallback = url.split('/').last.trim();
-            return 'assets/images/backgrounds/$fallback';
-          }
-        }
-
+        final items = _items;
         return Padding(
           padding: const EdgeInsets.all(16.0),
           child: LayoutBuilder(
@@ -218,20 +273,66 @@ class _BackgroundsTab extends StatelessWidget {
                   crossAxisCount: columns,
                   mainAxisSpacing: 16,
                   crossAxisSpacing: 16,
-                  childAspectRatio: 1.1,
+                  childAspectRatio: 0.95,
                 ),
                 itemCount: items.length,
                 itemBuilder: (context, i) {
                   final b = items[i];
+                  final assetPath = _assetForBackgroundUrl(b.imageUrl);
+                  final filename = _filenameFromAny(assetPath);
+                  final owned = _owned.contains(filename);
+                  final affordable = _balance >= (b.price as int);
+                  final busy = _purchasing.contains(filename);
+
+                  Widget action;
+                  if (owned) {
+                    action = ElevatedButton(
+                      onPressed: null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green,
+                        disabledBackgroundColor: Colors.green,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Possédé'),
+                    );
+                  } else if (!affordable) {
+                    action = ElevatedButton(
+                      onPressed: null,
+                      style: ElevatedButton.styleFrom(
+                        disabledBackgroundColor: Colors.grey.shade700,
+                        foregroundColor: Colors.white70,
+                      ),
+                      child: const Text('Solde insuffisant'),
+                    );
+                  } else {
+                    action = ElevatedButton(
+                      onPressed: busy
+                          ? null
+                          : () => _purchase(filename, b.price as int),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.amber,
+                        foregroundColor: Colors.black,
+                      ),
+                      child: busy
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Acheter'),
+                    );
+                  }
+
                   return ShopCard(
-                    imageUrl: assetForBackgroundUrl(b.imageUrl),
+                    imageUrl: assetPath,
                     title: b.title,
                     subtitle: '${b.price} drachma',
                     useAsset: true,
                     imageFit: BoxFit.cover,
                     cornerRadius: 16,
                     imageAspectRatio: 2,
-                    imageScale: 1.2, // zoom for background
+                    imageScale: 1.2,
+                    action: action,
                   );
                 },
               );

@@ -311,15 +311,28 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
     return filtered;
   }
 
-  void _applyBackground(String filename) {
+  Future<void> _applyBackground(String filename) async {
     AppMenuBackground.setByFilename(filename);
     setState(() => _tempSelectedBackgroundFile = filename);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Fond d\'écran appliqué'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+
+    try {
+      await widget.shop.selectBackgroundByFilename(filename);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Fond d\'écran appliqué'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Impossible d\'enregistrer le fond: $e'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 }
 

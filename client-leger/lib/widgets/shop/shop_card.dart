@@ -11,6 +11,8 @@ class ShopCard extends StatelessWidget {
   final double imageScale; // visual zoom (1.0 = no zoom)
   final int imageFlex; // relative height of image area in the card column
   final int detailsFlex; // relative height of text area in the card column
+  final Widget?
+  action; // optional action widget shown inside the card (e.g., buy button)
 
   const ShopCard({
     super.key,
@@ -24,6 +26,7 @@ class ShopCard extends StatelessWidget {
     this.imageScale = 1.0,
     this.imageFlex = 3,
     this.detailsFlex = 2,
+    this.action,
   });
 
   @override
@@ -130,6 +133,10 @@ class ShopCard extends StatelessWidget {
                       fontFamily: 'Papyrus',
                     ),
                   ),
+                  if (action != null) ...[
+                    const SizedBox(height: 8),
+                    Align(alignment: Alignment.centerRight, child: action!),
+                  ],
                 ],
               ),
             ),

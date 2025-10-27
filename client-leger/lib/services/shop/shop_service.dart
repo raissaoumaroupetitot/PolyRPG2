@@ -108,4 +108,65 @@ class ShopService {
         .map((s) => s.split('/').last.trim())
         .toList();
   }
+
+  Future<List<String>> purchaseBackgroundByFilename(String filename) async {
+    final token = await auth.getToken(forceRefresh: false);
+    final backgroundURL = './assets/images/backgrounds/$filename';
+
+    final resp = await httpClient.post(
+      Uri.parse('$serverBaseUrl/api/user/backgrounds/purchase'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({'backgroundURL': backgroundURL}),
+    );
+
+    if (resp.statusCode != 200 && resp.statusCode != 201) {
+      // Try to surface server error message
+      try {
+        final body = jsonDecode(resp.body);
+        final msg = body is Map<String, dynamic>
+            ? (body['message'] ?? resp.body).toString()
+            : resp.body.toString();
+        throw Exception(msg);
+      } catch (_) {
+        throw Exception('Failed to purchase background: ${resp.statusCode}');
+      }
+    }
+
+    final data = jsonDecode(resp.body) as Map<String, dynamic>;
+    final list = (data['ownedBackgrounds'] as List<dynamic>? ?? []);
+    return list
+        .map((e) => (e as String?)?.trim() ?? '')
+        .where((s) => s.isNotEmpty)
+        .map((s) => s.split('/').last.trim())
+        .toList();
+  }
+
+  Future<void> selectBackgroundByFilename(String filename) async {
+    final token = await auth.getToken(forceRefresh: false);
+    final backgroundURL = './assets/images/backgrounds/$filename';
+
+    final resp = await httpClient.post(
+      Uri.parse('$serverBaseUrl/api/user/backgrounds/select'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({'backgroundURL': backgroundURL}),
+    );
+
+    if (resp.statusCode != 200 && resp.statusCode != 201) {
+      try {
+        final body = jsonDecode(resp.body);
+        final msg = body is Map<String, dynamic>
+            ? (body['message'] ?? resp.body).toString()
+            : resp.body.toString();
+        throw Exception(msg);
+      } catch (_) {
+        throw Exception('Failed to select background: ${resp.statusCode}');
+      }
+    }
+  }
 }
