@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:client_leger/screens/waiting/waiting.dart';
 import 'package:client_leger/services/authentification/auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:client_leger/widgets/header/app_header.dart';
 
 class JoinSession extends StatefulWidget {
   @override
@@ -176,18 +177,13 @@ class _JoinSessionState extends State<JoinSession> {
           SafeArea(
             child: Column(
               children: [
-                AppBar(
-                  backgroundColor: Colors.grey.withOpacity(0.7),
-                  title: Text(
-                    joinSessionTitle,
-                    style: TextStyle(
-                      fontFamily: FontFamily.PAPYRUS,
-                      color: Colors.white,
-                      fontSize: titleFontSize,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                  elevation: 0,
+                AppHeader(
+                  title: joinSessionTitle,
+                  onBack: () => Navigator.of(context).maybePop(),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Divider(color: Colors.white70),
                 ),
                 Expanded(
                   child: Center(

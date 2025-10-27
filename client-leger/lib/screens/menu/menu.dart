@@ -5,7 +5,6 @@ import 'package:client_leger/widgets/buttons/build-action-button.dart';
 import 'package:client_leger/widgets/friends/friends-channel.dart';
 import 'package:client_leger/widgets/menu/menu_overlay_panel.dart';
 import 'package:client_leger/widgets/menu/team_credits_footer.dart';
-import 'package:client_leger/widgets/profile/user_profile_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:client_leger/widgets/buttons/menu-action-button.dart';
@@ -13,6 +12,7 @@ import 'package:client_leger/screens/create-game/create-game.dart';
 import 'package:client_leger/screens/join-session/join-session.dart';
 import 'package:client_leger/screens/authenticate/authenticate.dart';
 import 'package:client_leger/screens/chat/menu_chat_fullscreen.dart';
+import 'package:client_leger/widgets/header/app_header.dart';
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -129,6 +129,7 @@ class _MenuPageState extends State<MenuPage> {
                 fit: BoxFit.cover,
               ),
             ),
+            // Header and contents
             BuildPositionButton(
               state: _showChat,
               onPressed: _toggleChat,
@@ -136,54 +137,36 @@ class _MenuPageState extends State<MenuPage> {
               right: 20,
               bottom: 50,
             ),
-            BuildPositionButton(
-              state: _showFriends,
-              onPressed: _toggleFriends,
-              defaultIcon: Icons.group,
-              right: 90,
-              bottom: 50,
-            ),
-
             SafeArea(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  const SizedBox(height: 8),
+                  AppHeader(
+                    title: 'Menu',
+                    onBack: () => Navigator.of(context).maybePop(),
+                    showBack: true,
+                  ),
                   Padding(
-                    padding: const EdgeInsets.only(
-                      top: 16.0,
-                      right: 16.0,
-                      left: 16.0,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-
-                      children: [
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: OutlinedButton(
-                            onPressed: _handleSignOut,
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.black,
-                              side: const BorderSide(
-                                color: Colors.black,
-                                width: 1.5,
-                              ),
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.logout,
-                              color: Colors.white,
-                            ),
+                    padding: const EdgeInsets.only(top: 8.0, left: 16),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton(
+                        onPressed: _handleSignOut,
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          side: const BorderSide(
+                            color: Colors.black,
+                            width: 1.5,
+                          ),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
                           ),
                         ),
-                        const UserProfileSummary(),
-                        const SizedBox(height: 8),
-                      ],
+                        child: const Icon(Icons.logout, color: Colors.white),
+                      ),
                     ),
                   ),
                   // Main content row: left (logo/buttons) + right (chat)
@@ -256,7 +239,10 @@ class _MenuPageState extends State<MenuPage> {
               MenuOverlayPanel(
                 width: MediaQuery.of(context).size.width * 0.35,
                 onClose: _closeChat,
-                child: MenuChatFullScreen(onClose: _closeChat),
+                child: MenuChatFullScreen(
+                  autofocus: false,
+                  onClose: _closeChat,
+                ),
               ),
             if (_showFriends)
               MenuOverlayPanel(

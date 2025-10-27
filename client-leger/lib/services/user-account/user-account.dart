@@ -18,10 +18,7 @@ class UserAccountService {
     required this.httpClient,
     required this.serverBaseUrl,
   }) {
-    // Dès que l’utilisateur change côté Firebase, on (re)fetch les infos.
-    authService.signOut();
-    accountDetails.value = null;
-
+    // Listen to Firebase user changes and fetch infos when connected.
     authService.currentUser.addListener(() {
       final u = authService.currentUser.value;
       if (u != null) {
@@ -120,5 +117,40 @@ class UserAccountService {
     final data = jsonDecode(resp.body) as Map<String, dynamic>;
     final token = data['token'] as String;
     await authService.signInWithCustomToken(token);
+  }
+
+  /// Fetches the current user's currency balance from the backend.
+  /// Returns the balance as an integer and updates [accountDetails] if present.
+  Future<int> getBalance() async {
+    final token = await authService.getToken(forceRefresh: false);
+    final response = await httpClient.get(
+      Uri.parse('$serverBaseUrl/api/user/balance'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final balance = (data['balance'] as num?)?.toInt() ?? 0;
+
+      // Update the accountDetails map immutably if it exists
+      final current = accountDetails.value;
+      if (current != null) {
+        accountDetails.value = {...current, 'balance': balance};
+      }
+
+      return balance;
+    }
+
+    // Try to surface server message if any
+    try {
+      final err = jsonDecode(response.body);
+      throw Exception(
+        err is Map<String, dynamic>
+            ? (err['message'] ?? err).toString()
+            : response.body,
+      );
+    } catch (_) {
+      throw Exception('Failed to fetch balance (${response.statusCode})');
+    }
   }
 }

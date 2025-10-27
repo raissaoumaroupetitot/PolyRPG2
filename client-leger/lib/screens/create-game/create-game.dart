@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'game_item.dart';
 import 'game_card.dart';
+import 'package:client_leger/widgets/header/app_header.dart';
 
 class CreateGame extends StatefulWidget {
   @override
@@ -71,35 +72,12 @@ class _CreateGameState extends State<CreateGame> {
           SafeArea(
             child: Column(
               children: [
-                Row(
-                  children: [
-                    IconButton(
-                      icon: Icon(
-                        Icons.arrow_back,
-                        color: Colors.white,
-                        size: 32,
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                    ),
-                    Expanded(
-                      child: Center(
-                        child: Text(
-                          createGameTitle,
-                          style: TextStyle(
-                            fontFamily: fontFamily,
-                            color: Colors.white,
-                            fontSize: titleFontSize,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                AppHeader(
+                  title: createGameTitle,
+                  onBack: () => Navigator.of(context).maybePop(),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.0),
                   child: Divider(color: Colors.white70),
                 ),
                 Expanded(child: _buildBody()),

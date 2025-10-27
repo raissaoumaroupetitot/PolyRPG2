@@ -4,6 +4,7 @@ import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/models/lobby_player.dart';
 import 'package:client_leger/widgets/waiting/waiting_header.dart';
+import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/widgets/waiting/lobby_players_row.dart';
 import 'package:client_leger/widgets/waiting/admin_controls.dart';
 import 'package:client_leger/widgets/waiting/waiting_chat.dart';
@@ -419,28 +420,15 @@ class _WaitingPageState extends State<WaitingPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AppBar(
-                    leading: IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () {
-                        if (!_hasLeftRoom) {
-                          _service.leaveRoom();
-                          _hasLeftRoom = true;
-                        }
-                        Navigator.of(context).maybePop();
-                      },
-                    ),
-                    backgroundColor: Colors.grey.withOpacity(0.7),
-                    title: Text(
-                      'Salle d\'attente',
-                      style: TextStyle(
-                        fontFamily: FontFamily.PAPYRUS,
-                        color: Colors.white,
-                        fontSize: 32,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                    elevation: 0,
+                  AppHeader(
+                    title: 'Salle d\'attente',
+                    onBack: () {
+                      if (!_hasLeftRoom) {
+                        _service.leaveRoom();
+                        _hasLeftRoom = true;
+                      }
+                      Navigator.of(context).maybePop();
+                    },
                   ),
                   WaitingHeader(
                     roomCode: widget.roomCode,
