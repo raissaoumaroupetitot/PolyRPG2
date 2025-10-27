@@ -267,6 +267,11 @@
     "BUY": "Acheter",
     "NO_BACKGROUNDS": "Aucun fond d'écran disponible"
   },
+  "AVATAR_SELECTOR": {
+    "IMAGE_UPLOAD_ERROR_TITLE": "Erreur : Téléchargement de l'image",
+    "IMAGE_FILE_TOO_LARGE": "Fichier trop volumineux (max 5MB)",
+    "IMAGE_READ_ERROR": "Erreur lors de la lecture du fichier"
+  },
   "SETTINGS_PAGE": {
     "TITLE": "Réglages",
     "TABS": {
@@ -283,12 +288,13 @@
 
       "DELETE_ACCOUNT_TITLE": "Supprimer compte",
       "DELETE_ACCOUNT_MESSAGE": "Voulez-vous vraiment supprimer ce compte ?",
-      "DELETE_ACCOUNT_CONFIRM": "Supprimer",
 
       "NO_CHANGES_TITLE": "Pas de modifications",
       "NO_CHANGES_MESSAGE": "Aucune modification détectée. Veuillez modifier au moins un champ.",
 
-      "ERROR_TITLE": "Erreur"
+      "ERROR_TITLE": "Erreur",
+      "ACCOUNT_UPDATED_TITLE": "Compte mis à jour",
+      "ACCOUNT_UPDATED_MESSAGE": "Compte mis à jour avec succes"
     },
     "SECTIONS": {
       "BACKGROUND": {

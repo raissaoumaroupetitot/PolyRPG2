@@ -156,8 +156,8 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
         //   console.log('User account modified successfully:', uid);
         await this.userAccountService.fetchAccountDetailsAfterAuth();
         this.showErrorMessage(
-          this.translate.instant("SETTINGS_PAGE.DIALOG.SUCCESS_TITLE"),
-          this.translate.instant("SETTINGS_PAGE.DIALOG.SUCCESS_MESSAGE")
+          this.translate.instant("SETTINGS_PAGE.DIALOG.ACCOUNT_UPDATED_TITLE"),
+          this.translate.instant("SETTINGS_PAGE.DIALOG.ACCOUNT_UPDATED_MESSAGE")
         );
         this.isLoading = false;
         this.isEditing = false;
@@ -236,7 +236,9 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
         title: this.translate.instant(
           "SETTINGS_PAGE.DIALOG.DELETE_ACCOUNT_TITLE"
         ),
-        message: this.translate.instant("SETTINGS_PAGE.DIALOG.DELETE_ACCOUNT"),
+        message: this.translate.instant(
+          "SETTINGS_PAGE.DIALOG.DELETE_ACCOUNT_MESSAGE"
+        ),
         onAgreed: await this.userAccountService.deleteUserAccount.bind(
           this.userAccountService
         ),
@@ -264,7 +266,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       console.log("No changes detected. Update skipped.");
       this.showErrorMessage(
         this.translate.instant("SETTINGS_PAGE.DIALOG.NO_CHANGES_TITLE"),
-        this.translate.instant("SETTINGS_PAGE.DIALOG.NO_CHANGES_DETECTED")
+        this.translate.instant("SETTINGS_PAGE.DIALOG.NO_CHANGES_MESSAGE")
       );
       return;
     }

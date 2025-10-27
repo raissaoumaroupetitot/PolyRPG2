@@ -38,7 +38,10 @@ export class FireStorageService {
 
   async uploadAvatar(imageFile: File): Promise<string> {
     try {
-      const resizedFile = await this.resizeImageToSquareNoChecks(imageFile,512);
+      const resizedFile = await this.resizeImageToSquareNoChecks(
+        imageFile,
+        1024
+      );
       // Create a reference to the storage location for the image
       const imageRef = ref(
         this.storage,
@@ -132,43 +135,49 @@ export class FireStorageService {
     return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 
-  private async resizeImageToSquareNoChecks(file: File, side: number): Promise<File> {
-  const mime = file.type || "image/png";
-  const name = file.name || `image.png`;
+  private async resizeImageToSquareNoChecks(
+    file: File,
+    side: number
+  ): Promise<File> {
+    const mime = file.type || "image/png";
+    const name = file.name || `image.png`;
 
-  const bitmap = "createImageBitmap" in window
-    ? await createImageBitmap(file)
-    : await (async () => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.src = url;
-        await img.decode();
-        const c = document.createElement("canvas");
-        c.width = img.naturalWidth;
-        c.height = img.naturalHeight;
-        const ctx = c.getContext("2d")!;
-        ctx.drawImage(img, 0, 0);
-        URL.revokeObjectURL(url);
-        return await createImageBitmap(c);
-      })();
+    const bitmap =
+      "createImageBitmap" in window
+        ? await createImageBitmap(file)
+        : await (async () => {
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+            const c = document.createElement("canvas");
+            c.width = img.naturalWidth;
+            c.height = img.naturalHeight;
+            const ctx = c.getContext("2d")!;
+            ctx.drawImage(img, 0, 0);
+            URL.revokeObjectURL(url);
+            return await createImageBitmap(c);
+          })();
 
-  const srcW = bitmap.width;
-  const srcH = bitmap.height;
-  const size = Math.min(srcW, srcH);
-  const sx = Math.round((srcW - size) / 2);
-  const sy = Math.round((srcH - size) / 2);
+    const srcW = bitmap.width;
+    const srcH = bitmap.height;
+    const size = Math.min(srcW, srcH);
+    const sx = Math.round((srcW - size) / 2);
+    const sy = Math.round((srcH - size) / 2);
 
-  const canvas = document.createElement("canvas");
-  canvas.width = side;
-  canvas.height = side;
-  const ctx = canvas.getContext("2d")!;
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(bitmap, sx, sy, size, size, 0, 0, side, side);
+    const canvas = document.createElement("canvas");
+    canvas.width = side;
+    canvas.height = side;
+    const ctx = canvas.getContext("2d")!;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bitmap, sx, sy, size, size, 0, 0, side, side);
 
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, 0.92));
-  if ("close" in bitmap) (bitmap as ImageBitmap).close();
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, mime, 0.92)
+    );
+    if ("close" in bitmap) (bitmap as ImageBitmap).close();
 
-  return new File([blob!], name, { type: mime });
-}
+    return new File([blob!], name, { type: mime });
+  }
 }

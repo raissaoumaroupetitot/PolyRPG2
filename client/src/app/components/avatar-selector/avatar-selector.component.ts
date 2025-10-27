@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
 import { MatDialog } from "@angular/material/dialog";
 import { AVATARS } from "@app/constants";
 import { FireStorageService } from "@app/services/user-account/fire-storage/fire-storage.service";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { Camera, LucideAngularModule } from "lucide-angular";
 import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component";
 
@@ -24,7 +24,8 @@ export class AvatarSelectorComponent {
   readonly Camera = Camera;
   constructor(
     private dialog: MatDialog,
-    private fireStorageService: FireStorageService
+    private fireStorageService: FireStorageService,
+    private translate: TranslateService
   ) {}
 
   selectAvatar(avatar: string) {
@@ -46,8 +47,12 @@ export class AvatarSelectorComponent {
     if (file.size > maxSize) {
       this.dialog.open(SimpleDialogComponent, {
         data: {
-          title: "Erreur: Telechargement de l'image",
-          message: "❌ Fichier trop volumineux (max 5MB)",
+          title: this.translate.instant(
+            "AVATAR_SELECTOR.IMAGE_UPLOAD_ERROR_TITLE"
+          ),
+          messages: [
+            this.translate.instant("AVATAR_SELECTOR.IMAGE_FILE_TOO_LARGE"),
+          ],
           options: ["Fermer"],
           confirm: false,
         },
@@ -66,8 +71,12 @@ export class AvatarSelectorComponent {
         console.error(error);
         this.dialog.open(SimpleDialogComponent, {
           data: {
-            title: "Erreur: Telechargement de l'image",
-            message: "❌ Erreur lors de la lecture du fichier",
+            title: this.translate.instant(
+              "AVATAR_SELECTOR.IMAGE_UPLOAD_ERROR_TITLE"
+            ),
+            messages: [
+              this.translate.instant("AVATAR_SELECTOR.IMAGE_READ_ERROR"),
+            ],
             options: ["Fermer"],
             confirm: false,
           },

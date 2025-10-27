@@ -266,6 +266,11 @@
     "BUY": "Buy",
     "NO_BACKGROUNDS": "No backgrounds available"
   },
+  "AVATAR_SELECTOR": {
+    "IMAGE_UPLOAD_ERROR_TITLE": "Error: Image upload",
+    "IMAGE_FILE_TOO_LARGE": "File too large (max 5MB)",
+    "IMAGE_READ_ERROR": "Error reading the file"
+  },
   "SETTINGS_PAGE": {
     "TITLE": "Settings",
     "TABS": {
@@ -287,7 +292,9 @@
       "NO_CHANGES_TITLE": "No changes",
       "NO_CHANGES_MESSAGE": "No changes detected. Please modify at least one field.",
 
-      "ERROR_TITLE": "Error"
+      "ERROR_TITLE": "Error",
+      "ACCOUNT_UPDATED_TITLE": "Account Updated",
+      "ACCOUNT_UPDATED_MESSAGE": "Account successfully updated"
     },
     "SECTIONS": {
       "BACKGROUND": {
