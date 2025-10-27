@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { PrivateRoom, PrivateRoomRole, PrivateRoomMember } from '@app/model/schema/private-room.schema';
@@ -23,6 +23,17 @@ export class PrivateRoomService {
     ) {}
 
     async createPrivateRoom(createRoomDto: CreatePrivateRoomDto): Promise<PrivateRoom> {
+        const normalizedName = createRoomDto.name.trim().toLowerCase(); 
+
+        const existing = await this.privateRoomModel.findOne({
+            name: {$regex: new RegExp(`^${normalizedName}`, 'i')},
+            isActive: true,
+        });
+
+        if (existing) {
+            throw new BadRequestException(`un canal nomme "${createRoomDto.name}" existe deja`)
+        }
+        
         const roomId = this.generateRoomId();
         
         const owner: PrivateRoomMember = {

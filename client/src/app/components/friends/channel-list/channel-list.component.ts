@@ -40,7 +40,7 @@ export class ChannelListComponent implements AfterViewChecked {
     readonly Trash2 = Trash2;
 
     channels: PrivateRoom[] = [];
-
+    errorMessage: string | null = null;
     selectedChannelId: string | null = null;
     creatingChannel = false;
     newChannelName = "";
@@ -77,6 +77,10 @@ export class ChannelListComponent implements AfterViewChecked {
         }
     }
 
+    onInputChange() { 
+        this.errorMessage = null;
+    }
+
     selectChannel(channel: PrivateRoom) {
         this.selectedChannelId = channel.roomId;
         this.channelSelected.emit(channel);
@@ -92,21 +96,37 @@ export class ChannelListComponent implements AfterViewChecked {
         this.creatingChannel = false;
         this.newChannelName = "";
         this.shouldFocusInput = false;
+        this.errorMessage = null;
     }
 
     confirmCreating() {
-    if (!this.newChannelName.trim() || !this.currentUserId || !this.currentUsername) return;
+        if (!this.newChannelName.trim() || !this.currentUserId || !this.currentUsername) return;
 
-    this.privateRoomService
-      .createRoom(this.newChannelName.trim(), this.currentUserId, this.currentUsername)
-      .subscribe({
-        next: (newRoom: PrivateRoom) => {
-          this.channels.splice(1, 0, newRoom);
-          this.cancelCreating();
-        },
-        error: (err: unknown) => console.error("Erreur de création du canal", err),
-      });
-  }
+        const trimmedName = this.newChannelName.trim().toLowerCase()
+
+        const exists = this.channels.some(
+            c => c.name.toLocaleLowerCase() === trimmedName
+        );
+
+        if (exists) { 
+            this.errorMessage = `"${this.newChannelName}" existe deja.`;
+            return;
+        }
+        this.privateRoomService
+        .createRoom(this.newChannelName.trim(), this.currentUserId, this.currentUsername)
+        .subscribe({
+            next: (newRoom: PrivateRoom) => {
+            this.channels.splice(1, 0, newRoom);
+            this.cancelCreating();
+            },
+            error: (err: unknown) => {
+                console.error("Erreur de création du canal", err);
+                if (err instanceof Error && err.message.includes("existe deja")) {
+                    this.errorMessage = err.message;
+                }
+            },
+        });
+    }
 
     ngAfterViewChecked() {
         if (this.shouldFocusInput && this.channelInput) {
