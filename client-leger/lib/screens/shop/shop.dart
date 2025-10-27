@@ -4,6 +4,7 @@ import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/widgets/shop/shop_card.dart';
 import 'package:client_leger/screens/settings/settings.dart';
+import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:flutter/material.dart';
 
 class ShopPage extends StatefulWidget {
@@ -51,6 +52,7 @@ class _ShopPageState extends State<ShopPage> {
                       MaterialPageRoute(builder: (_) => const SettingsPage()),
                     );
                   },
+                  onTapLogout: () => performLogoutFlow(context),
                 ),
                 const Divider(color: Colors.white, height: 16, thickness: 1),
                 const SizedBox(height: 8),

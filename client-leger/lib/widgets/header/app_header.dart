@@ -1,4 +1,5 @@
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:client_leger/widgets/currency/balance_pill.dart';
 import 'package:client_leger/widgets/profile/user_profile_summary.dart';
 import 'package:flutter/material.dart';
@@ -49,7 +50,7 @@ class AppHeader extends StatelessWidget {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.7),
+                        color: Colors.black.withValues(alpha: 0.7),
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(color: Colors.white30),
                       ),
@@ -103,7 +104,7 @@ class AppHeader extends StatelessWidget {
                 _iconPill(
                   icon: Icons.logout,
                   tooltip: 'Déconnexion',
-                  onTap: onTapLogout,
+                  onTap: onTapLogout ?? (() => performLogoutFlow(context)),
                 ),
             ],
           ),
@@ -121,7 +122,7 @@ class AppHeader extends StatelessWidget {
     final content = Container(
       padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.7),
+        color: Colors.black.withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white30),
       ),

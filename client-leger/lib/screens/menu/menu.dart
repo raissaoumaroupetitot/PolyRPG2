@@ -1,6 +1,4 @@
-import 'package:client_leger/services/singleton/service-locator.dart';
-import 'package:client_leger/services/user-account/user-account.dart';
-import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+// Imports intentionally minimized; ServiceLocator not required here anymore.
 import 'package:client_leger/widgets/buttons/build-action-button.dart';
 import 'package:client_leger/widgets/friends/friends-channel.dart';
 import 'package:client_leger/widgets/menu/menu_overlay_panel.dart';
@@ -10,7 +8,9 @@ import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:client_leger/widgets/buttons/menu-action-button.dart';
 import 'package:client_leger/screens/create-game/create-game.dart';
 import 'package:client_leger/screens/join-session/join-session.dart';
+// ignore: unused_import
 import 'package:client_leger/screens/authenticate/authenticate.dart';
+import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:client_leger/screens/chat/menu_chat_fullscreen.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/shop/shop.dart';
@@ -42,78 +42,18 @@ class _MenuPageState extends State<MenuPage> {
     super.dispose();
   }
 
-  late final UserAccountService _userAccountService;
-
   @override
   void initState() {
     super.initState();
-    _userAccountService = ServiceLocator.userAccount;
   }
 
   void _toggleChat() => setState(() => _showChat = !_showChat);
   void _closeChat() => setState(() => _showChat = false);
-  void _toggleFriends() => setState(() => _showFriends = !_showFriends);
+  // Friends panel toggle (currently unused)
+  // void _toggleFriends() => setState(() => _showFriends = !_showFriends);
   void _closeFriends() => setState(() => _showFriends = false);
 
-  Future<void> _handleSignOut() async {
-    final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await _userAccountService.signOut();
-      if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: Colors.black87,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          content: const Text(
-            'Déconnecté de manière correcte.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white,
-              fontFamily: FontFamily.PAPYRUS,
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-            ),
-          ),
-          actionsAlignment: MainAxisAlignment.center,
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text(
-                'OK',
-                style: TextStyle(
-                  fontFamily: FontFamily.PAPYRUS,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-      if (!mounted) return;
-      // Warm up the auth background before navigating back
-      await AppBackground.precache(context);
-      navigator.pushAndRemoveUntil(
-        MaterialPageRoute(builder: (context) => Authenticate()),
-        (route) => false,
-      );
-    } catch (e) {
-      if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            'Échec de la déconnexion: $e',
-            style: const TextStyle(fontFamily: FontFamily.PAPYRUS),
-          ),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
-    }
-  }
+  Future<void> _handleSignOut() async => performLogoutFlow(context);
 
   @override
   Widget build(BuildContext context) {
