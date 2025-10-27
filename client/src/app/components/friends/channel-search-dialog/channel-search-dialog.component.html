@@ -21,7 +21,7 @@
                 <span>
                     {{ channel.name }}
                 </span>
-                <lucide-icon [img]="Plus" class="icon"></lucide-icon>
+                <lucide-icon [img]="Plus" class="icon" (click)="joinChannel(channel)"></lucide-icon>
             </div>
             }
         </div>
