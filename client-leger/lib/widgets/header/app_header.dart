@@ -12,6 +12,7 @@ class AppHeader extends StatelessWidget {
   final VoidCallback? onTapLogout;
   final bool showShop;
   final bool showSettings;
+  final bool showLogout;
 
   const AppHeader({
     super.key,
@@ -23,6 +24,7 @@ class AppHeader extends StatelessWidget {
     this.onTapLogout,
     this.showShop = true,
     this.showSettings = true,
+    this.showLogout = true,
   });
 
   @override
@@ -97,11 +99,12 @@ class AppHeader extends StatelessWidget {
                   onTap: onTapSettings,
                 ),
               if (showSettings) const SizedBox(width: 10),
-              _iconPill(
-                icon: Icons.logout,
-                tooltip: 'Déconnexion',
-                onTap: onTapLogout,
-              ),
+              if (showLogout)
+                _iconPill(
+                  icon: Icons.logout,
+                  tooltip: 'Déconnexion',
+                  onTap: onTapLogout,
+                ),
             ],
           ),
         ],

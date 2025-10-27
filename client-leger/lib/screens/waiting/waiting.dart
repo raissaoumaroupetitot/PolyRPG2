@@ -431,6 +431,7 @@ class _WaitingPageState extends State<WaitingPage> {
                     },
                     showShop: false,
                     showSettings: false,
+                    showLogout: false,
                   ),
                   const Divider(color: Colors.white, height: 16, thickness: 1),
                   WaitingHeader(
