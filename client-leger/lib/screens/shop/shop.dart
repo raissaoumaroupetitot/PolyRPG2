@@ -292,6 +292,10 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
                         backgroundColor: Colors.green,
                         disabledBackgroundColor: Colors.green,
                         foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       child: const Text('Possédé'),
                     );
@@ -301,6 +305,10 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
                       style: ElevatedButton.styleFrom(
                         disabledBackgroundColor: Colors.grey.shade700,
                         foregroundColor: Colors.white70,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       child: const Text('Solde insuffisant'),
                     );
@@ -312,6 +320,10 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.amber,
                         foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       child: busy
                           ? const SizedBox(
@@ -331,7 +343,11 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
                     imageFit: BoxFit.cover,
                     cornerRadius: 16,
                     imageAspectRatio: 2,
-                    imageScale: 1.2,
+                    imageScale: 1.25,
+                    dimmed: owned,
+                    badgeText: owned ? 'Possédé' : null,
+                    centerAction: true,
+                    actionFullWidth: true,
                     action: action,
                   );
                 },
