@@ -117,14 +117,15 @@ class AppHeader extends StatelessWidget {
     required VoidCallback? onTap,
     String? tooltip,
   }) {
+    const double iconSize = 36;
     final content = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.black.withOpacity(0.7),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white30),
       ),
-      child: Icon(icon, color: Colors.white),
+      child: Icon(icon, color: Colors.white, size: iconSize),
     );
 
     return Material(
