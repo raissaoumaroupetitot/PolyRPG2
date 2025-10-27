@@ -11,6 +11,7 @@ import 'package:client_leger/services/authentification/auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/settings/settings.dart';
+import 'package:client_leger/screens/shop/shop.dart';
 
 class JoinSession extends StatefulWidget {
   @override
@@ -185,6 +186,12 @@ class _JoinSessionState extends State<JoinSession> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const SettingsPage()),
+                    );
+                  },
+                  onTapShop: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ShopPage()),
                     );
                   },
                 ),

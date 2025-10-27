@@ -46,7 +46,7 @@ class _ShopPageState extends State<ShopPage> {
                   title: 'Boutique',
                   onBack: () => Navigator.of(context).maybePop(),
                   onTapSettings: () {
-                    Navigator.push(
+                    Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(builder: (_) => const SettingsPage()),
                     );

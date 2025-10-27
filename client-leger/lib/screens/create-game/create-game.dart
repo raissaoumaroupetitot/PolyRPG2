@@ -6,6 +6,7 @@ import 'game_item.dart';
 import 'game_card.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/settings/settings.dart';
+import 'package:client_leger/screens/shop/shop.dart';
 
 class CreateGame extends StatefulWidget {
   @override
@@ -80,6 +81,12 @@ class _CreateGameState extends State<CreateGame> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const SettingsPage()),
+                    );
+                  },
+                  onTapShop: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ShopPage()),
                     );
                   },
                 ),

@@ -46,7 +46,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   title: 'Paramètres',
                   onBack: () => Navigator.of(context).maybePop(),
                   onTapShop: () {
-                    Navigator.push(
+                    Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(builder: (_) => const ShopPage()),
                     );
