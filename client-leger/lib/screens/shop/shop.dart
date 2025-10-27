@@ -224,6 +224,7 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
     try {
       final updatedOwned = await widget.shop.purchaseBackgroundByFilename(
         filename,
+        price,
       );
       // Refresh balance from backend to reflect deduction
       final newBalance = await ServiceLocator.userAccount.getBalance();

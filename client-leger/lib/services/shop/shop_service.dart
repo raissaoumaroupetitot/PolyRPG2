@@ -109,7 +109,10 @@ class ShopService {
         .toList();
   }
 
-  Future<List<String>> purchaseBackgroundByFilename(String filename) async {
+  Future<List<String>> purchaseBackgroundByFilename(
+    String filename,
+    int price,
+  ) async {
     final token = await auth.getToken(forceRefresh: false);
     final backgroundURL = './assets/images/backgrounds/$filename';
 
@@ -119,7 +122,7 @@ class ShopService {
         'Authorization': 'Bearer $token',
         'Content-Type': 'application/json',
       },
-      body: jsonEncode({'backgroundURL': backgroundURL}),
+      body: jsonEncode({'backgroundURL': backgroundURL, 'price': price}),
     );
 
     if (resp.statusCode != 200 && resp.statusCode != 201) {
