@@ -159,6 +159,8 @@ class UserAccountService {
     if (!SocketService.I.isConnected) {
       try {
         await SocketService.I.connect();
+        // small delay to ensure server-side authentication middleware completes
+        await Future.delayed(const Duration(milliseconds: 150));
       } catch (e) {
         throw Exception('Impossible de se connecter au serveur (socket): $e');
       }
