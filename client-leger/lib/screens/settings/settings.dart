@@ -7,6 +7,7 @@ import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -372,6 +373,12 @@ class _AccountEditTabState extends State<_AccountEditTab> {
   List<String> _availableAvatars = [];
   String? _initialAvatar; // current from profile
   String? _selectedAvatar;
+  final TextEditingController _usernameCtrl = TextEditingController();
+  final TextEditingController _emailCtrl = TextEditingController();
+  String? _initialUsername;
+  String? _initialEmail;
+  String? _emailError;
+  String? _usernameError;
   bool _loading = true;
   String? _error;
   bool _saving = false;
@@ -383,6 +390,13 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     _bootstrap();
   }
 
+  @override
+  void dispose() {
+    _usernameCtrl.dispose();
+    _emailCtrl.dispose();
+    super.dispose();
+  }
+
   String _normalizeAsset(String s) {
     return s.startsWith('./') ? s.substring(2) : s;
   }
@@ -391,6 +405,8 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     try {
       final profile = await ServiceLocator.auth.getCurrentUserProfile();
       final currentAvatar = _normalizeAsset(profile?.avatarURL ?? '');
+      final currentUsername = (profile?.username ?? '').trim();
+      final currentEmail = (profile?.email ?? '').trim();
 
       List<String> purchasableAssets = [];
       try {
@@ -445,9 +461,15 @@ class _AccountEditTabState extends State<_AccountEditTab> {
             ? currentAvatar
             : (list.isNotEmpty ? list.first : null);
         _selectedAvatar = _initialAvatar;
+        _initialUsername = currentUsername;
+        _initialEmail = currentEmail;
+        _usernameCtrl.text = currentUsername;
+        _emailCtrl.text = currentEmail;
         _loading = false;
         _error = null;
       });
+      _validateEmail(_emailCtrl.text);
+      _validateUsername(_usernameCtrl.text);
     } catch (e) {
       setState(() {
         _loading = false;
@@ -456,21 +478,60 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     }
   }
 
-  bool get _hasChanges =>
-      _selectedAvatar != null && _selectedAvatar != _initialAvatar;
+  void _validateEmail(String value) {
+    final v = value.trim();
+    String? err;
+    if (v.isEmpty) {
+      err = "Adresse e-mail requise";
+    } else if (v.length > 100) {
+      err = "L'e-mail doit contenir au plus 100 caractères";
+    } else {
+      final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+      if (!emailRegex.hasMatch(v)) {
+        err = "Format d'e-mail invalide.";
+      }
+    }
+    setState(() => _emailError = err);
+  }
+
+  void _validateUsername(String value) {
+    final v = value.trim();
+    String? err;
+    if (v.isEmpty) {
+      err = "Nom d'utilisateur requis";
+    } else if (v.length < 3 || v.length > 20) {
+      err = "Le nom d'utilisateur doit contenir entre 3 et 20 caractères";
+    }
+    setState(() => _usernameError = err);
+  }
+
+  bool get _hasChanges {
+    final avatarChanged =
+        _selectedAvatar != null && _selectedAvatar != _initialAvatar;
+    final usernameChanged =
+        _usernameCtrl.text.trim() != (_initialUsername ?? '').trim();
+    final emailChanged = _emailCtrl.text.trim() != (_initialEmail ?? '').trim();
+    return avatarChanged || usernameChanged || emailChanged;
+  }
 
   Future<void> _save() async {
-    if (!_hasChanges || _selectedAvatar == null) return;
+    if (!_hasChanges) return;
     setState(() => _saving = true);
     try {
-      await ServiceLocator.userAccount.updateAvatar(_selectedAvatar!);
+      await ServiceLocator.userAccount.updateUserAccount(
+        avatarURL: _selectedAvatar,
+        username: _usernameCtrl.text.trim(),
+        email: _emailCtrl.text.trim(),
+      );
       if (!mounted) return;
       setState(() {
         _initialAvatar = _selectedAvatar;
+        _initialUsername = _usernameCtrl.text.trim();
+        _initialEmail = _emailCtrl.text.trim();
       });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Avatar mis à jour avec succès"),
+          content: Text("Compte mis à jour avec succès"),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -478,7 +539,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Échec de la mise à jour de l'avatar: $e"),
+          content: Text("Échec de la mise à jour du compte: $e"),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -498,36 +559,76 @@ class _AccountEditTabState extends State<_AccountEditTab> {
       );
     }
 
-    final canSave = _hasChanges && !_saving;
+    final canSave =
+        _hasChanges &&
+        !_saving &&
+        _emailError == null &&
+        _usernameError == null;
 
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const _SectionTitle('Informations de compte'),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _emailCtrl,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(
+              labelText: 'Adresse e-mail',
+              labelStyle: TextStyle(color: Colors.white70),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.white24),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.amber),
+              ),
+            ).copyWith(errorText: _emailError),
+            style: const TextStyle(color: Colors.white),
+            onChanged: (v) => _validateEmail(v),
+            inputFormatters: [LengthLimitingTextInputFormatter(100)],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _usernameCtrl,
+            decoration: const InputDecoration(
+              labelText: "Nom d'utilisateur",
+              labelStyle: TextStyle(color: Colors.white70),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.white24),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.amber),
+              ),
+            ).copyWith(errorText: _usernameError),
+            style: const TextStyle(color: Colors.white),
+            onChanged: (v) => _validateUsername(v),
+            inputFormatters: [LengthLimitingTextInputFormatter(20)],
+          ),
+          const SizedBox(height: 24),
           const _SectionTitle('Avatar'),
           const SizedBox(height: 4),
           const SizedBox(height: 8),
-          if (_selectedAvatar != null)
-            Row(
-              children: [
-                const Spacer(),
-                ElevatedButton(
-                  onPressed: canSave ? _save : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: canSave ? Colors.amber : Colors.grey,
-                    foregroundColor: Colors.black,
-                  ),
-                  child: _saving
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Sauvegarder'),
+          Row(
+            children: [
+              const Spacer(),
+              ElevatedButton(
+                onPressed: canSave ? _save : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: canSave ? Colors.amber : Colors.grey,
+                  foregroundColor: Colors.black,
                 ),
-              ],
-            ),
+                child: _saving
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Sauvegarder'),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
           Expanded(
             child: LayoutBuilder(

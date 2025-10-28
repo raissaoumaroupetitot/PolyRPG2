@@ -43,7 +43,24 @@ class UserAccountService {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
-        accountDetails.value = data['user'] as Map<String, dynamic>?;
+        final serverUser = (data['user'] as Map<String, dynamic>?) ?? {};
+
+        try {
+          final profile = await authService.getCurrentUserProfile();
+          final enriched = <String, dynamic>{
+            ...serverUser,
+            if ((serverUser['email'] as String?) == null ||
+                (serverUser['email'] as String?)!.trim().isEmpty)
+              'email': profile?.email,
+            if ((serverUser['username'] as String?) == null ||
+                (serverUser['username'] as String?)!.trim().isEmpty)
+              'username': profile?.username,
+          }..removeWhere((k, v) => v == null);
+          accountDetails.value = enriched;
+        } catch (_) {
+          // If profile fetch fails, keep server data as-is
+          accountDetails.value = serverUser;
+        }
       } else {
         throw Exception('${response.body}');
       }
@@ -156,6 +173,18 @@ class UserAccountService {
   }
 
   Future<void> updateAvatar(String avatarURL) async {
+    // Delegate to the generalized updater to ensure consistent behavior
+    return updateUserAccount(avatarURL: avatarURL);
+  }
+
+  /// Generalized account update using the same socket method as avatar update.
+  /// Any provided field (email, username, avatarURL) will be sent; missing
+  /// fields are filled from current account details to satisfy server contract.
+  Future<void> updateUserAccount({
+    String? email,
+    String? username,
+    String? avatarURL,
+  }) async {
     if (!SocketService.I.isConnected) {
       try {
         await SocketService.I.connect();
@@ -180,22 +209,22 @@ class UserAccountService {
       throw Exception('Informations du compte indisponibles');
     }
 
-    final email = (current['email'] as String?) ?? '';
-    final username = (current['username'] as String?) ?? '';
-
     final payload = <String, dynamic>{
-      'email': email,
-      'username': username,
-      'avatarURL': avatarURL,
+      'email': email ?? (current['email'] as String? ?? ''),
+      'username': username ?? (current['username'] as String? ?? ''),
+      'avatarURL': avatarURL ?? (current['avatarURL'] as String? ?? ''),
     };
 
     final c = Completer<void>();
 
     void onSuccess(_) {
-      final currentMap = accountDetails.value;
-      if (currentMap != null) {
-        accountDetails.value = {...currentMap, 'avatarURL': avatarURL};
-      }
+      final curr = accountDetails.value ?? <String, dynamic>{};
+      accountDetails.value = {
+        ...curr,
+        if (email != null) 'email': email,
+        if (username != null) 'username': username,
+        if (avatarURL != null) 'avatarURL': avatarURL,
+      };
       if (!c.isCompleted) c.complete();
       SocketService.I.off('modifiedUserAccountSuccessfully');
     }
@@ -226,7 +255,7 @@ class UserAccountService {
         SocketService.I.off('modifiedUserAccountSuccessfully');
         SocketService.I.off('errorMessage');
         throw TimeoutException(
-          'Aucune réponse du serveur pour la mise à jour de l\'avatar',
+          'Aucune réponse du serveur pour la mise à jour du compte',
         );
       },
     );
