@@ -565,118 +565,144 @@ class _AccountEditTabState extends State<_AccountEditTab> {
         _emailError == null &&
         _usernameError == null;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const _SectionTitle('Informations de compte'),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _emailCtrl,
-            keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: 'Adresse e-mail',
-              labelStyle: TextStyle(color: Colors.white70),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.white24),
-              ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.amber),
-              ),
-            ).copyWith(errorText: _emailError),
-            style: const TextStyle(color: Colors.white),
-            onChanged: (v) => _validateEmail(v),
-            inputFormatters: [LengthLimitingTextInputFormatter(100)],
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _usernameCtrl,
-            decoration: const InputDecoration(
-              labelText: "Nom d'utilisateur",
-              labelStyle: TextStyle(color: Colors.white70),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.white24),
-              ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.amber),
-              ),
-            ).copyWith(errorText: _usernameError),
-            style: const TextStyle(color: Colors.white),
-            onChanged: (v) => _validateUsername(v),
-            inputFormatters: [LengthLimitingTextInputFormatter(20)],
-          ),
-          const SizedBox(height: 24),
-          const _SectionTitle('Avatar'),
-          const SizedBox(height: 4),
-          const SizedBox(height: 8),
-          Row(
+    const double bottomActionHeight = 80.0;
+    return Stack(
+      children: [
+        SingleChildScrollView(
+          padding: const EdgeInsets.all(
+            16.0,
+          ).copyWith(bottom: bottomActionHeight + 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Spacer(),
-              ElevatedButton(
-                onPressed: canSave ? _save : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: canSave ? Colors.amber : Colors.grey,
-                  foregroundColor: Colors.black,
-                ),
-                child: _saving
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Sauvegarder'),
+              const _SectionTitle('Informations de compte'),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _emailCtrl,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Adresse e-mail',
+                  labelStyle: TextStyle(color: Colors.white70),
+                  enabledBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(color: Colors.white24),
+                  ),
+                  focusedBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(color: Colors.amber),
+                  ),
+                ).copyWith(errorText: _emailError),
+                style: const TextStyle(color: Colors.white),
+                onChanged: (v) => _validateEmail(v),
+                inputFormatters: [LengthLimitingTextInputFormatter(100)],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _usernameCtrl,
+                decoration: const InputDecoration(
+                  labelText: "Nom d'utilisateur",
+                  labelStyle: TextStyle(color: Colors.white70),
+                  enabledBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(color: Colors.white24),
+                  ),
+                  focusedBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(color: Colors.amber),
+                  ),
+                ).copyWith(errorText: _usernameError),
+                style: const TextStyle(color: Colors.white),
+                onChanged: (v) => _validateUsername(v),
+                inputFormatters: [LengthLimitingTextInputFormatter(20)],
+              ),
+              const SizedBox(height: 24),
+              const _SectionTitle('Avatar'),
+              const SizedBox(height: 4),
+              const SizedBox(height: 8),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  int columns = 4;
+                  return GridView.builder(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 1.0,
+                    ),
+                    itemCount: _availableAvatars.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, i) {
+                      final path = _availableAvatars[i];
+                      final selected = path == _selectedAvatar;
+                      return InkWell(
+                        onTap: () => setState(() => _selectedAvatar = path),
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: FractionallySizedBox(
+                            widthFactor: 0.8,
+                            heightFactor: 0.8,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: selected
+                                      ? Colors.amber
+                                      : Colors.transparent,
+                                  width: 2,
+                                ),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.asset(path, fit: BoxFit.cover),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              int columns = 4;
-              return GridView.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 1.0,
-                ),
-                itemCount: _availableAvatars.length,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemBuilder: (context, i) {
-                  final path = _availableAvatars[i];
-                  final selected = path == _selectedAvatar;
-                  return InkWell(
-                    onTap: () => setState(() => _selectedAvatar = path),
-                    child: Align(
-                      alignment: Alignment.center,
-                      child: FractionallySizedBox(
-                        widthFactor: 0.8,
-                        heightFactor: 0.8,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: selected
-                                  ? Colors.amber
-                                  : Colors.transparent,
-                              width: 2,
-                            ),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: Image.asset(path, fit: BoxFit.cover),
-                          ),
-                        ),
+        ),
+        // Bottom-anchored save button area
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: SafeArea(
+            top: false,
+            minimum: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: ElevatedButton(
+                    onPressed: canSave ? _save : null,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: canSave ? Colors.amber : Colors.grey,
+                      foregroundColor: Colors.black,
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: FontFamily.PAPYRUS,
                       ),
+                      shape: const StadiumBorder(),
                     ),
-                  );
-                },
-              );
-            },
+                    child: _saving
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Sauvegarder'),
+                  ),
+                ),
+              ),
+            ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
