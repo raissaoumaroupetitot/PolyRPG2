@@ -565,13 +565,16 @@ class _AccountEditTabState extends State<_AccountEditTab> {
         _emailError == null &&
         _usernameError == null;
 
-    const double bottomActionHeight = 80.0;
+    // Reserve enough space in the scroll view so content is never hidden by the
+    // bottom action area. Include SafeArea bottom padding too.
+    const double bottomActionHeight =
+        96.0; // 56 (button) + ~24 padding + margin
+    final double bottomSafePadding = MediaQuery.of(context).padding.bottom;
+    final double bottomReserved = bottomActionHeight + bottomSafePadding + 8;
     return Stack(
       children: [
         SingleChildScrollView(
-          padding: const EdgeInsets.all(
-            16.0,
-          ).copyWith(bottom: bottomActionHeight + 24),
+          padding: const EdgeInsets.all(16.0).copyWith(bottom: bottomReserved),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -663,39 +666,56 @@ class _AccountEditTabState extends State<_AccountEditTab> {
             ],
           ),
         ),
-        // Bottom-anchored save button area
+        // Bottom-anchored save button area (with an opaque background so info doesn't show through)
         Positioned(
           left: 0,
           right: 0,
           bottom: 0,
           child: SafeArea(
             top: false,
-            minimum: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: canSave ? _save : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: canSave ? Colors.amber : Colors.grey,
-                      foregroundColor: Colors.black,
-                      textStyle: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        fontFamily: FontFamily.PAPYRUS,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(
+                  alpha: 0.40,
+                ), // less transparent so content underneath isn't distracting
+                border: const Border(
+                  top: BorderSide(color: Colors.white24, width: 1),
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: ElevatedButton(
+                      onPressed: canSave ? _save : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: canSave ? Colors.amber : Colors.grey,
+                        disabledBackgroundColor: const Color.fromARGB(
+                          155,
+                          174,
+                          170,
+                          170,
+                        ),
+                        disabledForegroundColor: Colors.black54,
+                        foregroundColor: Colors.black,
+                        textStyle: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: FontFamily.PAPYRUS,
+                        ),
+                        shape: const StadiumBorder(),
                       ),
-                      shape: const StadiumBorder(),
+                      child: _saving
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Sauvegarder'),
                     ),
-                    child: _saving
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Sauvegarder'),
                   ),
                 ),
               ),
