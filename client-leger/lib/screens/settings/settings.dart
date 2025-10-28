@@ -565,7 +565,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
         _emailError == null &&
         _usernameError == null;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -630,50 +630,50 @@ class _AccountEditTabState extends State<_AccountEditTab> {
             ],
           ),
           const SizedBox(height: 16),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                int columns = 4;
-                return GridView.builder(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columns,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 1.0,
-                  ),
-                  itemCount: _availableAvatars.length,
-                  itemBuilder: (context, i) {
-                    final path = _availableAvatars[i];
-                    final selected = path == _selectedAvatar;
-                    return InkWell(
-                      onTap: () => setState(() => _selectedAvatar = path),
-                      child: Align(
-                        alignment: Alignment.center,
-                        child: FractionallySizedBox(
-                          widthFactor: 0.8,
-                          heightFactor: 0.8,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: selected
-                                    ? Colors.amber
-                                    : Colors.transparent,
-                                width: 2,
-                              ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              int columns = 4;
+              return GridView.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 1.0,
+                ),
+                itemCount: _availableAvatars.length,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, i) {
+                  final path = _availableAvatars[i];
+                  final selected = path == _selectedAvatar;
+                  return InkWell(
+                    onTap: () => setState(() => _selectedAvatar = path),
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: FractionallySizedBox(
+                        widthFactor: 0.8,
+                        heightFactor: 0.8,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: selected
+                                  ? Colors.amber
+                                  : Colors.transparent,
+                              width: 2,
                             ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.asset(path, fit: BoxFit.cover),
-                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.asset(path, fit: BoxFit.cover),
                           ),
                         ),
                       ),
-                    );
-                  },
-                );
-              },
-            ),
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ],
       ),
