@@ -50,6 +50,10 @@ class AppMenuBackground {
     setByFilename(_defaultFilename);
   }
 
+  static String get currentFilename => _assetPath.split('/').last;
+
+  static String get currentAssetPath => _assetPath;
+
   static ImageProvider getOrCreate(BuildContext context) {
     final media = MediaQuery.of(context);
     final pxWidth = (media.size.width * media.devicePixelRatio).round();

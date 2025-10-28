@@ -142,6 +142,12 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
   String _language = 'fr';
   String? _tempSelectedBackgroundFile;
 
+  @override
+  void initState() {
+    super.initState();
+    _tempSelectedBackgroundFile = AppMenuBackground.currentFilename;
+  }
+
   String _assetForBackgroundUrl(String url) {
     try {
       final uri = Uri.parse(url);
