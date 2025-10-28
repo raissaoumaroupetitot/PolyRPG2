@@ -28,6 +28,8 @@ class AppMenuBackground {
   static AssetImage _asset = AssetImage(_assetPath);
   static ImageProvider? _provider;
   static int? _cacheWidth;
+  // Notifies listeners that the background asset has changed so UIs can rebuild.
+  static final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
   // Update the background by filename (e.g., "title_page_bgd18.jpg").
   static void setByFilename(String filename) {
@@ -40,6 +42,8 @@ class AppMenuBackground {
     // Invalidate cache so next getOrCreate rebuilds with the new asset
     _provider = null;
     _cacheWidth = null;
+    // Notify any UI listening to rebuild immediately
+    revision.value++;
   }
 
   static void resetToDefault() {
