@@ -156,43 +156,6 @@ class _TimerState extends State<CircularTimerWidget>
           ),
         ),
         const SizedBox(height: 30),
-        Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            ElevatedButton(
-              onPressed: _isTimerRunning ? null : startTimer,
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 0,
-                ),
-              ),
-              child: const Text('Start'),
-            ),
-            const SizedBox(width: 5),
-            ElevatedButton(
-              onPressed: _isTimerRunning ? pauseTimer : null,
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 0,
-                ),
-              ),
-              child: const Text('Pause'),
-            ),
-            const SizedBox(width: 5),
-            ElevatedButton(
-              onPressed: resetTimer,
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 0,
-                ),
-              ),
-              child: const Text('Reset'),
-            ),
-          ],
-        ),
       ],
     );
   }
