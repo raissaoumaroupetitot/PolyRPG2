@@ -1,119 +1,176 @@
-import { CommonModule, NgClass } from '@angular/common';
-import { Component, inject, Input, OnInit } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router } from '@angular/router';
-import { MESSAGE_DURATION_ERROR, PAD_LENGTH } from '@app/constants';
-import { GameCreationService } from '@app/services/game-creation/game-creation.service';
-import { GameListService } from '@app/services/game-list/game-list.service';
-import { MapEditorService } from '@app/services/map-editor/map-editor.service';
-import { Game } from '@common/interfaces/game';
-import { PathRoute } from '@common/interfaces/route';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { CommonModule, NgClass } from "@angular/common";
+import { Component, inject, Input, OnDestroy, OnInit } from "@angular/core";
+import { MatSnackBar } from "@angular/material/snack-bar";
+import { Router } from "@angular/router";
+import { MESSAGE_DURATION_ERROR, PAD_LENGTH } from "@app/constants";
+import { GameState } from "@common/constants";
+import { GameCreationService } from "@app/services/game-creation/game-creation.service";
+import { GameListService } from "@app/services/game-list/game-list.service";
+import { MapEditorService } from "@app/services/map-editor/map-editor.service";
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { Game } from "@common/interfaces/game";
+import { PathRoute } from "@common/interfaces/route";
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import {
+  LucideAngularModule,
+  Link,
+  Lock,
+  Globe,
+  Settings,
+  Check,
+  Copy,
+} from "lucide-angular";
+import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
+import { ServerToClientEvent } from "@common/socket.events";
 
 @Component({
-    selector: 'app-game-list',
-    standalone: true,
-    imports: [CommonModule, NgClass, TranslateModule],
-    templateUrl: './game-list.component.html',
-    styleUrl: './game-list.component.scss',
+  selector: "app-game-list",
+  standalone: true,
+  imports: [CommonModule, NgClass, TranslateModule, LucideAngularModule],
+  templateUrl: "./game-list.component.html",
+  styleUrl: "./game-list.component.scss",
 })
-export class GameListComponent implements OnInit {
-    @Input() usingPage: string = '';
-    games: Game[] = [];
-    gameSelected: Game | null = null;
-    private mapEditorService = inject(MapEditorService);
+export class GameListComponent implements OnInit,OnDestroy {
+  @Input() usingPage: string = "";
+  games: Game[] = [];
+  gameSelected: Game | null = null;
+  showVisibilityMenu: string | null = null;
+  gameState = GameState;
 
-    constructor(
-        private gameListService: GameListService,
-        private snackBar: MatSnackBar,
-        private router: Router,
-        private gameCreationService: GameCreationService,
-        private translate: TranslateService
-    ) {}
+  readonly Link = Link;
+  readonly Lock = Lock;
+  readonly Globe = Globe;
+  readonly Settings = Settings;
+  readonly Check = Check;
+  readonly Copy = Copy;
 
-    selectGame(game: Game) {
-        this.gameListService.setSelectedGame(this.usingPage, game, this.games);
-    }
+  private mapEditorService = inject(MapEditorService);
 
-    getGames() {
-        this.gameListService.getGames(this.usingPage).subscribe({
-            next: (gamesFetched: Game[]) => {
-                this.games = gamesFetched;
-            },
-        });
-    }
+  constructor(
+    private gameListService: GameListService,
+    private snackBar: MatSnackBar,
+    private router: Router,
+    private gameCreationService: GameCreationService,
+    private translate: TranslateService,
+    private userAccountService: UserAccountService,
+    private socketService: SocketCommunicationService
+  ) {}
 
-    getTrimedDate(game: Game) {
-        const date = new Date(game.lastModification);
+  get accountDetails() {
+    return this.userAccountService.accountDetails();
+  }
 
-        return (
-            date.getFullYear() +
-            '-' +
-            String(date.getMonth() + 1).padStart(PAD_LENGTH, '0') +
-            '-' +
-            String(date.getDate()).padStart(PAD_LENGTH, '0') +
-            ' ' +
-            String(date.getHours()).padStart(PAD_LENGTH, '0') +
-            ':' +
-            String(date.getMinutes()).padStart(PAD_LENGTH, '0')
-        );
-    }
+  selectGame(game: Game) {
+    this.gameListService.setSelectedGame(this.usingPage, game, this.games);
+  }
 
-    ngOnInit() {
-        this.getGames();
-    }
+  getGames() {
+    this.gameListService.getGames(this.usingPage).subscribe({
+      next: (gamesFetched: Game[]) => {
+        this.games = gamesFetched;
+      },
+    });
+  }
 
-    changeVisibility(game: Game) {
-        this.gameListService.changeVisibility(game).subscribe({
-            next: (result: boolean) => {
-                if (!result) {
-                    this.showErrorMessage();
-                }
-            },
-        });
-    }
+  getTrimedDate(game: Game) {
+    const date = new Date(game.lastModification);
 
-    deleteGame(game: Game) {
-        this.gameListService.deleteGame(game).subscribe({
-            next: (result: boolean) => {
-                if (result) {
-                    this.refreshGameList();
-                } else {
-                    this.showErrorMessage();
-                }
-            },
-        });
-    }
+    return (
+      date.getFullYear() +
+      "-" +
+      String(date.getMonth() + 1).padStart(PAD_LENGTH, "0") +
+      "-" +
+      String(date.getDate()).padStart(PAD_LENGTH, "0") +
+      " " +
+      String(date.getHours()).padStart(PAD_LENGTH, "0") +
+      ":" +
+      String(date.getMinutes()).padStart(PAD_LENGTH, "0")
+    );
+  }
 
-    showErrorMessage() {
-        this.snackBar.open(this.translate.instant('MANAGE_GAME.GAME_ALREADY_DELETED'), this.translate.instant('DIALOG.CLOSE'), {
-            duration: MESSAGE_DURATION_ERROR,
-        });
-    }
+  ngOnInit() {
+    this.getGames();
 
-    editGame(game: Game) {
-        this.gameCreationService.isModifiable = true;
-        this.mapEditorService.setMapToEdit(game);
-        this.gameCreationService.setSelectedSize(this.gameCreationService.convertMapDimension(game));
-        this.gameCreationService.isNewGame = false;
-        this.gameCreationService.loadedTiles = game.tiles;
-        this.gameCreationService.loadedObjects = game.itemPlacement;
+    this.socketService.on(ServerToClientEvent.MapsListUpdated, () => {
+      this.getGames();
+    });
+  }
 
-        this.gameCreationService.loadedMapName = game.name;
-        this.gameCreationService.loadedMapDescription = game.description;
+  ngOnDestroy() {
+    this.socketService.off(ServerToClientEvent.MapsListUpdated);
+  }
 
-        this.selectGame(game);
+  deleteGame(game: Game) {
+    this.gameListService.deleteGame(game).subscribe({
+      next: (result: boolean) => {
+        if (!result) {
+          this.showErrorMessage();
+        }
+      },
+    });
+  }
 
-        this.router.navigate([PathRoute.EditGame]);
-    }
+  duplicateGame(game: Game) {
+    this.gameListService.duplicateGame(game).subscribe({
+      next: (result: boolean) => {
+        if (!result) {
+          this.showErrorMessage();
+        }
+      },
+    });
+  }
 
-    exportGame(game: Game) {
-        this.gameListService.exportGame(game);
-    }
+  toggleGameStateMenu(event: Event, gameId: string): void {
+    event.stopPropagation(); // Empêche la sélection du jeu
+    this.showVisibilityMenu =
+      this.showVisibilityMenu === gameId ? null : gameId;
+  }
 
-    refreshGameList() {
-        this.gameListService.getAllGames().subscribe((games) => {
-            this.games = games;
-        });
-    }
+  changeGameState(event: Event, game: Game, state: GameState): void {
+    event.stopPropagation(); // Empêche la sélection du jeu
+    this.showVisibilityMenu = null; // Fermer le menu
+    this.gameListService.changeGameState(game, state).subscribe({
+      next: (result: boolean) => {
+        if (!result) {
+          this.showErrorMessage();
+        }
+      },
+    });
+  }
+  showErrorMessage() {
+    this.snackBar.open(
+      this.translate.instant("MANAGE_GAME.GAME_ALREADY_DELETED"),
+      this.translate.instant("DIALOG.CLOSE"),
+      {
+        duration: MESSAGE_DURATION_ERROR,
+      }
+    );
+  }
+
+  editGame(game: Game) {
+    this.gameCreationService.isModifiable = true;
+    this.mapEditorService.setMapToEdit(game);
+    this.gameCreationService.setSelectedSize(
+      this.gameCreationService.convertMapDimension(game)
+    );
+    this.gameCreationService.isNewGame = false;
+    this.gameCreationService.loadedTiles = game.tiles;
+    this.gameCreationService.loadedObjects = game.itemPlacement;
+
+    this.gameCreationService.loadedMapName = game.name;
+    this.gameCreationService.loadedMapDescription = game.description;
+    this.gameCreationService.loadedMapState =
+      game.state as unknown as GameState;
+    this.gameCreationService.loadedMapCreatorId = game.creatorId!;
+
+    this.selectGame(game);
+
+    this.router.navigate([PathRoute.EditGame]);
+  }
+
+  refreshGameList() {
+    this.gameListService.getAllGames().subscribe((games) => {
+      this.games = games;
+    });
+  }
 }

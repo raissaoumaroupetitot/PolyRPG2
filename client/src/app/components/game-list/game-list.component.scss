@@ -1,151 +1,207 @@
 .game-list {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    flex-direction: column;
-    align-items: center;
-    height: 67vh;
-    width: 100%;
-    overflow-y: auto;
-    scrollbar-width: none;
-    place-items: center;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  flex-direction: column;
+  align-items: center;
+  height: 67vh;
+  width: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  place-items: center;
 }
 
 .game {
-    display: flex;
-    flex-direction: row;
-    border: 1px solid black;
-    height: 18vh;
-    width: 45vw;
-    margin: 0 0 2% 0;
-    position: relative;
-    background-color: var(--secondary-very-light);
-    color: var(--inverted-text-color);
-    border-radius: 1rem;
-    overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  border: 1px solid black;
+  height: 18vh;
+  width: 45vw;
+  margin: 0 0 2% 0;
+  position: relative;
+  background-color: var(--secondary-very-light);
+  color: var(--inverted-text-color);
+  border-radius: 1rem;
+  overflow: hidden;
 }
 
 .game:hover {
-    transition: 0.3s;
-    background-color: var(--secondary-light);
+  transition: 0.3s;
+  background-color: var(--secondary-light);
 }
 
 .selected {
-    transition: 0.3s;
-    background-color: var(--primary) !important;
+  transition: 0.3s;
+  background-color: var(--primary) !important;
 }
 
 .game-name {
-    font-weight: 900;
-    font-size: x-large;
+  font-weight: 900;
+  font-size: x-large;
 }
 
 .game-description {
-    margin-top: 0;
-    font-weight: 600;
+  margin-top: 0;
+  font-weight: 600;
 }
 
 .game-image {
-    width: 18vh;
-    height: 18vh;
-    min-width: 18vh;
-    min-height: 18vh;
-    flex-shrink: 0;
-    display: block;
-    border-radius: 1rem;
-    object-fit: cover;
+  width: 18vh;
+  height: 18vh;
+  min-width: 18vh;
+  min-height: 18vh;
+  flex-shrink: 0;
+  display: block;
+  border-radius: 1rem;
+  object-fit: cover;
 }
 
 .tooltip {
-    flex-shrink: 0;
-    border-radius: 1rem;
-    overflow: hidden;
+  flex-shrink: 0;
+  border-radius: 1rem;
+  overflow: hidden;
 }
 
 .info-container {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    margin-left: 2rem;
-    flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-left: 2rem;
+  flex: 1;
 }
 
 .game-info {
-    display: flex;
-    flex-direction: row;
-    gap: 1rem;
-    font-weight: 600;
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  font-weight: 600;
 }
 
 .properties-icons {
-    width: auto;
-    height: 100%;
-    position: absolute;
-    gap: 0.5rem;
-    right: 2%;
-    top: 5%;
-    display: flex;
-    flex-direction: column;
+  width: auto;
+  height: 100%;
+  position: absolute;
+  gap: 0.5rem;
+  right: 2%;
+  top: 5%;
+  display: flex;
+  flex-direction: column;
 }
 
-.properties-icons img {
-    max-width: 90%;
-    max-height: 15%;
-    margin-top: 15%;
-    margin-bottom: 15%;
+.properties-icons img,
+.properties-icons .icon,
+.visibility-dropdown .icon {
+  max-width: 90%;
+  max-height: 15%;
+  margin-top: 15%;
+  margin-bottom: 15%;
 }
 
-.properties-icons img:hover {
-    transform: scale(1.2);
-    transition: ease-in-out 0.2s;
-    cursor: pointer;
+.properties-icons img:hover,
+.properties-icons .icon:hover,
+.visibility-dropdown .icon:hover {
+  transform: scale(1.2);
+  transition: ease-in-out 0.2s;
+  cursor: pointer;
 }
 
 .tooltip .tooltiptext {
-    visibility: hidden;
-    background-color: var(--primary);
-    color: var(--inverted-text-color);
-    text-align: center;
-    border-radius: 5px;
-    padding: 5px;
-    position: absolute;
-    z-index: 1;
-    word-wrap: break-word;
-    white-space: normal;
-    max-width: 90%;
+  visibility: hidden;
+  background-color: var(--primary);
+  color: var(--inverted-text-color);
+  text-align: center;
+  border-radius: 5px;
+  padding: 5px;
+  position: absolute;
+  z-index: 1;
+  word-wrap: break-word;
+  white-space: normal;
+  max-width: 90%;
 }
 
 .tooltip:hover .tooltiptext {
-    visibility: visible;
-    opacity: 1;
+  visibility: visible;
+  opacity: 1;
 }
 
 .game {
-    animation: slideInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  animation: slideInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
 @keyframes slideInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Loading state shimmer effect (optional) */
 @keyframes shimmer {
-    0% {
-        background-position: -200px 0;
-    }
-    100% {
-        background-position: calc(200px + 100%) 0;
-    }
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
 }
 
 .game.loading {
-    background-color: var(--secondary-very-light);
-    background-size: 200px 100%;
-    animation: shimmer 2s infinite;
+  background-color: var(--secondary-very-light);
+  background-size: 200px 100%;
+  animation: shimmer 2s infinite;
+}
+
+.visibility-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.visibility-options {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  min-width: 200px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.visibility-option {
+  padding: 12px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: background-color 0.2s;
+  position: relative;
+
+  &:hover {
+    background-color: #f5f5f5;
+  }
+
+  &.active {
+    background-color: #e3f2fd;
+  }
+
+  .icon {
+    font-size: 18px;
+  }
+
+  .label {
+    font-size: 14px;
+    flex: 1;
+  }
+
+  .check-icon {
+    color: #1976d2;
+    font-weight: bold;
+    margin-left: auto;
+  }
 }

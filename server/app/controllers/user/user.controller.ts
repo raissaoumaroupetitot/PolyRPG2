@@ -1,20 +1,20 @@
 import {
-    Body,
-    Controller,
-    Delete,
-    Get,
-    HttpStatus,
-    Post,
-    Res,
-    Headers,
-    Query,
-    Param,
-    Logger,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpStatus,
+  Post,
+  Res,
+  Headers,
+  Query,
+  Param,
+  Logger,
 } from "@nestjs/common";
 import {
-    ApiCreatedResponse,
-    ApiBadRequestResponse,
-    ApiOperation,
+  ApiCreatedResponse,
+  ApiBadRequestResponse,
+  ApiOperation,
 } from "@nestjs/swagger";
 import * as admin from "firebase-admin";
 import { UserAccount } from "@common/interfaces/user-account";
@@ -23,13 +23,15 @@ import { User } from "@app/model/schema/user.schema";
 import { UserService } from "@app/services/user/user.service";
 import { SocketGateway } from "@app/gateways/socket/socket.gateway";
 import { ServerToClientEvent } from "@common/socket.events";
+import { MapService } from "@app/services/map/map.service";
 
 @Controller("user")
 export class UserController {
   constructor(
     private userService: UserService,
     private logger: Logger,
-    private socketGateway: SocketGateway
+    private socketGateway: SocketGateway,
+    private readonly mapService: MapService
   ) {}
 
   @ApiCreatedResponse({
@@ -177,7 +179,8 @@ export class UserController {
 
     try {
       const decodedToken = await this.userService.verifyUser(idToken);
-
+      const haveMaps =
+        (await this.mapService.getMapsOwnedByUser(decodedToken.uid)).length > 0;
       const deleted = await this.userService.deleteUserAccount(
         decodedToken.uid
       );
@@ -190,6 +193,9 @@ export class UserController {
           ServerToClientEvent.UserDeleted,
           decodedToken.uid
         );
+        if (haveMaps) {
+          this.socketGateway.emit(ServerToClientEvent.MapsListUpdated);
+        }
       } else {
         this.logger.log("Delete account error, account not found");
         response.status(HttpStatus.NOT_FOUND).send("Compte non trouvé");

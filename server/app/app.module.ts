@@ -6,7 +6,6 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { MongooseModule } from "@nestjs/mongoose";
 import { SocketGateway } from "./gateways/socket/socket.gateway";
 import { ChatModule } from "./modules/chat/chat.module";
-import { MapModule } from "./modules/map/map.module";
 import { BotService } from "./services/bot/bot.service";
 import { CombatService } from "./services/combat/combat.service";
 import { GameLogsService } from "./services/game-logs/game-logs.service";
@@ -20,6 +19,10 @@ import { FriendService } from "./services/friend/friend.service";
 import { UserService } from "./services/user/user.service";
 import { UserController } from "./controllers/user/user.controller";
 import { UserStatisticsService } from "./services/user-statistics/user-statistics.service";
+import { MapService } from "./services/map/map.service";
+import { mapSchema } from "./model/schema/map.schema";
+import { MapController } from "./controllers/map/map.controller";
+import { SavingService } from "./services/saving/saving.service";
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -30,7 +33,7 @@ import { UserStatisticsService } from "./services/user-statistics/user-statistic
         uri: config.get<string>("DATABASE_CONNECTION_STRING"),
       }),
     }),
-    MapModule,
+    MongooseModule.forFeature([{ name: Map.name, schema: mapSchema }]),
     ChatModule,
     RoomModule,
     PrivateRoomModule,
@@ -51,7 +54,9 @@ import { UserStatisticsService } from "./services/user-statistics/user-statistic
     FriendService,
     UserStatisticsService,
     UserService,
+    MapService,
+    SavingService
   ],
-  controllers: [UserController],
+  controllers: [UserController,MapController],
 })
 export class AppModule {}

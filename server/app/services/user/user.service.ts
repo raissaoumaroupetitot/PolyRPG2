@@ -9,13 +9,17 @@ import {
 } from "@app/constants";
 import { Theme } from "@common/interfaces/theme";
 import { FieldValue, WriteBatch } from "firebase-admin/firestore";
+import { MapDocument } from "@app/model/schema/map.schema";
+import { InjectModel } from "@nestjs/mongoose";
+import { Model } from "mongoose";
 @Injectable()
 export class UserService {
   activeUsers: Set<string> = new Set();
   private readonly logger = new Logger(UserService.name);
 
   constructor(
-    @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin
+    @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin,
+    @InjectModel(Map.name) private mapModel: Model<MapDocument>,
   ) {}
 
   addActiveUser(uid: string) {
@@ -53,6 +57,7 @@ export class UserService {
       await this.deleteLinks(uid, batch);
       await this.firebaseAdmin.auth().deleteUser(uid);
       await batch.commit();
+      await this.mapModel.deleteMany({ creatorId: uid });
       return true;
     } catch (error) {
       console.error(error);

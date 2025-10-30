@@ -640,7 +640,9 @@ export class SocketGateway
           this.server.emit(ServerToClientEvent.ModifiedUserAccount, {
             uid: client.data.userId,
             newAvatarURL:
-              accountDetails.avatarURL !== client.data.avatarURL? accountDetails.avatarURL : null,
+              accountDetails.avatarURL !== client.data.avatarURL
+                ? accountDetails.avatarURL
+                : null,
           });
         }
         client.emit(ServerToClientEvent.ModifiedUserAccountSuccessfully);
@@ -650,7 +652,10 @@ export class SocketGateway
       })
       .catch((error) => {
         this.logger.log("User account modification error");
-        client.emit(ServerToClientEvent.ModifyUserAccountErrorMessage, error.message);
+        client.emit(
+          ServerToClientEvent.ModifyUserAccountErrorMessage,
+          error.message
+        );
       });
   }
 

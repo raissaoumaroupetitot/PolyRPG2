@@ -16,7 +16,7 @@ import {
     TILE_COUNT,
 } from '@app/constants';
 import { Map } from '@app/model/schema/map.schema';
-import { TileType } from '@common/constants';
+import { GameState, TileType } from '@common/constants';
 import { Game } from '@common/interfaces/game';
 import mongoose from 'mongoose';
 
@@ -43,6 +43,8 @@ export const getFakeMaps = (count: number = GENERATE_COUNT): Map[] => {
             itemPlacement: array2D,
             isSelected: false,
             lastModification: new Date(),
+            creatorId: new mongoose.Types.ObjectId().toHexString(),
+            state: GameState.Private,
         });
     }
     return maps;
