@@ -19,7 +19,7 @@ export class UserService {
 
   constructor(
     @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin,
-    @InjectModel(Map.name) private mapModel: Model<MapDocument>,
+    @InjectModel(Map.name) private mapModel: Model<MapDocument>
   ) {}
 
   addActiveUser(uid: string) {
@@ -167,8 +167,12 @@ export class UserService {
         password,
         avatarURL: avatarURL ?? null,
         createdAt: createdAt as any,
-        balance: 0,
+        balance: 30,
         selectedLanguage: "fr",
+        ownedBackgrounds: ["./assets/images/backgrounds/title_page_bgd16.jpg"],
+        selectedBackground: "./assets/images/backgrounds/title_page_bgd16.jpg",
+        ownedThemes: [Theme.Gold, Theme.Blue],
+        selectedTheme: Theme.Gold,
       };
       await this.firebaseAdmin
         .firestore()
