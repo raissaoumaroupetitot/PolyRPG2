@@ -6,7 +6,12 @@ import 'package:flutter/material.dart';
 
 class TurnActions extends StatefulWidget {
   final GameRoomService gameRoomService;
-  const TurnActions({super.key, required this.gameRoomService});
+  final int? timeRemainingBeforeTurn;
+  const TurnActions({
+    super.key,
+    required this.gameRoomService,
+    this.timeRemainingBeforeTurn,
+  });
 
   @override
   State<TurnActions> createState() => _TurnActionsState();
@@ -41,6 +46,10 @@ class _TurnActionsState extends State<TurnActions> {
 
   @override
   Widget build(BuildContext context) {
+    final isDisabledBecauseOfPopup =
+        (widget.timeRemainingBeforeTurn != null &&
+        widget.timeRemainingBeforeTurn! > 0);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -57,7 +66,7 @@ class _TurnActionsState extends State<TurnActions> {
         const SizedBox(width: 10),
         TurnAction(
           actionText: 'Fin de tour',
-          enabled: isPlayerActive,
+          enabled: isPlayerActive && !isDisabledBecauseOfPopup,
           imagePath: 'assets/images/icones/next-turn.png',
           onTap: () =>
               isPlayerActive ? widget.gameRoomService.emitFinishTurn() : null,

@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+
+class CircularTimerTurn extends StatelessWidget {
+  final int timeRemaining;
+  final String? activePlayerName;
+  final bool isCurrentPlayer;
+
+  const CircularTimerTurn({
+    super.key,
+    required this.timeRemaining,
+    this.activePlayerName,
+    required this.isCurrentPlayer,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (timeRemaining <= 0) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(30),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF3A3733), Color(0xFF171414)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isCurrentPlayer) ...[
+            const Text(
+              "Votre tour commence dans",
+              style: TextStyle(
+                fontSize: 22,
+                color: Colors.white,
+                fontFamily: 'Papyrus',
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: timeRemaining == 3 ? Colors.yellow : Colors.red,
+                  width: 6,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                "$timeRemaining",
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.bold,
+                  color: timeRemaining == 3 ? Colors.white : Colors.red,
+                ),
+              ),
+            ),
+          ] else ...[
+            const Text(
+              "Le tour de",
+              style: TextStyle(
+                fontSize: 22,
+                color: Colors.white,
+                fontFamily: 'Papyrus',
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              activePlayerName ?? "???",
+              style: const TextStyle(
+                fontSize: 26,
+                color: Colors.yellow,
+                fontFamily: 'Papyrus',
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              "va commencer",
+              style: TextStyle(
+                fontSize: 22,
+                color: Colors.white,
+                fontFamily: 'Papyrus',
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

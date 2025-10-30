@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:client_leger/screens/game/turn-actions.dart';
 import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:client_leger/widgets/time-turn-dialog/circular_timer_turn.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/screens/game/game-grid.dart';
 import 'package:client_leger/screens/game/timer.dart';
@@ -23,6 +26,56 @@ class Game extends StatefulWidget {
 }
 
 class _GameState extends State<Game> {
+  StreamSubscription? _isActivePlayerSub;
+  StreamSubscription? _timeRemainingSub;
+  StreamSubscription? _otherPlayerSub;
+
+  bool isActivePlayer = false;
+  int? timeRemaining;
+  String? otherPlayerTurnName;
+  @override
+  void initState() {
+    super.initState();
+    _bindToGameRoomService();
+  }
+
+  void _bindToGameRoomService() {
+    _timeRemainingSub = widget.gameRoomService.timeBeforeTurn$.listen((
+      timeBeforeTurn,
+    ) {
+      if (mounted)
+        setState(() {
+          timeRemaining = timeBeforeTurn;
+        });
+    });
+
+    _otherPlayerSub = widget.gameRoomService.otherPlayerName$.listen((
+      otherPlayerName,
+    ) {
+      if (mounted)
+        setState(() {
+          otherPlayerTurnName = otherPlayerName;
+        });
+    });
+
+    _isActivePlayerSub = widget.gameRoomService.isActivePlayer$.listen((
+      isPlayerActive,
+    ) {
+      if (mounted)
+        setState(() {
+          isActivePlayer = isPlayerActive;
+        });
+    });
+  }
+
+  @override
+  void dispose() {
+    _isActivePlayerSub?.cancel();
+    _timeRemainingSub?.cancel();
+    _otherPlayerSub?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -250,12 +303,24 @@ class _GameState extends State<Game> {
 
             Expanded(
               flex: 50,
-              child: Padding(
-                padding: EdgeInsetsGeometry.only(top: 30),
-                child: GameGrid(
-                  room: widget.room,
-                  gameRoomService: widget.gameRoomService,
-                ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 30),
+                    child: GameGrid(
+                      room: widget.room,
+                      gameRoomService: widget.gameRoomService,
+                    ),
+                  ),
+                  CircularTimerTurn(
+                    timeRemaining: timeRemaining ?? 0,
+                    isCurrentPlayer: isActivePlayer,
+                    activePlayerName:
+                        otherPlayerTurnName ??
+                        widget.gameRoomService.otherPlayerName,
+                  ),
+                ],
               ),
             ),
 
@@ -274,7 +339,10 @@ class _GameState extends State<Game> {
                     IngamePlayerSidebar(
                       gameRoomService: widget.gameRoomService,
                     ),
-                    TurnActions(gameRoomService: widget.gameRoomService),
+                    TurnActions(
+                      gameRoomService: widget.gameRoomService,
+                      timeRemainingBeforeTurn: timeRemaining,
+                    ),
                   ],
                 ),
               ),
