@@ -8,6 +8,8 @@ class Position {
     return Position(x: json['x'], y: json['y']);
   }
 
+  Map<String, dynamic> toJson() => {"x": x, "y": y};
+
   @override
   String toString() => 'Positions(x: $x, y: $y)';
 }

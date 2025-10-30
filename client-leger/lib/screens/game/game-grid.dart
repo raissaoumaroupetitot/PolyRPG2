@@ -1,5 +1,3 @@
-// import 'package:client_leger/services/waiting/waiting_room_service.dart';
-// import 'package:client_leger/interfaces/position.dart';
 import 'dart:async';
 
 import 'package:client_leger/interfaces/position.dart';
@@ -25,22 +23,31 @@ class GameGrid extends StatefulWidget {
 }
 
 class _GameGridState extends State<GameGrid> {
-  // StreamSubscription? _activePlayerSub;
-  // StreamSubscription? _positionActivePlayerSub;
-
+  StreamSubscription? _isActivePlayerSub;
   StreamSubscription? _listAllPlayersSub;
+  StreamSubscription? _reachableTilesSub;
+  StreamSubscription? _pathSub;
+  StreamSubscription? _isMovingSub;
 
-  // dynamic activePlayer;
   Position? activePlayerPosition;
+  Position? lastTappedTile;
   List<dynamic>? allPlayers;
-  int playerRow = 4;
-  int playerCol = 6;
+  List<Position>? reachableTiles;
+  List<Position>? path;
+  bool isActivePlayer = false;
+  bool isMoving = false;
+  // A update isActionSelected
+  bool isActionSelected = false;
 
-  void movePlayerTo(int row, int col) {
-    setState(() {
-      playerRow = row;
-      playerCol = col;
-    });
+  isReachableTile(int row, int col) {
+    if (reachableTiles == null) return false;
+    return reachableTiles!.any((tile) => tile.x == row && tile.y == col);
+  }
+
+  bool isInPath(int row, int col) {
+    if (path == null) return false;
+    print("PATH VALUE : $path");
+    return path!.any((pos) => pos.x == row && pos.y == col);
   }
 
   @override
@@ -50,23 +57,39 @@ class _GameGridState extends State<GameGrid> {
   }
 
   void _bindToGameRoomService() {
-    // _activePlayerSub = widget.gameRoomService.activePlayer$.listen((
-    //   playerActive,
-    // ) {
-    //   if (mounted)
-    //     setState(() {
-    //       activePlayer = playerActive;
-    //     });
-    // });
+    _isActivePlayerSub = widget.gameRoomService.isActivePlayer$.listen((
+      isPlayerActive,
+    ) {
+      if (mounted)
+        setState(() {
+          isActivePlayer = isPlayerActive;
+        });
+    });
 
-    // _positionActivePlayerSub = widget.gameRoomService.activePlayerPosition$
-    //     .listen((playerPositionActive) {
-    //       if (mounted)
-    //         setState(() {
-    //           activePlayerPosition = playerPositionActive;
-    //           activePlayer["position"] = playerPositionActive;
-    //         });
-    //     });
+    _isMovingSub = widget.gameRoomService.isMoving$.listen((isMovingValue) {
+      if (mounted)
+        setState(() {
+          isMoving = isMovingValue;
+        });
+    });
+
+    _pathSub = widget.gameRoomService.path$.listen((chosenPath) {
+      if (mounted)
+        setState(() {
+          if (isActivePlayer) {
+            path = chosenPath;
+          }
+        });
+    });
+
+    _reachableTilesSub = widget.gameRoomService.reachableTiles$.listen((
+      tilesReachable,
+    ) {
+      if (mounted)
+        setState(() {
+          reachableTiles = tilesReachable;
+        });
+    });
 
     _listAllPlayersSub = widget.gameRoomService.listPlayers$.listen((
       listAllPlayers,
@@ -78,10 +101,24 @@ class _GameGridState extends State<GameGrid> {
     });
   }
 
+  void sendNavigation() {
+    if (this.isActivePlayer) {
+      if (!this.isMoving) {
+        this.isMoving = true;
+        final movementPath = this.path;
+        widget.gameRoomService.emitSendNavigation(movementPath);
+        this.path = [];
+      }
+    }
+  }
+
   @override
   void dispose() {
-    // _activePlayerSub?.cancel();
+    _reachableTilesSub?.cancel();
     _listAllPlayersSub?.cancel();
+    _isActivePlayerSub?.cancel();
+    _isMovingSub?.cancel();
+    _pathSub?.cancel();
     super.dispose();
   }
 
@@ -121,6 +158,7 @@ class _GameGridState extends State<GameGrid> {
         final tileNumber = grid[row][col];
         final objectNumber = objects[row][col];
         final tileImage = gameTiles.firstWhere((t) => t.id == tileNumber).image;
+        final tappedTile = Position(x: row, y: col);
 
         String? objectImage;
         if (objectNumber != 0) {
@@ -134,7 +172,22 @@ class _GameGridState extends State<GameGrid> {
 
         return GestureDetector(
           onTap: () {
-            movePlayerTo(row, col);
+            if (isReachableTile(row, col)) {
+              if (lastTappedTile != null &&
+                  lastTappedTile!.x == tappedTile.x &&
+                  lastTappedTile!.y == tappedTile.y) {
+                sendNavigation();
+                lastTappedTile = null;
+              } else {
+                widget.gameRoomService.emitFindPath(row, col);
+                lastTappedTile = tappedTile;
+              }
+            } else {
+              setState(() {
+                path = null;
+                lastTappedTile = null;
+              });
+            }
           },
           child: Stack(
             alignment: Alignment.center,
@@ -144,6 +197,12 @@ class _GameGridState extends State<GameGrid> {
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => const Icon(Icons.block),
               ),
+              if (isReachableTile(row, col) &&
+                  isActivePlayer &&
+                  !isActionSelected)
+                Positioned.fill(
+                  child: Container(color: Color.fromRGBO(88, 255, 166, 0.2)),
+                ),
               if (objectImage != null)
                 ClipOval(
                   child: Image.asset(
@@ -160,6 +219,15 @@ class _GameGridState extends State<GameGrid> {
                     fit: BoxFit.contain,
                     width: 50,
                     height: 50,
+                  ),
+                ),
+              if (isInPath(row, col) && isActivePlayer && !isActionSelected)
+                Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.grey[800],
                   ),
                 ),
             ],
