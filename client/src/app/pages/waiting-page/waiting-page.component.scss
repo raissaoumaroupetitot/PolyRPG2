@@ -520,3 +520,112 @@ app-lobby-player {
     visibility: visible;
     opacity: 1;
 }
+
+.qr-button {
+    color: var(--main-text-color);
+    background-color: var(--secondary-very-light);
+    border-radius: 2rem;
+    width: 4rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.qr-button:hover {
+    color: var(--main-text-color);
+    background: var(--basic-gradient);
+}
+
+.qr-button lucide-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qr-button-tooltip {
+    font-size: 0.9rem;
+    visibility: hidden;
+    opacity: 0;
+    width: 12rem;
+    background-color: var(--secondary-very-light);
+    color: var(--inverted-text-color);
+    text-align: center;
+    border-radius: 10px;
+    padding: 8px 5px;
+    position: absolute;
+    z-index: 1;
+    top: 120%;
+    left: 50%;
+    transform: translateX(-50%);
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2rem;
+}
+
+.qr-button:hover .qr-button-tooltip {
+    visibility: visible;
+    opacity: 1;
+}
+
+.qr-popup-container {
+    position: fixed;
+    width: 35%;
+    max-width: 500px;
+    color: var(--main-text-color);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 2rem;
+    padding: 2rem;
+    font-family: papyrus;
+}
+
+.qr-popup-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.qr-popup-content h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    color: var(--primary-text);
+    text-align: center;
+}
+
+.qr-popup-code {
+    background-color: white;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    margin-bottom: 1rem;
+}
+
+.qr-popup-code qrcode {
+    display: block;
+}
+
+.qr-popup-text {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--main-text-color);
+    margin-top: 1rem;
+    text-align: center;
+    letter-spacing: 0.2rem;
+}

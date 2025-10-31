@@ -121,6 +121,10 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
     });
 
     this.socketCommunicationService.on(ServerToClientEvent.JoinError, (error) => {
+      if (error === 'insufficientFunds') {
+        return;
+      }
+
       let errorMessage = 'Erreur lors de la connexion à la partie';
       switch (error) {
         case 'roomNotFound':
