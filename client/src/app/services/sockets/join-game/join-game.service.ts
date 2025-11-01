@@ -36,6 +36,12 @@ export class JoinGameService {
                 this.handleBlockedUsersWarning(data.blockedUsers, data.roomId);
             }
         );
+        
+        this.socketCommunicationService.on(ServerToClientEvent.JoinError, (error: string) => {
+            if (error === 'insufficientFunds') {
+                this.handleInsufficientFunds();
+            }
+        });
     }
 
     async connect() {
@@ -97,6 +103,18 @@ export class JoinGameService {
                     forceJoin: true 
                 });
             }
+        });
+    }
+
+    private handleInsufficientFunds() {
+        this.dialog.open(SimpleDialogComponent, {
+            disableClose: true,
+            data: {
+                title: 'Montant insuffisant',
+                messages: ['Vous n\'avez pas assez d\'argent pour rejoindre cette partie.'],
+                options: ['OK'],
+                confirm: false,
+            },
         });
     }
 

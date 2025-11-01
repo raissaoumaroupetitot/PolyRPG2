@@ -70,9 +70,11 @@ export class GameService {
       return false;
     }
 
-    client.emit(connectionRes.event, room);
-    return true;
-  }
+        client.emit(connectionRes.event, room);
+        this.roomService.emitWaitingRoomsUpdate();
+        return true;
+      
+    }
 
   async handleJoinRoom(
     client: Socket,
@@ -215,6 +217,7 @@ export class GameService {
   toggleLockRoom(roomId: string, isLocked: boolean) {
     const game = this.getRoomById(roomId);
     game.isLocked = isLocked;
+    this.roomService.emitWaitingRoomsUpdate();
   }
 
   onStartGame(socket: Socket) {
@@ -240,6 +243,7 @@ export class GameService {
       room.gameMap.mode === GameMode.Classic
     );
     this.emitStartGameEvents(room);
+    this.roomService.emitWaitingRoomsUpdate();
   }
 
   onStartTurn(room: Room) {
@@ -1162,14 +1166,15 @@ export class GameService {
     }
   }
 
-  private removePlayerFromRoom(room: Room, socket: Socket) {
-    room.listPlayers = room.listPlayers.filter(
-      (player) => player.id !== socket.id
-    );
-    this.freeUpAvatar(room, socket);
-    this.updateAvatarsForAllClients(room.roomId);
-    this.roomService.leaveRoom(room.roomId, socket);
-    socket.to(room.roomId).emit(ServerToClientEvent.UpdatedPlayer, room);
+    private removePlayerFromRoom(room: Room, socket: Socket) {
+        room.listPlayers = room.listPlayers.filter(
+            (player) => player.id !== socket.id
+        );
+        this.freeUpAvatar(room, socket);
+        this.updateAvatarsForAllClients(room.roomId);
+        this.roomService.leaveRoom(room.roomId, socket);
+        socket.to(room.roomId).emit(ServerToClientEvent.UpdatedPlayer, room);
+      this.roomService.emitWaitingRoomsUpdate();
   }
 
   async validateAndJoinRoom(

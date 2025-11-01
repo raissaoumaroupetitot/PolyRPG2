@@ -112,6 +112,7 @@
         "LOCK": "ゲームをロック",
         "MAX_PLAYERS_CANT_UNLOCK": "待機室は最大プレイヤー数に達しました。ゲームのロックを解除できません。",
         "ADD_BOT": "仮想プレイヤーを追加",
+        "SCAN_TO_JOIN": "スキャンして参加",
         "BOT_PROFILE_POPUP_TITLE": "仮想プレイヤーのプロフィールを選択してください",
         "BOT_PROFILES": {
             "DEFENSIVE": {
