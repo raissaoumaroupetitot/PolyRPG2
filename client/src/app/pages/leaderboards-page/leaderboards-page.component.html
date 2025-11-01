@@ -1,0 +1,6 @@
+<div class="leaderboards-page">
+    <app-header title="leaderboards"></app-header>
+    @for(user of users; track user.uid){
+        <div>{{ user.username }}</div>
+    }
+</div>

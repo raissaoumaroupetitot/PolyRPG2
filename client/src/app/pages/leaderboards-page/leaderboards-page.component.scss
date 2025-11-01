@@ -1,0 +1,21 @@
+.leaderboards-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--background-gradient-down);
+  color: var(--main-text-color);
+  overflow-y: auto;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--primary-dark);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
