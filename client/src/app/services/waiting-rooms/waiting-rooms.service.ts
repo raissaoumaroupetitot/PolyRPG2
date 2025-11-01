@@ -2,21 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-
-export interface WaitingRoom {
-  roomId: string;
-  gameName: string;
-  gameImage: string;
-  gameDescription: string;
-  gameMode: string;
-  gameDimension: number;
-  playerCount: number;
-  maxPlayers: number;
-  gameAvailability: string;
-  entryFee: number;
-  dropInEnabled: boolean;
-  adminId: string;
-}
+import { WaitingRoom }from '@common/interfaces/waiting-room'
 
 @Injectable({
   providedIn: 'root'

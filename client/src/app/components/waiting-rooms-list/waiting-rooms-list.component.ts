@@ -2,7 +2,7 @@ import { CommonModule, NgClass } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CharacterCreatorComponent } from '@app/components/character-creator/character-creator.component';
-import { WaitingRoom } from '@app/services/waiting-rooms/waiting-rooms.service';
+import { WaitingRoom }from '@common/interfaces/waiting-room'
 import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { JoinGameService } from '@app/services/sockets/join-game/join-game.service';
@@ -47,34 +47,7 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
     this.loadWaitingRooms();
   }
 
-  mockRooms: WaitingRoom[] = [{
-    roomId: '1234',
-    gameName: 'hola',
-    gameImage: './assets/images/maps/example_map.jpg',
-    gameDescription: 'game description',
-    gameMode: 'CTF',
-    gameDimension: 10,
-    playerCount: 2,
-    maxPlayers: 4,
-    gameAvailability: GameAvailability.FriendsOnly as string,
-    adminId: '6969',
-    entryFee: 0,
-    dropInEnabled: false,
-  },
-{
-    roomId: '5678',
-    gameName: 'bye',
-    gameImage: './assets/images/maps/example_map.jpg',
-    gameDescription: 'other game description',
-    gameMode: 'Classic',
-    gameDimension: 15,
-    playerCount: 4,
-    maxPlayers: 4,
-    gameAvailability: GameAvailability.Public as string,
-    adminId: '132123',
-    entryFee: 15,
-    dropInEnabled: true,
-  }]
+
 
   private setupWebSocketListeners() {
     this.socketCommunicationService.on(ServerToClientEvent.WaitingRoomsUpdated, (rooms: WaitingRoom[]) => {

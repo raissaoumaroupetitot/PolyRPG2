@@ -10,7 +10,6 @@
     </div>
     } @else {
     @for (room of waitingRooms; track room.roomId) {
-    <!-- @for (room of mockRooms; track room.roomId) { -->
     <div
         [ngClass]="{
             game: true,
@@ -19,7 +18,6 @@
         (click)="selectRoom(room)"
     >
         <div class="tooltip">
-            <!-- <div class="tooltiptext">{{ room.gameDescription }}</div> -->
             <img
                 class="game-image"
                 [src]="room.gameImage"
@@ -67,11 +65,14 @@
 </div>
 
 @if (isCharacterFormVisible) {
-<app-character-creator
-    [availableAvatars]="availableAvatars"
-    [showAvailabilityOptions]="false"
-    (confirmCharacterSelection)="joinLobby($event)"
-    (closeCharacterCreator)="leaveGame()"
-    (selectCharacter)="selectedAvatar($event)"
-></app-character-creator>
+<div class="overlay"></div>
+<div class="character-creator">
+    <app-character-creator
+        [availableAvatars]="availableAvatars"
+        [showAvailabilityOptions]="false"
+        (confirmCharacterSelection)="joinLobby($event)"
+        (closeCharacterCreator)="leaveGame()"
+        (selectCharacter)="selectedAvatar($event)"
+    ></app-character-creator>
+</div>
 }

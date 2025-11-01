@@ -477,7 +477,7 @@ app-lobby-player {
 .top-right-container {
     display: flex;
     flex-direction: row;
-    gap: 3rem;
+    gap: 2rem;
     align-items: center;
     margin-right: 2%;
 }
@@ -523,7 +523,7 @@ app-lobby-player {
 
 .qr-button {
     color: var(--main-text-color);
-    background-color: var(--secondary-very-light);
+    background-color: var(--secondary);
     border-radius: 2rem;
     width: 4rem;
     height: 2.5rem;
@@ -538,7 +538,7 @@ app-lobby-player {
 
 .qr-button:hover {
     color: var(--main-text-color);
-    background: var(--basic-gradient);
+    background: var(--secondary-dark);
 }
 
 .qr-button lucide-icon {
