@@ -17,11 +17,13 @@ import { GameAvailability, Room } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { QRCodeModule } from 'angularx-qrcode';
+import { LucideAngularModule, QrCode } from 'lucide-angular';
 
 @Component({
     selector: 'app-waiting-page',
     standalone: true,
-    imports: [CommonModule, LobbyPlayerComponent, ChatBoxComponent, FormsModule, HeaderComponent, TranslateModule],
+    imports: [CommonModule, LobbyPlayerComponent, ChatBoxComponent, FormsModule, HeaderComponent, TranslateModule, QRCodeModule, LucideAngularModule],
     templateUrl: './waiting-page.component.html',
     styleUrl: './waiting-page.component.scss',
 })
@@ -34,9 +36,11 @@ export class WaitingPageComponent implements OnInit {
     isAdmin: boolean = false;
     players: Player[];
     isBotProfileVisible: boolean = false;
+    isQrPopupVisible: boolean = false;
     status: Status;
     behavior: Behavior;
     entryFee: number;
+    readonly QrCode = QrCode;
 
     private router = inject(Router);
     public gameService = inject(GameService);
@@ -161,6 +165,10 @@ export class WaitingPageComponent implements OnInit {
             return;
         }
         this.isBotProfileVisible = !this.isBotProfileVisible;
+    }
+
+    toggleQrPopup() {
+        this.isQrPopupVisible = !this.isQrPopupVisible;
     }
     addBot(isAgressive: boolean) {
         this.isBotProfileVisible = false;

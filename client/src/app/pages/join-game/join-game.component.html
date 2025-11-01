@@ -22,7 +22,10 @@
             </div>
             <button class="join-game" (click)="joinGame(accessCode)">{{'JOIN_PAGE.JOIN' | translate}}</button>
         </div>
+        <div>
         <button class="button" routerLink="/home">{{'FOOTER.RETURN' | translate}}</button>
+        <button class="button" routerLink="/waiting-rooms">Voir les parties en attente</button>
+        </div>
     </div>
     @if (isCharacterFormVisible) {
     <div class="overlay"></div>
