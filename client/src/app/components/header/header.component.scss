@@ -6,6 +6,9 @@
     background: none;
     font-family: "papyrus";
     height: 10vh;
+    width: 95%;
+    overflow: hidden;
+    container-type: inline-size;
     .left-section {
         display: flex;
         align-items: center;
@@ -19,15 +22,27 @@
     }
 
     .title {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
         font-family: "Franklin Gothic Medium";
         font-size: 2.5rem;
         font-weight: bold;
         color: var(--main-text-color);
         letter-spacing: 1px;
+        flex: 1;
+    }
+
+    @container (max-width: 1200px) {
+        .title {
+            font-size: 1.5rem;
+        }
     }
 
     .right-section,
     .left-section {
+        flex-shrink: 0;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -168,17 +183,18 @@
     top: 1rem;
     right: 1rem;
     display: flex;
-    gap: 0.5rem;
+    gap: 0.3rem;
 }
 
 .store-icon,
-.settings-icon {
+.settings-icon,
+.logout-icon {
     align-items: center;
     justify-content: center;
     color: var(--main-text-color);
     font-size: 1rem;
     cursor: pointer;
-    padding: 0.5rem 1.5rem 0.2rem;
+    padding: 0.5rem 0.8rem 0.1rem;
     border-radius: 3rem;
     background-color: var(--secondary-very-dark);
     &:hover {
@@ -187,13 +203,79 @@
 }
 
 .balance {
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     font-weight: bold;
     align-items: center;
     justify-content: center;
-    margin-right: 1rem;
-    padding: 0.5rem 1.5rem 0.2rem;
+    margin-right: 0rem;
+    padding: 0.5rem 1rem 0.2rem;
     color: var(--inverted-text-color);
     border-radius: 3rem;
     background-color: var(--primary);
+}
+
+
+// Sidebar push transitions for header
+.header {
+    transition: margin-right 0.3s ease;
+    margin-right: 0;
+}
+
+// Adjust header when sidebars are open
+:host-context(body.friends-open) .header {
+    margin-right: 20rem;
+}
+
+:host-context(body.chat-open) .header {
+    margin-right: 25rem;
+}
+
+:host-context(body.both-open) .header {
+    margin-right: 45rem;
+}
+
+// Update fixed positioned elements
+.top-right-icons {
+    transition: right 0.3s ease;
+}
+
+:host-context(body.friends-open) .top-right-icons {
+    right: calc(1rem + 20rem);
+}
+
+:host-context(body.chat-open) .top-right-icons {
+    right: calc(1rem + 25rem);
+}
+
+:host-context(body.both-open) .top-right-icons {
+    right: calc(1rem + 45rem);
+}
+
+// Update sidebar buttons positioning
+.sidebar-button {
+    transition: right 0.3s ease;
+}
+
+:host-context(body.friends-open) .chat-button {
+    right: calc(2rem + 20rem);
+}
+
+:host-context(body.friends-open) .friends-button {
+    right: calc(7rem + 20rem);
+}
+
+:host-context(body.chat-open) .chat-button {
+    right: calc(2rem + 25rem);
+}
+
+:host-context(body.chat-open) .friends-button {
+    right: calc(7rem + 25rem);
+}
+
+:host-context(body.both-open) .chat-button {
+    right: calc(2rem + 45rem);
+}
+
+:host-context(body.both-open) .friends-button {
+    right: calc(7rem + 45rem);
 }

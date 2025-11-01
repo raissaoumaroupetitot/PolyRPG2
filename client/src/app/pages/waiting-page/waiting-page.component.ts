@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
@@ -28,6 +28,8 @@ import { LucideAngularModule, QrCode } from 'lucide-angular';
     styleUrl: './waiting-page.component.scss',
 })
 export class WaitingPageComponent implements OnInit {
+    @ViewChild(HeaderComponent) headerComponent!: HeaderComponent;
+
     accessCode: string;
     chosenGame: Game;
     isLocked: boolean = false;
@@ -45,6 +47,10 @@ export class WaitingPageComponent implements OnInit {
 
     get isFriendsOnly(): boolean {
         return this.gameService.gameAvailability === GameAvailability.FriendsOnly;
+    }
+
+    get isFriendsBarOpen(): boolean {
+        return this.headerComponent?.friendsBarOpen ?? false;
     }
     
     constructor(

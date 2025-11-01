@@ -3,9 +3,10 @@
 }
 
 .create-game-page {
-  height: 100vh;
-  width: 100vw;
   background: var(--background-gradient-down);
+  max-width: 100vw;
+  max-height: 100vh;
+  overflow: hidden;
 }
 
 .overlay {

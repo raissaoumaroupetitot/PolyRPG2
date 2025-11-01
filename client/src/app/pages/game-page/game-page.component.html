@@ -2,6 +2,13 @@
     @if (isCombatStarted()){
         <app-combat-modal [isInCombat]="isCombatStarted()"></app-combat-modal>
     }
+    <div class="header">
+        <app-header
+            title=""
+            [hasOnlyChat]="true"
+            [isHeaderHidden]="true"
+        />
+    </div>
     <div class="left-container">
         <div class="player-bar">
             <app-player-info-inventory
@@ -11,13 +18,28 @@
             </app-player-info-inventory>
         </div>
 
-        <div class="chat">
-            <app-chat-box
-                [isToggleable]="true"
-                [areLogsVisible]="true"
-                (chatFocusChange)="onChatFocus($event)">
-            </app-chat-box>
-        </div>
+        @if(!isChannelsBarOpen){
+            <div class="chat">
+                <app-chat-box
+                    [isToggleable]="true"
+                    [areLogsVisible]="true"
+                    (chatFocusChange)="onChatFocus($event)">
+                </app-chat-box>
+            </div>
+        } @else {
+            <div class="timer-container">
+                @if (combatInProgress){
+                    <div class="combat">
+                        <span class="flashing-text">{{ 'GAME.IN_COMBAT' | translate }}</span>
+                    </div>
+                }
+                <app-timer
+                    [totalTime]="turnTotalTime"
+                    [timeRemaining]="timeRemainingStartTurn"
+                    #turnTimer>
+                </app-timer>
+            </div>
+        }
 
         <div class="quit" (click)="handleExit()">
             <p>{{ 'GAME.QUIT_GAME' | translate }}</p>
@@ -37,7 +59,7 @@
         </div>
 
         @if (isTurnStartShowed) {
-            <div id="turn-start-timer" class="turn-start">
+            <div class="turn-start" [class.channels-open]="isChannelsBarOpen">
                 <p>{{ 'GAME.TURN_START_WARNING' | translate }}</p>
                 <app-timer
                     [totalTime]="beforeTurnTotalTime"
@@ -49,7 +71,7 @@
         }
 
         @if (activePlayerName && !isTurnStartShowed){
-            <div class="turn-start">
+            <div class="turn-start" [class.channels-open]="isChannelsBarOpen">
                 <p>{{ 'GAME.TURN_OF' | translate }}</p>
                 <p class="player-name-modal">{{ activePlayerName }}</p>
                 <p>{{ 'GAME.TURN_WILL_START' | translate }}</p>
