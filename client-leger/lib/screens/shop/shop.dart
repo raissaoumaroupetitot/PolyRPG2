@@ -7,6 +7,8 @@ import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
+import 'package:client_leger/widgets/theme/app_primary_button.dart';
 
 class ShopPage extends StatefulWidget {
   const ShopPage({super.key});
@@ -55,21 +57,27 @@ class _ShopPageState extends State<ShopPage> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: TabBar(
-                            isScrollable: true,
-                            indicatorColor: Colors.amber,
-                            labelColor: Colors.amber,
-                            unselectedLabelColor: Colors.white70,
-                            labelStyle: const TextStyle(
-                              fontFamily: FontFamily.PAPYRUS,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 18,
-                            ),
-                            tabs: const [
-                              Tab(text: "Icônes d'Avatar"),
-                              Tab(text: "Fonds d'écran"),
-                              Tab(text: 'Thèmes visuels'),
-                            ],
+                          child: ValueListenableBuilder<ThemePalette>(
+                            valueListenable: ThemeConfig.palette,
+                            builder: (context, palette, _) {
+                              return TabBar(
+                                isScrollable: true,
+                                indicatorColor: palette.primary,
+                                labelColor: palette.primary,
+                                unselectedLabelColor: palette.mainTextColor
+                                    .withOpacity(0.7),
+                                labelStyle: const TextStyle(
+                                  fontFamily: FontFamily.PAPYRUS,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 18,
+                                ),
+                                tabs: const [
+                                  Tab(text: "Icônes d'Avatar"),
+                                  Tab(text: "Fonds d'écran"),
+                                  Tab(text: 'Thèmes visuels'),
+                                ],
+                              );
+                            },
                           ),
                         ),
                       ),
@@ -204,55 +212,62 @@ class _AvatarsTabState extends State<_AvatarsTab> {
                   final busy = _purchasing.contains(filename);
 
                   Widget action;
-                  if (owned) {
-                    action = ElevatedButton(
-                      onPressed: null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
-                        disabledBackgroundColor: Colors.green,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: const Text('Possédé'),
-                    );
-                  } else if (!affordable) {
-                    action = ElevatedButton(
-                      onPressed: null,
-                      style: ElevatedButton.styleFrom(
-                        disabledBackgroundColor: Colors.grey.shade700,
-                        foregroundColor: Colors.white70,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: const Text('Solde insuffisant'),
-                    );
-                  } else {
-                    action = ElevatedButton(
-                      onPressed: busy
-                          ? null
-                          : () => _purchase(filename, a.price as int),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.amber,
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: busy
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
+                  action = ValueListenableBuilder<ThemePalette>(
+                    valueListenable: ThemeConfig.palette,
+                    builder: (context, palette, _) {
+                      if (owned) {
+                        return ElevatedButton(
+                          onPressed: null,
+                          style: ElevatedButton.styleFrom(
+                            disabledBackgroundColor: palette.secondaryDark
+                                .withOpacity(0.8),
+                            disabledForegroundColor: palette.invertedTextColor
+                                .withOpacity(0.9),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text('Possédé'),
+                        );
+                      }
+                      if (!affordable) {
+                        return ElevatedButton(
+                          onPressed: null,
+                          style: ElevatedButton.styleFrom(
+                            disabledBackgroundColor: palette.secondaryDark
+                                .withOpacity(0.7),
+                            disabledForegroundColor: palette.mainTextColor
+                                .withOpacity(0.7),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text('Solde insuffisant'),
+                        );
+                      }
+                      if (busy) {
+                        return const SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Center(
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Acheter'),
-                    );
-                  }
+                            ),
+                          ),
+                        );
+                      }
+                      return AppPrimaryButton(
+                        label: 'Acheter',
+                        height: 52,
+                        width: double.infinity,
+                        onPressed: () => _purchase(filename, a.price as int),
+                      );
+                    },
+                  );
 
                   return ShopCard(
                     imageUrl: assetPath,
@@ -395,55 +410,62 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
                   final busy = _purchasing.contains(filename);
 
                   Widget action;
-                  if (owned) {
-                    action = ElevatedButton(
-                      onPressed: null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
-                        disabledBackgroundColor: Colors.green,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: const Text('Possédé'),
-                    );
-                  } else if (!affordable) {
-                    action = ElevatedButton(
-                      onPressed: null,
-                      style: ElevatedButton.styleFrom(
-                        disabledBackgroundColor: Colors.grey.shade700,
-                        foregroundColor: Colors.white70,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: const Text('Solde insuffisant'),
-                    );
-                  } else {
-                    action = ElevatedButton(
-                      onPressed: busy
-                          ? null
-                          : () => _purchase(filename, b.price as int),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.amber,
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: busy
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
+                  action = ValueListenableBuilder<ThemePalette>(
+                    valueListenable: ThemeConfig.palette,
+                    builder: (context, palette, _) {
+                      if (owned) {
+                        return ElevatedButton(
+                          onPressed: null,
+                          style: ElevatedButton.styleFrom(
+                            disabledBackgroundColor: palette.secondaryDark
+                                .withOpacity(0.8),
+                            disabledForegroundColor: palette.invertedTextColor
+                                .withOpacity(0.9),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text('Possédé'),
+                        );
+                      }
+                      if (!affordable) {
+                        return ElevatedButton(
+                          onPressed: null,
+                          style: ElevatedButton.styleFrom(
+                            disabledBackgroundColor: palette.secondaryDark
+                                .withOpacity(0.7),
+                            disabledForegroundColor: palette.mainTextColor
+                                .withOpacity(0.7),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text('Solde insuffisant'),
+                        );
+                      }
+                      if (busy) {
+                        return const SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Center(
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Acheter'),
-                    );
-                  }
+                            ),
+                          ),
+                        );
+                      }
+                      return AppPrimaryButton(
+                        label: 'Acheter',
+                        height: 52,
+                        width: double.infinity,
+                        onPressed: () => _purchase(filename, b.price as int),
+                      );
+                    },
+                  );
 
                   return ShopCard(
                     imageUrl: assetPath,
@@ -503,40 +525,49 @@ class _ThemesTab extends StatelessWidget {
             itemCount: items.length,
             itemBuilder: (context, i) {
               final t = items[i];
-              return Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.6),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white24),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        t.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
+              return ValueListenableBuilder<ThemePalette>(
+                valueListenable: ThemeConfig.palette,
+                builder: (context, palette, _) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: palette.secondaryVeryDark.withOpacity(0.6),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: palette.mainTextColor.withOpacity(0.24),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            t.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: palette.mainTextColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 12),
+                        Text(
+                          t.owned ? 'Possédé' : '${t.price} drachma',
+                          style: TextStyle(
+                            color: t.owned
+                                ? palette.invertedTextColor
+                                : palette.mainTextColor.withOpacity(0.7),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    Text(
-                      t.owned ? 'Possédé' : '${t.price} drachma',
-                      style: TextStyle(
-                        color: t.owned ? Colors.greenAccent : Colors.white70,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
+                  );
+                },
               );
             },
           ),

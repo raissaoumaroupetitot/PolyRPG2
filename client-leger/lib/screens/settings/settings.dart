@@ -9,6 +9,8 @@ import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
+import 'package:client_leger/widgets/theme/app_primary_button.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -57,21 +59,27 @@ class _SettingsPageState extends State<SettingsPage> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: TabBar(
-                            isScrollable: true,
-                            indicatorColor: Colors.amber,
-                            labelColor: Colors.amber,
-                            unselectedLabelColor: Colors.white70,
-                            labelStyle: const TextStyle(
-                              fontFamily: FontFamily.PAPYRUS,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 18,
-                            ),
-                            tabs: const [
-                              Tab(text: 'Visuel et Langues'),
-                              Tab(text: 'Édition de compte'),
-                              Tab(text: 'Statistiques du compte'),
-                            ],
+                          child: ValueListenableBuilder<ThemePalette>(
+                            valueListenable: ThemeConfig.palette,
+                            builder: (context, palette, _) {
+                              return TabBar(
+                                isScrollable: true,
+                                indicatorColor: palette.primary,
+                                labelColor: palette.primary,
+                                unselectedLabelColor: palette.mainTextColor
+                                    .withOpacity(0.7),
+                                labelStyle: const TextStyle(
+                                  fontFamily: FontFamily.PAPYRUS,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 18,
+                                ),
+                                tabs: const [
+                                  Tab(text: 'Visuel et Langues'),
+                                  Tab(text: 'Édition de compte'),
+                                  Tab(text: 'Statistiques du compte'),
+                                ],
+                              );
+                            },
                           ),
                         ),
                       ),
@@ -225,52 +233,63 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                       final filename = _filenameFromAny(assetPath);
                       final isSelected =
                           _tempSelectedBackgroundFile == filename;
-                      return GestureDetector(
-                        onTap: () => _applyBackground(filename),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.5),
-                            border: Border.all(
-                              color: isSelected ? Colors.amber : Colors.white24,
-                              width: isSelected ? 2.0 : 1.0,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          padding: const EdgeInsets.all(8),
-                          child: Column(
-                            children: [
-                              Expanded(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Image.asset(
-                                    assetPath,
-                                    fit: BoxFit.cover,
-                                  ),
+                      return ValueListenableBuilder<ThemePalette>(
+                        valueListenable: ThemeConfig.palette,
+                        builder: (context, palette, _) {
+                          return GestureDetector(
+                            onTap: () => _applyBackground(filename),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: palette.secondaryVeryDark.withOpacity(
+                                  0.5,
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                b.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Cliquer pour appliquer',
-                                style: TextStyle(
+                                border: Border.all(
                                   color: isSelected
-                                      ? Colors.amber
-                                      : Colors.white60,
-                                  fontSize: 12,
+                                      ? palette.primary
+                                      : palette.mainTextColor.withOpacity(0.24),
+                                  width: isSelected ? 2.0 : 1.0,
                                 ),
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                            ],
-                          ),
-                        ),
+                              padding: const EdgeInsets.all(8),
+                              child: Column(
+                                children: [
+                                  Expanded(
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Image.asset(
+                                        assetPath,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    b.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: palette.mainTextColor,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Cliquer pour appliquer',
+                                    style: TextStyle(
+                                      color: isSelected
+                                          ? palette.primary
+                                          : palette.mainTextColor.withOpacity(
+                                              0.6,
+                                            ),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       );
                     },
                   );
@@ -573,39 +592,49 @@ class _AccountEditTabState extends State<_AccountEditTab> {
             children: [
               const _SectionTitle('Informations de compte'),
               const SizedBox(height: 8),
-              TextField(
-                controller: _emailCtrl,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Adresse e-mail',
-                  labelStyle: TextStyle(color: Colors.white70),
-                  enabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: Colors.white24),
-                  ),
-                  focusedBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: Colors.amber),
-                  ),
-                ).copyWith(errorText: _emailError),
-                style: const TextStyle(color: Colors.white),
-                onChanged: (v) => _validateEmail(v),
-                inputFormatters: [LengthLimitingTextInputFormatter(100)],
+              ValueListenableBuilder<ThemePalette>(
+                valueListenable: ThemeConfig.palette,
+                builder: (context, palette, _) {
+                  return TextField(
+                    controller: _emailCtrl,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      labelText: 'Adresse e-mail',
+                      labelStyle: const TextStyle(color: Colors.white70),
+                      enabledBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white24),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: palette.primary),
+                      ),
+                    ).copyWith(errorText: _emailError),
+                    style: const TextStyle(color: Colors.white),
+                    onChanged: (v) => _validateEmail(v),
+                    inputFormatters: [LengthLimitingTextInputFormatter(100)],
+                  );
+                },
               ),
               const SizedBox(height: 12),
-              TextField(
-                controller: _usernameCtrl,
-                decoration: const InputDecoration(
-                  labelText: "Nom d'utilisateur",
-                  labelStyle: TextStyle(color: Colors.white70),
-                  enabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: Colors.white24),
-                  ),
-                  focusedBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: Colors.amber),
-                  ),
-                ).copyWith(errorText: _usernameError),
-                style: const TextStyle(color: Colors.white),
-                onChanged: (v) => _validateUsername(v),
-                inputFormatters: [LengthLimitingTextInputFormatter(20)],
+              ValueListenableBuilder<ThemePalette>(
+                valueListenable: ThemeConfig.palette,
+                builder: (context, palette, _) {
+                  return TextField(
+                    controller: _usernameCtrl,
+                    decoration: InputDecoration(
+                      labelText: "Nom d'utilisateur",
+                      labelStyle: const TextStyle(color: Colors.white70),
+                      enabledBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white24),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: palette.primary),
+                      ),
+                    ).copyWith(errorText: _usernameError),
+                    style: const TextStyle(color: Colors.white),
+                    onChanged: (v) => _validateUsername(v),
+                    inputFormatters: [LengthLimitingTextInputFormatter(20)],
+                  );
+                },
               ),
               const SizedBox(height: 24),
               const _SectionTitle('Avatar'),
@@ -627,30 +656,35 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                     itemBuilder: (context, i) {
                       final path = _availableAvatars[i];
                       final selected = path == _selectedAvatar;
-                      return InkWell(
-                        onTap: () => setState(() => _selectedAvatar = path),
-                        child: Align(
-                          alignment: Alignment.center,
-                          child: FractionallySizedBox(
-                            widthFactor: 0.8,
-                            heightFactor: 0.8,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: selected
-                                      ? Colors.amber
-                                      : Colors.transparent,
-                                  width: 2,
+                      return ValueListenableBuilder<ThemePalette>(
+                        valueListenable: ThemeConfig.palette,
+                        builder: (context, palette, _) {
+                          return InkWell(
+                            onTap: () => setState(() => _selectedAvatar = path),
+                            child: Align(
+                              alignment: Alignment.center,
+                              child: FractionallySizedBox(
+                                widthFactor: 0.8,
+                                heightFactor: 0.8,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: selected
+                                          ? palette.primary
+                                          : Colors.transparent,
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: Image.asset(path, fit: BoxFit.cover),
+                                  ),
                                 ),
                               ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Image.asset(path, fit: BoxFit.cover),
-                              ),
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       );
                     },
                   );
@@ -682,32 +716,34 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                   child: SizedBox(
                     width: double.infinity,
                     height: 56,
-                    child: ElevatedButton(
-                      onPressed: canSave ? _save : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: canSave ? Colors.amber : Colors.grey,
-                        disabledBackgroundColor: const Color.fromARGB(
-                          155,
-                          174,
-                          170,
-                          170,
-                        ),
-                        disabledForegroundColor: Colors.black54,
-                        foregroundColor: Colors.black,
-                        textStyle: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: FontFamily.PAPYRUS,
-                        ),
-                        shape: const StadiumBorder(),
-                      ),
-                      child: _saving
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Sauvegarder'),
+                    child: ValueListenableBuilder<ThemePalette>(
+                      valueListenable: ThemeConfig.palette,
+                      builder: (context, palette, _) {
+                        if (!canSave) {
+                          return ElevatedButton(
+                            onPressed: null,
+                            style: ElevatedButton.styleFrom(
+                              disabledBackgroundColor: palette.secondaryDark
+                                  .withOpacity(0.7),
+                              disabledForegroundColor: palette.mainTextColor
+                                  .withOpacity(0.7),
+                              shape: const StadiumBorder(),
+                              textStyle: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: FontFamily.PAPYRUS,
+                              ),
+                            ),
+                            child: const Text('Sauvegarder'),
+                          );
+                        }
+                        return AppPrimaryButton(
+                          label: 'Sauvegarder',
+                          height: 56,
+                          width: double.infinity,
+                          onPressed: _saving ? () {} : _save,
+                        );
+                      },
                     ),
                   ),
                 ),
