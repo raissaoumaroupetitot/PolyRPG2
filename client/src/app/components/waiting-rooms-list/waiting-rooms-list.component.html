@@ -11,11 +11,7 @@
     } @else {
     @for (room of waitingRooms; track room.roomId) {
     <div
-        [ngClass]="{
-            game: true,
-            selected: selectedRoom?.roomId === room.roomId
-        }"
-        (click)="selectRoom(room)"
+        class="game"
     >
         <div class="tooltip">
             <img

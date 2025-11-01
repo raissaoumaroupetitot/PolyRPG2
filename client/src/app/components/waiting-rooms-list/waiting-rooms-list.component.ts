@@ -1,4 +1,4 @@
-import { CommonModule, NgClass } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CharacterCreatorComponent } from '@app/components/character-creator/character-creator.component';
@@ -15,13 +15,12 @@ import { DoorClosed, DoorOpen, Globe, LucideAngularModule, Users, CircleDollarSi
 @Component({
   selector: 'app-waiting-rooms-list',
   standalone: true,
-  imports: [CommonModule, NgClass, CharacterCreatorComponent, TranslateModule, LucideAngularModule],
+  imports: [CommonModule, CharacterCreatorComponent, TranslateModule, LucideAngularModule],
   templateUrl: './waiting-rooms-list.component.html',
   styleUrl: './waiting-rooms-list.component.scss',
 })
 export class WaitingRoomsListComponent implements OnInit, OnDestroy {
   waitingRooms: WaitingRoom[] = [];
-  selectedRoom: WaitingRoom | null = null;
   isLoading = false;
   isCharacterFormVisible = false;
   availableAvatars: Avatar[] = [];
@@ -75,10 +74,6 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
         this.isLoading = false;
       }
     }, 3000);
-  }
-
-  selectRoom(room: WaitingRoom) {
-    this.selectedRoom = room;
   }
 
   joinRoom(room: WaitingRoom) {
