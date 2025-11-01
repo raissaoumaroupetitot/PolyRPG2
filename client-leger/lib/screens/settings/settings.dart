@@ -626,12 +626,12 @@ class _AccountEditTabState extends State<_AccountEditTab> {
               const SizedBox(height: 8),
               LayoutBuilder(
                 builder: (context, constraints) {
-                  int columns = 4;
+                  int columns = 6;
                   return GridView.builder(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: columns,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 6,
+                      crossAxisSpacing: 6,
                       childAspectRatio: 1.0,
                     ),
                     itemCount: _availableAvatars.length,
