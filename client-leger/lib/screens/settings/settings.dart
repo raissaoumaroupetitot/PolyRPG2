@@ -8,6 +8,7 @@ import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:client_leger/widgets/theme/themed_background.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -28,83 +29,69 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: ValueListenableBuilder<int>(
-              valueListenable: AppMenuBackground.revision,
-              builder: (context, _, __) {
-                return Image(
-                  image: AppMenuBackground.getOrCreate(context),
-                  fit: BoxFit.cover,
-                );
-              },
-            ),
-          ),
-          SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppHeader(
-                  title: 'Paramètres',
-                  onBack: () => Navigator.of(context).maybePop(),
-                  onTapLogout: () => performLogoutFlow(context),
-                  onTapShop: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (_) => const ShopPage()),
-                    );
-                  },
-                  // We're already on settings; hide the settings button here
-                  showSettings: false,
-                ),
-                const Divider(color: Colors.white, height: 16, thickness: 1),
-                const SizedBox(height: 8),
-                DefaultTabController(
+      body: ThemedBackground(
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppHeader(
+                title: 'Paramètres',
+                onBack: () => Navigator.of(context).maybePop(),
+                onTapLogout: () => performLogoutFlow(context),
+                onTapShop: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ShopPage()),
+                  );
+                },
+                showSettings: false,
+              ),
+              const Divider(color: Colors.white, height: 16, thickness: 1),
+              const SizedBox(height: 8),
+              Expanded(
+                child: DefaultTabController(
                   length: 3,
-                  child: Expanded(
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: TabBar(
-                              isScrollable: true,
-                              indicatorColor: Colors.amber,
-                              labelColor: Colors.amber,
-                              unselectedLabelColor: Colors.white70,
-                              labelStyle: const TextStyle(
-                                fontFamily: FontFamily.PAPYRUS,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 18,
-                              ),
-                              tabs: const [
-                                Tab(text: 'Visuel et Langues'),
-                                Tab(text: 'Édition de compte'),
-                                Tab(text: 'Statistiques du compte'),
-                              ],
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: TabBar(
+                            isScrollable: true,
+                            indicatorColor: Colors.amber,
+                            labelColor: Colors.amber,
+                            unselectedLabelColor: Colors.white70,
+                            labelStyle: const TextStyle(
+                              fontFamily: FontFamily.PAPYRUS,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 18,
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Expanded(
-                          child: TabBarView(
-                            children: [
-                              _VisualAndLanguageTab(shop: _shop),
-                              _AccountEditTab(shop: _shop),
-                              _PlaceholderTab(label: 'Statistiques du compte'),
+                            tabs: const [
+                              Tab(text: 'Visuel et Langues'),
+                              Tab(text: 'Édition de compte'),
+                              Tab(text: 'Statistiques du compte'),
                             ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: TabBarView(
+                          children: [
+                            _VisualAndLanguageTab(shop: _shop),
+                            _AccountEditTab(shop: _shop),
+                            _PlaceholderTab(label: 'Statistiques du compte'),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

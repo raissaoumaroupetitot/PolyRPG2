@@ -6,6 +6,7 @@ import 'package:client_leger/widgets/shop/shop_card.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:flutter/material.dart';
+import 'package:client_leger/widgets/theme/themed_background.dart';
 
 class ShopPage extends StatefulWidget {
   const ShopPage({super.key});
@@ -26,85 +27,69 @@ class _ShopPageState extends State<ShopPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF121212), Color(0xFF1E1E1E)],
-                ),
+      body: ThemedBackground(
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppHeader(
+                title: 'Boutique',
+                showShop: false,
+                onBack: () => Navigator.of(context).maybePop(),
+                onTapSettings: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SettingsPage()),
+                  );
+                },
+                onTapLogout: () => performLogoutFlow(context),
               ),
-            ),
-          ),
-          SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppHeader(
-                  title: 'Boutique',
-                  showShop: false,
-                  onBack: () => Navigator.of(context).maybePop(),
-                  onTapSettings: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (_) => const SettingsPage()),
-                    );
-                  },
-                  onTapLogout: () => performLogoutFlow(context),
-                ),
-                const Divider(color: Colors.white, height: 16, thickness: 1),
-                const SizedBox(height: 8),
-                DefaultTabController(
+              const Divider(color: Colors.white, height: 16, thickness: 1),
+              const SizedBox(height: 8),
+              Expanded(
+                child: DefaultTabController(
                   length: 3,
-                  child: Expanded(
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: TabBar(
-                              isScrollable: true,
-                              indicatorColor: Colors.amber,
-                              labelColor: Colors.amber,
-                              unselectedLabelColor: Colors.white70,
-                              labelStyle: const TextStyle(
-                                fontFamily: FontFamily.PAPYRUS,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 18,
-                              ),
-                              tabs: const [
-                                Tab(text: "Icônes d'Avatar"),
-                                Tab(text: "Fonds d'écran"),
-                                Tab(text: 'Thèmes visuels'),
-                              ],
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: TabBar(
+                            isScrollable: true,
+                            indicatorColor: Colors.amber,
+                            labelColor: Colors.amber,
+                            unselectedLabelColor: Colors.white70,
+                            labelStyle: const TextStyle(
+                              fontFamily: FontFamily.PAPYRUS,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 18,
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Expanded(
-                          child: TabBarView(
-                            children: [
-                              // Avatars
-                              _AvatarsTab(shop: _shop),
-                              // Backgrounds
-                              _BackgroundsTab(shop: _shop),
-                              // Themes
-                              _ThemesTab(shop: _shop),
+                            tabs: const [
+                              Tab(text: "Icônes d'Avatar"),
+                              Tab(text: "Fonds d'écran"),
+                              Tab(text: 'Thèmes visuels'),
                             ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: TabBarView(
+                          children: [
+                            _AvatarsTab(shop: _shop),
+                            _BackgroundsTab(shop: _shop),
+                            _ThemesTab(shop: _shop),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

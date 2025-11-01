@@ -7,6 +7,7 @@ import 'game_card.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/shop/shop.dart';
+import 'package:client_leger/widgets/theme/themed_background.dart';
 
 class CreateGame extends StatefulWidget {
   @override
@@ -63,42 +64,34 @@ class _CreateGameState extends State<CreateGame> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/backgrounds/title_page_bgd13.jpg',
-              fit: BoxFit.cover,
-            ),
+      body: ThemedBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              AppHeader(
+                title: createGameTitle,
+                onBack: () => Navigator.of(context).maybePop(),
+                onTapSettings: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SettingsPage()),
+                  );
+                },
+                onTapShop: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ShopPage()),
+                  );
+                },
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.0),
+                child: Divider(color: Colors.white70),
+              ),
+              Expanded(child: _buildBody()),
+            ],
           ),
-          SafeArea(
-            child: Column(
-              children: [
-                AppHeader(
-                  title: createGameTitle,
-                  onBack: () => Navigator.of(context).maybePop(),
-                  onTapSettings: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const SettingsPage()),
-                    );
-                  },
-                  onTapShop: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const ShopPage()),
-                    );
-                  },
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Divider(color: Colors.white70),
-                ),
-                Expanded(child: _buildBody()),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

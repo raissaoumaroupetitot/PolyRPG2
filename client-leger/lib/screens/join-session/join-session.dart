@@ -12,6 +12,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/shop/shop.dart';
+import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:client_leger/widgets/theme/app_primary_button.dart';
 
 class JoinSession extends StatefulWidget {
   @override
@@ -168,77 +170,62 @@ class _JoinSessionState extends State<JoinSession> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/backgrounds/title_page_bgd13.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-          SafeArea(
-            child: Column(
-              children: [
-                AppHeader(
-                  title: joinSessionTitle,
-                  onBack: () => Navigator.of(context).maybePop(),
-                  onTapSettings: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const SettingsPage()),
-                    );
-                  },
-                  onTapShop: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const ShopPage()),
-                    );
-                  },
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Divider(color: Colors.white70),
-                ),
-                Expanded(
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(60.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            enterCodeText,
-                            style: TextStyle(
-                              fontSize: textFontSize,
-                              fontFamily: FontFamily.PAPYRUS,
-                              color: Colors.white,
-                            ),
+      body: ThemedBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              AppHeader(
+                title: joinSessionTitle,
+                onBack: () => Navigator.of(context).maybePop(),
+                onTapSettings: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SettingsPage()),
+                  );
+                },
+                onTapShop: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ShopPage()),
+                  );
+                },
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.0),
+                child: Divider(color: Colors.white70),
+              ),
+              Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(60.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          enterCodeText,
+                          style: TextStyle(
+                            fontSize: textFontSize,
+                            fontFamily: FontFamily.PAPYRUS,
+                            color: Colors.white,
                           ),
-                          SizedBox(height: 20),
-                          GameCodeButton(controller: codeController),
-                          SizedBox(height: 27.0),
-                          ElevatedButton(
-                            onPressed: _onJoinPressed,
-                            child: Text(
-                              buttonText,
-                              style: TextStyle(
-                                fontFamily: FontFamily.PAPYRUS,
-                                color: Colors.black,
-                                fontWeight: FontWeight.bold,
-                                fontSize: textFontSize,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                        SizedBox(height: 20),
+                        GameCodeButton(controller: codeController),
+                        SizedBox(height: 27.0),
+                        AppPrimaryButton(
+                          label: buttonText,
+                          onPressed: _onJoinPressed,
+                          height: 60,
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
