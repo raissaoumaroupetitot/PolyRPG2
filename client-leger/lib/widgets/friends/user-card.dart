@@ -24,75 +24,88 @@ class UserCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: const Color(0xFF827C5A),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          children: [
-            CircleAvatar(radius: 30, backgroundImage: AssetImage("$avatarUrl")),
+    return ValueListenableBuilder<ThemePalette>(
+      valueListenable: ThemeConfig.palette,
+      builder: (context, palette, _) {
+        return Card(
+          color: palette.secondaryVeryDark.withValues(alpha: 0.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(25),
+          ),
+          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 30,
+                  backgroundImage: AssetImage("$avatarUrl"),
+                ),
 
-            const SizedBox(width: 20),
+                const SizedBox(width: 20),
 
-            Expanded(
-              child: ValueListenableBuilder<ThemePalette>(
-                valueListenable: ThemeConfig.palette,
-                builder: (context, palette, _) {
-                  return Text(
+                Expanded(
+                  child: Text(
                     username,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: palette.primary,
+                      color: palette.mainTextColor,
                       fontFamily: FontFamily.PAPYRUS,
                       fontWeight: FontWeight.bold,
                       fontSize: 20,
                     ),
-                  );
-                },
-              ),
+                  ),
+                ),
+                if (this.onAddFriend != null)
+                  IconButton(
+                    icon: const Icon(
+                      Icons.person_add_outlined,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                    onPressed: onAddFriend,
+                  ),
+                if (this.onRemoveFriend != null)
+                  IconButton(
+                    icon: const Icon(
+                      Icons.person_remove_alt_1_outlined,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                    onPressed: onRemoveFriend,
+                  ),
+                if (this.onBlock != null)
+                  IconButton(
+                    icon: const Icon(
+                      Icons.block,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                    onPressed: onBlock,
+                  ),
+                if (this.onAccept != null)
+                  IconButton(
+                    icon: const Icon(
+                      Icons.check,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                    onPressed: onAccept,
+                  ),
+                if (this.onReject != null)
+                  IconButton(
+                    icon: const Icon(
+                      Icons.clear_sharp,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                    onPressed: onReject,
+                  ),
+              ],
             ),
-            if (this.onAddFriend != null)
-              IconButton(
-                icon: const Icon(
-                  Icons.person_add_outlined,
-                  color: Colors.white,
-                  size: 30,
-                ),
-                onPressed: onAddFriend,
-              ),
-            if (this.onRemoveFriend != null)
-              IconButton(
-                icon: const Icon(
-                  Icons.person_remove_alt_1_outlined,
-                  color: Colors.white,
-                  size: 30,
-                ),
-                onPressed: onRemoveFriend,
-              ),
-            if (this.onBlock != null)
-              IconButton(
-                icon: const Icon(Icons.block, color: Colors.white, size: 30),
-                onPressed: onBlock,
-              ),
-            if (this.onAccept != null)
-              IconButton(
-                icon: const Icon(Icons.check, color: Colors.white, size: 30),
-                onPressed: onAccept,
-              ),
-            if (this.onReject != null)
-              IconButton(
-                icon: const Icon(
-                  Icons.clear_sharp,
-                  color: Colors.white,
-                  size: 30,
-                ),
-                onPressed: onReject,
-              ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

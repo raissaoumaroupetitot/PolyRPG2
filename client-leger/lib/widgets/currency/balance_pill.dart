@@ -1,5 +1,6 @@
 import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 
 class BalancePill extends StatefulWidget {
@@ -58,42 +59,62 @@ class _BalancePillState extends State<BalancePill> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Map<String, dynamic>?>(
-      valueListenable: ServiceLocator.userAccount.accountDetails,
-      builder: (context, details, _) {
-        final balance = (details?['balance'] as num?)?.toInt();
-        Widget content;
-        if (_loading && balance == null) {
-          content = const SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: Colors.white,
-            ),
-          );
-        } else if (_error != null && balance == null) {
-          content = const Text('-- \$', style: TextStyle(color: Colors.white));
-        } else {
-          content = Text(
-            '${balance ?? 0} \$',
-            style: const TextStyle(
-              color: Colors.white,
+    return ValueListenableBuilder<ThemePalette>(
+      valueListenable: ThemeConfig.palette,
+      builder: (context, palette, __) {
+        return ValueListenableBuilder<Map<String, dynamic>?>(
+          valueListenable: ServiceLocator.userAccount.accountDetails,
+          builder: (context, details, _) {
+            final balance = (details?['balance'] as num?)?.toInt();
+
+            final Color baseDark = palette.secondaryVeryDark.withOpacity(0.72);
+            final Color themeTint = palette.primary.withOpacity(0.7);
+            final Color bgColor = Color.alphaBlend(themeTint, baseDark);
+            final Color borderColor = Color.lerp(
+              palette.primary,
+              Colors.white,
+              0.7,
+            )!.withOpacity(0.38);
+            final textStyle = TextStyle(
+              color: palette.mainTextColor,
               fontWeight: FontWeight.bold,
               fontFamily: 'Papyrus',
               fontSize: 24,
-            ),
-          );
-        }
+            );
 
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.7),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white24, width: 1),
-          ),
-          child: content,
+            Widget content;
+            if (_loading && balance == null) {
+              content = SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: palette.mainTextColor,
+                ),
+              );
+            } else if (_error != null && balance == null) {
+              content = Text('-- \$', style: textStyle);
+            } else {
+              content = Text('${balance ?? 0} \$', style: textStyle);
+            }
+
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: borderColor, width: 1),
+                boxShadow: [
+                  BoxShadow(
+                    color: palette.primaryBoxShadow.withOpacity(0.28),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: content,
+            );
+          },
         );
       },
     );

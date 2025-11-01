@@ -15,8 +15,10 @@ class ThemedBackground extends StatelessWidget {
           valueListenable: ThemeConfig.backgroundFadeStrength,
           builder: (context, fade, __) {
             final f = fade.clamp(0.0, 0.3);
-            final top = base.withValues(alpha: (1.0 - f).clamp(0.85, 1.0));
-            final bottom = base;
+            final topMix = (0.28 + f * 0.10).clamp(0.0, 1.0);
+            final bottomMix = (0.55 + f * 0.15).clamp(0.0, 1.0);
+            final top = Color.lerp(Colors.black, base, topMix)!;
+            final bottom = Color.lerp(Colors.black, base, bottomMix)!;
 
             return Stack(
               children: [
@@ -40,7 +42,7 @@ class ThemedBackground extends StatelessWidget {
                           radius: 1.2,
                           colors: [
                             Colors.transparent,
-                            Colors.black.withValues(alpha: 0.03),
+                            Colors.black.withValues(alpha: 0.06),
                           ],
                           stops: const [0.6, 1.0],
                         ),
