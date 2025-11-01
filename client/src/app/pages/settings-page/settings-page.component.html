@@ -101,38 +101,7 @@
         (ngSubmit)="saveChanges()"
         (keydown.enter)="saveChanges()"
       >
-        <div class="section avatar">
-          <div class="avatar-header">
-            <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.PROFILE_PICTURE.TITLE' | translate }}</h3>
-            <div class="upload-section">
-              <button type="button"
-              [disabled]="!isEditing"
-                class="upload-button"
-                (click)="uploadProfilePicture()"
-              >
-                  {{ 'SETTINGS_PAGE.SECTIONS.PROFILE_PICTURE.UPLOAD' | translate }}
-              </button>
-            </div>
-          </div>
-          <div class="avatar-grid" 
-          >
-            @for(avatarURL of avatars; track avatarURL){
-            <div class="avatar-card"   
-              (click)="isEditing && form.get('avatarURL')?.setValue(avatarURL)" 
-              [class.selected]="form.get('avatarURL')?.value === avatarURL"
-               >
-              <img
-                [src]="avatarURL"
-                alt="Avatar"
-                class="avatar-preview"
-               [class.disabled]="!isEditing"
-
-              />
-            </div>
-            }
-          </div>
-        </div>
-
+      <app-avatar-selector [isEditing]="isEditing" selectedAvatar="{{form.get('avatarURL')?.value}}" (avatarChanged)="onAvatarSelected($event)"></app-avatar-selector>
         <div class="section form-section">
           <h3 class="section-title">{{ 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.TITLE' | translate }}</h3>
           <div class="form-group">

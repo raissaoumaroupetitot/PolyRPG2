@@ -19,6 +19,7 @@ import { environment } from "./environments/environment";
 import { SigninPageComponent } from "@app/pages/signin-page/signin-page.component";
 import { SignupPageComponent } from "@app/pages/signup-page/signup-page.component";
 import { provideFirestore, getFirestore } from "@angular/fire/firestore";
+import { provideStorage, getStorage } from "@angular/fire/storage";
 import { SettingsPageComponent } from "@app/pages/settings-page/settings-page.component";
 import { StorePageComponent } from "@app/pages/store-page/store-page.component";
 import { TranslateLoader, TranslateModule } from "@ngx-translate/core";
@@ -64,15 +65,16 @@ bootstrapApplication(AppComponent, {
     provideAnimations(),
     provideAuth(() => getAuth()),
     provideFirestore(() => getFirestore()),
+    provideStorage(() => getStorage()),
     importProvidersFrom(
       TranslateModule.forRoot({
-        defaultLanguage: 'en',
+        defaultLanguage: "en",
         loader: {
           provide: TranslateLoader,
           useFactory: createTranslateLoader,
-          deps: [HttpClient]
-        }
+          deps: [HttpClient],
+        },
       })
-    )
+    ),
   ],
 });

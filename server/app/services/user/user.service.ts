@@ -163,7 +163,7 @@ export class UserService {
         avatarURL: avatarURL ?? null,
         createdAt: createdAt as any,
         balance: 0,
-        selectedLanguage: 'fr',
+        selectedLanguage: "fr",
       };
       await this.firebaseAdmin
         .firestore()
@@ -190,7 +190,7 @@ export class UserService {
           email: firebaseUser.email ?? email,
           password,
           avatarURL: avatarURL ?? null,
-          balance: 0,
+          balance: 30,
           ownedBackgrounds: [
             "./assets/images/backgrounds/title_page_bgd16.jpg",
           ],
@@ -198,7 +198,7 @@ export class UserService {
             "./assets/images/backgrounds/title_page_bgd16.jpg",
           ownedThemes: [Theme.Gold, Theme.Blue],
           selectedTheme: Theme.Gold,
-          selectedLanguage: 'fr'
+          selectedLanguage: "fr",
         },
         token,
       };

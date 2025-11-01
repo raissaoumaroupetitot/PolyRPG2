@@ -7,6 +7,7 @@ class CharacterGrid extends StatelessWidget {
   final double crossAxisSpacing;
   final double mainAxisSpacing;
   final Function(int) onSelect;
+  final Set<String> disabledNames;
 
   const CharacterGrid({
     super.key,
@@ -16,6 +17,7 @@ class CharacterGrid extends StatelessWidget {
     required this.crossAxisSpacing,
     required this.mainAxisSpacing,
     required this.crossAxisCount,
+    this.disabledNames = const {},
   });
 
   @override
@@ -29,8 +31,13 @@ class CharacterGrid extends StatelessWidget {
       itemCount: characters.length,
       itemBuilder: (context, index) {
         final isSelected = index == selectedIndex;
+        final name = _nameFromPath(characters[index]);
+        final isDisabled = disabledNames.contains(name.toLowerCase());
         return GestureDetector(
-          onTap: () => onSelect(index),
+          onTap: () {
+            if (isDisabled) return;
+            onSelect(index);
+          },
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
@@ -73,6 +80,17 @@ class CharacterGrid extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (isDisabled)
+                    Container(
+                      color: Colors.black.withOpacity(0.55),
+                      child: const Center(
+                        child: Icon(
+                          Icons.lock,
+                          color: Colors.white70,
+                          size: 48,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -80,5 +98,14 @@ class CharacterGrid extends StatelessWidget {
         );
       },
     );
+  }
+
+  String _nameFromPath(String pathOrName) {
+    if (!pathOrName.contains('/')) {
+      final regex = RegExp(r'\.(png|jpg|jpeg|webp)$', caseSensitive: false);
+      return pathOrName.replaceAll(regex, '');
+    }
+    final last = pathOrName.split('/').last;
+    return last.split('.').first;
   }
 }

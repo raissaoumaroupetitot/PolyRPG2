@@ -30,7 +30,8 @@ $indigo-pink-theme: mat.m2-define-light-theme(
     @include mat.menu-overrides(
         (
             container-shape: 12px,
-            container-color: rgb(82, 72, 52),
+            container-color: var(--secondary-very-dark),
+            item-hover-state-layer-color: var(--secondary-dark),
             item-label-text-font: papyrus,
             item-label-text-color: var(--main-text-color),
             item-icon-color: var(--main-text-color),
