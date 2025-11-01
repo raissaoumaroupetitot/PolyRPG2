@@ -233,6 +233,12 @@ body {
     z-index: 10;
     text-align: center;
     justify-content: center;
+    transition: left 0.3s ease, transform 0.3s ease;
+}
+
+.turn-start.channels-open {
+    left: 20%;
+    transform: translate(0, -50%);
 }
 
 .player-name-modal {

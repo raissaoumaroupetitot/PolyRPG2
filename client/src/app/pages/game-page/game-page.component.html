@@ -59,7 +59,7 @@
         </div>
 
         @if (isTurnStartShowed) {
-            <div class="turn-start-timer" class="turn-start">
+            <div class="turn-start" [class.channels-open]="isChannelsBarOpen">
                 <p>{{ 'GAME.TURN_START_WARNING' | translate }}</p>
                 <app-timer
                     [totalTime]="beforeTurnTotalTime"
@@ -71,7 +71,7 @@
         }
 
         @if (activePlayerName && !isTurnStartShowed){
-            <div class="turn-start">
+            <div class="turn-start" [class.channels-open]="isChannelsBarOpen">
                 <p>{{ 'GAME.TURN_OF' | translate }}</p>
                 <p class="player-name-modal">{{ activePlayerName }}</p>
                 <p>{{ 'GAME.TURN_WILL_START' | translate }}</p>
