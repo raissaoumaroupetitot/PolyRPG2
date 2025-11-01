@@ -1,4 +1,5 @@
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 
 class UserCard extends StatelessWidget {
@@ -36,15 +37,20 @@ class UserCard extends StatelessWidget {
             const SizedBox(width: 20),
 
             Expanded(
-              child: Text(
-                username,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontFamily: FontFamily.PAPYRUS,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 20,
-                ),
+              child: ValueListenableBuilder<ThemePalette>(
+                valueListenable: ThemeConfig.palette,
+                builder: (context, palette, _) {
+                  return Text(
+                    username,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: palette.primary,
+                      fontFamily: FontFamily.PAPYRUS,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
+                    ),
+                  );
+                },
               ),
             ),
             if (this.onAddFriend != null)

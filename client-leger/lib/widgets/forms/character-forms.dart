@@ -1,7 +1,7 @@
 import 'package:client_leger/services/feedback/feedback_service.dart';
 import 'package:client_leger/services/forms/form-validators.dart';
 import 'package:client_leger/utils/constants/assets/assets.dart';
-import 'package:client_leger/widgets/buttons/text-button.dart';
+import 'package:client_leger/widgets/theme/app_primary_button.dart';
 import 'package:client_leger/widgets/statistics/player-creation-stats.dart';
 import 'package:client_leger/widgets/statistics/stat_action_button.dart';
 import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
@@ -264,12 +264,13 @@ class _CharacterFormsState extends State<CharacterForms> {
 
                           Padding(
                             padding: const EdgeInsets.only(right: 25),
-                            child: TextButtonWidget(
-                              text: "Confirmer",
-                              fontSize: 25,
+                            child: AppPrimaryButton(
+                              label: "Confirmer",
                               onPressed: () {
                                 validateAll(context);
                               },
+                              width: 240,
+                              height: 50,
                             ),
                           ),
                         ],
