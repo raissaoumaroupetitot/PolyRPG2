@@ -107,12 +107,8 @@ label {
 }
 
 #return-button {
-  margin-top: 3rem;
-  margin-bottom: 2rem;
-}
-
-#save-button {
-  margin-top: 5vh;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
 }
 
 .title {
@@ -135,7 +131,7 @@ label {
   margin-top: 8%;
   display: flex;
   flex-direction: column;
-  justify-content: space-around;
+  // justify-content: space-around;
   height: 90vh;
 }
 
@@ -165,19 +161,6 @@ label {
   align-items: center;
   z-index: 9999;
   margin-right: 200px;
-}
-
-.visibility-options {
-  background: none;
-  color: var(--main-text-color);
-  border: 0.05rem solid var(--primary-dark);
-  border-radius: 0.75rem;
-  padding: 0.5rem;
-  margin: 0;
-  font-family: Papyrus;
-  font-weight: bold;
-  font-size: 16px;
-  width:70%;
 }
 
 .visibility-option {

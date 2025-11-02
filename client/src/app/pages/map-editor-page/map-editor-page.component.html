@@ -10,13 +10,9 @@
   </div>
   }
   <div class="page-element">
-        <div class="header">
-            <app-header
-                title=""
-                [hasOnlyChat]="false"
-                [isHeaderHidden]="true"
-            />
-        </div>
+    <div class="header">
+      <app-header title="" [hasOnlyChat]="false" [isHeaderHidden]="true" />
+    </div>
     <div class="left-container">
       <form #mapForm="ngForm">
         <div class="map-input">
@@ -51,42 +47,46 @@
             #mapDescriptionInput
           ></textarea>
         </div>
-          <label for="mapState">{{ "MANAGE_GAME.MAP_STATE" | translate }}</label>
-        <div class="visibility-options map-input">
-          <div
-            class="visibility-option"
-            [class.active]="mapState === gameState.Public"
-            (click)="updateMapState(gameState.Public)"
-          >
-            <lucide-icon [name]="Globe"></lucide-icon>
-            <span class="label">{{ gameState.Public | translate }}</span>
-            @if(mapState === gameState.Public){
-            <lucide-icon [name]="Check" class="check-icon"></lucide-icon>
-            }
-          </div>
+        <div class="map-input">
+          <label for="mapState">{{
+            "MANAGE_GAME.MAP_STATE" | translate
+          }}</label>
+          <div class="input-box">
+            <div
+              class="visibility-option"
+              [class.active]="mapState === gameState.Public"
+              (click)="updateMapState(gameState.Public)"
+            >
+              <lucide-icon [name]="Globe"></lucide-icon>
+              <span class="label">{{ gameState.Public | translate }}</span>
+              @if(mapState === gameState.Public){
+              <lucide-icon [name]="Check" class="check-icon"></lucide-icon>
+              }
+            </div>
 
-          <div
-            class="visibility-option"
-            [class.active]="mapState === gameState.Shared"
-            (click)="updateMapState(gameState.Shared)"
-          >
-            <lucide-icon [name]="Link"></lucide-icon>
-            <span class="label">{{ gameState.Shared | translate }}</span>
-            @if(mapState === gameState.Shared){
-            <lucide-icon [name]="Check" class="check-icon"></lucide-icon>
-            }
-          </div>
+            <div
+              class="visibility-option"
+              [class.active]="mapState === gameState.Shared"
+              (click)="updateMapState(gameState.Shared)"
+            >
+              <lucide-icon [name]="Link"></lucide-icon>
+              <span class="label">{{ gameState.Shared | translate }}</span>
+              @if(mapState === gameState.Shared){
+              <lucide-icon [name]="Check" class="check-icon"></lucide-icon>
+              }
+            </div>
 
-          <div
-            class="visibility-option"
-            [class.active]="mapState === gameState.Private"
-            (click)="updateMapState(gameState.Private)"
-          >
-            <lucide-icon [name]="Lock"></lucide-icon>
-            <span class="label">{{ gameState.Private | translate }}</span>
-            @if(mapState === gameState.Private){
-            <lucide-icon   [name]="Check" class="check-icon"></lucide-icon>
-            }
+            <div
+              class="visibility-option"
+              [class.active]="mapState === gameState.Private"
+              (click)="updateMapState(gameState.Private)"
+            >
+              <lucide-icon [name]="Lock"></lucide-icon>
+              <span class="label">{{ gameState.Private | translate }}</span>
+              @if(mapState === gameState.Private){
+              <lucide-icon [name]="Check" class="check-icon"></lucide-icon>
+              }
+            </div>
           </div>
         </div>
       </form>
