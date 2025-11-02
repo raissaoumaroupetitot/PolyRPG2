@@ -14,6 +14,7 @@ import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 class JoinSession extends StatefulWidget {
   @override
@@ -72,6 +73,22 @@ class _JoinSessionState extends State<JoinSession> {
       result['stats'] as Map? ?? _playerStats,
     );
     return true;
+  }
+
+  Future<void> _scanAndJoin() async {
+    final scanned = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const _QrScannerPage()),
+    );
+    if (!mounted || scanned == null) return;
+    var code = scanned.trim();
+    code = code.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
+    if (code.isEmpty) {
+      FeedbackService.show(context, 'QR invalide.');
+      return;
+    }
+    codeController.text = code;
+    _onJoinPressed();
   }
 
   void _onJoinPressed() {
@@ -195,37 +212,169 @@ class _JoinSessionState extends State<JoinSession> {
                 child: Divider(color: Colors.white70),
               ),
               Expanded(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(60.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          enterCodeText,
-                          style: TextStyle(
-                            fontSize: textFontSize,
-                            fontFamily: FontFamily.PAPYRUS,
-                            color: Colors.white,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final bottomInset = MediaQuery.of(
+                      context,
+                    ).viewInsets.bottom;
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        60,
+                        0,
+                        80,
+                        120 + bottomInset,
+                      ),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                enterCodeText,
+                                style: TextStyle(
+                                  fontSize: textFontSize,
+                                  fontFamily: FontFamily.PAPYRUS,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              SizedBox(height: 20),
+                              GameCodeButton(controller: codeController),
+                              SizedBox(height: 27.0),
+                              Center(
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ConstrainedBox(
+                                      constraints:
+                                          const BoxConstraints.tightFor(
+                                            width: 200,
+                                            height: 60,
+                                          ),
+                                      child: AppPrimaryButton(
+                                        label: buttonText,
+                                        onPressed: _onJoinPressed,
+                                        height: 60,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Tooltip(
+                                      message: 'Scanner le QR',
+                                      child: Material(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                        borderRadius: BorderRadius.circular(30),
+                                        child: InkWell(
+                                          onTap: _scanAndJoin,
+                                          borderRadius: BorderRadius.circular(
+                                            30,
+                                          ),
+                                          child: const Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 12,
+                                            ),
+                                            child: Icon(
+                                              Icons.qr_code_scanner,
+                                              color: Colors.white,
+                                              size: 28,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        SizedBox(height: 20),
-                        GameCodeButton(controller: codeController),
-                        SizedBox(height: 27.0),
-                        AppPrimaryButton(
-                          label: buttonText,
-                          onPressed: _onJoinPressed,
-                          height: 60,
-                        ),
-                      ],
-                    ),
-                  ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _QrScannerPage extends StatefulWidget {
+  const _QrScannerPage({Key? key}) : super(key: key);
+
+  @override
+  State<_QrScannerPage> createState() => _QrScannerPageState();
+}
+
+class _QrScannerPageState extends State<_QrScannerPage> {
+  final MobileScannerController _controller = MobileScannerController(
+    detectionSpeed: DetectionSpeed.noDuplicates,
+    facing: CameraFacing.back,
+    formats: const [BarcodeFormat.qrCode],
+  );
+  bool _handled = false;
+
+  void _onDetect(BarcodeCapture capture) {
+    if (_handled) return;
+    final barcodes = capture.barcodes;
+    if (barcodes.isEmpty) return;
+    final value = barcodes.first.rawValue;
+    if (value == null) return;
+    _handled = true;
+    Navigator.of(context).pop<String>(value);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: const Text('Scanner le code QR'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.flash_on),
+            onPressed: () => _controller.toggleTorch(),
+          ),
+          IconButton(
+            icon: const Icon(Icons.cameraswitch),
+            onPressed: () => _controller.switchCamera(),
+          ),
+        ],
+      ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          MobileScanner(controller: _controller, onDetect: _onDetect),
+          IgnorePointer(
+            child: Center(
+              child: Container(
+                width: MediaQuery.of(context).size.width * 0.4,
+                height: MediaQuery.of(context).size.width * 0.4,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.white70, width: 2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

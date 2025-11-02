@@ -41,6 +41,7 @@ dependencies:
   firebase_auth: ^6.0.1
   cloud_firestore: ^6.0.0
   sensors_plus: ^5.0.1
+  mobile_scanner: ^7.1.3
 
 dev_dependencies:
   flutter_test:
