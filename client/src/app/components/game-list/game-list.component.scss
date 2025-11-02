@@ -1,13 +1,14 @@
 .game-list {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    flex-direction: column;
-    align-items: center;
+    grid-template-columns: repeat(auto-fit, minmax(min(45vw, 100%), 1fr));
+    gap: 2%;
+    align-items: start;
+    justify-items: center;
     height: 67vh;
     width: 100%;
     overflow-y: auto;
     scrollbar-width: none;
-    place-items: center;
+    padding: 1rem;
 }
 
 .game {
@@ -15,8 +16,8 @@
     flex-direction: row;
     border: 1px solid black;
     height: 18vh;
-    width: 45vw;
-    margin: 0 0 2% 0;
+    max-width: 42vw;
+    width: 100%;
     position: relative;
     background-color: var(--secondary-very-light);
     color: var(--inverted-text-color);
@@ -148,4 +149,21 @@
     background-color: var(--secondary-very-light);
     background-size: 200px 100%;
     animation: shimmer 2s infinite;
+}
+
+/* Responsive breakpoints */
+@media (max-width: 1200px) {
+    .game-list {
+        grid-template-columns: repeat(auto-fit, minmax(min(60vw, 100%), 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .game-list {
+        grid-template-columns: 1fr;
+    }
+    
+    .game {
+        width: 100%;
+    }
 }

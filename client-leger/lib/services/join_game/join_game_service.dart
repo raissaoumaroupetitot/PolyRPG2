@@ -103,6 +103,7 @@ class JoinGameService {
   }
 
   void _handleLockedRoom(BuildContext context, String roomId) async {
+    final navigator = Navigator.of(context);
     final action = await showDialog<String>(
       context: context,
       barrierDismissible: false,
@@ -126,7 +127,7 @@ class JoinGameService {
 
     if (action == 'leave') {
       leaveRoom(roomId);
-      Navigator.of(context).popUntil((r) => r.isFirst);
+      navigator.popUntil((r) => r.isFirst);
     }
   }
 

@@ -33,7 +33,8 @@ export class MainPageComponent implements OnInit {
   readonly menuItems: MenuItem[] = [
     { route: '/game-creation', labelKey: 'PAGE_HEADER.CREATE_GAME' },
     { route: '/administration', labelKey: 'PAGE_HEADER.MANAGE_GAME' },
-    { route: '/join-game', labelKey: 'PAGE_HEADER.JOIN_GAME' }
+    //{ route: '/join-game', labelKey: 'PAGE_HEADER.JOIN_GAME' },
+    { route: '/waiting-rooms', labelKey: 'PAGE_HEADER.JOIN_GAME' }
   ];
 
   constructor(

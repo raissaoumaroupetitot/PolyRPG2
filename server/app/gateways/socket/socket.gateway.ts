@@ -114,6 +114,14 @@ export class SocketGateway
     client.emit(ServerToClientEvent.IsRoomLocked, room.isLocked);
   }
 
+  @SubscribeMessage(ClientToServerEvent.GetWaitingRooms)
+  async handleGetWaitingRooms(client: Socket) {
+    this.logger.log(`Client ${client.id} requested waiting rooms list via socket`);
+    const userId = client.data?.userId;
+    const waitingRooms = await this.roomService.getWaitingRooms(userId);
+    client.emit(ServerToClientEvent.WaitingRoomsUpdated, waitingRooms);
+  }
+
   @SubscribeMessage(ClientToServerEvent.CreatePlayer)
   handleCreatePlayer(client: Socket, player: Player) {
     const room = this.roomService.getRoom(client);
@@ -624,7 +632,6 @@ export class SocketGateway
     accountDetails: {
       username: string;
       email: string;
-      password: string;
       avatarURL: string;
     }
   ) {
@@ -637,10 +644,11 @@ export class SocketGateway
           accountDetails.username !== client.data.username
         ) {
           this.logger.log("Notifying User account modified to all users");
-          this.server.emit(
-            ServerToClientEvent.ModifiedUserAccount,
-            client.data.userId
-          );
+          this.server.emit(ServerToClientEvent.ModifiedUserAccount, {
+            uid: client.data.userId,
+            newAvatarURL:
+              accountDetails.avatarURL !== client.data.avatarURL? accountDetails.avatarURL : null,
+          });
         }
         client.emit(ServerToClientEvent.ModifiedUserAccountSuccessfully);
         client.data.username = accountDetails.username;
@@ -649,7 +657,7 @@ export class SocketGateway
       })
       .catch((error) => {
         this.logger.log("User account modification error");
-        client.emit(ServerToClientEvent.ErrorMessage, error.message);
+        client.emit(ServerToClientEvent.ModifyUserAccountErrorMessage, error.message);
       });
   }
 
@@ -717,20 +725,22 @@ export class SocketGateway
     );
   }
 
-  handleDisconnect(client: Socket) {
-    const room = this.roomService.getRoom(client);
-    if (this.isAuthenticated(client)) {
-      this.userService.removeActiveUser(client.data.userId);
+    handleDisconnect(client: Socket) {
+        const room = this.roomService.getRoom(client);
+        if (this.isAuthenticated(client)) {
+            this.userService.removeActiveUser(client.data.userId);
+        }
+        if (!room) {
+            this.logger.log(
+                `Client disconnected but was not in a room: ${client.id}`
+            );
+            return;
+        }
+        this.combatService.handleDisconnectedPlayer(client, room);
+        this.logger.log(`Client disconnected: ${client.id}`);
+            
+        this.roomService.emitWaitingRoomsUpdate();
     }
-    if (!room) {
-      this.logger.log(
-        `Client disconnected but was not in a room: ${client.id}`
-      );
-      return;
-    }
-    this.combatService.handleDisconnectedPlayer(client, room);
-    this.logger.log(`Client disconnected: ${client.id}`);
-  }
 
   private async authenticateSocket(socket: Socket): Promise<boolean> {
     try {

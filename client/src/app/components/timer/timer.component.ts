@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, OnChanges, Output } from '@angular/core';
 import { STARTING_TIME, TIMER_ARC_WIDTH, TIMER_CENTER_POSITION, TIMER_RADIUS, WARNING_TIME } from '@app/constants';
 
 @Component({
@@ -9,7 +9,7 @@ import { STARTING_TIME, TIMER_ARC_WIDTH, TIMER_CENTER_POSITION, TIMER_RADIUS, WA
     templateUrl: './timer.component.html',
     styleUrl: './timer.component.scss',
 })
-export class TimerComponent implements OnInit, OnDestroy {
+export class TimerComponent implements OnInit, OnDestroy, OnChanges {
     @Input() totalTime: number = STARTING_TIME;
     @Input() timeRemaining: number = STARTING_TIME;
     @Output() startTimer = new EventEmitter<void>();
@@ -32,6 +32,11 @@ export class TimerComponent implements OnInit, OnDestroy {
     ngOnInit() {
         this.radius = TIMER_RADIUS;
         this.circumference = 2 * Math.PI * this.radius;
+         this.updateProgress();
+    }
+
+    ngOnChanges() {
+        this.updateProgress();
     }
 
     ngOnDestroy() {

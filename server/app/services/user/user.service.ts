@@ -163,7 +163,7 @@ export class UserService {
         avatarURL: avatarURL ?? null,
         createdAt: createdAt as any,
         balance: 0,
-        selectedLanguage: 'fr',
+        selectedLanguage: "fr",
       };
       await this.firebaseAdmin
         .firestore()
@@ -190,7 +190,7 @@ export class UserService {
           email: firebaseUser.email ?? email,
           password,
           avatarURL: avatarURL ?? null,
-          balance: 0,
+          balance: 30,
           ownedBackgrounds: [
             "./assets/images/backgrounds/title_page_bgd16.jpg",
           ],
@@ -198,7 +198,7 @@ export class UserService {
             "./assets/images/backgrounds/title_page_bgd16.jpg",
           ownedThemes: [Theme.Gold, Theme.Blue],
           selectedTheme: Theme.Gold,
-          selectedLanguage: 'fr'
+          selectedLanguage: "fr",
         },
         token,
       };
@@ -227,8 +227,6 @@ export class UserService {
     const user = await this.getUserAccount(uid);
     const email = UserAccountValidator.validateEmail(data.email);
     const username = UserAccountValidator.validateUsername(data.username);
-    const password = UserAccountValidator.validatePassword(data.password);
-    const avatarURL = data.avatarURL;
 
     if (
       user.email !== email &&
@@ -242,6 +240,15 @@ export class UserService {
       (await UserAccountValidator.usernameExists(this.firebaseAdmin, username))
     ) {
       throw new Error("Pseudonyme existe déjà");
+    }
+    if (user.email !== email)
+      await this.firebaseAdmin.auth().updateUser(uid, {
+        email: email,
+      });
+    if (user.username !== username) {
+      await this.firebaseAdmin.auth().updateUser(uid, {
+        displayName: username,
+      });
     }
     return this.firebaseAdmin
       .firestore()

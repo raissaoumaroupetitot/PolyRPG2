@@ -114,6 +114,7 @@
         "LOCK": "锁定游戏",
         "MAX_PLAYERS_CANT_UNLOCK": "等候室已达最大玩家数。您无法解锁游戏。",
         "ADD_BOT": "添加虚拟玩家",
+        "SCAN_TO_JOIN": "扫描加入",
         "BOT_PROFILE_POPUP_TITLE": "选择虚拟玩家配置",
         "BOT_PROFILES": {
             "DEFENSIVE": {

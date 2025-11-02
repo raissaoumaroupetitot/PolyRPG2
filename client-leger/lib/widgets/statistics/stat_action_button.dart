@@ -1,5 +1,6 @@
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:flutter/material.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 
 class StatActionButton extends StatelessWidget {
   final String buttonText;
@@ -24,37 +25,39 @@ class StatActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
-      style: ButtonStyle(
-        backgroundColor: WidgetStateProperty.all(
-          selected ? const Color.fromARGB(255, 255, 249, 144) : Colors.grey,
+    return ValueListenableBuilder<ThemePalette>(
+      valueListenable: ThemeConfig.palette,
+      builder: (context, palette, _) => ElevatedButton(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.all(
+            selected ? palette.primary : Colors.grey,
+          ),
+          textStyle: WidgetStateProperty.all(
+            const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+          ),
+          minimumSize: WidgetStateProperty.all(
+            Size(minWidth ?? buttonWidth, minHeight ?? buttonHeight),
+          ),
+          side: WidgetStateProperty.resolveWith<BorderSide?>((
+            Set<WidgetState> states,
+          ) {
+            if (states.contains(WidgetState.pressed)) {
+              return BorderSide(color: palette.primaryDark, width: 2);
+            }
+            return null;
+          }),
         ),
-        textStyle: WidgetStateProperty.all(
-          const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-        ),
-        minimumSize: WidgetStateProperty.all(
-          Size(minWidth ?? buttonWidth, minHeight ?? buttonHeight),
-        ),
-        // maximumSize: WidgetStateProperty.all(Size(buttonWidth, buttonHeight)),
-        side: WidgetStateProperty.resolveWith<BorderSide?>((
-          Set<WidgetState> states,
-        ) {
-          if (states.contains(WidgetState.pressed)) {
-            return const BorderSide(color: Colors.blue, width: 2);
-          }
-          return null;
-        }),
-      ),
-      onPressed: () {
-        onPressed();
-      },
-      child: Text(
-        buttonText,
-        style: TextStyle(
-          fontFamily: FontFamily.PAPYRUS,
-          fontWeight: FontWeight.bold,
-          color: selected ? Colors.black : Colors.white,
-          fontSize: fontSize,
+        onPressed: () {
+          onPressed();
+        },
+        child: Text(
+          buttonText,
+          style: TextStyle(
+            fontFamily: FontFamily.PAPYRUS,
+            fontWeight: FontWeight.bold,
+            color: selected ? palette.invertedTextColor : Colors.white,
+            fontSize: fontSize,
+          ),
         ),
       ),
     );

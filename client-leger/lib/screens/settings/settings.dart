@@ -1,0 +1,956 @@
+import 'package:client_leger/services/singleton/service-locator.dart';
+import 'package:client_leger/services/shop/shop_service.dart';
+import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:client_leger/utils/constants/assets/assets.dart';
+import 'package:client_leger/utils/images/background_manager.dart';
+import 'package:client_leger/widgets/header/app_header.dart';
+import 'package:client_leger/screens/shop/shop.dart';
+import 'package:client_leger/services/authentification/logout_flow.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
+import 'package:client_leger/widgets/theme/app_primary_button.dart';
+
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  late final ShopService _shop;
+
+  @override
+  void initState() {
+    super.initState();
+    _shop = ServiceLocator.shop;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: ThemedBackground(
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppHeader(
+                title: 'Paramètres',
+                onBack: () => Navigator.of(context).maybePop(),
+                onTapLogout: () => performLogoutFlow(context),
+                onTapShop: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ShopPage()),
+                  );
+                },
+                showSettings: false,
+              ),
+              const Divider(color: Colors.white, height: 16, thickness: 1),
+              const SizedBox(height: 8),
+              Expanded(
+                child: DefaultTabController(
+                  length: 3,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: ValueListenableBuilder<ThemePalette>(
+                            valueListenable: ThemeConfig.palette,
+                            builder: (context, palette, _) {
+                              return TabBar(
+                                isScrollable: true,
+                                indicatorColor: palette.primary,
+                                labelColor: palette.primary,
+                                unselectedLabelColor: palette.mainTextColor
+                                    .withOpacity(0.7),
+                                labelStyle: const TextStyle(
+                                  fontFamily: FontFamily.PAPYRUS,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 18,
+                                ),
+                                tabs: const [
+                                  Tab(text: 'Visuel et Langues'),
+                                  Tab(text: 'Édition de compte'),
+                                  Tab(text: 'Statistiques du compte'),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: TabBarView(
+                          children: [
+                            _VisualAndLanguageTab(shop: _shop),
+                            _AccountEditTab(shop: _shop),
+                            _PlaceholderTab(label: 'Statistiques du compte'),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PlaceholderTab extends StatelessWidget {
+  final String label;
+  const _PlaceholderTab({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Text(
+        '$label — À venir',
+        style: const TextStyle(
+          color: Colors.white70,
+          fontFamily: FontFamily.PAPYRUS,
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _VisualAndLanguageTab extends StatefulWidget {
+  final ShopService shop;
+  const _VisualAndLanguageTab({required this.shop});
+
+  @override
+  State<_VisualAndLanguageTab> createState() => _VisualAndLanguageTabState();
+}
+
+class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
+  String _language = 'fr';
+  String? _tempSelectedBackgroundFile;
+  Future<_ThemesData>? _themesFuture;
+  String? _selectedThemeLocal; // local override to reflect immediate selection
+
+  @override
+  void initState() {
+    super.initState();
+    _tempSelectedBackgroundFile = AppMenuBackground.currentFilename;
+    _themesFuture = _fetchOwnedThemesAndSelected();
+  }
+
+  String _assetForBackgroundUrl(String url) {
+    try {
+      final uri = Uri.parse(url);
+      String filename = uri.pathSegments.isNotEmpty
+          ? uri.pathSegments.last
+          : url.split('/').last;
+      filename = filename.trim();
+      return 'assets/images/backgrounds/$filename';
+    } catch (_) {
+      final fallback = url.split('/').last.trim();
+      return 'assets/images/backgrounds/$fallback';
+    }
+  }
+
+  String _filenameFromAny(String pathOrUrl) {
+    return pathOrUrl.split('/').last.trim();
+  }
+
+  Future<_ThemesData> _fetchOwnedThemesAndSelected() async {
+    try {
+      final owned = await widget.shop.getOwnedThemes();
+      final selected = await widget.shop.getSelectedTheme();
+      return _ThemesData(owned: owned, selected: selected);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> _applyTheme(String themeName) async {
+    final known = ThemeConfig.availableThemeNames;
+    final idx = known.indexWhere(
+      (k) => k.toLowerCase() == themeName.toLowerCase(),
+    );
+    final canonical = idx >= 0 ? known[idx] : themeName;
+
+    try {
+      await widget.shop.selectTheme(canonical);
+      ThemeConfig.setPaletteByName(canonical);
+      setState(() {
+        _selectedThemeLocal = canonical;
+      });
+      if (!mounted) return;
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Impossible d\'appliquer le thème: $e'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: ListView(
+        children: [
+          const _SectionTitle('Langue'),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(Icons.language, color: Colors.white70),
+              const SizedBox(width: 12),
+              DropdownButton<String>(
+                value: _language,
+                dropdownColor: const Color(0xFF2A2A2A),
+                style: const TextStyle(color: Colors.white),
+                items: const [
+                  DropdownMenuItem(value: 'fr', child: Text('Français')),
+                  DropdownMenuItem(value: 'en', child: Text('English')),
+                ],
+                onChanged: (v) => setState(() => _language = v ?? 'fr'),
+              ),
+              const SizedBox(width: 16),
+            ],
+          ),
+          const SizedBox(height: 24),
+
+          // Backgrounds
+          const _SectionTitle("Fonds d'écran"),
+          const SizedBox(height: 8),
+          FutureBuilder(
+            future: _loadOwnedBackgroundItems(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Text(
+                  'Erreur: ${snapshot.error}',
+                  style: const TextStyle(color: Colors.redAccent),
+                );
+              }
+              final items = snapshot.data!;
+              if (items.isEmpty) {
+                return Text(
+                  "Vous ne possédez aucun fond d'écran. Visitez la boutique pour en acheter!",
+                  style: TextStyle(color: Colors.white70),
+                );
+              }
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  const desiredTileWidth = 260.0;
+                  int columns = (constraints.maxWidth / desiredTileWidth)
+                      .floor();
+                  if (columns < 1) columns = 1;
+                  if (columns > 4) columns = 4;
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 1.3,
+                    ),
+                    itemCount: items.length,
+                    itemBuilder: (context, i) {
+                      final b = items[i];
+                      final assetPath = _assetForBackgroundUrl(b.imageUrl);
+                      final filename = _filenameFromAny(assetPath);
+                      final isSelected =
+                          _tempSelectedBackgroundFile == filename;
+                      return ValueListenableBuilder<ThemePalette>(
+                        valueListenable: ThemeConfig.palette,
+                        builder: (context, palette, _) {
+                          return GestureDetector(
+                            onTap: () => _applyBackground(filename),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: palette.secondaryVeryDark.withOpacity(
+                                  0.5,
+                                ),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? palette.primary
+                                      : palette.mainTextColor.withOpacity(0.24),
+                                  width: isSelected ? 2.0 : 1.0,
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              padding: const EdgeInsets.all(8),
+                              child: Column(
+                                children: [
+                                  Expanded(
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Image.asset(
+                                        assetPath,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    b.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: palette.mainTextColor,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Cliquer pour appliquer',
+                                    style: TextStyle(
+                                      color: isSelected
+                                          ? palette.primary
+                                          : palette.mainTextColor.withOpacity(
+                                              0.6,
+                                            ),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
+              );
+            },
+          ),
+
+          const SizedBox(height: 24),
+          const _SectionTitle('Thème'),
+          const SizedBox(height: 8),
+          const SizedBox(height: 12),
+          FutureBuilder<_ThemesData>(
+            future: _themesFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Text(
+                  'Erreur lors du chargement des thèmes: ${snapshot.error}',
+                  style: const TextStyle(color: Colors.redAccent),
+                );
+              }
+              final data =
+                  snapshot.data ?? const _ThemesData(owned: [], selected: null);
+              final known = ThemeConfig.availableThemeNames;
+              final owned = data.owned
+                  .map((t) => t.trim())
+                  .where((t) => t.isNotEmpty)
+                  .map((t) {
+                    final idx = known.indexWhere(
+                      (k) => k.toLowerCase() == t.toLowerCase(),
+                    );
+                    return idx >= 0 ? known[idx] : '';
+                  })
+                  .where((t) => t.isNotEmpty)
+                  .toList();
+
+              if (owned.isEmpty) {
+                return const Text(
+                  "Vous ne possédez aucun thème. Visitez la boutique pour en acheter!",
+                  style: TextStyle(color: Colors.white70),
+                );
+              }
+
+              final selectedCanonical = _selectedThemeLocal ?? data.selected;
+
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  int columns = 6;
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 0.9,
+                    ),
+                    itemCount: owned.length,
+                    itemBuilder: (context, i) {
+                      final themeName = owned[i];
+                      final isSelected =
+                          (selectedCanonical != null &&
+                          themeName.toLowerCase() ==
+                              selectedCanonical.toLowerCase());
+                      final label = themeName.isNotEmpty
+                          ? themeName.substring(0, 1).toUpperCase() +
+                                themeName.substring(1)
+                          : 'Thème';
+                      return ValueListenableBuilder<ThemePalette>(
+                        valueListenable: ThemeConfig.palette,
+                        builder: (context, palette, _) {
+                          List<Color> previewColors;
+                          final pal = ThemeConfig.previewPaletteForName(
+                            themeName,
+                          );
+                          if (pal != null) {
+                            previewColors = [
+                              pal.primary,
+                              pal.secondary,
+                              pal.secondaryDark,
+                            ];
+                          } else {
+                            previewColors = const [
+                              Color(0xFFE0E0E0),
+                              Color(0xFF9E9E9E),
+                              Color(0xFF424242),
+                            ];
+                          }
+                          return InkWell(
+                            onTap: () => _applyTheme(themeName),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: palette.secondaryVeryDark
+                                          .withOpacity(0.55),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? palette.primary
+                                            : palette.mainTextColor.withOpacity(
+                                                0.25,
+                                              ),
+                                        width: isSelected ? 3 : 1,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: palette.primaryBoxShadow,
+                                          offset: const Offset(0, 2),
+                                          blurRadius: 6,
+                                        ),
+                                      ],
+                                    ),
+                                    padding: const EdgeInsets.all(6),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Expanded(
+                                            child: Container(
+                                              color: previewColors[0],
+                                            ),
+                                          ),
+                                          Expanded(
+                                            child: Container(
+                                              color: previewColors[1],
+                                            ),
+                                          ),
+                                          Expanded(
+                                            child: Container(
+                                              color: previewColors[2],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Center(
+                                  child: Text(
+                                    label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: palette.mainTextColor,
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
+              );
+            },
+          ),
+          const SizedBox(height: 60),
+        ],
+      ),
+    );
+  }
+
+  Future<List<dynamic>> _loadOwnedBackgroundItems() async {
+    final all = await widget.shop.getAvailableBackgrounds();
+    final ownedFilenames = (await widget.shop.getOwnedBackgroundFilenames())
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toSet();
+
+    if (ownedFilenames.isEmpty) return <dynamic>[];
+
+    final filtered = all.where((b) {
+      final assetPath = _assetForBackgroundUrl(b.imageUrl);
+      final filename = _filenameFromAny(assetPath);
+      return ownedFilenames.contains(filename);
+    }).toList();
+
+    return filtered;
+  }
+
+  Future<void> _applyBackground(String filename) async {
+    AppMenuBackground.setByFilename(filename);
+    setState(() => _tempSelectedBackgroundFile = filename);
+
+    try {
+      await widget.shop.selectBackgroundByFilename(filename);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Fond d\'écran appliqué'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Impossible d\'enregistrer le fond: $e'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+}
+
+class _ThemesData {
+  final List<String> owned;
+  final String? selected;
+  const _ThemesData({required this.owned, required this.selected});
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String text;
+  const _SectionTitle(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        color: Colors.white,
+        fontFamily: FontFamily.PAPYRUS,
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+}
+
+class _AccountEditTab extends StatefulWidget {
+  final ShopService shop;
+  const _AccountEditTab({required this.shop});
+
+  @override
+  State<_AccountEditTab> createState() => _AccountEditTabState();
+}
+
+class _AccountEditTabState extends State<_AccountEditTab> {
+  late final List<String> _defaultAvatars;
+  List<String> _availableAvatars = [];
+  String? _initialAvatar; // current from profile
+  String? _selectedAvatar;
+  final TextEditingController _usernameCtrl = TextEditingController();
+  final TextEditingController _emailCtrl = TextEditingController();
+  String? _initialUsername;
+  String? _initialEmail;
+  String? _emailError;
+  String? _usernameError;
+  bool _loading = true;
+  String? _error;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _defaultAvatars = List<String>.from(AppAssets.characters);
+    _bootstrap();
+  }
+
+  @override
+  void dispose() {
+    _usernameCtrl.dispose();
+    _emailCtrl.dispose();
+    super.dispose();
+  }
+
+  String _normalizeAsset(String s) {
+    return s.startsWith('./') ? s.substring(2) : s;
+  }
+
+  Future<void> _bootstrap() async {
+    try {
+      final profile = await ServiceLocator.auth.getCurrentUserProfile();
+      final currentAvatar = _normalizeAsset(profile?.avatarURL ?? '');
+      final currentUsername = (profile?.username ?? '').trim();
+      final currentEmail = (profile?.email ?? '').trim();
+
+      List<String> purchasableAssets = [];
+      try {
+        final items = await widget.shop.getAvailableAvatars();
+        purchasableAssets = items.map((a) {
+          final filename = Uri.parse(a.imageUrl).pathSegments.last;
+          return 'assets/images/characters/' + filename;
+        }).toList();
+      } catch (_) {
+        purchasableAssets = [];
+      }
+
+      Set<String> ownedAvatarFilenames = {};
+      try {
+        final ownedUrls = await widget.shop.getOwnedAvatarUrls();
+        ownedAvatarFilenames = ownedUrls
+            .map((u) => u.trim())
+            .where((u) => u.isNotEmpty)
+            .map((u) {
+              try {
+                final uri = Uri.parse(u);
+                if (uri.pathSegments.isNotEmpty) {
+                  return uri.pathSegments.last.trim();
+                }
+              } catch (_) {}
+              return u.split('/').last.trim();
+            })
+            .toSet();
+      } catch (_) {
+        ownedAvatarFilenames = {};
+      }
+
+      const restrictedFilenames = {
+        'Dionysus.webp',
+        'Hades.webp',
+        'Persephone.webp',
+      };
+
+      // Filter purchasable assets: allow all except restricted ones unless owned
+      final filteredPurchasable = purchasableAssets.where((assetPath) {
+        final filename = assetPath.split('/').last.trim();
+        if (!restrictedFilenames.contains(filename)) return true;
+        return ownedAvatarFilenames.contains(filename);
+      }).toList();
+
+      final set = <String>{..._defaultAvatars, ...filteredPurchasable};
+      final list = set.toList()..sort();
+
+      setState(() {
+        _availableAvatars = list;
+        _initialAvatar = currentAvatar.isNotEmpty
+            ? currentAvatar
+            : (list.isNotEmpty ? list.first : null);
+        _selectedAvatar = _initialAvatar;
+        _initialUsername = currentUsername;
+        _initialEmail = currentEmail;
+        _usernameCtrl.text = currentUsername;
+        _emailCtrl.text = currentEmail;
+        _loading = false;
+        _error = null;
+      });
+      _validateEmail(_emailCtrl.text);
+      _validateUsername(_usernameCtrl.text);
+    } catch (e) {
+      setState(() {
+        _loading = false;
+        _error = 'Erreur lors du chargement: $e';
+      });
+    }
+  }
+
+  void _validateEmail(String value) {
+    final v = value.trim();
+    String? err;
+    if (v.isEmpty) {
+      err = "Adresse e-mail requise";
+    } else if (v.length > 100) {
+      err = "L'e-mail doit contenir au plus 100 caractères";
+    } else {
+      final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+      if (!emailRegex.hasMatch(v)) {
+        err = "Format d'e-mail invalide.";
+      }
+    }
+    setState(() => _emailError = err);
+  }
+
+  void _validateUsername(String value) {
+    final v = value.trim();
+    String? err;
+    if (v.isEmpty) {
+      err = "Nom d'utilisateur requis";
+    } else if (v.length < 3 || v.length > 20) {
+      err = "Le nom d'utilisateur doit contenir entre 3 et 20 caractères";
+    }
+    setState(() => _usernameError = err);
+  }
+
+  bool get _hasChanges {
+    final avatarChanged =
+        _selectedAvatar != null && _selectedAvatar != _initialAvatar;
+    final usernameChanged =
+        _usernameCtrl.text.trim() != (_initialUsername ?? '').trim();
+    final emailChanged = _emailCtrl.text.trim() != (_initialEmail ?? '').trim();
+    return avatarChanged || usernameChanged || emailChanged;
+  }
+
+  Future<void> _save() async {
+    if (!_hasChanges) return;
+    setState(() => _saving = true);
+    try {
+      await ServiceLocator.userAccount.updateUserAccount(
+        avatarURL: _selectedAvatar,
+        username: _usernameCtrl.text.trim(),
+        email: _emailCtrl.text.trim(),
+      );
+      if (!mounted) return;
+      setState(() {
+        _initialAvatar = _selectedAvatar;
+        _initialUsername = _usernameCtrl.text.trim();
+        _initialEmail = _emailCtrl.text.trim();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Compte mis à jour avec succès"),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Échec de la mise à jour du compte: $e"),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_error != null) {
+      return Center(
+        child: Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+      );
+    }
+
+    final canSave =
+        _hasChanges &&
+        !_saving &&
+        _emailError == null &&
+        _usernameError == null;
+
+    // Reserve enough space in the scroll view so content is never hidden by the
+    // bottom action area. Include SafeArea bottom padding too.
+    const double bottomActionHeight =
+        96.0; // 56 (button) + ~24 padding + margin
+    final double bottomSafePadding = MediaQuery.of(context).padding.bottom;
+    final double bottomReserved = bottomActionHeight + bottomSafePadding + 8;
+    return Stack(
+      children: [
+        SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0).copyWith(bottom: bottomReserved),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const _SectionTitle('Informations de compte'),
+              const SizedBox(height: 8),
+              ValueListenableBuilder<ThemePalette>(
+                valueListenable: ThemeConfig.palette,
+                builder: (context, palette, _) {
+                  return TextField(
+                    controller: _emailCtrl,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      labelText: 'Adresse e-mail',
+                      labelStyle: const TextStyle(color: Colors.white70),
+                      enabledBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white24),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: palette.primary),
+                      ),
+                    ).copyWith(errorText: _emailError),
+                    style: const TextStyle(color: Colors.white),
+                    onChanged: (v) => _validateEmail(v),
+                    inputFormatters: [LengthLimitingTextInputFormatter(100)],
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+              ValueListenableBuilder<ThemePalette>(
+                valueListenable: ThemeConfig.palette,
+                builder: (context, palette, _) {
+                  return TextField(
+                    controller: _usernameCtrl,
+                    decoration: InputDecoration(
+                      labelText: "Nom d'utilisateur",
+                      labelStyle: const TextStyle(color: Colors.white70),
+                      enabledBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white24),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: palette.primary),
+                      ),
+                    ).copyWith(errorText: _usernameError),
+                    style: const TextStyle(color: Colors.white),
+                    onChanged: (v) => _validateUsername(v),
+                    inputFormatters: [LengthLimitingTextInputFormatter(20)],
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+              const _SectionTitle('Avatar'),
+              const SizedBox(height: 4),
+              const SizedBox(height: 8),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  int columns = 6;
+                  return GridView.builder(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      mainAxisSpacing: 6,
+                      crossAxisSpacing: 6,
+                      childAspectRatio: 1.0,
+                    ),
+                    itemCount: _availableAvatars.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, i) {
+                      final path = _availableAvatars[i];
+                      final selected = path == _selectedAvatar;
+                      return ValueListenableBuilder<ThemePalette>(
+                        valueListenable: ThemeConfig.palette,
+                        builder: (context, palette, _) {
+                          return InkWell(
+                            onTap: () => setState(() => _selectedAvatar = path),
+                            child: Align(
+                              alignment: Alignment.center,
+                              child: FractionallySizedBox(
+                                widthFactor: 0.8,
+                                heightFactor: 0.8,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: selected
+                                          ? palette.primary
+                                          : Colors.transparent,
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: Image.asset(path, fit: BoxFit.cover),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        // Bottom-anchored save button area (with an opaque background so info doesn't show through)
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: SafeArea(
+            top: false,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(
+                  alpha: 0.40,
+                ), // less transparent so content underneath isn't distracting
+                border: const Border(
+                  top: BorderSide(color: Colors.white24, width: 1),
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: ValueListenableBuilder<ThemePalette>(
+                      valueListenable: ThemeConfig.palette,
+                      builder: (context, palette, _) {
+                        if (!canSave) {
+                          return ElevatedButton(
+                            onPressed: null,
+                            style: ElevatedButton.styleFrom(
+                              disabledBackgroundColor: palette.secondaryDark
+                                  .withOpacity(0.7),
+                              disabledForegroundColor: palette.mainTextColor
+                                  .withOpacity(0.7),
+                              shape: const StadiumBorder(),
+                              textStyle: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: FontFamily.PAPYRUS,
+                              ),
+                            ),
+                            child: const Text('Sauvegarder'),
+                          );
+                        }
+                        return AppPrimaryButton(
+                          label: 'Sauvegarder',
+                          height: 56,
+                          width: double.infinity,
+                          onPressed: _saving ? () {} : _save,
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

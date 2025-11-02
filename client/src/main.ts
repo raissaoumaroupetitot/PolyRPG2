@@ -11,6 +11,7 @@ import { JoinGameComponent } from "@app/pages/join-game/join-game.component";
 import { MainPageComponent } from "@app/pages/main-page/main-page.component";
 import { MapEditorPageComponent } from "@app/pages/map-editor-page/map-editor-page.component";
 import { WaitingPageComponent } from "@app/pages/waiting-page/waiting-page.component";
+import { WaitingRoomsPageComponent } from "@app/pages/waiting-rooms-page/waiting-rooms-page.component";
 import { PostGamePageComponent } from "@app/pages/post-game-page/post-game-page.component";
 import { provideFirebaseApp, initializeApp } from "@angular/fire/app";
 import { provideAuth, getAuth } from "@angular/fire/auth";
@@ -18,6 +19,7 @@ import { environment } from "./environments/environment";
 import { SigninPageComponent } from "@app/pages/signin-page/signin-page.component";
 import { SignupPageComponent } from "@app/pages/signup-page/signup-page.component";
 import { provideFirestore, getFirestore } from "@angular/fire/firestore";
+import { provideStorage, getStorage } from "@angular/fire/storage";
 import { SettingsPageComponent } from "@app/pages/settings-page/settings-page.component";
 import { StorePageComponent } from "@app/pages/store-page/store-page.component";
 import { TranslateLoader, TranslateModule } from "@ngx-translate/core";
@@ -45,6 +47,7 @@ const routes: Routes = [
   { path: "administration", component: AdministrationPageComponent },
   { path: "edit-map", component: MapEditorPageComponent },
   { path: "waiting-page", component: WaitingPageComponent },
+  { path: "waiting-rooms", component: WaitingRoomsPageComponent },
   { path: "join-game", component: JoinGameComponent },
   { path: "game-page", component: GamePageComponent },
   { path: "post-game-lobby", component: PostGamePageComponent },
@@ -62,15 +65,16 @@ bootstrapApplication(AppComponent, {
     provideAnimations(),
     provideAuth(() => getAuth()),
     provideFirestore(() => getFirestore()),
+    provideStorage(() => getStorage()),
     importProvidersFrom(
       TranslateModule.forRoot({
-        defaultLanguage: 'en',
+        defaultLanguage: "en",
         loader: {
           provide: TranslateLoader,
           useFactory: createTranslateLoader,
-          deps: [HttpClient]
-        }
+          deps: [HttpClient],
+        },
       })
-    )
+    ),
   ],
 });

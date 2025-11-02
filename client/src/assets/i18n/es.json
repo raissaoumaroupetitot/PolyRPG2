@@ -114,6 +114,7 @@
         "LOCK": "Bloquear la partida",
         "MAX_PLAYERS_CANT_UNLOCK": "La sala de espera ha alcanzado el número máximo de jugadores. No puedes desbloquear la partida.",
         "ADD_BOT": "Añadir un jugador virtual",
+        "SCAN_TO_JOIN": "Escanea para unirte",
         "BOT_PROFILE_POPUP_TITLE": "Elige el perfil del jugador virtual",
         "BOT_PROFILES": {
             "DEFENSIVE": {
