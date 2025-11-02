@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/interfaces/position.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:client_leger/utils/constants/item-info/item-info.dart'
@@ -26,18 +27,22 @@ class _GameGridState extends State<GameGrid> {
   StreamSubscription? _isActivePlayerSub;
   StreamSubscription? _listAllPlayersSub;
   StreamSubscription? _reachableTilesSub;
+  StreamSubscription? _timeRemainingSub;
   StreamSubscription? _pathSub;
   StreamSubscription? _isMovingSub;
+  StreamSubscription? _itemPlacementsSub;
 
   Position? activePlayerPosition;
   Position? lastTappedTile;
-  List<dynamic>? allPlayers;
+  List<Player>? allPlayers;
   List<Position>? reachableTiles;
   List<Position>? path;
   bool isActivePlayer = false;
   bool isMoving = false;
   // A update isActionSelected
   bool isActionSelected = false;
+  int? timeRemaining;
+  List<dynamic>? itemPlacements;
 
   isReachableTile(int row, int col) {
     if (reachableTiles == null) return false;
@@ -46,7 +51,6 @@ class _GameGridState extends State<GameGrid> {
 
   bool isInPath(int row, int col) {
     if (path == null) return false;
-    print("PATH VALUE : $path");
     return path!.any((pos) => pos.x == row && pos.y == col);
   }
 
@@ -63,6 +67,15 @@ class _GameGridState extends State<GameGrid> {
       if (mounted)
         setState(() {
           isActivePlayer = isPlayerActive;
+        });
+    });
+
+    _timeRemainingSub = widget.gameRoomService.timeBeforeTurn$.listen((
+      timeBeforeTurn,
+    ) {
+      if (mounted)
+        setState(() {
+          timeRemaining = timeBeforeTurn;
         });
     });
 
@@ -89,6 +102,16 @@ class _GameGridState extends State<GameGrid> {
         setState(() {
           reachableTiles = tilesReachable;
         });
+    });
+
+    _itemPlacementsSub = widget.gameRoomService.itemsPlacement$.listen((
+      itemPlacements,
+    ) {
+      if (mounted) {
+        setState(() {
+          widget.room?["gameMap"]["itemPlacement"] = itemPlacements;
+        });
+      }
     });
 
     _listAllPlayersSub = widget.gameRoomService.listPlayers$.listen((
@@ -119,6 +142,8 @@ class _GameGridState extends State<GameGrid> {
     _isActivePlayerSub?.cancel();
     _isMovingSub?.cancel();
     _pathSub?.cancel();
+    _timeRemainingSub?.cancel();
+    _itemPlacementsSub?.cancel();
     super.dispose();
   }
 
@@ -166,13 +191,13 @@ class _GameGridState extends State<GameGrid> {
         }
 
         final playersHere = (allPlayers ?? []).where((p) {
-          final pos = p["position"];
-          return pos["x"] == row && pos["y"] == col;
+          final pos = p.position;
+          return pos.x == row && pos.y == col;
         }).toList();
 
         return GestureDetector(
           onTap: () {
-            if (isReachableTile(row, col)) {
+            if (isReachableTile(row, col) && timeRemaining == 0) {
               if (lastTappedTile != null &&
                   lastTappedTile!.x == tappedTile.x &&
                   lastTappedTile!.y == tappedTile.y) {
@@ -199,7 +224,8 @@ class _GameGridState extends State<GameGrid> {
               ),
               if (isReachableTile(row, col) &&
                   isActivePlayer &&
-                  !isActionSelected)
+                  !isActionSelected &&
+                  timeRemaining == 0)
                 Positioned.fill(
                   child: Container(color: Color.fromRGBO(88, 255, 166, 0.2)),
                 ),
@@ -215,13 +241,16 @@ class _GameGridState extends State<GameGrid> {
               for (var player in playersHere)
                 ClipOval(
                   child: Image.asset(
-                    player["avatar"]["src"],
+                    player.avatar["src"],
                     fit: BoxFit.contain,
                     width: 50,
                     height: 50,
                   ),
                 ),
-              if (isInPath(row, col) && isActivePlayer && !isActionSelected)
+              if (isInPath(row, col) &&
+                  isActivePlayer &&
+                  !isActionSelected &&
+                  timeRemaining == 0)
                 Container(
                   width: 16,
                   height: 16,
