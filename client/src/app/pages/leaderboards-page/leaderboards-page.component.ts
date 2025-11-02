@@ -1,44 +1,3 @@
-// import { Component } from '@angular/core';
-// import { HeaderComponent } from '@app/components/header/header.component';
-// import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
-// import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
-// import { UserAccount } from '@common/interfaces/user-account';
-// import { UserStatistics } from '@common/interfaces/user-statistics';
-// import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
-
-// @Component({
-//   selector: 'app-leaderboards-page',
-//   standalone: true,
-//   imports: [HeaderComponent],
-//   templateUrl: './leaderboards-page.component.html',
-//   styleUrl: './leaderboards-page.component.scss'
-// })
-// export class LeaderboardsPageComponent {
-//   constructor(private userService: UserAccountService, private socketService: SocketCommunicationService){}
-//   users: UserAccount[] = this.userService.allUsers
-
-//     async ngOnInit() {
-//       await this.socketService.connect();
-//       this.socketService.send(ClientToServerEvent.GetUserStatistics);
-  
-//       this.socketService.on<UserStatistics>(
-//         ServerToClientEvent.UserStatistics,
-//         (statistics: UserStatistics) => {
-//           console.log(statistics);
-//           this.userStats = {
-//             uid: statistics.uid,
-//             numOfClassicPartiesPlayed: statistics.numOfClassicPartiesPlayed,
-//             numOfCTFPartiesPlayed: statistics.numOfCTFPartiesPlayed,
-//             numOfPartiesWon: statistics.numOfPartiesWon,
-//             gameDurationsForPlayer: statistics.gameDurationsForPlayer,
-//           };
-//         }
-//       );
-//     }
-// }
-
-
-
 import { Component } from '@angular/core';
 import { HeaderComponent } from '@app/components/header/header.component';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
@@ -65,6 +24,8 @@ interface LeaderboardUser extends UserAccount {
 export class LeaderboardsPageComponent {
   users: LeaderboardUser[] = [];
   isLoading: boolean = false;
+  sortColumn: string = 'balance';
+  sortDirection: 'asc' | 'desc' = 'desc';
 
   constructor(
     private userService: UserAccountService, 
@@ -142,7 +103,7 @@ export class LeaderboardsPageComponent {
         });
 
         // Sort users by balance (or any other criteria you prefer)
-        this.users.sort((a, b) => (b.balance || 0) - (a.balance || 0));
+        this.sortUsers();
         
         this.isLoading = false;
         console.log('Processed users with statistics:', this.users);
@@ -150,7 +111,67 @@ export class LeaderboardsPageComponent {
     );
   }
 
-   formatDuration(seconds: number): string {
+  sortBy(column: string) {
+    if (this.sortColumn === column) {
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortColumn = column;
+      this.sortDirection = 'desc';
+    }
+    this.sortUsers();
+  }
+
+  sortUsers() {
+    this.users.sort((a, b) => {
+      let aValue: any;
+      let bValue: any;
+
+      switch (this.sortColumn) {
+        case 'rank':
+          aValue = this.users.indexOf(a);
+          bValue = this.users.indexOf(b);
+          break;
+        case 'username':
+          aValue = a.username?.toLowerCase() || '';
+          bValue = b.username?.toLowerCase() || '';
+          break;
+        case 'balance':
+          aValue = a.balance || 0;
+          bValue = b.balance || 0;
+          break;
+        case 'gamesPlayed':
+          aValue = a.totalGamesPlayed || 0;
+          bValue = b.totalGamesPlayed || 0;
+          break;
+        case 'wins':
+          aValue = a.statistics?.numOfPartiesWon || 0;
+          bValue = b.statistics?.numOfPartiesWon || 0;
+          break;
+        case 'winRate':
+          aValue = a.winRate || 0;
+          bValue = b.winRate || 0;
+          break;
+        case 'duration':
+          aValue = a.totalGameDuration || 0;
+          bValue = b.totalGameDuration || 0;
+          break;
+        default:
+          return 0;
+      }
+
+      if (typeof aValue === 'string') {
+        return this.sortDirection === 'asc' 
+          ? aValue.localeCompare(bValue)
+          : bValue.localeCompare(aValue);
+      } else {
+        return this.sortDirection === 'asc' 
+          ? aValue - bValue
+          : bValue - aValue;
+      }
+    });
+  }
+
+  formatDuration(seconds: number): string {
     if (!seconds || seconds === 0) return '00:00:00';
     
     const hours = Math.floor(seconds / 3600);
@@ -159,7 +180,6 @@ export class LeaderboardsPageComponent {
     
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   }
-
 
   ngOnDestroy() {
     // Clean up socket listener
