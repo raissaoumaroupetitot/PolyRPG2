@@ -250,6 +250,15 @@ export class UserService {
     ) {
       throw new Error("Pseudonyme existe déjà");
     }
+    if (user.email !== email)
+      await this.firebaseAdmin.auth().updateUser(uid, {
+        email: email,
+      });
+    if (user.username !== username) {
+      await this.firebaseAdmin.auth().updateUser(uid, {
+        displayName: username,
+      });
+    }
     return this.firebaseAdmin
       .firestore()
       .collection("users")
