@@ -86,6 +86,7 @@ export class SaveGameService {
         itemPlacement: informations.items,
         state: informations.state,
         creatorId: informations.creatorId,
+        creatorUsername: informations.creatorUsername,
         isSelected: false,
         lastModification: new Date(),
       };
@@ -102,6 +103,7 @@ export class SaveGameService {
       itemPlacement: informations.items,
       state: informations.state,
       creatorId: informations.creatorId,
+      creatorUsername: informations.creatorUsername,
       isSelected: false,
       lastModification: new Date(),
     };

@@ -1,8 +1,8 @@
 import { CommonModule, NgClass } from "@angular/common";
 import { Component, inject, Input, OnDestroy, OnInit } from "@angular/core";
-import { MatSnackBar } from "@angular/material/snack-bar";
+// import { MatSnackBar } from "@angular/material/snack-bar";
 import { Router } from "@angular/router";
-import { MESSAGE_DURATION_ERROR, PAD_LENGTH } from "@app/constants";
+import { PAD_LENGTH } from "@app/constants";
 import { GameState } from "@common/constants";
 import { GameCreationService } from "@app/services/game-creation/game-creation.service";
 import { GameListService } from "@app/services/game-list/game-list.service";
@@ -18,42 +18,64 @@ import {
   Globe,
   Settings,
   Check,
-  Copy,
+  CopyPlus,
+  Pencil,
+  Trash2,
+  Grid3x3,
+  Calendar,
+  Gamepad2,
 } from "lucide-angular";
 import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
 import { ServerToClientEvent } from "@common/socket.events";
+import { MatProgressSpinner } from "@angular/material/progress-spinner";
+import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component";
+import { MatDialog } from "@angular/material/dialog";
+import { HttpErrorResponse } from "@angular/common/http";
 
 @Component({
   selector: "app-game-list",
   standalone: true,
-  imports: [CommonModule, NgClass, TranslateModule, LucideAngularModule],
+  imports: [
+    CommonModule,
+    NgClass,
+    TranslateModule,
+    LucideAngularModule,
+    MatProgressSpinner,
+  ],
   templateUrl: "./game-list.component.html",
   styleUrl: "./game-list.component.scss",
 })
-export class GameListComponent implements OnInit,OnDestroy {
+export class GameListComponent implements OnInit, OnDestroy {
   @Input() usingPage: string = "";
   games: Game[] = [];
   gameSelected: Game | null = null;
   showVisibilityMenu: string | null = null;
   gameState = GameState;
+  isLoading = false;
 
   readonly Link = Link;
   readonly Lock = Lock;
   readonly Globe = Globe;
   readonly Settings = Settings;
   readonly Check = Check;
-  readonly Copy = Copy;
+  readonly CopyPlus = CopyPlus;
+  readonly Pencil = Pencil;
+  readonly Trash2 = Trash2;
+  readonly Grid3x3 = Grid3x3;
+  readonly Calendar = Calendar;
+  readonly Gamepad2 = Gamepad2;
 
   private mapEditorService = inject(MapEditorService);
 
   constructor(
     private gameListService: GameListService,
-    private snackBar: MatSnackBar,
+    // private snackBar: MatSnackBar,
     private router: Router,
     private gameCreationService: GameCreationService,
     private translate: TranslateService,
     private userAccountService: UserAccountService,
-    private socketService: SocketCommunicationService
+    private socketService: SocketCommunicationService,
+    private dialog: MatDialog
   ) {}
 
   get accountDetails() {
@@ -65,9 +87,11 @@ export class GameListComponent implements OnInit,OnDestroy {
   }
 
   getGames() {
+    this.isLoading = true;
     this.gameListService.getGames(this.usingPage).subscribe({
       next: (gamesFetched: Game[]) => {
         this.games = gamesFetched;
+        this.isLoading = false;
       },
     });
   }
@@ -100,24 +124,30 @@ export class GameListComponent implements OnInit,OnDestroy {
     this.socketService.off(ServerToClientEvent.MapsListUpdated);
   }
 
-  deleteGame(game: Game) {
-    this.gameListService.deleteGame(game).subscribe({
-      next: (result: boolean) => {
-        if (!result) {
-          this.showErrorMessage();
-        }
-      },
-    });
+  async deleteGame(game: Game) {
+    try {
+      await this.gameListService.deleteGame(game);
+      // this.showSuccessMessage("Game deleted successfully");
+    } catch (error: any) {
+      if (error instanceof HttpErrorResponse) {
+        this.showErrorMessage(error.error);
+      } else {
+        this.showErrorMessage(error.message);
+      }
+    }
   }
 
-  duplicateGame(game: Game) {
-    this.gameListService.duplicateGame(game).subscribe({
-      next: (result: boolean) => {
-        if (!result) {
-          this.showErrorMessage();
-        }
-      },
-    });
+  async duplicateGame(game: Game) {
+    try {
+      await this.gameListService.duplicateGame(game);
+      //  this.showSuccessMessage("Game duplicated successfully");
+    } catch (error: any) {
+      if (error instanceof HttpErrorResponse) {
+        this.showErrorMessage(error.error);
+      } else {
+        this.showErrorMessage(error.message);
+      }
+    }
   }
 
   toggleGameStateMenu(event: Event, gameId: string): void {
@@ -126,26 +156,36 @@ export class GameListComponent implements OnInit,OnDestroy {
       this.showVisibilityMenu === gameId ? null : gameId;
   }
 
-  changeGameState(event: Event, game: Game, state: GameState): void {
-    event.stopPropagation(); // Empêche la sélection du jeu
-    this.showVisibilityMenu = null; // Fermer le menu
-    this.gameListService.changeGameState(game, state).subscribe({
-      next: (result: boolean) => {
-        if (!result) {
-          this.showErrorMessage();
-        }
+  async changeGameState(event: Event, game: Game, state: GameState) {
+    event.stopPropagation();
+    this.showVisibilityMenu = null;
+    try {
+      await this.gameListService.changeGameState(game, state);
+      //  this.showSuccessMessage("Game state changed");
+    } catch (error: any) {
+      if (error instanceof HttpErrorResponse) {
+        this.showErrorMessage(error.error);
+      } else {
+        this.showErrorMessage(error.message);
+      }
+    }
+  }
+  private showErrorMessage(message: string) {
+    this.dialog.open(SimpleDialogComponent, {
+      data: {
+        title: this.translate.instant("SETTINGS_PAGE.DIALOG.ERROR_TITLE"),
+        messages: [message],
+        options: [this.translate.instant("DIALOG.CLOSE")],
+        confirm: false,
       },
     });
   }
-  showErrorMessage() {
-    this.snackBar.open(
-      this.translate.instant("MANAGE_GAME.GAME_ALREADY_DELETED"),
-      this.translate.instant("DIALOG.CLOSE"),
-      {
-        duration: MESSAGE_DURATION_ERROR,
-      }
-    );
-  }
+
+  // private showSuccessMessage(message: string) {
+  //   this.snackBar.open(message, this.translate.instant("DIALOG.CLOSE"), {
+  //     duration: MESSAGE_DURATION_ERROR,
+  //   });
+  // }
 
   editGame(game: Game) {
     this.gameCreationService.isModifiable = true;
@@ -162,6 +202,7 @@ export class GameListComponent implements OnInit,OnDestroy {
     this.gameCreationService.loadedMapState =
       game.state as unknown as GameState;
     this.gameCreationService.loadedMapCreatorId = game.creatorId!;
+    this.gameCreationService.loadedMapCreatorUsername = game.creatorUsername!;
 
     this.selectGame(game);
 

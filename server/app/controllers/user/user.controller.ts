@@ -10,11 +10,14 @@ import {
   Query,
   Param,
   Logger,
+  Patch,
 } from "@nestjs/common";
 import {
   ApiCreatedResponse,
   ApiBadRequestResponse,
   ApiOperation,
+  ApiUnauthorizedResponse,
+  ApiOkResponse,
 } from "@nestjs/swagger";
 import * as admin from "firebase-admin";
 import { UserAccount } from "@common/interfaces/user-account";
@@ -203,6 +206,81 @@ export class UserController {
     } catch (error) {
       this.logger.log("Delete account error");
       response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(error.message);
+    }
+  }
+
+  @ApiOkResponse({
+    description: "User account successfully modified",
+    type: User,
+  })
+  @ApiBadRequestResponse({
+    description: "User account was not modified",
+  })
+  @ApiUnauthorizedResponse({
+    description: "Invalid or missing authorization token",
+  })
+  @Patch()
+  async modifyUserAccount(
+    @Headers("Authorization") authHeader: string,
+    @Body()
+    modifiedUserDetails: {
+      username: string;
+      email: string;
+      avatarURL: string;
+    },
+    @Res() response: Response
+  ) {
+    this.logger.log("Modify account started");
+
+    if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Modify account Auth error");
+      return response
+        .status(HttpStatus.UNAUTHORIZED)
+        .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+      const decodedToken = await this.userService.verifyUser(idToken);
+      const oldInfo = await this.userService.getUserAccount(decodedToken.uid);
+
+      await this.userService.modifyUserAccount(
+        decodedToken.uid,
+        modifiedUserDetails
+      );
+
+      this.logger.log("Modified account successfully completed");
+      const haveMaps = (await this.mapService.getMapsOwnedByUser(decodedToken.uid)).length > 0;
+      if ( oldInfo.username !== modifiedUserDetails.username && haveMaps) {
+        this.mapService.updateCreatorUsername(decodedToken.uid, modifiedUserDetails.username);
+        this.socketGateway.emit(ServerToClientEvent.MapsListUpdated);
+      }
+        if (
+          oldInfo.avatarURL !== modifiedUserDetails.avatarURL ||
+          oldInfo.username !== modifiedUserDetails.username
+        ) {
+          // Notify all connected WebSocket clients about the change
+          this.logger.log("Notifying User account modified to all users");
+          this.socketGateway.emit(ServerToClientEvent.ModifiedUserAccount, {
+            uid: decodedToken.uid,
+            newAvatarURL:
+              oldInfo.avatarURL !== modifiedUserDetails.avatarURL
+                ? modifiedUserDetails.avatarURL
+                : null,
+          });
+        }
+      // Update the socket client data if the user is connected
+      this.socketGateway.modifyClientData(
+        decodedToken.uid,
+        modifiedUserDetails
+      );
+
+      const user = await this.userService.getUserAccount(decodedToken.uid);
+      response.status(HttpStatus.OK).send({ user });
+    } catch (error) {
+      this.logger.log("Modified account error");
+      response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
   }
 

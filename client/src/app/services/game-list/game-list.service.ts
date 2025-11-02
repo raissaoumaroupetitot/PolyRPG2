@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { Game } from "@common/interfaces/game";
-import { BehaviorSubject, Observable, of, from } from "rxjs";
+import { BehaviorSubject, Observable, from, firstValueFrom, of } from "rxjs";
 import { catchError, map, switchMap } from "rxjs/operators";
 import { environment } from "src/environments/environment";
 import { FireAuthService } from "../user-account/fire-auth/fire-auth.service";
@@ -74,47 +74,21 @@ export class GameListService {
     this.selectedGameSubject.next(null);
     games.forEach((game) => (game.isSelected = false));
   }
-
-  performChangeVisibility(game: Game): Observable<boolean> {
-    const newVisibleValue = !game.visible;
-    const url = `${this.allMapsApiUrl}/${game._id}`;
-    const updateData = { visible: newVisibleValue };
-
-    return from(this.authService.getToken()).pipe(
-      switchMap((token) => {
-        return this.http.patch<Game>(url, updateData, {
-          headers: new HttpHeaders({
-            Authorization: `Bearer ${token}`,
-          }),
-        });
-      }),
-      map((updatedGame) => {
-        game.visible = updatedGame.visible;
-        return true;
-      }),
-      catchError(() => of(false))
-    );
+  async deleteGame(game: Game): Promise<void> {
+    const exists = await this.checkIfGameExists(game);
+    if (!exists) {
+      throw new Error('Game does not exist');
+    }
+    return this.performDeleteGame(game);
   }
 
-  changeVisibility(game: Game): Observable<boolean> {
-    return this.checkIfGameExists(game).pipe(
-      switchMap((exists) =>
-        exists ? this.performChangeVisibility(game) : of(false)
-      )
-    );
-  }
-
-  deleteGame(game: Game): Observable<boolean> {
-    return this.checkIfGameExists(game).pipe(
-      switchMap((exists) => (exists ? this.performDeleteGame(game) : of(false)))
-    );
-  }
-
-  checkIfGameExists(game: Game): Observable<boolean> {
-    return this.getAllGames().pipe(
-      map((games: Game[]) => games.some((g) => g._id === game._id)),
-      catchError(() => of(false))
-    );
+  async checkIfGameExists(game: Game): Promise<boolean> {
+    try {
+      const games = await firstValueFrom(this.getAllGames());
+      return games.some((g) => g._id === game._id);
+    } catch (error) {
+      return false;
+    }
   }
 
   checkIfVisibleGameExists(game: Game): Observable<Game | null> {
@@ -124,73 +98,60 @@ export class GameListService {
     );
   }
 
-  private performDeleteGame(game: Game): Observable<boolean> {
-    return from(this.authService.getToken()).pipe(
-      switchMap((token) => {
-        return this.http.delete<void>(`${this.allMapsApiUrl}/${game._id}`, {
+  private async performDeleteGame(game: Game): Promise<void> {
+      const token = await this.authService.getToken();
+      await firstValueFrom(
+        this.http.delete<void>(`${this.allMapsApiUrl}/${game._id}`, {
           headers: new HttpHeaders({
             Authorization: `Bearer ${token}`,
           }),
-        });
-      }),
-      map(() => true),
-      catchError(() => of(false))
-    );
+        })
+      );
   }
 
-  duplicateGame(game: Game): Observable<boolean> {
-    return this.checkIfGameExists(game).pipe(
-      switchMap((exists) =>
-        exists ? this.performDuplicateGame(game) : of(false)
+async duplicateGame(game: Game): Promise<void> {
+  const exists = await this.checkIfGameExists(game);
+  if (!exists) {
+    throw new Error('Game does not exist');
+  }
+  return this.performDuplicateGame(game);
+}
+  private async performDuplicateGame(game: Game): Promise<void> {
+    const token = await this.authService.getToken();
+    await firstValueFrom(
+      this.http.post(
+        `${this.duplicateMapUrl}/${game._id}`,
+        {},
+        {
+          headers: new HttpHeaders({
+            Authorization: `Bearer ${token}`,
+          }),
+        }
       )
     );
   }
 
-  private performDuplicateGame(game: Game): Observable<boolean> {
-    return from(this.authService.getToken()).pipe(
-      switchMap((token) => {
-        return this.http.post(
-          `${this.duplicateMapUrl}/${game._id}`,
-          {},
-          {
-            headers: new HttpHeaders({
-              Authorization: `Bearer ${token}`,
-            }),
-          }
-        );
-      }),
-      map(() => true),
-      catchError(() => of(false))
-    );
+  async changeGameState(game: Game, gameState: GameState): Promise<void> {
+    const exists = await this.checkIfGameExists(game);
+     if (!exists) {
+    throw new Error('Game does not exist');
   }
-
-  changeGameState(game: Game, gameState: GameState): Observable<boolean> {
-    return this.checkIfGameExists(game).pipe(
-      switchMap((exists) =>
-        exists ? this.performChangeGameState(game, gameState) : of(false)
-      )
-    );
+    return this.performChangeGameState(game, gameState);
   }
-  performChangeGameState(
+  async performChangeGameState(
     game: Game,
     gameState: GameState
-  ): Observable<boolean> {
+  ): Promise<void> {
     const url = `${this.allMapsApiUrl}/${game._id}`;
     const updateData = { state: gameState };
+    const token = await this.authService.getToken();
 
-    return from(this.authService.getToken()).pipe(
-      switchMap((token) => {
-        return this.http.patch<Game>(url, updateData, {
-          headers: new HttpHeaders({
-            Authorization: `Bearer ${token}`,
-          }),
-        });
-      }),
-      map((updatedGame) => {
-        game.state = gameState;
-        return true;
-      }),
-      catchError(() => of(false))
+    await firstValueFrom(
+      this.http.patch<Game>(url, updateData, {
+        headers: new HttpHeaders({
+          Authorization: `Bearer ${token}`,
+        }),
+      })
     );
   }
 }

@@ -7,5 +7,6 @@ export interface Info {
   height?: number;
   mode: string;
   creatorId: string;
+  creatorUsername: string;
   state: string;
 }

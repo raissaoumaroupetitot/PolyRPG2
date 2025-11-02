@@ -44,6 +44,7 @@ export const getFakeMaps = (count: number = GENERATE_COUNT): Map[] => {
             isSelected: false,
             lastModification: new Date(),
             creatorId: new mongoose.Types.ObjectId().toHexString(),
+            creatorUsername: getRandomString(),
             state: GameState.Private,
         });
     }

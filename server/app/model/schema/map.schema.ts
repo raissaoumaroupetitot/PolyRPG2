@@ -59,6 +59,10 @@ export class Map {
 
   @ApiProperty()
   @Prop({ type: String, required: true })
+  creatorUsername: string;
+
+  @ApiProperty()
+  @Prop({ type: String, required: true })
   state: string;
 }
 

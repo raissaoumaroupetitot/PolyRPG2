@@ -599,8 +599,6 @@ export const MODIFY_USER_ERRORS: Record<string, string> = {
   EMAIL_INVALID: "Adresse e-mail invalide",
   USERNAME_REQUIRED: "Pseudonyme requis",
   USERNAME_LENGTH: "Pseudonyme doit contenir entre 3 et 20 caractères",
-  PASSWORD_REQUIRED: "Mot de passe requis",
-  PASSWORD_LENGTH: "Le mot de passe doit contenir entre 8 et 20 caractères",
   EMAIL_EXISTS: "Adresse courriel déjà associée à un compte",
   USERNAME_EXISTS: "Pseudonyme existe déjà",
 };

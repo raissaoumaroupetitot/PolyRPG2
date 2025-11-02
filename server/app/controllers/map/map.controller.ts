@@ -189,9 +189,14 @@ export class MapController {
     const idToken = authHeader.split("Bearer ")[1];
     try {
       const decodedToken = await this.userService.verifyUser(idToken);
+      const userAccount = await this.userService.getUserAccount(
+        decodedToken.uid
+      );
       const hasBeenCreated = await this.savingService.addMapToDb({
         ...newMap,
-        creatorId: decodedToken.uid,
+        creatorId: userAccount.uid,
+        creatorUsername:userAccount.username
+
       });
       if (hasBeenCreated !== null) {
         response.status(HttpStatus.CREATED).json(hasBeenCreated);
@@ -260,8 +265,10 @@ export class MapController {
     const idToken = authHeader.split("Bearer ")[1];
     try {
       const decodedToken = await this.userService.verifyUser(idToken);
+      const userAccount = await this.userService.getUserAccount(decodedToken.uid);
       const duplicatedMap = await this.mapService.duplicateMap(
         decodedToken.uid,
+        userAccount.username,
         id
       );
       if (duplicatedMap) {
@@ -271,7 +278,7 @@ export class MapController {
         response.status(HttpStatus.NOT_FOUND).send("Map not duplicated");
       }
     } catch (error) {
-      response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(error.message);
+      response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
   }
 }

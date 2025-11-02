@@ -197,6 +197,7 @@ export class MapEditorPageComponent implements OnInit {
         height: this.height,
         state: this.mapState,
         creatorId: this.gameCreationService.loadedMapCreatorId,
+        creatorUsername: this.gameCreationService.loadedMapCreatorUsername,
         mode: this.gameCreationService.isNewGame
           ? this.gameCreationService.getGameMode()
           : this.mapEditorService.mapToEdit.mode,
@@ -211,9 +212,29 @@ export class MapEditorPageComponent implements OnInit {
             this.mapEditorService.mapToEdit._id
           );
         }
+        this.dialog.open(SimpleDialogComponent, {
+          disableClose: true,
+          data: {
+            messages: [
+              this.translate.instant("MAP_VALIDATOR.REDIRECT_MESSAGE"),
+            ],
+            title: "MAP_VALIDATOR.SAVE_SUCCESS",
+          },
+        });
       }
-    } catch (error) {
+    } catch (error: any) {
       console.log("Save error:", error);
+      // Show error dialog
+      this.dialog.open(SimpleDialogComponent, {
+        disableClose: true,
+        data: {
+          messages: [
+            error?.message ||
+              this.translate.instant("MAP_VALIDATOR.SAVE_ERROR"),
+          ],
+          title: "MAP_VALIDATOR.ERROR_TITLE",
+        },
+      });
     } finally {
       this.isLoading = false;
     }

@@ -209,7 +209,8 @@
       "ITEM_PICKED_UP": "{{playerName}} picked up {{itemKey}}",
       "COMBAT_RESULT": "Attack result: {{attack}} + {{attackDice}} (dice) = {{attackTotal}}\nDefense result: {{defense}} + {{defenseDice}} (dice) = {{defenseTotal}}",
       "UNKNOWN": "Unknown log message."
-    }
+    },
+    "CREATED_BY": "created by"
   },
   "CHANNELS": {
     "TITLE": "Channels",
@@ -331,24 +332,13 @@
         "EMAIL_PLACEHOLDER": "your.email@example.com",
         "EMAIL_REQUIRED": "Email address is required",
         "EMAIL_INVALID": "Invalid format",
-        "EMAIL_NO_SPACES": "Email address must not contain spaces",
-
-        "PASSWORD": "Password",
-        "PASSWORD_PLACEHOLDER": "8-20 characters",
-        "PASSWORD_REQUIRED": "Password is required",
-        "PASSWORD_MIN": "Minimum 8 characters",
-        "PASSWORD_NO_SPACES": "Password must not contain spaces",
-        "PASSWORD_NO_SPACES_MIN": "Minimum 8 characters, must not contain spaces",
-
-        "SHOW_PASSWORD": "Show password"
+        "EMAIL_NO_SPACES": "Email address must not contain spaces"
       },
       "MODIFY_ACCOUNT_ERRORS": {
         "EMAIL_REQUIRED": "Email required",
         "EMAIL_INVALID": "Invalid email address",
         "USERNAME_REQUIRED": "Username required",
         "USERNAME_LENGTH": "Username must be between 3 and 20 characters",
-        "PASSWORD_REQUIRED": "Password required",
-        "PASSWORD_LENGTH": "Password must be between 8 and 20 characters",
         "EMAIL_EXISTS": "Email already associated with an account",
         "USERNAME_EXISTS": "Username already exists"
       },

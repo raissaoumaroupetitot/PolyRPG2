@@ -13,4 +13,5 @@ export interface Game {
   lastModification: Date;
   creatorId?: string;
   state?: string;
+  creatorUsername?: string;
 }

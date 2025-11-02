@@ -1,43 +1,105 @@
 <div class="game-list">
-  @for (game of games; track game._id) {
+  @if(isLoading){
+  <div class="spinner">
+    <mat-spinner diameter="60"></mat-spinner>
+  </div>
+  } @else { @for (game of games; track game._id) {
   <div
     [ngClass]="{ game: true, selected: game.isSelected }"
     (click)="selectGame(game)"
   >
-    <div class="tooltip">
-      <div class="tooltiptext">{{ game.description }}</div>
-      <img class="game-image" src="{{ game.image }}" alt="test" />
-    </div>
-    <div class="info-container">
-      <p class="game-name">{{ game.name }}</p>
-      <p>
-        @if(game.state === gameState.Public){
-        <lucide-icon [name]="Globe" class="icon"></lucide-icon>
-        } @else if(game.state === gameState.Shared){
-        <lucide-icon [name]="Link" class="icon"></lucide-icon>
-        } @else{ <lucide-icon [name]="Lock" class="icon"></lucide-icon>}
-        {{ game.state | translate }}
-      </p>
-      <div class="game-info">
-        <p>{{ game.dimension }} x {{ game.dimension }}</p>
-        <p>{{ game.mode | translate }}</p>
-        <p>{{ getTrimedDate(game) }}</p>
-      </div>
-    </div>
-    @if(usingPage === "administration-page"){
-    <div class="properties-icons">
-      <!-- Modification : seulement pour le propriétaire si privé ou privé-partagé -->
-      @if(accountDetails.uid === game.creatorId){
-      <div class="visibility-dropdown">
-        <lucide-icon
-          [name]="Settings"
-          (click)="toggleGameStateMenu($event, game._id)"
-          class="icon"
-        ></lucide-icon>
+    <div class="game-card">
+      <!-- Image Section -->
+      <div class="game-image-container">
+        <div class="tooltip">
+          <div class="tooltiptext">{{ game.description }}</div>
+          <img class="game-image" src="{{ game.image }}" alt="game-image" />
+        </div>
 
-        @if(showVisibilityMenu === game._id){
+        <!-- Visibility Badge Overlay -->
+        <div class="visibility-badge" title="{{ game.state | translate }}">
+          @if(game.state === gameState.Public){
+          <lucide-icon [name]="Globe"></lucide-icon>
+          } @else if(game.state === gameState.Shared){
+          <lucide-icon [name]="Link"></lucide-icon>
+          } @else {
+          <lucide-icon [name]="Lock"></lucide-icon>
+          }
+        </div>
+      </div>
+
+      <!-- Content Section -->
+      <div class="game-content">
+        <div class="game-header">
+          <h3 class="game-name">{{ game.name }}</h3>
+        </div>
+
+        <p class="creator-name">
+          {{ "GAME.CREATED_BY" | translate }} {{ game.creatorUsername }}
+        </p>
+
+        <!-- Game Metadata -->
+        <div class="game-metadata">
+          <span class="metadata-item">
+            <lucide-icon [name]="Grid3x3" class="metadata-icon"></lucide-icon>
+            {{ game.dimension }} × {{ game.dimension }}
+          </span>
+          <span class="metadata-item">
+            <lucide-icon [name]="Gamepad2" class="metadata-icon"></lucide-icon>
+            {{ game.mode | translate }}
+          </span>
+          <span class="metadata-item">
+            <lucide-icon [name]="Calendar" class="metadata-icon"></lucide-icon>
+            {{ getTrimedDate(game) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      @if(usingPage === "administration-page"){
+      <div class="action-buttons" (click)="$event.stopPropagation()">
+        <button
+          class="settings-btn action-btn"
+          (click)="toggleGameStateMenu($event, game._id)"
+          title="Change visibility"
+        >
+          <lucide-icon [name]="Settings"></lucide-icon>
+        </button>
+        @if(accountDetails.uid === game.creatorId || game.state ===
+        gameState.Public) {
+        <button
+          class="action-btn edit-btn"
+          (click)="editGame(game)"
+          title="Edit game"
+        >
+          <lucide-icon [name]="Pencil"></lucide-icon>
+        </button>
+
+        <button
+          class="action-btn delete-btn"
+          (click)="deleteGame(game)"
+          title="Delete game"
+        >
+          <lucide-icon [name]="Trash2"></lucide-icon>
+        </button>
+        } @if(game.state === gameState.Public) {
+        <button
+          class="action-btn duplicate-btn"
+          (click)="duplicateGame(game)"
+          title="Duplicate game"
+        >
+          <lucide-icon [name]="CopyPlus"></lucide-icon>
+        </button>
+        }
+      </div>
+      }
+    </div>
+    @if(accountDetails.uid === game.creatorId){
+    <div class="settings-container">
+      @if(showVisibilityMenu === game._id){
+      <div class="visibility-dropdown" (click)="$event.stopPropagation()">
         <div class="visibility-options">
-          <div
+          <button
             class="visibility-option"
             [class.active]="game.state === gameState.Public"
             (click)="changeGameState($event, game, gameState.Public)"
@@ -47,9 +109,9 @@
             @if(game.state === gameState.Public){
             <lucide-icon [name]="Check" class="check-icon"></lucide-icon>
             }
-          </div>
+          </button>
 
-          <div
+          <button
             class="visibility-option"
             [class.active]="game.state === gameState.Shared"
             (click)="changeGameState($event, game, gameState.Shared)"
@@ -59,9 +121,9 @@
             @if(game.state === gameState.Shared){
             <lucide-icon [name]="Check" class="check-icon"></lucide-icon>
             }
-          </div>
+          </button>
 
-          <div
+          <button
             class="visibility-option"
             [class.active]="game.state === gameState.Private"
             (click)="changeGameState($event, game, gameState.Private)"
@@ -71,31 +133,12 @@
             @if(game.state === gameState.Private){
             <lucide-icon [name]="Check" class="check-icon"></lucide-icon>
             }
-          </div>
+          </button>
         </div>
-        }
       </div>
-      } @if(accountDetails.uid === game.creatorId || game.state ===
-      gameState.Public) {
-      <img
-        src="./assets/images/icones/modification.png"
-        (click)="editGame(game)"
-        alt="modification"
-      />
-      <img
-        src="./assets/images/icones/trash.png"
-        (click)="deleteGame(game)"
-        alt="trash"
-      />
-      } @if(game.state === gameState.Public) {
-      <lucide-icon
-        [name]="Copy"
-        class="icon"
-        (click)="duplicateGame(game)"
-      ></lucide-icon>
       }
     </div>
     }
   </div>
-  }
+  }}
 </div>

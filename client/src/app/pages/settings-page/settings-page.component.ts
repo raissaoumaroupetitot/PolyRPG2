@@ -39,6 +39,7 @@ import {
 import { AvatarSelectorComponent } from "@app/components/avatar-selector/avatar-selector.component";
 import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
 import { FireStorageService } from "@app/services/user-account/fire-storage/fire-storage.service";
+import { HttpErrorResponse } from "@angular/common/http";
 
 @Component({
   selector: "app-settings-page",
@@ -66,11 +67,9 @@ import { FireStorageService } from "@app/services/user-account/fire-storage/fire
 })
 export class SettingsPageComponent implements OnInit, OnDestroy {
   activeTab: "visual" | "account" | "statistics" = "visual";
-  showPassword = false;
   userStats: UserStatistics | null = null;
   isEditing = false;
   isLoading = false;
-  errorMessage = "";
   currentTheme: Theme = Theme.Gold;
   public Theme = Theme;
   avatars = AVATARS;
@@ -83,15 +82,6 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   form = this.fb.group({
     email: ["", [Validators.required, Validators.email]],
-    password: [
-      "",
-      [
-        Validators.required,
-        Validators.minLength(8),
-        Validators.maxLength(20),
-        Validators.pattern(/^\S*$/),
-      ],
-    ],
     username: [
       "",
       [
@@ -124,19 +114,6 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     this.form.patchValue(this.userAccountService.accountDetails());
     await this.socketService.connect();
     this.socketService.send(ClientToServerEvent.GetUserStatistics);
-    this.socketService.on(
-      ServerToClientEvent.ModifyUserAccountErrorMessage,
-      (errorMessage: string) => {
-        console.error(errorMessage);
-        this.showErrorMessage(
-          this.translate.instant("SETTINGS_PAGE.DIALOG.ERROR_TITLE"),
-          this.translate.instant(REVERSED_MODIFY_USER_ERRORS[errorMessage]) ||
-            errorMessage
-        );
-        this.isLoading = false;
-      }
-    );
-
     this.socketService.on<UserStatistics>(
       ServerToClientEvent.UserStatistics,
       (statistics: UserStatistics) => {
@@ -148,19 +125,6 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
           numOfPartiesWon: statistics.numOfPartiesWon,
           gameDurationsForPlayer: statistics.gameDurationsForPlayer,
         };
-      }
-    );
-    this.socketService.on(
-      ServerToClientEvent.ModifiedUserAccountSuccessfully,
-      async () => {
-        //   console.log('User account modified successfully:', uid);
-        await this.userAccountService.fetchAccountDetailsAfterAuth();
-        this.showErrorMessage(
-          this.translate.instant("SETTINGS_PAGE.DIALOG.ACCOUNT_UPDATED_TITLE"),
-          this.translate.instant("SETTINGS_PAGE.DIALOG.ACCOUNT_UPDATED_MESSAGE")
-        );
-        this.isLoading = false;
-        this.isEditing = false;
       }
     );
 
@@ -202,9 +166,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.socketService.off(ServerToClientEvent.ModifyUserAccountErrorMessage);
     this.socketService.off(ServerToClientEvent.UserStatistics);
-    this.socketService.off(ServerToClientEvent.ModifiedUserAccountSuccessfully);
   }
 
   get ownedThemeOptions() {
@@ -260,7 +222,6 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       current.avatarURL ===
         this.userAccountService.accountDetails().avatarURL &&
       current.email === this.userAccountService.accountDetails().email &&
-      current.password === this.userAccountService.accountDetails().password &&
       current.username === this.userAccountService.accountDetails().username
     ) {
       console.log("No changes detected. Update skipped.");
@@ -270,15 +231,39 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       );
       return;
     }
-
     this.isLoading = true;
-    const { email, password, username, avatarURL } = this.form.value;
-    this.userAccountService.updateAccountDetails(
-      email!,
-      password!,
-      username!,
-      avatarURL!
-    );
+    try {
+      const { email, username, avatarURL } = this.form.value;
+      this.userAccountService
+        .updateAccountDetails(email!, username!, avatarURL!)
+        .then(() => {
+          this.isEditing = false;
+          this.showErrorMessage(
+            this.translate.instant(
+              "SETTINGS_PAGE.DIALOG.ACCOUNT_UPDATED_TITLE"
+            ),
+            this.translate.instant(
+              "SETTINGS_PAGE.DIALOG.ACCOUNT_UPDATED_MESSAGE"
+            )
+          );
+        })
+        .catch((errorResponse: HttpErrorResponse) => {
+          console.error(errorResponse.error);
+          this.showErrorMessage(
+            this.translate.instant("SETTINGS_PAGE.DIALOG.ERROR_TITLE"),
+            this.translate.instant(
+              REVERSED_MODIFY_USER_ERRORS[errorResponse.error]
+            ) || errorResponse.error
+          );
+        });
+    } catch (error: any) {
+      this.showErrorMessage(
+        this.translate.instant("SETTINGS_PAGE.DIALOG.ERROR_TITLE"),
+        this.translate.instant("SETTINGS_PAGE.DIALOG.ACCOUNT_UPDATE_FAILED")
+      );
+    } finally {
+      this.isLoading = false;
+    }
   }
 
   discardChanges() {

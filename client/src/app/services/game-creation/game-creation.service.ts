@@ -22,6 +22,7 @@ export class GameCreationService {
   loadedMapDescription: string = "";
   loadedMapState: GameState = GameState.Private;
   loadedMapCreatorId: string = "";
+  loadedMapCreatorUsername: string = "";
   gameMode: string = "";
   constructor(
     private socketCommunicationService: SocketCommunicationService,

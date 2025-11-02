@@ -37,19 +37,29 @@ export class MapService {
     return await this.mapModel.find({ state: GameState.Public });
   }
 
-  async duplicateMap(newCreatorId: string, mapId: string): Promise<Map | null> {
+  async duplicateMap(
+    newCreatorId: string,
+    newCreatorUsername: string,
+    mapId: string
+  ): Promise<Map | null> {
     const map = await this.mapModel.findById(mapId);
     if (!map) {
       return null;
     }
     const mapData = map.toObject ? map.toObject() : map;
     const newMapName = await this.nextAvailableName(`${map.name}_copie`);
+    if (newMapName.length > 40) {
+      throw new Error(
+        "Impossible de dupliquer la carte : le nom de la copie est trop long"
+      );
+    }
     delete mapData._id; // Supprimer l'_id
     return await this.mapModel.create({
       ...mapData,
       name: newMapName,
       state: GameState.Private,
       creatorId: newCreatorId,
+      creatorUsername: newCreatorUsername,
       lastModification: new Date(),
     });
   }
@@ -78,5 +88,15 @@ export class MapService {
   async deleteMap(id: string): Promise<boolean> {
     const result = await this.mapModel.deleteOne({ _id: id }).exec();
     return result.deletedCount === 1;
+  }
+
+  async updateCreatorUsername(
+    uid: string,
+    newCreatorUsername: string
+  ): Promise<void> {
+    await this.mapModel.updateMany(
+      { creatorId: uid },
+      { $set: { creatorUsername: newCreatorUsername } }
+    );
   }
 }
