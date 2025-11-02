@@ -14,6 +14,8 @@ import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 
 class JoinSession extends StatefulWidget {
   @override
@@ -74,9 +76,27 @@ class _JoinSessionState extends State<JoinSession> {
     return true;
   }
 
+  Future<void> _scanAndJoin() async {
+    final scanned = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const _QrScannerPage()),
+    );
+    if (!mounted || scanned == null) return;
+    var code = scanned.trim();
+    code = code.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
+    // Validate that the QR contains a 4-digit access code
+    final err = _joinService.validateCode(code);
+    if (err != null) {
+      FeedbackService.showLong(context, err);
+      return;
+    }
+    codeController.text = code;
+    _onJoinPressed();
+  }
+
   void _onJoinPressed() {
     if (!SocketService.I.isConnected) {
-      FeedbackService.show(
+      FeedbackService.showLong(
         context,
         "Connexion au serveur en cours... Réessayez dans un instant.",
       );
@@ -108,6 +128,7 @@ class _JoinSessionState extends State<JoinSession> {
           stats: _playerStats,
         );
 
+        if (!mounted) return;
         _joinService.joinLobby(
           context,
           roomId: room.roomId,
@@ -162,7 +183,7 @@ class _JoinSessionState extends State<JoinSession> {
           },
         );
       } else if (message.isNotEmpty) {
-        FeedbackService.show(context, message);
+        FeedbackService.showLong(context, message);
       }
     });
   }
@@ -195,37 +216,221 @@ class _JoinSessionState extends State<JoinSession> {
                 child: Divider(color: Colors.white70),
               ),
               Expanded(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(60.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          enterCodeText,
-                          style: TextStyle(
-                            fontSize: textFontSize,
-                            fontFamily: FontFamily.PAPYRUS,
-                            color: Colors.white,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final bottomInset = MediaQuery.of(
+                      context,
+                    ).viewInsets.bottom;
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        60,
+                        0,
+                        80,
+                        120 + bottomInset,
+                      ),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                enterCodeText,
+                                style: TextStyle(
+                                  fontSize: textFontSize,
+                                  fontFamily: FontFamily.PAPYRUS,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              SizedBox(height: 20),
+                              GameCodeButton(controller: codeController),
+                              SizedBox(height: 27.0),
+                              Center(
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ConstrainedBox(
+                                      constraints:
+                                          const BoxConstraints.tightFor(
+                                            width: 200,
+                                            height: 60,
+                                          ),
+                                      child: AppPrimaryButton(
+                                        label: buttonText,
+                                        onPressed: _onJoinPressed,
+                                        height: 60,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Tooltip(
+                                      message: 'Scanner le QR',
+                                      child: ValueListenableBuilder<ThemePalette>(
+                                        valueListenable: ThemeConfig.palette,
+                                        builder: (context, palette, _) {
+                                          final borderRadius =
+                                              BorderRadius.circular(30);
+                                          final shadows = <BoxShadow>[
+                                            BoxShadow(
+                                              color: palette.primaryBoxShadow,
+                                              blurRadius: 10,
+                                              spreadRadius: 3,
+                                              offset: const Offset(0, 0),
+                                            ),
+                                            BoxShadow(
+                                              color: palette.secondaryDark
+                                                  .withValues(alpha: 0.8),
+                                              blurRadius: 12,
+                                              spreadRadius: 1,
+                                              offset: const Offset(0, 6),
+                                            ),
+                                            BoxShadow(
+                                              color: const Color(
+                                                0xFFFFFFF0,
+                                              ).withValues(alpha: 0.9),
+                                              blurRadius: 4,
+                                              spreadRadius: -4,
+                                              offset: const Offset(0, -3),
+                                            ),
+                                          ];
+
+                                          final decoration = BoxDecoration(
+                                            gradient: LinearGradient(
+                                              colors:
+                                                  palette.primaryGradientColors,
+                                              stops:
+                                                  palette.primaryGradientStops,
+                                              begin: const Alignment(-1, 0),
+                                              end: const Alignment(1, 0),
+                                            ),
+                                            borderRadius: borderRadius,
+                                            border: Border.all(
+                                              color: palette.primaryLight,
+                                              width: 2.0,
+                                            ),
+                                            boxShadow: shadows,
+                                          );
+
+                                          return Material(
+                                            color: Colors.transparent,
+                                            borderRadius: borderRadius,
+                                            child: InkWell(
+                                              onTap: _scanAndJoin,
+                                              borderRadius: borderRadius,
+                                              splashColor: palette
+                                                  .invertedTextColor
+                                                  .withValues(alpha: 0.16),
+                                              highlightColor:
+                                                  Colors.transparent,
+                                              child: Container(
+                                                decoration: decoration,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 16,
+                                                      vertical: 12,
+                                                    ),
+                                                child: Icon(
+                                                  Icons.qr_code_scanner,
+                                                  color:
+                                                      palette.invertedTextColor,
+                                                  size: 28,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        SizedBox(height: 20),
-                        GameCodeButton(controller: codeController),
-                        SizedBox(height: 27.0),
-                        AppPrimaryButton(
-                          label: buttonText,
-                          onPressed: _onJoinPressed,
-                          height: 60,
-                        ),
-                      ],
-                    ),
-                  ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _QrScannerPage extends StatefulWidget {
+  const _QrScannerPage({Key? key}) : super(key: key);
+
+  @override
+  State<_QrScannerPage> createState() => _QrScannerPageState();
+}
+
+class _QrScannerPageState extends State<_QrScannerPage> {
+  final MobileScannerController _controller = MobileScannerController(
+    detectionSpeed: DetectionSpeed.noDuplicates,
+    facing: CameraFacing.back,
+    formats: const [BarcodeFormat.qrCode],
+  );
+  bool _handled = false;
+
+  void _onDetect(BarcodeCapture capture) {
+    if (_handled) return;
+    final barcodes = capture.barcodes;
+    if (barcodes.isEmpty) return;
+    final value = barcodes.first.rawValue;
+    if (value == null) return;
+    _handled = true;
+    Navigator.of(context).pop<String>(value);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: const Text('Scanner le code QR'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.flash_on),
+            onPressed: () => _controller.toggleTorch(),
+          ),
+          IconButton(
+            icon: const Icon(Icons.cameraswitch),
+            onPressed: () => _controller.switchCamera(),
+          ),
+        ],
+      ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          MobileScanner(controller: _controller, onDetect: _onDetect),
+          IgnorePointer(
+            child: Center(
+              child: Container(
+                width: MediaQuery.of(context).size.width * 0.4,
+                height: MediaQuery.of(context).size.width * 0.4,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.white70, width: 2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
