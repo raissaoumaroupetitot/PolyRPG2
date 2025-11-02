@@ -58,6 +58,7 @@
       <!-- Action Buttons -->
       @if(usingPage === "administration-page"){
       <div class="action-buttons" (click)="$event.stopPropagation()">
+        @if(accountDetails.uid === game.creatorId) {
         <button
           class="settings-btn action-btn"
           (click)="toggleGameStateMenu($event, game._id)"
@@ -65,7 +66,7 @@
         >
           <lucide-icon [name]="Settings"></lucide-icon>
         </button>
-        @if(accountDetails.uid === game.creatorId || game.state ===
+        } @if(accountDetails.uid === game.creatorId || game.state ===
         gameState.Public) {
         <button
           class="action-btn edit-btn"
