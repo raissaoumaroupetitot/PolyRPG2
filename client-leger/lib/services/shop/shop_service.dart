@@ -227,4 +227,58 @@ class ShopService {
       }
     }
   }
+
+  Future<List<String>> getOwnedThemes() async {
+    final token = await auth.getToken(forceRefresh: false);
+    final resp = await httpClient.get(
+      Uri.parse('$serverBaseUrl/api/user/themes/owned'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 200) {
+      throw Exception('Failed to load owned themes: ${resp.statusCode}');
+    }
+    final body = jsonDecode(resp.body) as Map<String, dynamic>;
+    final list = (body['ownedThemes'] as List<dynamic>? ?? []);
+    return list
+        .map((e) => (e as String?)?.trim() ?? '')
+        .where((s) => s.isNotEmpty)
+        .toList();
+  }
+
+  Future<String?> getSelectedTheme() async {
+    final token = await auth.getToken(forceRefresh: false);
+    final resp = await httpClient.get(
+      Uri.parse('$serverBaseUrl/api/user/themes/selected'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 200) return null;
+    final body = jsonDecode(resp.body);
+    if (body is! Map<String, dynamic>) return null;
+    final name = (body['selectedTheme'] as String?)?.trim();
+    return (name != null && name.isNotEmpty) ? name : null;
+  }
+
+  Future<void> selectTheme(String themeName) async {
+    final token = await auth.getToken(forceRefresh: false);
+    final resp = await httpClient.post(
+      Uri.parse('$serverBaseUrl/api/user/themes/select'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({'theme': themeName}),
+    );
+
+    if (resp.statusCode != 200 && resp.statusCode != 201) {
+      try {
+        final body = jsonDecode(resp.body);
+        final msg = body is Map<String, dynamic>
+            ? (body['message'] ?? resp.body).toString()
+            : resp.body.toString();
+        throw Exception(msg);
+      } catch (_) {
+        throw Exception('Failed to select theme: ${resp.statusCode}');
+      }
+    }
+  }
 }

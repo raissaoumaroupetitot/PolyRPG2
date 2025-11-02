@@ -136,11 +136,14 @@ class _VisualAndLanguageTab extends StatefulWidget {
 class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
   String _language = 'fr';
   String? _tempSelectedBackgroundFile;
+  Future<_ThemesData>? _themesFuture;
+  String? _selectedThemeLocal; // local override to reflect immediate selection
 
   @override
   void initState() {
     super.initState();
     _tempSelectedBackgroundFile = AppMenuBackground.currentFilename;
+    _themesFuture = _fetchOwnedThemesAndSelected();
   }
 
   String _assetForBackgroundUrl(String url) {
@@ -159,6 +162,41 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
 
   String _filenameFromAny(String pathOrUrl) {
     return pathOrUrl.split('/').last.trim();
+  }
+
+  Future<_ThemesData> _fetchOwnedThemesAndSelected() async {
+    try {
+      final owned = await widget.shop.getOwnedThemes();
+      final selected = await widget.shop.getSelectedTheme();
+      return _ThemesData(owned: owned, selected: selected);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> _applyTheme(String themeName) async {
+    final known = ThemeConfig.availableThemeNames;
+    final idx = known.indexWhere(
+      (k) => k.toLowerCase() == themeName.toLowerCase(),
+    );
+    final canonical = idx >= 0 ? known[idx] : themeName;
+
+    try {
+      await widget.shop.selectTheme(canonical);
+      ThemeConfig.setPaletteByName(canonical);
+      setState(() {
+        _selectedThemeLocal = canonical;
+      });
+      if (!mounted) return;
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Impossible d\'appliquer le thème: $e'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   @override
@@ -302,8 +340,145 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
           const _SectionTitle('Thème'),
           const SizedBox(height: 8),
           const Text(
-            'Parcourez plus de thèmes via la Boutique (bouton en haut).',
+            'Sélectionnez un thème ci-dessous. Parcourez plus de thèmes via la Boutique (bouton en haut).',
             style: TextStyle(color: Colors.white70),
+          ),
+          const SizedBox(height: 12),
+          FutureBuilder<_ThemesData>(
+            future: _themesFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Text(
+                  'Erreur lors du chargement des thèmes: ${snapshot.error}',
+                  style: const TextStyle(color: Colors.redAccent),
+                );
+              }
+              final data =
+                  snapshot.data ?? const _ThemesData(owned: [], selected: null);
+              final known = ThemeConfig.availableThemeNames;
+              final owned = data.owned
+                  .map((t) => t.trim())
+                  .where((t) => t.isNotEmpty)
+                  .map((t) {
+                    final idx = known.indexWhere(
+                      (k) => k.toLowerCase() == t.toLowerCase(),
+                    );
+                    return idx >= 0 ? known[idx] : '';
+                  })
+                  .where((t) => t.isNotEmpty)
+                  .toList();
+
+              if (owned.isEmpty) {
+                return const Text(
+                  "Vous ne possédez aucun thème. Visitez la boutique pour en acheter!",
+                  style: TextStyle(color: Colors.white70),
+                );
+              }
+
+              final selectedCanonical = _selectedThemeLocal ?? data.selected;
+
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  const desiredTileWidth = 220.0;
+                  int columns = (constraints.maxWidth / desiredTileWidth)
+                      .floor();
+                  if (columns < 1) columns = 1;
+                  if (columns > 4) columns = 4;
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      childAspectRatio: 3.8,
+                    ),
+                    itemCount: owned.length,
+                    itemBuilder: (context, i) {
+                      final themeName = owned[i];
+                      final isSelected =
+                          (selectedCanonical != null &&
+                          themeName.toLowerCase() ==
+                              selectedCanonical.toLowerCase());
+                      final label = themeName.isNotEmpty
+                          ? themeName.substring(0, 1).toUpperCase() +
+                                themeName.substring(1)
+                          : 'Thème';
+                      return ValueListenableBuilder<ThemePalette>(
+                        valueListenable: ThemeConfig.palette,
+                        builder: (context, palette, _) {
+                          return InkWell(
+                            onTap: () => _applyTheme(themeName),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? palette.secondaryDark.withOpacity(0.75)
+                                    : palette.secondaryVeryDark.withOpacity(
+                                        0.55,
+                                      ),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? palette.primary
+                                      : palette.mainTextColor.withOpacity(0.25),
+                                  width: isSelected ? 2 : 1,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: palette.primaryBoxShadow,
+                                    offset: const Offset(0, 2),
+                                    blurRadius: 6,
+                                  ),
+                                ],
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Container(
+                                      height: 26,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        gradient: LinearGradient(
+                                          colors: palette.primaryGradientColors,
+                                          stops: palette.primaryGradientStops,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    label,
+                                    style: TextStyle(
+                                      color: palette.mainTextColor,
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  if (isSelected)
+                                    Icon(
+                                      Icons.check_circle,
+                                      color: ThemeConfig.palette.value.primary,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
+              );
+            },
           ),
           const SizedBox(height: 60),
         ],
@@ -352,6 +527,12 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
       );
     }
   }
+}
+
+class _ThemesData {
+  final List<String> owned;
+  final String? selected;
+  const _ThemesData({required this.owned, required this.selected});
 }
 
 class _SectionTitle extends StatelessWidget {

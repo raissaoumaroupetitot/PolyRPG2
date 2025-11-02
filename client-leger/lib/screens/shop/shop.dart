@@ -210,19 +210,18 @@ class _AvatarsTabState extends State<_AvatarsTab> {
                   final owned = _owned.contains(filename);
                   final affordable = _balance >= (a.price as int);
                   final busy = _purchasing.contains(filename);
-
-                  Widget action;
-                  action = ValueListenableBuilder<ThemePalette>(
+                  return ValueListenableBuilder<ThemePalette>(
                     valueListenable: ThemeConfig.palette,
                     builder: (context, palette, _) {
+                      Widget action;
                       if (owned) {
-                        return ElevatedButton(
+                        action = ElevatedButton(
                           onPressed: null,
                           style: ElevatedButton.styleFrom(
-                            disabledBackgroundColor: palette.secondaryDark
-                                .withOpacity(0.8),
-                            disabledForegroundColor: palette.invertedTextColor
-                                .withOpacity(0.9),
+                            disabledBackgroundColor: const Color(
+                              0xFF2E7D32,
+                            ).withOpacity(0.45),
+                            disabledForegroundColor: const Color(0xFF66BB6A),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
@@ -230,9 +229,8 @@ class _AvatarsTabState extends State<_AvatarsTab> {
                           ),
                           child: const Text('Possédé'),
                         );
-                      }
-                      if (!affordable) {
-                        return ElevatedButton(
+                      } else if (!affordable) {
+                        action = ElevatedButton(
                           onPressed: null,
                           style: ElevatedButton.styleFrom(
                             disabledBackgroundColor: palette.secondaryDark
@@ -246,9 +244,8 @@ class _AvatarsTabState extends State<_AvatarsTab> {
                           ),
                           child: const Text('Solde insuffisant'),
                         );
-                      }
-                      if (busy) {
-                        return const SizedBox(
+                      } else if (busy) {
+                        action = const SizedBox(
                           width: 48,
                           height: 48,
                           child: Center(
@@ -259,28 +256,31 @@ class _AvatarsTabState extends State<_AvatarsTab> {
                             ),
                           ),
                         );
+                      } else {
+                        action = AppPrimaryButton(
+                          label: 'Acheter',
+                          height: 52,
+                          width: double.infinity,
+                          onPressed: () => _purchase(filename, a.price as int),
+                        );
                       }
-                      return AppPrimaryButton(
-                        label: 'Acheter',
-                        height: 52,
-                        width: double.infinity,
-                        onPressed: () => _purchase(filename, a.price as int),
+
+                      return ShopCard(
+                        imageUrl: assetPath,
+                        title: a.name,
+                        subtitle: '${a.price} drachma',
+                        useAsset: true,
+                        imageScale: 1.0,
+                        imageFlex: 3,
+                        dimmed: owned,
+                        badgeText: owned ? 'Possédé' : null,
+                        badgeColor: const Color(0xFF2E7D32).withOpacity(0.55),
+                        badgeTextColor: Colors.white,
+                        centerAction: true,
+                        actionFullWidth: true,
+                        action: action,
                       );
                     },
-                  );
-
-                  return ShopCard(
-                    imageUrl: assetPath,
-                    title: a.name,
-                    subtitle: '${a.price} drachma',
-                    useAsset: true,
-                    imageScale: 1.0,
-                    imageFlex: 3,
-                    dimmed: owned,
-                    badgeText: owned ? 'Possédé' : null,
-                    centerAction: true,
-                    actionFullWidth: true,
-                    action: action,
                   );
                 },
               );
@@ -408,19 +408,18 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
                   final owned = _owned.contains(filename);
                   final affordable = _balance >= (b.price as int);
                   final busy = _purchasing.contains(filename);
-
-                  Widget action;
-                  action = ValueListenableBuilder<ThemePalette>(
+                  return ValueListenableBuilder<ThemePalette>(
                     valueListenable: ThemeConfig.palette,
                     builder: (context, palette, _) {
+                      Widget action;
                       if (owned) {
-                        return ElevatedButton(
+                        action = ElevatedButton(
                           onPressed: null,
                           style: ElevatedButton.styleFrom(
-                            disabledBackgroundColor: palette.secondaryDark
-                                .withOpacity(0.8),
-                            disabledForegroundColor: palette.invertedTextColor
-                                .withOpacity(0.9),
+                            disabledBackgroundColor: const Color(
+                              0xFF2E7D32,
+                            ).withOpacity(0.45),
+                            disabledForegroundColor: const Color(0xFF66BB6A),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
@@ -428,9 +427,8 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
                           ),
                           child: const Text('Possédé'),
                         );
-                      }
-                      if (!affordable) {
-                        return ElevatedButton(
+                      } else if (!affordable) {
+                        action = ElevatedButton(
                           onPressed: null,
                           style: ElevatedButton.styleFrom(
                             disabledBackgroundColor: palette.secondaryDark
@@ -444,9 +442,8 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
                           ),
                           child: const Text('Solde insuffisant'),
                         );
-                      }
-                      if (busy) {
-                        return const SizedBox(
+                      } else if (busy) {
+                        action = const SizedBox(
                           width: 48,
                           height: 48,
                           child: Center(
@@ -457,30 +454,33 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
                             ),
                           ),
                         );
+                      } else {
+                        action = AppPrimaryButton(
+                          label: 'Acheter',
+                          height: 52,
+                          width: double.infinity,
+                          onPressed: () => _purchase(filename, b.price as int),
+                        );
                       }
-                      return AppPrimaryButton(
-                        label: 'Acheter',
-                        height: 52,
-                        width: double.infinity,
-                        onPressed: () => _purchase(filename, b.price as int),
+
+                      return ShopCard(
+                        imageUrl: assetPath,
+                        title: b.title,
+                        subtitle: '${b.price} drachma',
+                        useAsset: true,
+                        imageFit: BoxFit.cover,
+                        cornerRadius: 16,
+                        imageAspectRatio: 2,
+                        imageScale: 1.25,
+                        dimmed: owned,
+                        badgeText: owned ? 'Possédé' : null,
+                        badgeColor: const Color(0xFF2E7D32).withOpacity(0.55),
+                        badgeTextColor: Colors.white,
+                        centerAction: true,
+                        actionFullWidth: true,
+                        action: action,
                       );
                     },
-                  );
-
-                  return ShopCard(
-                    imageUrl: assetPath,
-                    title: b.title,
-                    subtitle: '${b.price} drachma',
-                    useAsset: true,
-                    imageFit: BoxFit.cover,
-                    cornerRadius: 16,
-                    imageAspectRatio: 2,
-                    imageScale: 1.25,
-                    dimmed: owned,
-                    badgeText: owned ? 'Possédé' : null,
-                    centerAction: true,
-                    actionFullWidth: true,
-                    action: action,
                   );
                 },
               );
@@ -559,7 +559,7 @@ class _ThemesTab extends StatelessWidget {
                           t.owned ? 'Possédé' : '${t.price} drachma',
                           style: TextStyle(
                             color: t.owned
-                                ? palette.invertedTextColor
+                                ? const Color(0xFF66BB6A)
                                 : palette.mainTextColor.withOpacity(0.7),
                             fontWeight: FontWeight.w600,
                           ),
