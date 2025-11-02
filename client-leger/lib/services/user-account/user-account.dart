@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:async';
 import 'package:client_leger/services/authentification/auth.dart';
-import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
+import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
@@ -90,7 +90,6 @@ class UserAccountService {
       }
 
       await authService.signOut();
-
       SocketService.I.disconnect();
       accountDetails.value = null;
     } catch (e) {
@@ -180,7 +179,6 @@ class UserAccountService {
     return updateUserAccount(avatarURL: avatarURL);
   }
 
-  /// Generalized account update using the same socket method as avatar update.
   /// Any provided field (email, username, avatarURL) will be sent; missing
   /// fields are filled from current account details to satisfy server contract.
   Future<void> updateUserAccount({
@@ -188,16 +186,6 @@ class UserAccountService {
     String? username,
     String? avatarURL,
   }) async {
-    if (!SocketService.I.isConnected) {
-      try {
-        await SocketService.I.connect();
-        // small delay to ensure server-side authentication middleware completes
-        await Future.delayed(const Duration(milliseconds: 150));
-      } catch (e) {
-        throw Exception('Impossible de se connecter au serveur (socket): $e');
-      }
-    }
-
     Map<String, dynamic>? current = accountDetails.value;
     if (current == null) {
       try {
@@ -212,56 +200,48 @@ class UserAccountService {
       throw Exception('Informations du compte indisponibles');
     }
 
-    final payload = <String, dynamic>{
+    final body = <String, dynamic>{
       'email': email ?? (current['email'] as String? ?? ''),
       'username': username ?? (current['username'] as String? ?? ''),
       'avatarURL': avatarURL ?? (current['avatarURL'] as String? ?? ''),
     };
 
-    final c = Completer<void>();
-
-    void onSuccess(_) {
-      final curr = accountDetails.value ?? <String, dynamic>{};
-      accountDetails.value = {
-        ...curr,
-        if (email != null) 'email': email,
-        if (username != null) 'username': username,
-        if (avatarURL != null) 'avatarURL': avatarURL,
-      };
-      if (!c.isCompleted) c.complete();
-      SocketService.I.off('modifiedUserAccountSuccessfully');
-    }
-
-    void onError(dynamic err) {
-      if (!c.isCompleted) {
-        c.completeError(
-          Exception(err is String ? err : 'Échec de la modification du compte'),
-        );
-      }
-      SocketService.I.off('errorMessage');
-    }
-
-    SocketService.I.once('modifiedUserAccountSuccessfully', onSuccess);
-    SocketService.I.once('errorMessage', onError);
-
-    try {
-      SocketService.I.emit('ModifyUserAccount', payload);
-    } catch (e) {
-      SocketService.I.off('modifiedUserAccountSuccessfully');
-      SocketService.I.off('errorMessage');
-      rethrow;
-    }
-
-    return c.future.timeout(
-      const Duration(seconds: 8),
-      onTimeout: () {
-        SocketService.I.off('modifiedUserAccountSuccessfully');
-        SocketService.I.off('errorMessage');
-        throw TimeoutException(
-          'Aucune réponse du serveur pour la mise à jour du compte',
-        );
+    final token = await authService.getToken(forceRefresh: false);
+    final resp = await httpClient.patch(
+      Uri.parse('$serverBaseUrl/api/user'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
       },
+      body: jsonEncode(body),
     );
+
+    if (resp.statusCode != 200) {
+      try {
+        final err = jsonDecode(resp.body);
+        final msg = err is Map<String, dynamic>
+            ? (err['message'] ?? resp.body).toString()
+            : resp.body.toString();
+        throw Exception(msg);
+      } catch (_) {
+        throw Exception('Mise à jour du compte échouée (${resp.statusCode})');
+      }
+    }
+
+    final data = jsonDecode(resp.body) as Map<String, dynamic>;
+    final updatedUser =
+        (data['user'] as Map<String, dynamic>?) ?? <String, dynamic>{};
+    final newToken = (data['token'] as String?)?.trim();
+
+    if (newToken != null && newToken.isNotEmpty) {
+      await authService.signInWithCustomToken(newToken);
+      try {
+        await fetchAccountDetails();
+      } catch (_) {}
+    }
+
+    final curr = accountDetails.value ?? <String, dynamic>{};
+    accountDetails.value = {...curr, ...updatedUser};
   }
 
   // Fetches the user's currently selected theme from the backend and applies it
