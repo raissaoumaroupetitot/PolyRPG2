@@ -52,7 +52,6 @@ export class UserAccountService {
     isOnline: boolean;
   }>();
 
-  // New observables for real-time updates
   private friendRequestSentSource = new Subject<{
     receiverUid: string;
     result: any;
@@ -146,7 +145,6 @@ export class UserAccountService {
     }
   }
 
-  // Check if socket is connected
   private isSocketConnected(): boolean {
     return this.socketService.isSocketAlive?.() || false;
   }
@@ -339,7 +337,7 @@ export class UserAccountService {
       (data: { blockerUid: string }) => {
         console.log("Blocked by user:", data);
         this.blockedByUserSource.next(data);
-        this.getAllUsers(); // Rafraîchir pour retirer le bloqueur de la liste
+        this.getAllUsers();
       }
     );
 
@@ -651,18 +649,18 @@ export class UserAccountService {
     this.accountDetails.set(null);
   }
 
-  updateBalance(amount: number) {
+  updateBalance(amount: number, addToLifetimeEarnings: boolean = false) {
     if (!this.isSocketConnected()) {
       console.error("Socket not connected, cannot update balance");
       return;
     }
-    this.socketService.send(ClientToServerEvent.UpdateUserBalance, amount);
+    this.socketService.send(ClientToServerEvent.UpdateUserBalance, {amount, addToLifetimeEarnings});
   }
 
-  adjustBalance(delta: number) {
+  adjustBalance(delta: number, addToLifetimeEarnings: boolean = false) {
     const currentBalance = this.accountDetails()?.balance ?? 0;
     const newBalance = currentBalance + delta;
-    this.updateBalance(newBalance);
+    this.updateBalance(newBalance, addToLifetimeEarnings);
   }
 
   blockUser(blockedUid: string) {

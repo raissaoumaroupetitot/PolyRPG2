@@ -539,7 +539,7 @@ export class UserService {
     }
   }
 
-  async updateUserBalance(uid: string, amount: number): Promise<number> {
+  async updateUserBalance(uid: string, amount: number, addToLifetimeEarnings: boolean): Promise<number> {
     const userRef = this.firebaseAdmin.firestore().collection("users").doc(uid);
 
     const userDoc = await userRef.get();
@@ -558,7 +558,7 @@ export class UserService {
       balance: amount,
     };
 
-    if (diff > 0) {
+    if (diff > 0 && addToLifetimeEarnings) {
       updates.lifetimeEarnings = lifetimeEarnings + diff;
     }
 
@@ -723,11 +723,6 @@ export class UserService {
     const newBalance = currentBalance + amount;
 
     await userRef.update({ balance: newBalance });
-
-    if(amount > 0) {
-      const lifetimeEarnings = (userData?.lifetimeEarnings || 0) + amount;
-      await userRef.update({ lifetimeEarnings });
-    }
 
     this.logger.log(
       `User balance adjusted by ${amount}. New balance: ${newBalance}`
