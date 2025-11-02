@@ -3,7 +3,7 @@ import 'package:client_leger/services/friends/friends-service.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/friends/user-card.dart';
 import 'package:flutter/material.dart';
-import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'dart:async';
 
 class FriendsChannel extends StatefulWidget {
@@ -311,94 +311,109 @@ class FriendsChannelState extends State<FriendsChannel> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: const Color.fromARGB(255, 222, 222, 222),
-        title: Text(
-          'Amis',
-          style: TextStyle(
-            color: Colors.black,
-            fontFamily: FontFamily.PAPYRUS,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.close, color: Colors.black),
-            onPressed: _handleClosePressed,
-          ),
-        ],
-        iconTheme: const IconThemeData(color: Colors.black),
-        elevation: 0,
-      ),
-      body: ThemedBackground(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 24, left: 24, right: 24),
-              child: Text(
-                'Mes amis',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontFamily: FontFamily.PAPYRUS,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 20,
-                ),
+    return ValueListenableBuilder<ThemePalette>(
+      valueListenable: ThemeConfig.palette,
+      builder: (context, palette, _) {
+        final Color flatBg = Color.alphaBlend(
+          palette.primary.withOpacity(0.08),
+          palette.secondaryVeryDark.withOpacity(0.95),
+        );
+        return Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: palette.secondaryDark.withOpacity(0.95),
+            title: Text(
+              'Amis',
+              style: TextStyle(
+                color: palette.mainTextColor,
+                fontFamily: FontFamily.PAPYRUS,
+                fontWeight: FontWeight.bold,
               ),
             ),
-            Expanded(
-              child: _friendsLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(color: Colors.white70),
-                    )
-                  : (_friends.isEmpty)
-                  ? const Center(
-                      child: Text(
-                        'Aucun ami pour le moment',
-                        style: TextStyle(
-                          color: Colors.white54,
-                          fontFamily: FontFamily.PAPYRUS,
-                        ),
-                      ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 12,
-                      ),
-                      itemCount: _friends.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 6),
-                      itemBuilder: (context, index) {
-                        final f = _friends[index];
-                        final username = (f['username'] ?? 'Inconnu')
-                            .toString();
-                        final avatarUrl =
-                            (f['avatarURL'] ?? AppAssets.characters[0])
-                                .toString();
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: UserCard(
-                            username: username,
-                            avatarUrl: avatarUrl,
-                            onRemoveFriend: () {
-                              final uid = (f['uid'] ?? '').toString();
-                              _onRemoveFriend(
-                                index: index,
-                                uid: uid,
-                                username: username,
-                              );
-                            },
-                            onBlock: () {},
-                          ),
-                        );
-                      },
+            actions: [
+              IconButton(
+                icon: Icon(Icons.close, color: palette.mainTextColor),
+                onPressed: _handleClosePressed,
+              ),
+            ],
+            iconTheme: IconThemeData(color: palette.mainTextColor),
+            elevation: 0,
+          ),
+          body: Container(
+            color: flatBg,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 24, left: 24, right: 24),
+                  child: Text(
+                    'Mes amis',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontFamily: FontFamily.PAPYRUS,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
                     ),
+                  ),
+                ),
+                Expanded(
+                  child: _friendsLoading
+                      ? const Center(
+                          child: CircularProgressIndicator(
+                            color: Colors.white70,
+                          ),
+                        )
+                      : (_friends.isEmpty)
+                      ? const Center(
+                          child: Text(
+                            'Aucun ami pour le moment',
+                            style: TextStyle(
+                              color: Colors.white54,
+                              fontFamily: FontFamily.PAPYRUS,
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 12,
+                          ),
+                          itemCount: _friends.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 6),
+                          itemBuilder: (context, index) {
+                            final f = _friends[index];
+                            final username = (f['username'] ?? 'Inconnu')
+                                .toString();
+                            final avatarUrl =
+                                (f['avatarURL'] ?? AppAssets.characters[0])
+                                    .toString();
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              child: UserCard(
+                                username: username,
+                                avatarUrl: avatarUrl,
+                                onRemoveFriend: () {
+                                  final uid = (f['uid'] ?? '').toString();
+                                  _onRemoveFriend(
+                                    index: index,
+                                    uid: uid,
+                                    username: username,
+                                  );
+                                },
+                                onBlock: () {},
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

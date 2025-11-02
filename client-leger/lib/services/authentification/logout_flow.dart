@@ -2,6 +2,7 @@ import 'package:client_leger/screens/authenticate/authenticate.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 
 Future<void> performLogoutFlow(BuildContext context) async {
@@ -10,26 +11,6 @@ Future<void> performLogoutFlow(BuildContext context) async {
         context: context,
         barrierDismissible: false,
         builder: (ctx) {
-          final goldGradient = const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [Color(0xFFF2D56D), Color(0xFFE7C84C)],
-          );
-
-          ButtonStyle goldBtn({bool primary = false}) =>
-              ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFF2D56D),
-                foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                elevation: primary ? 2 : 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              );
-
           return Dialog(
             insetPadding: const EdgeInsets.symmetric(horizontal: 24),
             backgroundColor: Colors.transparent,
@@ -37,94 +18,134 @@ Future<void> performLogoutFlow(BuildContext context) async {
               alignment: Alignment.center,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2B2723).withValues(alpha: 0.94),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.black87, width: 1),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.55),
-                        blurRadius: 14,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Header bar
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                          gradient: goldGradient,
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(12),
-                            topRight: Radius.circular(12),
-                          ),
-                        ),
-                        child: const Text(
-                          'Déconnexion',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontFamily: FontFamily.PAPYRUS,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 20,
-                          ),
-                        ),
-                      ),
+                child: ValueListenableBuilder<ThemePalette>(
+                  valueListenable: ThemeConfig.palette,
+                  builder: (context, palette, _) {
+                    final headerGradient = LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: palette.primaryGradientColors,
+                      stops: palette.primaryGradientStops,
+                    );
+                    final panelColor = Color.alphaBlend(
+                      palette.primary.withOpacity(0.06),
+                      palette.secondaryVeryDark.withOpacity(0.94),
+                    );
+                    final borderColor = palette.mainTextColor.withOpacity(0.15);
 
-                      // Message
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(24, 22, 24, 10),
-                        child: Text(
-                          'Voulez-vous vraiment vous déconnecter?',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontFamily: FontFamily.PAPYRUS,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 18,
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: panelColor,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: borderColor, width: 1),
+                        boxShadow: [
+                          BoxShadow(
+                            color: palette.secondaryDark.withOpacity(0.6),
+                            blurRadius: 14,
+                            offset: const Offset(0, 8),
                           ),
-                        ),
+                        ],
                       ),
-
-                      // Actions
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 6, 24, 16),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            ElevatedButton(
-                              style: goldBtn(),
-                              onPressed: () => Navigator.of(ctx).pop(false),
-                              child: const Text(
-                                'Annuler',
-                                style: TextStyle(
-                                  fontFamily: FontFamily.PAPYRUS,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Header bar
+                          Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              gradient: headerGradient,
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(12),
+                                topRight: Radius.circular(12),
                               ),
                             ),
-                            const SizedBox(width: 20),
-                            ElevatedButton(
-                              style: goldBtn(primary: true),
-                              onPressed: () => Navigator.of(ctx).pop(true),
-                              child: const Text(
-                                'Se déconnecter',
-                                style: TextStyle(
-                                  fontFamily: FontFamily.PAPYRUS,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            child: Text(
+                              'Déconnexion',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: palette.invertedTextColor,
+                                fontFamily: FontFamily.PAPYRUS,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 20,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+
+                          // Message
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(24, 22, 24, 10),
+                            child: Text(
+                              'Voulez-vous vraiment vous déconnecter?',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: palette.mainTextColor,
+                                fontFamily: FontFamily.PAPYRUS,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 18,
+                              ),
+                            ),
+                          ),
+
+                          // Actions
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 6, 24, 16),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: palette.secondaryDark
+                                        .withOpacity(0.85),
+                                    foregroundColor: palette.mainTextColor,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 10,
+                                    ),
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                  onPressed: () => Navigator.of(ctx).pop(false),
+                                  child: const Text(
+                                    'Annuler',
+                                    style: TextStyle(
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 20),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: palette.primary,
+                                    foregroundColor: palette.invertedTextColor,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 10,
+                                    ),
+                                    elevation: 2,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                  onPressed: () => Navigator.of(ctx).pop(true),
+                                  child: const Text(
+                                    'Se déconnecter',
+                                    style: TextStyle(
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ),
             ),
