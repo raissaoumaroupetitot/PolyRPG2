@@ -610,6 +610,46 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     super.dispose();
   }
 
+  bool _looksLikeNetworkImage(String value) {
+    final v = value.trim();
+    if (v.isEmpty) return false;
+    final hasScheme = v.contains('://') || v.startsWith('data:');
+    return hasScheme;
+  }
+
+  Widget _buildAvatarPreview({
+    required String? src,
+    required ThemePalette palette,
+  }) {
+    if (src == null || src.isEmpty) {
+      return Icon(
+        Icons.person,
+        color: palette.mainTextColor.withValues(alpha: 0.6),
+        size: 64,
+      );
+    }
+    if (_looksLikeNetworkImage(src)) {
+      return Image.network(
+        src,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Icon(
+          Icons.person_off,
+          color: palette.mainTextColor.withValues(alpha: 0.6),
+          size: 64,
+        ),
+      );
+    }
+    return Image.asset(
+      src,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Icon(
+        Icons.person_off,
+        color: palette.mainTextColor.withValues(alpha: 0.6),
+        size: 64,
+      ),
+    );
+  }
+
   String _normalizeAsset(String s) {
     return s.startsWith('./') ? s.substring(2) : s;
   }
@@ -973,6 +1013,67 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                     );
                   },
                 ),
+                ValueListenableBuilder<ThemePalette>(
+                  valueListenable: ThemeConfig.palette,
+                  builder: (context, palette, _) {
+                    final previewPath = _selectedAvatar ?? _initialAvatar;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: Container(
+                            width: 200,
+                            height: 200,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.black.withValues(alpha: 0.15),
+                              border: Border.all(
+                                color: palette.primary,
+                                width: 2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: palette.primaryBoxShadow,
+                                  offset: const Offset(0, 2),
+                                  blurRadius: 6,
+                                ),
+                              ],
+                            ),
+                            child: ClipOval(
+                              child: _buildAvatarPreview(
+                                src: previewPath,
+                                palette: palette,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Center(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              // TODO: Implémenter la capture de photo
+                            },
+                            icon: const Icon(Icons.photo_camera),
+                            label: const Text('Prendre une photo'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: palette.primary,
+                              side: BorderSide(
+                                color: palette.primary,
+                                width: 3,
+                              ),
+                              shape: const StadiumBorder(),
+                              textStyle: const TextStyle(
+                                fontFamily: FontFamily.PAPYRUS,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+
                 const SizedBox(height: 24),
                 const _SectionTitle('Avatar'),
                 const SizedBox(height: 4),
