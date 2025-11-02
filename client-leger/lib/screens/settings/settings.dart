@@ -835,6 +835,73 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                   );
                 },
               ),
+              const SizedBox(height: 16),
+              ValueListenableBuilder<ThemePalette>(
+                valueListenable: ThemeConfig.palette,
+                builder: (context, palette, _) {
+                  final previewPath =
+                      _selectedAvatar ??
+                      (_availableAvatars.isNotEmpty
+                          ? _availableAvatars.first
+                          : null);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 200,
+                          height: 200,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.black.withValues(alpha: 0.15),
+                            border: Border.all(
+                              color: palette.primary,
+                              width: 2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: palette.primaryBoxShadow,
+                                offset: const Offset(0, 2),
+                                blurRadius: 6,
+                              ),
+                            ],
+                          ),
+                          child: ClipOval(
+                            child: previewPath != null && previewPath.isNotEmpty
+                                ? Image.asset(previewPath, fit: BoxFit.cover)
+                                : Icon(
+                                    Icons.person,
+                                    color: palette.mainTextColor.withValues(
+                                      alpha: 0.6,
+                                    ),
+                                    size: 64,
+                                  ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Center(
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            // TODO: Implémenter la capture de photo
+                          },
+                          icon: const Icon(Icons.photo_camera),
+                          label: const Text('Prendre une photo'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: palette.primary,
+                            side: BorderSide(color: palette.primary, width: 3),
+                            shape: const StadiumBorder(),
+                            textStyle: const TextStyle(
+                              fontFamily: FontFamily.PAPYRUS,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
               const SizedBox(height: 24),
               const _SectionTitle('Avatar'),
               const SizedBox(height: 4),
