@@ -232,7 +232,7 @@ export class UserService {
     }
   }
 
-  async modifyUserAccount(uid: string, data: Partial<UserAccount>) {
+  async modifyUserAccount(uid: string, data: Partial<UserAccount>): Promise<string> {
     const user = await this.getUserAccount(uid);
     const email = UserAccountValidator.validateEmail(data.email);
     const username = UserAccountValidator.validateUsername(data.username);
@@ -250,20 +250,24 @@ export class UserService {
     ) {
       throw new Error("Pseudonyme existe déjà");
     }
-    if (user.email !== email)
+     let mayBeToken = null;
+    if (user.email !== email){
       await this.firebaseAdmin.auth().updateUser(uid, {
         email: email,
       });
+    
+        mayBeToken = await this.firebaseAdmin.auth().createCustomToken(uid);}
     if (user.username !== username) {
       await this.firebaseAdmin.auth().updateUser(uid, {
         displayName: username,
       });
     }
-    return this.firebaseAdmin
+      await this.firebaseAdmin
       .firestore()
       .collection("users")
       .doc(uid)
       .update(data);
+    return mayBeToken;
   }
 
   async sendFriendRequest(

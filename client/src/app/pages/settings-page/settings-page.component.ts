@@ -215,7 +215,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     this.isEditing = !this.isEditing;
   }
 
-  saveChanges() {
+  async saveChanges() {
     if (this.form.invalid) return;
     const current = this.form.value;
     if (
@@ -234,7 +234,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     try {
       const { email, username, avatarURL } = this.form.value;
-      this.userAccountService
+      await this.userAccountService
         .updateAccountDetails(email!, username!, avatarURL!)
         .then(() => {
           this.isEditing = false;

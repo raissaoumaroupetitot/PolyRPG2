@@ -690,6 +690,10 @@ export class UserAccountService {
         }
       )
     );
+    if (response.token) {
+      await this.authService.signOut();
+      await this.authService.signInWithCustomToken(response.token);
+    }
     this.accountDetails.set(response.user);
     console.log("Account details updated successfully");
   }

@@ -245,31 +245,35 @@ export class UserController {
       const decodedToken = await this.userService.verifyUser(idToken);
       const oldInfo = await this.userService.getUserAccount(decodedToken.uid);
 
-      await this.userService.modifyUserAccount(
+      const maybeToken = await this.userService.modifyUserAccount(
         decodedToken.uid,
         modifiedUserDetails
       );
 
       this.logger.log("Modified account successfully completed");
-      const haveMaps = (await this.mapService.getMapsOwnedByUser(decodedToken.uid)).length > 0;
-      if ( oldInfo.username !== modifiedUserDetails.username && haveMaps) {
-        this.mapService.updateCreatorUsername(decodedToken.uid, modifiedUserDetails.username);
+      const haveMaps =
+        (await this.mapService.getMapsOwnedByUser(decodedToken.uid)).length > 0;
+      if (oldInfo.username !== modifiedUserDetails.username && haveMaps) {
+        this.mapService.updateCreatorUsername(
+          decodedToken.uid,
+          modifiedUserDetails.username
+        );
         this.socketGateway.emit(ServerToClientEvent.MapsListUpdated);
       }
-        if (
-          oldInfo.avatarURL !== modifiedUserDetails.avatarURL ||
-          oldInfo.username !== modifiedUserDetails.username
-        ) {
-          // Notify all connected WebSocket clients about the change
-          this.logger.log("Notifying User account modified to all users");
-          this.socketGateway.emit(ServerToClientEvent.ModifiedUserAccount, {
-            uid: decodedToken.uid,
-            newAvatarURL:
-              oldInfo.avatarURL !== modifiedUserDetails.avatarURL
-                ? modifiedUserDetails.avatarURL
-                : null,
-          });
-        }
+      if (
+        oldInfo.avatarURL !== modifiedUserDetails.avatarURL ||
+        oldInfo.username !== modifiedUserDetails.username
+      ) {
+        // Notify all connected WebSocket clients about the change
+        this.logger.log("Notifying User account modified to all users");
+        this.socketGateway.emit(ServerToClientEvent.ModifiedUserAccount, {
+          uid: decodedToken.uid,
+          newAvatarURL:
+            oldInfo.avatarURL !== modifiedUserDetails.avatarURL
+              ? modifiedUserDetails.avatarURL
+              : null,
+        });
+      }
       // Update the socket client data if the user is connected
       this.socketGateway.modifyClientData(
         decodedToken.uid,
@@ -277,7 +281,7 @@ export class UserController {
       );
 
       const user = await this.userService.getUserAccount(decodedToken.uid);
-      response.status(HttpStatus.OK).send({ user });
+      response.status(HttpStatus.OK).send({ user, token: maybeToken });
     } catch (error) {
       this.logger.log("Modified account error");
       response.status(HttpStatus.BAD_REQUEST).send(error.message);
