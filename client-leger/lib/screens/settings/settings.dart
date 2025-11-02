@@ -339,10 +339,6 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
           const SizedBox(height: 24),
           const _SectionTitle('Thème'),
           const SizedBox(height: 8),
-          const Text(
-            'Sélectionnez un thème ci-dessous. Parcourez plus de thèmes via la Boutique (bouton en haut).',
-            style: TextStyle(color: Colors.white70),
-          ),
           const SizedBox(height: 12),
           FutureBuilder<_ThemesData>(
             future: _themesFuture,
@@ -382,19 +378,15 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
 
               return LayoutBuilder(
                 builder: (context, constraints) {
-                  const desiredTileWidth = 220.0;
-                  int columns = (constraints.maxWidth / desiredTileWidth)
-                      .floor();
-                  if (columns < 1) columns = 1;
-                  if (columns > 4) columns = 4;
+                  int columns = 6;
                   return GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: columns,
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10,
-                      childAspectRatio: 3.8,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 0.9,
                     ),
                     itemCount: owned.length,
                     itemBuilder: (context, i) {
@@ -410,66 +402,92 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                       return ValueListenableBuilder<ThemePalette>(
                         valueListenable: ThemeConfig.palette,
                         builder: (context, palette, _) {
+                          List<Color> previewColors;
+                          final pal = ThemeConfig.previewPaletteForName(
+                            themeName,
+                          );
+                          if (pal != null) {
+                            previewColors = [
+                              pal.primary,
+                              pal.secondary,
+                              pal.secondaryDark,
+                            ];
+                          } else {
+                            previewColors = const [
+                              Color(0xFFE0E0E0),
+                              Color(0xFF9E9E9E),
+                              Color(0xFF424242),
+                            ];
+                          }
                           return InkWell(
                             onTap: () => _applyTheme(themeName),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? palette.secondaryDark.withOpacity(0.75)
-                                    : palette.secondaryVeryDark.withOpacity(
-                                        0.55,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: palette.secondaryVeryDark
+                                          .withOpacity(0.55),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? palette.primary
+                                            : palette.mainTextColor.withOpacity(
+                                                0.25,
+                                              ),
+                                        width: isSelected ? 3 : 1,
                                       ),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: isSelected
-                                      ? palette.primary
-                                      : palette.mainTextColor.withOpacity(0.25),
-                                  width: isSelected ? 2 : 1,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: palette.primaryBoxShadow,
-                                    offset: const Offset(0, 2),
-                                    blurRadius: 6,
-                                  ),
-                                ],
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 10,
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Container(
-                                      height: 26,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(8),
-                                        gradient: LinearGradient(
-                                          colors: palette.primaryGradientColors,
-                                          stops: palette.primaryGradientStops,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: palette.primaryBoxShadow,
+                                          offset: const Offset(0, 2),
+                                          blurRadius: 6,
                                         ),
+                                      ],
+                                    ),
+                                    padding: const EdgeInsets.all(6),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Expanded(
+                                            child: Container(
+                                              color: previewColors[0],
+                                            ),
+                                          ),
+                                          Expanded(
+                                            child: Container(
+                                              color: previewColors[1],
+                                            ),
+                                          ),
+                                          Expanded(
+                                            child: Container(
+                                              color: previewColors[2],
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: 12),
-                                  Text(
+                                ),
+                                const SizedBox(height: 8),
+                                Center(
+                                  child: Text(
                                     label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: palette.mainTextColor,
                                       fontFamily: FontFamily.PAPYRUS,
                                       fontWeight: FontWeight.w700,
-                                      fontSize: 16,
+                                      fontSize: 14,
                                     ),
                                   ),
-                                  const Spacer(),
-                                  if (isSelected)
-                                    Icon(
-                                      Icons.check_circle,
-                                      color: ThemeConfig.palette.value.primary,
-                                    ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           );
                         },
