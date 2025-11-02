@@ -671,6 +671,14 @@ export class SocketGateway
     client.emit(ServerToClientEvent.UserStatistics, statistics);
   }
 
+  @SubscribeMessage(ClientToServerEvent.GetAllUserStatistics)
+  async handleGetAllUsersStatistics(client: Socket) {
+    const allStatistics = await this.userStatisticsService.getAllUsersStatistics();
+    this.logger.log("All users statistics fetched");
+    client.emit(ServerToClientEvent.AllUserStatistics, allStatistics);
+  }
+
+
   private getSocketByUid(uid: string): Socket | undefined {
     const sockets = this.server.sockets.sockets;
     for (const [_, socket] of sockets) {

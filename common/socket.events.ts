@@ -47,8 +47,6 @@ export enum ClientToServerEvent {
   GetOnlineFriends = "getOnlineFriends",
   GetAdminFriends = "getAdminFriends",
 
-  //
-
   UpdateUserBalance = "updateUserBalance",
   ForceEndGame = "forceEndGame",
   BlockUser = "blockUser",
@@ -56,6 +54,7 @@ export enum ClientToServerEvent {
   GetBlockedUsers = "getBlockedUsers",
 
   GetUserStatistics = "getUserStatistics",
+  GetAllUserStatistics = "getAllUserStatistics",
   ModifyUserAccount = "ModifyUserAccount",
     GetWaitingRooms = 'getWaitingRooms',
 }
@@ -151,6 +150,7 @@ export enum ServerToClientEvent {
   BlockedByUserInRoom = "blockedByUserInRoom",
 
   UserStatistics = "userStatistics",
+  AllUserStatistics = "AllUserStatistics",
   ModifiedUserAccountSuccessfully = "modifiedUserAccountSuccessfully",
   ModifiedUserAccount = "ModifiedUserAccount",
   UserDeleted = "UserDeleted",
