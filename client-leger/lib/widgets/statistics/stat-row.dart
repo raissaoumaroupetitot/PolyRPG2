@@ -1,4 +1,5 @@
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/statistics/stat_action_button.dart';
 import 'package:flutter/material.dart';
 
@@ -37,12 +38,15 @@ class StatRow extends StatelessWidget {
               ),
             ),
             SizedBox(width: spaceFromWordToNumber),
-            Text(
-              value.toString(),
-              style: const TextStyle(
-                color: const Color.fromARGB(255, 255, 249, 144),
-                fontFamily: FontFamily.PAPYRUS,
-                fontSize: 20,
+            ValueListenableBuilder<ThemePalette>(
+              valueListenable: ThemeConfig.palette,
+              builder: (context, palette, _) => Text(
+                value.toString(),
+                style: TextStyle(
+                  color: palette.primary,
+                  fontFamily: FontFamily.PAPYRUS,
+                  fontSize: 20,
+                ),
               ),
             ),
             SizedBox(width: spaceFromNumberToButton),

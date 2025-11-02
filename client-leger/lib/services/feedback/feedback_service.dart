@@ -3,6 +3,7 @@ import 'package:client_leger/widgets/feedback/feedback-dialog.dart';
 
 class FeedbackService {
   static void show(BuildContext context, String message, {int duration = 2}) {
+    // Show immediately (no await) to avoid using BuildContext across async gaps.
     showGeneralDialog(
       context: context,
       barrierDismissible: false,
@@ -22,11 +23,20 @@ class FeedbackService {
         );
       },
     );
-
+    // Capture the navigator now to avoid using the BuildContext after an async gap.
+    final navigator = Navigator.of(context, rootNavigator: true);
     Future.delayed(Duration(seconds: duration), () {
-      if (Navigator.of(context, rootNavigator: true).canPop()) {
-        Navigator.of(context, rootNavigator: true).pop();
+      if (navigator.canPop()) {
+        navigator.pop();
       }
     });
+  }
+
+  static void showLong(
+    BuildContext context,
+    String message, {
+    int duration = 5,
+  }) {
+    show(context, message, duration: duration);
   }
 }

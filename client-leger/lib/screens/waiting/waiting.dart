@@ -4,12 +4,14 @@ import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/models/lobby_player.dart';
 import 'package:client_leger/widgets/waiting/waiting_header.dart';
+import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/widgets/waiting/lobby_players_row.dart';
 import 'package:client_leger/widgets/waiting/admin_controls.dart';
 import 'package:client_leger/widgets/waiting/waiting_chat.dart';
 import 'package:client_leger/services/waiting/waiting_room_service.dart';
 import 'package:client_leger/services/authentification/auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:client_leger/widgets/theme/themed_background.dart';
 
 class WaitingPage extends StatefulWidget {
   const WaitingPage({
@@ -407,133 +409,116 @@ class _WaitingPageState extends State<WaitingPage> {
         return true; // allow pop after notifying server
       },
       child: Scaffold(
-        body: Stack(
-          children: [
-            Positioned.fill(
-              child: Image.asset(
-                'assets/images/backgrounds/title_page_bgd13.jpg',
-                fit: BoxFit.cover,
-              ),
-            ),
-            SafeArea(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppBar(
-                    leading: IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () {
-                        if (!_hasLeftRoom) {
-                          _service.leaveRoom();
-                          _hasLeftRoom = true;
-                        }
-                        Navigator.of(context).maybePop();
-                      },
-                    ),
-                    backgroundColor: Colors.grey.withOpacity(0.7),
-                    title: Text(
-                      'Salle d\'attente',
-                      style: TextStyle(
-                        fontFamily: FontFamily.PAPYRUS,
-                        color: Colors.white,
-                        fontSize: 32,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                    elevation: 0,
-                  ),
-                  WaitingHeader(
-                    roomCode: widget.roomCode,
-                    mapName: _mapName,
-                    mode: _mode,
-                    availability: _availability,
-                    showBotAction: _isAdmin,
-                    onAddBot: _onAddBotPressed,
-                    isLocked: _isLocked,
-                    canToggleLock: _isAdmin,
-                    onLockChanged: _isAdmin
-                        ? (v) async {
-                            final ok = _service.changeLock(v);
-                            if (!ok) {
-                              await showDialog(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (ctx) => AlertDialog(
-                                  backgroundColor: Colors.grey[900],
-                                  title: const Text(
-                                    'Capacité maximale atteinte',
-                                    style: TextStyle(
-                                      color: Colors.red,
-                                      fontFamily: FontFamily.PAPYRUS,
-                                      fontSize: 32,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+        body: ThemedBackground(
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppHeader(
+                  title: 'Salle d\'attente',
+                  onBack: () {
+                    if (!_hasLeftRoom) {
+                      _service.leaveRoom();
+                      _hasLeftRoom = true;
+                    }
+                    Navigator.of(context).maybePop();
+                  },
+                  showShop: false,
+                  showSettings: false,
+                  showLogout: false,
+                ),
+                const Divider(color: Colors.white, height: 16, thickness: 1),
+                WaitingHeader(
+                  roomCode: widget.roomCode,
+                  mapName: _mapName,
+                  mode: _mode,
+                  availability: _availability,
+                  showBotAction: _isAdmin,
+                  onAddBot: _onAddBotPressed,
+                  isLocked: _isLocked,
+                  canToggleLock: _isAdmin,
+                  onLockChanged: _isAdmin
+                      ? (v) async {
+                          final ok = _service.changeLock(v);
+                          if (!ok) {
+                            await showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (ctx) => AlertDialog(
+                                backgroundColor: Colors.grey[900],
+                                title: const Text(
+                                  'Capacité maximale atteinte',
+                                  style: TextStyle(
+                                    color: Colors.red,
+                                    fontFamily: FontFamily.PAPYRUS,
+                                    fontSize: 32,
+                                    fontWeight: FontWeight.w700,
                                   ),
-                                  content: const Text(
-                                    "La salle a déjà atteint la capacité maximale. Vous ne pouvez pas la déverrouiller tant qu'elle est pleine.",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontFamily: FontFamily.PAPYRUS,
-                                      fontSize: 24,
-                                    ),
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.of(ctx).pop(),
-                                      child: const Text(
-                                        'OK',
-                                        style: TextStyle(color: Colors.amber),
-                                      ),
-                                    ),
-                                  ],
                                 ),
-                              );
-                            }
-                          }
-                        : null,
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Left chat panel
-                          Flexible(
-                            flex: 3,
-                            child: SizedBox(
-                              height: double.infinity,
-                              child: WaitingChat(
-                                roomCode: widget.roomCode,
-                                username: _username,
+                                content: const Text(
+                                  "La salle a déjà atteint la capacité maximale. Vous ne pouvez pas la déverrouiller tant qu'elle est pleine.",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontFamily: FontFamily.PAPYRUS,
+                                    fontSize: 24,
+                                  ),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.of(ctx).pop(),
+                                    child: const Text(
+                                      'OK',
+                                      style: TextStyle(color: Colors.amber),
+                                    ),
+                                  ),
+                                ],
                               ),
+                            );
+                          }
+                        }
+                      : null,
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Left chat panel
+                        Flexible(
+                          flex: 3,
+                          child: SizedBox(
+                            height: double.infinity,
+                            child: WaitingChat(
+                              roomCode: widget.roomCode,
+                              username: _username,
                             ),
                           ),
-                          const SizedBox(width: 16),
-                          // Right players cards area
-                          Expanded(
-                            flex: 7,
-                            child: LobbyPlayersRow(
-                              players: _players,
-                              isAdmin: _isAdmin,
-                              currentPlayerId: SocketService.I.id,
-                              onKick: (player) {
-                                // Admin kicks target; avoid self
-                                if (player.id == SocketService.I.id) return;
-                                _service.kick(player.id, isBot: player.isBot);
-                              },
-                            ),
+                        ),
+                        const SizedBox(width: 16),
+                        // Right players cards area
+                        Expanded(
+                          flex: 7,
+                          child: LobbyPlayersRow(
+                            players: _players,
+                            isAdmin: _isAdmin,
+                            currentPlayerId: SocketService.I.id,
+                            onKick: (player) {
+                              // Admin kicks target; avoid self
+                              if (player.id == SocketService.I.id) return;
+                              _service.kick(player.id, isBot: player.isBot);
+                            },
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                  if (_isAdmin)
-                    AdminControls(onStartGame: () => _service.startGame()),
-                ],
-              ),
+                ),
+                if (_isAdmin)
+                  AdminControls(onStartGame: () => _service.startGame()),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

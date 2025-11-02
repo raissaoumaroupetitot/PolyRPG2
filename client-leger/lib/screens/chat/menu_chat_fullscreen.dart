@@ -1,4 +1,3 @@
-import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:flutter/material.dart';
 // Simplified: no manual SystemChannels keyboard hide needed for basic behavior.
 import 'package:flutter/services.dart';
@@ -7,6 +6,7 @@ import 'package:client_leger/widgets/waiting/waiting_chat.dart';
 import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/models/user_profile.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:client_leger/widgets/theme/themed_background.dart';
 
 class MenuChatFullScreen extends StatefulWidget {
   const MenuChatFullScreen({super.key, this.autofocus = false, this.onClose});
@@ -62,8 +62,7 @@ class _MenuChatFullScreenState extends State<MenuChatFullScreen> {
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () => FocusScope.of(context).unfocus(),
-        child: Container(
-          decoration: kChatBackgroundGradient,
+        child: ThemedBackground(
           child: FutureBuilder<UserProfile?>(
             future: _profileFuture,
             builder: (context, snapshot) {

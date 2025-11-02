@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 
 class CharacterGrid extends StatelessWidget {
   final List<String> characters;
@@ -38,60 +39,59 @@ class CharacterGrid extends StatelessWidget {
             if (isDisabled) return;
             onSelect(index);
           },
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border(
-                bottom: BorderSide(
-                  color: isSelected
-                      ? const Color.fromARGB(255, 255, 249, 144)
-                      : Colors.black,
-                  width: 10,
-                ),
-                right: BorderSide(
-                  color: isSelected
-                      ? const Color.fromARGB(255, 255, 249, 144)
-                      : Colors.black,
-                  width: 10,
-                ),
-              ),
-              boxShadow: isSelected
-                  ? [
-                      BoxShadow(
-                        color: Colors.yellow.withOpacity(0.9),
-                        blurRadius: 15,
-                      ),
-                    ]
-                  : [],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(characters[index], fit: BoxFit.cover),
-                  Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomRight,
-                        end: Alignment.topLeft,
-                        colors: [Colors.black54, Colors.transparent],
-                        stops: [0.0, 0.7],
-                      ),
-                    ),
+          child: ValueListenableBuilder<ThemePalette>(
+            valueListenable: ThemeConfig.palette,
+            builder: (context, palette, _) => Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border(
+                  bottom: BorderSide(
+                    color: isSelected ? palette.primary : Colors.black,
+                    width: 10,
                   ),
-                  if (isDisabled)
+                  right: BorderSide(
+                    color: isSelected ? palette.primary : Colors.black,
+                    width: 10,
+                  ),
+                ),
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: palette.primaryBoxShadow,
+                          blurRadius: 15,
+                        ),
+                      ]
+                    : [],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(characters[index], fit: BoxFit.cover),
                     Container(
-                      color: Colors.black.withOpacity(0.55),
-                      child: const Center(
-                        child: Icon(
-                          Icons.lock,
-                          color: Colors.white70,
-                          size: 48,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomRight,
+                          end: Alignment.topLeft,
+                          colors: [Colors.black54, Colors.transparent],
+                          stops: [0.0, 0.7],
                         ),
                       ),
                     ),
-                ],
+                    if (isDisabled)
+                      Container(
+                        color: Colors.black.withOpacity(0.55),
+                        child: const Center(
+                          child: Icon(
+                            Icons.lock,
+                            color: Colors.white70,
+                            size: 48,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
