@@ -8,12 +8,16 @@ class FriendsActionButton extends StatelessWidget {
     required this.isPressed,
     required this.onTap,
     required this.onHighlightChanged,
+    this.width,
+    this.fontSize,
   });
 
   final String label;
   final bool isPressed;
   final VoidCallback onTap;
   final ValueChanged<bool> onHighlightChanged;
+  final double? width;
+  final double? fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +27,13 @@ class FriendsActionButton extends StatelessWidget {
       scale: isPressed ? 0.94 : 1.0,
       child: Stack(
         children: [
-          AppPrimaryButton(label: label, onPressed: onTap, height: 54),
+          AppPrimaryButton(
+            label: label,
+            onPressed: onTap,
+            height: 54,
+            width: width ?? double.infinity,
+            fontSize: fontSize ?? 25,
+          ),
           if (isPressed)
             Positioned.fill(
               child: Container(

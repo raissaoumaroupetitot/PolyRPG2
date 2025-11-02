@@ -2,6 +2,10 @@ import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/services/friends/friends-service.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/friends/user-card.dart';
+import 'package:client_leger/widgets/friends/friends-request-dialog.dart';
+import 'package:client_leger/widgets/friends/user-search-page.dart';
+import 'package:client_leger/widgets/friends/friend_request_badge.dart';
+import 'package:client_leger/widgets/friends/friends_action_button.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'dart:async';
@@ -262,6 +266,18 @@ class FriendsChannelState extends State<FriendsChannel> {
       );
   }
 
+  void _openFriendRequests() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => FriendsRequestDialog()));
+  }
+
+  void _openUserSearch() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const UserSearchPage()));
+  }
+
   void _handleClosePressed() {
     FocusScope.of(context).unfocus();
     if (widget.onClose != null) {
@@ -344,6 +360,41 @@ class FriendsChannelState extends State<FriendsChannel> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
+                  child: Column(
+                    children: [
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          FriendsActionButton(
+                            label: "Demandes d'amis",
+                            isPressed: false,
+                            onTap: _openFriendRequests,
+                            onHighlightChanged: (_) {},
+                            width: double.infinity,
+                            fontSize: 24,
+                          ),
+                          Positioned(
+                            right: 6,
+                            top: -8,
+                            child: FriendRequestBadge(count: nFriendRequest),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      FriendsActionButton(
+                        label: 'Recherche d\'utilisateurs  🔍',
+                        isPressed: false,
+                        onTap: _openUserSearch,
+                        onHighlightChanged: (_) {},
+                        width: double.infinity,
+                        fontSize: 22,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
                 const Padding(
                   padding: EdgeInsets.only(top: 24, left: 24, right: 24),
                   child: Text(

@@ -10,6 +10,7 @@ class AppPrimaryButton extends StatelessWidget {
     this.width,
     this.height = 60,
     this.padding = const EdgeInsets.symmetric(horizontal: 24),
+    this.fontSize = 25,
   });
 
   final String label;
@@ -17,6 +18,7 @@ class AppPrimaryButton extends StatelessWidget {
   final double? width;
   final double height;
   final EdgeInsetsGeometry padding;
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +73,7 @@ class AppPrimaryButton extends StatelessWidget {
             style: TextStyle(
               fontFamily: FontFamily.PAPYRUS,
               color: palette.invertedTextColor,
-              fontSize: 25,
+              fontSize: fontSize,
               fontWeight: FontWeight.w900,
               letterSpacing: 1.5,
             ),
