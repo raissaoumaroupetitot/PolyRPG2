@@ -11,6 +11,9 @@ import 'package:flutter/services.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -594,6 +597,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
   bool _loading = true;
   String? _error;
   bool _saving = false;
+  bool _uploadingAvatar = false;
 
   @override
   void initState() {
@@ -728,6 +732,60 @@ class _AccountEditTabState extends State<_AccountEditTab> {
         _loading = false;
         _error = 'Erreur lors du chargement: $e';
       });
+    }
+  }
+
+  Future<void> _captureAndUploadAvatar() async {
+    if (_uploadingAvatar) return;
+    setState(() => _uploadingAvatar = true);
+    try {
+      final picker = ImagePicker();
+      final XFile? photo = await picker.pickImage(
+        source: ImageSource.camera,
+        preferredCameraDevice: CameraDevice.front,
+        imageQuality: 85,
+        maxWidth: 1024,
+      );
+
+      if (photo == null) {
+        return;
+      }
+
+      final bytes = await photo.readAsBytes();
+      final uid = FirebaseAuth.instance.currentUser?.uid ?? 'anonymous';
+      final ts = DateTime.now().millisecondsSinceEpoch;
+      final path = 'images/avatars/$uid/$ts.jpg';
+
+      final ref = FirebaseStorage.instance.ref().child(path);
+      final uploadTask = ref.putData(
+        bytes,
+        SettableMetadata(contentType: 'image/jpeg'),
+      );
+      final snapshot = await uploadTask;
+      final url = await snapshot.ref.getDownloadURL();
+
+      if (!mounted) return;
+      setState(() {
+        _selectedAvatar = url; // live preview updates via network image
+      });
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Photo de profil mise à jour'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Échec de la capture / téléversement: $e'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _uploadingAvatar = false);
     }
   }
 
@@ -1013,6 +1071,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                     );
                   },
                 ),
+                const SizedBox(height: 24),
                 ValueListenableBuilder<ThemePalette>(
                   valueListenable: ThemeConfig.palette,
                   builder: (context, palette, _) {
@@ -1050,11 +1109,13 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                         const SizedBox(height: 12),
                         Center(
                           child: OutlinedButton.icon(
-                            onPressed: () {
-                              // TODO: Implémenter la capture de photo
-                            },
+                            onPressed: _uploadingAvatar
+                                ? null
+                                : _captureAndUploadAvatar,
                             icon: const Icon(Icons.photo_camera),
-                            label: const Text('Prendre une photo'),
+                            label: Text(
+                              _uploadingAvatar ? 'Envoi…' : 'Prendre une photo',
+                            ),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: palette.primary,
                               side: BorderSide(
@@ -1074,10 +1135,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                   },
                 ),
 
-                const SizedBox(height: 24),
                 const _SectionTitle('Avatar'),
-                const SizedBox(height: 4),
-                const SizedBox(height: 8),
                 LayoutBuilder(
                   builder: (context, constraints) {
                     int columns = 6;
