@@ -128,7 +128,7 @@
 }
 
 .creator-name {
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--secondary-dark);
   margin: 0.25rem 0 0 0;
   font-weight: 600;
@@ -136,7 +136,7 @@
 
 .game-metadata {
   display: flex;
-  gap: 1rem;
+  gap: 1.5rem;
   font-weight: 600;
   font-size: 0.875rem;
   flex-wrap: wrap;
@@ -147,6 +147,7 @@
 
     lucide-icon {
       font-size: 0.5rem;
+      color:var(--secondary)
     }
   }
 }
