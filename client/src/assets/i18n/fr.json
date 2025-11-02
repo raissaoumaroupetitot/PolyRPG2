@@ -120,6 +120,7 @@
     "LOCK": "Vérrouiller la partie",
     "MAX_PLAYERS_CANT_UNLOCK": "La salle d'attente a atteint le nombre maximum de joueurs. Vous ne pouvez pas déverrouiller la partie.",
     "ADD_BOT": "Ajouter un joueur virtuel",
+    "SCAN_TO_JOIN": "Scannez pour rejoindre",
     "BOT_PROFILE_POPUP_TITLE": "Choisissez le profil du joueur virtuel",
     "BOT_PROFILES": {
       "DEFENSIVE": {

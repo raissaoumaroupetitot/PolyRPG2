@@ -151,6 +151,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         if (this.isOpen && !this.socketInitialized) {
             this.initializeSocketConnection();
         }
+        this.updateContentMargin();
     }
 
     private initializeSocketConnection() {
@@ -165,6 +166,9 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);
         }
+        
+        // Clean up content margin when component is destroyed
+        this.removeContentMargin();
     }
 
     private setupDataUpdateListeners() {
@@ -270,6 +274,28 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         );
     }
 
+    /**
+     * Updates the main content margin based on sidebar states
+     */
+    private updateContentMargin() {
+        document.body.classList.remove('friends-open', 'chat-open', 'both-open');
+
+        if (this.isOpen && this.selectedChannel) {
+            document.body.classList.add('both-open');
+        } else if (this.isOpen) {
+            document.body.classList.add('friends-open');
+        } else if (this.selectedChannel) {
+            document.body.classList.add('chat-open');
+        }
+    }
+
+    /**
+     * Removes all margin classes from main content
+     */
+    private removeContentMargin() {
+        document.body.classList.remove('friends-open', 'chat-open', 'both-open');
+    }
+
     searchUsers(searchTerm: string) {
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);
@@ -293,11 +319,19 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
                 isRemovable: false,
             };
         }
+        
+        this.updateContentMargin();
     }
 
     closeSidebar() {
         this.barClosed.emit();
         this.selectedChannel = null;
+        this.updateContentMargin();
+    }
+
+    closeChat(){
+        this.selectedChannel = null;
+        this.updateContentMargin();
     }
 
     openSearchDialog() {
@@ -333,6 +367,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
 
     onChannelSelected(channel: Channel) {
         this.selectedChannel = channel;
+        this.updateContentMargin();
     }
 
     get hasFriendRequests(): boolean {
@@ -359,6 +394,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
             if (this.isOpen || this.selectedChannel) {
                 this.barClosed.emit();
                 this.selectedChannel = null;
+                this.updateContentMargin();
             }
         }
     }

@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:client_leger/models/user_profile.dart';
+import 'package:client_leger/utils/images/background_manager.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -67,6 +68,14 @@ class AuthService {
       );
       currentUser.value = result.user;
 
+      // Apply user-selected menu background if available
+      final selectedBg = userDoc['selectedBackground'] as String?;
+      if (selectedBg != null && selectedBg.trim().isNotEmpty) {
+        AppMenuBackground.setByFilename(selectedBg);
+      } else {
+        AppMenuBackground.resetToDefault();
+      }
+
       return result.user;
     } on FirebaseAuthException catch (e) {
       print("Erreur FirebaseAuth login: ${e.code} - ${e.message}");
@@ -81,6 +90,22 @@ class AuthService {
   Future<User?> signInWithCustomToken(String token) async {
     try {
       UserCredential result = await _auth.signInWithCustomToken(token);
+      // After custom-token sign-in, fetch the current user's profile to apply background
+      try {
+        final ref = _currentUserDocRef;
+        if (ref != null) {
+          final doc = await ref.get();
+          final data = doc.data();
+          final selectedBg = data?['selectedBackground'] as String?;
+          if (selectedBg != null && selectedBg.trim().isNotEmpty) {
+            AppMenuBackground.setByFilename(selectedBg);
+          } else {
+            AppMenuBackground.resetToDefault();
+          }
+        }
+      } catch (_) {
+        // ignore background preference errors; keep default
+      }
       return result.user;
     } catch (e) {
       print("Erreur custom token: $e");

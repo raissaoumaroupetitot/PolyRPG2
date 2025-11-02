@@ -22,7 +22,8 @@
     align-items: center;
     width: 75%;
     height: auto;
-    margin: 3rem auto 0;
+    margin: 2rem auto 0;
+    container-type: inline-size;
 }
 
 .button {
@@ -35,6 +36,12 @@
     padding-top: 0.2rem;
     padding-left: 4rem;
     padding-right: 4rem;
+}
+
+@container (max-width: 800px) {
+  .button {
+    font-size: 1.5rem;
+  }
 }
 
 app-character-creator {

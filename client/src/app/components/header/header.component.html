@@ -1,34 +1,21 @@
 <header class="header">
+    @if(!isHeaderHidden){
     <div class="left-section">
         <div class="user">
-            @if(!isWaitingRoom){
-            <button class="logout-button" mat-menu-item (click)="signOut()">
-                <mat-icon>logout</mat-icon>
-            </button>
-            }
-            <div class="menu-trigger" [matMenuTriggerFor]="isWaitingRoom ? null : menu">
+            <div class="menu-trigger">
                 <img [src]="photoURL()" alt="User Avatar" class="avatar" />
             </div>
             <div className="username">
                 {{ username() }}
             </div>
+            <div class="balance">{{ balance() }} $</div>
         </div>
-        <mat-menu #menu="matMenu" class="menu">
-            <button mat-menu-item (click)="signOut()">
-                <mat-icon>logout</mat-icon>
-                <span>{{ 'USER.LOG_OUT' | translate }}</span>
-            </button>
-            <button mat-menu-item (click)="deleteUserAccount()">
-                <mat-icon>delete</mat-icon>
-                <span>{{ 'USER.DELETE' | translate }}</span>
-            </button>
-        </mat-menu>
     </div>
+    @if(title) {
+    <h1 class="title">{{ title | translate}}</h1>
+    }
     <div class="top-right-icons">
-        <!-- TODO: TEMPORARY-->
-        <!-- <app-language-selector/> -->
-        <div class="balance">{{ balance() }} $</div>
-        @if(!isWaitingRoom){
+        @if(!hasOnlyChat){
         <lucide-icon
             routerLink="/store-page"
             class="store-icon"
@@ -45,35 +32,44 @@
             title="Navigate to settings"
         >
         </lucide-icon>
+        <lucide-icon
+            (click)="signOut()"
+            class="logout-icon"
+            [img]="LogOut"
+            stroke="white"
+            title="Navigate to settings"
+        >
+        </lucide-icon>
         } 
     </div>
-    @if(title) {
-    <h1 class="title">{{ title | translate}}</h1>
-    } @if(accountDetails) {
+    }
+     @if(accountDetails) {
     <div class="right-section">
-        @if(!isWaitingRoom){
-          <button
-              class="sidebar-button friends-button"
-              (click)="toggleFriends()"
-              [class.active]="friendsBarOpen && friendsBarActiveTab === 'friends'"
-          >
-              <mat-icon>people</mat-icon>
-          </button>
+        @if(!friendsBarOpen){
+            @if(!hasOnlyChat){
+            <button
+                class="sidebar-button friends-button"
+                (click)="toggleFriends()"
+                [class.active]="friendsBarOpen && friendsBarActiveTab === 'friends'"
+            >
+                <mat-icon>people</mat-icon>
+            </button>
+            }
+            <button
+                class="sidebar-button chat-button"
+                (click)="toggleChat()"
+                [class.active]="
+                    friendsBarOpen && friendsBarActiveTab === 'chatRooms'
+                "
+            >
+                <mat-icon>chat</mat-icon>
+            </button>
         }
-        <button
-            class="sidebar-button chat-button"
-            (click)="toggleChat()"
-            [class.active]="
-                friendsBarOpen && friendsBarActiveTab === 'chatRooms'
-            "
-        >
-            <mat-icon>chat</mat-icon>
-        </button>
         <app-friends-bar
             #friendsBar
             [isOpen]="friendsBarOpen"
             [activeTab]="friendsBarActiveTab"
-            [hasChatOnly]="isWaitingRoom"
+            [hasChatOnly]="hasOnlyChat"
             (tabChanged)="onTabChanged($event)"
             (barClosed)="onBarClosed()"
         />

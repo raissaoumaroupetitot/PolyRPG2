@@ -1,6 +1,7 @@
 <div class="post-game-lobby">
     <app-header [title]="titre()"></app-header>
     <div class="middle-container">
+        @if(!isFriendsBarOpen) {
         <div class="left-container">
             <div class="balance-variation">
                 {{ 'POST_GAME_LOBBY.REWARD' | translate }}: {{ balanceUpdate }} $
@@ -14,6 +15,7 @@
                 <app-chat-box [isToggleable]="false"></app-chat-box>
             </div>
         </div>
+        }
         <div class="right-container">
             <div class="attributes">
                 @for(attribute of getPostGameStatTypes(); track attribute.id){

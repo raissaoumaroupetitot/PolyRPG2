@@ -1,18 +1,20 @@
-import 'package:client_leger/services/singleton/service-locator.dart';
-import 'package:client_leger/services/user-account/user-account.dart';
-import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+// Imports intentionally minimized; ServiceLocator not required here anymore.
 import 'package:client_leger/widgets/buttons/build-action-button.dart';
 import 'package:client_leger/widgets/friends/friends-channel.dart';
 import 'package:client_leger/widgets/menu/menu_overlay_panel.dart';
 import 'package:client_leger/widgets/menu/team_credits_footer.dart';
-import 'package:client_leger/widgets/profile/user_profile_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:client_leger/widgets/buttons/menu-action-button.dart';
 import 'package:client_leger/screens/create-game/create-game.dart';
 import 'package:client_leger/screens/join-session/join-session.dart';
+// ignore: unused_import
 import 'package:client_leger/screens/authenticate/authenticate.dart';
+import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:client_leger/screens/chat/menu_chat_fullscreen.dart';
+import 'package:client_leger/widgets/header/app_header.dart';
+import 'package:client_leger/screens/shop/shop.dart';
+import 'package:client_leger/screens/settings/settings.dart';
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -40,12 +42,9 @@ class _MenuPageState extends State<MenuPage> {
     super.dispose();
   }
 
-  late final UserAccountService _userAccountService;
-
   @override
   void initState() {
     super.initState();
-    _userAccountService = ServiceLocator.userAccount;
   }
 
   void _toggleChat() => setState(() => _showChat = !_showChat);
@@ -53,65 +52,7 @@ class _MenuPageState extends State<MenuPage> {
   void _toggleFriends() => setState(() => _showFriends = !_showFriends);
   void _closeFriends() => setState(() => _showFriends = false);
 
-  Future<void> _handleSignOut() async {
-    final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await _userAccountService.signOut();
-      if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: Colors.black87,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          content: const Text(
-            'Déconnecté de manière correcte.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white,
-              fontFamily: FontFamily.PAPYRUS,
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-            ),
-          ),
-          actionsAlignment: MainAxisAlignment.center,
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text(
-                'OK',
-                style: TextStyle(
-                  fontFamily: FontFamily.PAPYRUS,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-      if (!mounted) return;
-      // Warm up the auth background before navigating back
-      await AppBackground.precache(context);
-      navigator.pushAndRemoveUntil(
-        MaterialPageRoute(builder: (context) => Authenticate()),
-        (route) => false,
-      );
-    } catch (e) {
-      if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            'Échec de la déconnexion: $e',
-            style: const TextStyle(fontFamily: FontFamily.PAPYRUS),
-          ),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
-    }
-  }
+  Future<void> _handleSignOut() async => performLogoutFlow(context);
 
   @override
   Widget build(BuildContext context) {
@@ -129,6 +70,7 @@ class _MenuPageState extends State<MenuPage> {
                 fit: BoxFit.cover,
               ),
             ),
+            // Header and contents
             BuildPositionButton(
               state: _showChat,
               onPressed: _toggleChat,
@@ -139,52 +81,36 @@ class _MenuPageState extends State<MenuPage> {
             BuildPositionButton(
               state: _showFriends,
               onPressed: _toggleFriends,
-              defaultIcon: Icons.group,
+              defaultIcon: Icons.people_alt,
               right: 90,
               bottom: 50,
             ),
-
             SafeArea(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      top: 16.0,
-                      right: 16.0,
-                      left: 16.0,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-
-                      children: [
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: OutlinedButton(
-                            onPressed: _handleSignOut,
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.black,
-                              side: const BorderSide(
-                                color: Colors.black,
-                                width: 1.5,
-                              ),
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.logout,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        const UserProfileSummary(),
-                        const SizedBox(height: 8),
-                      ],
-                    ),
+                  const SizedBox(height: 8),
+                  AppHeader(
+                    title: 'Menu',
+                    onBack: () {},
+                    showBack: false,
+                    onTapLogout: _handleSignOut,
+                    onTapSettings: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SettingsPage()),
+                      ).then((_) {
+                        if (mounted) _closeChat();
+                      });
+                    },
+                    onTapShop: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ShopPage()),
+                      ).then((_) {
+                        if (mounted) _closeChat();
+                      });
+                    },
                   ),
                   // Main content row: left (logo/buttons) + right (chat)
                   Expanded(
@@ -256,7 +182,10 @@ class _MenuPageState extends State<MenuPage> {
               MenuOverlayPanel(
                 width: MediaQuery.of(context).size.width * 0.35,
                 onClose: _closeChat,
-                child: MenuChatFullScreen(onClose: _closeChat),
+                child: MenuChatFullScreen(
+                  autofocus: false,
+                  onClose: _closeChat,
+                ),
               ),
             if (_showFriends)
               MenuOverlayPanel(

@@ -25,12 +25,14 @@ import { MapEditorService } from "@app/services/map-editor/map-editor.service";
 import { SaveGameService } from "@app/services/save-game/save-game.service";
 import html2canvas from "html2canvas";
 
+import { HeaderComponent } from "@app/components/header/header.component";
 import { GameCreationService } from "@app/services/game-creation/game-creation.service";
 import { PathRoute } from "@common/interfaces/route";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { LucideAngularModule, Link, Lock, Globe, Check } from "lucide-angular";
 import { GameState } from "@common/constants";
+
 @Component({
   selector: "app-map-editor-page",
   standalone: true,
@@ -42,7 +44,8 @@ import { GameState } from "@common/constants";
     FormsModule,
     GameGridComponent,
     ToolbarComponent,
-    TranslateModule,
+    TranslateModule, 
+    HeaderComponent,
     MatProgressSpinner,
     LucideAngularModule,
   ],

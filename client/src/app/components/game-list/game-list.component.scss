@@ -38,12 +38,6 @@
   }
 }
 
-//  {
-//   display: flex;
-//   width: 100%;
-//   height: 100%;
-// }
-
 // Image Section
 .game-image-container {
   position: relative;
@@ -322,4 +316,27 @@
   100% {
     background-position: calc(200px + 100%) 0;
   }
+}
+
+.game.loading {
+    background-color: var(--secondary-very-light);
+    background-size: 200px 100%;
+    animation: shimmer 2s infinite;
+}
+
+/* Responsive breakpoints */
+@media (max-width: 1200px) {
+    .game-list {
+        grid-template-columns: repeat(auto-fit, minmax(min(60vw, 100%), 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .game-list {
+        grid-template-columns: 1fr;
+    }
+    
+    .game {
+        width: 100%;
+    }
 }

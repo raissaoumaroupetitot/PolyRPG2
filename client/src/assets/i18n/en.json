@@ -84,6 +84,7 @@
     "LOCK": "Lock Game",
     "MAX_PLAYERS_CANT_UNLOCK": "The waiting room has reached the maximum number of players. You cannot unlock the game.",
     "ADD_BOT": "Add Virtual Player",
+    "SCAN_TO_JOIN": "Scan to join",
     "BOT_PROFILE_POPUP_TITLE": "Choose the virtual player's profile",
     "BOT_PROFILES": {
       "DEFENSIVE": {
