@@ -88,6 +88,11 @@ class ThemePalette {
   final List<Color> primaryGradientColors;
   final List<double> primaryGradientStops;
 
+  final List<Color>? backgroundGradientColors;
+  final List<double>? backgroundGradientStops;
+  final Alignment? backgroundGradientBegin;
+  final Alignment? backgroundGradientEnd;
+
   const ThemePalette({
     required this.mainTextColor,
     required this.invertedTextColor,
@@ -105,6 +110,10 @@ class ThemePalette {
     required this.secondaryText,
     required this.primaryGradientColors,
     required this.primaryGradientStops,
+    this.backgroundGradientColors,
+    this.backgroundGradientStops,
+    this.backgroundGradientBegin,
+    this.backgroundGradientEnd,
   });
 
   factory ThemePalette.gold() => const ThemePalette(
@@ -423,6 +432,15 @@ class ThemePalette {
       Color.fromRGBO(120, 35, 55, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background-gradient-down (to bottom): 25,20,45 -> 55,25,65 (60%) -> 100,35,75
+    backgroundGradientColors: [
+      Color.fromRGBO(25, 20, 45, 1),
+      Color.fromRGBO(55, 25, 65, 1),
+      Color.fromRGBO(100, 35, 75, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.verdantAmethyst() => const ThemePalette(
@@ -447,6 +465,15 @@ class ThemePalette {
       Color.fromRGBO(90, 215, 170, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background-gradient-down (to bottom): 25,20,35 -> 50,35,75 (60%) -> 90,55,130
+    backgroundGradientColors: [
+      Color.fromRGBO(25, 20, 35, 1),
+      Color.fromRGBO(50, 35, 75, 1),
+      Color.fromRGBO(90, 55, 130, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.myEyesBleed() => const ThemePalette(
@@ -496,6 +523,14 @@ class ThemePalette {
       Color.fromRGBO(80, 90, 110, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background-gradient/down: rgb(30, 34, 40)
+    backgroundGradientColors: [
+      Color.fromRGBO(30, 34, 40, 1),
+      Color.fromRGBO(30, 34, 40, 1),
+    ],
+    backgroundGradientStops: [0.0, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.goldFlat() => const ThemePalette(
@@ -520,6 +555,14 @@ class ThemePalette {
       Color.fromRGBO(154, 147, 62, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background-gradient: rgb(37,33,30) -> background-gradient-down: rgb(43,39,36)
+    backgroundGradientColors: [
+      Color.fromRGBO(37, 33, 30, 1),
+      Color.fromRGBO(43, 39, 36, 1),
+    ],
+    backgroundGradientStops: [0.0, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.navyFlat() => const ThemePalette(
@@ -544,6 +587,14 @@ class ThemePalette {
       Color.fromRGBO(45, 65, 110, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background-gradient: rgb(15,20,40) -> background-gradient-down: rgb(10,15,35)
+    backgroundGradientColors: [
+      Color.fromRGBO(15, 20, 40, 1),
+      Color.fromRGBO(10, 15, 35, 1),
+    ],
+    backgroundGradientStops: [0.0, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.greenFlat() => const ThemePalette(
@@ -568,6 +619,14 @@ class ThemePalette {
       Color.fromRGBO(70, 110, 90, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background-gradient/down: rgb(19,46,37)
+    backgroundGradientColors: [
+      Color.fromRGBO(19, 46, 37, 1),
+      Color.fromRGBO(19, 46, 37, 1),
+    ],
+    backgroundGradientStops: [0.0, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.redFlat() => const ThemePalette(
@@ -592,6 +651,14 @@ class ThemePalette {
       Color.fromRGBO(110, 60, 60, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background-gradient/down: rgb(40,20,20)
+    backgroundGradientColors: [
+      Color.fromRGBO(40, 20, 20, 1),
+      Color.fromRGBO(40, 20, 20, 1),
+    ],
+    backgroundGradientStops: [0.0, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.arctic() => const ThemePalette(
@@ -616,6 +683,14 @@ class ThemePalette {
       Color.fromRGBO(122, 165, 198, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background flat: rgb(230,240,250)
+    backgroundGradientColors: [
+      Color.fromRGBO(230, 240, 250, 1),
+      Color.fromRGBO(230, 240, 250, 1),
+    ],
+    backgroundGradientStops: [0.0, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.totalDark() => const ThemePalette(
@@ -640,6 +715,14 @@ class ThemePalette {
       Color.fromRGBO(25, 28, 32, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background-gradient: 15,17,20 -> background-gradient-down: 10,11,14
+    backgroundGradientColors: [
+      Color.fromRGBO(15, 17, 20, 1),
+      Color.fromRGBO(10, 11, 14, 1),
+    ],
+    backgroundGradientStops: [0.0, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.silver() => const ThemePalette(
@@ -664,6 +747,14 @@ class ThemePalette {
       Color.fromRGBO(100, 105, 115, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background flat: rgb(71,75,82)
+    backgroundGradientColors: [
+      Color.fromRGBO(71, 75, 82, 1),
+      Color.fromRGBO(71, 75, 82, 1),
+    ],
+    backgroundGradientStops: [0.0, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.crimson() => const ThemePalette(
@@ -688,6 +779,14 @@ class ThemePalette {
       Color.fromRGBO(130, 20, 20, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background-gradient-down: rgb(50,10,10) -> rgb(90,20,20)
+    backgroundGradientColors: [
+      Color.fromRGBO(50, 10, 10, 1),
+      Color.fromRGBO(90, 20, 20, 1),
+    ],
+    backgroundGradientStops: [0.0, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.pink() => const ThemePalette(
@@ -712,6 +811,14 @@ class ThemePalette {
       Color.fromRGBO(120, 30, 80, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background-gradient: 50,20,60 -> down: 30,10,40
+    backgroundGradientColors: [
+      Color.fromRGBO(50, 20, 60, 1),
+      Color.fromRGBO(30, 10, 40, 1),
+    ],
+    backgroundGradientStops: [0.0, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.greenBlue() => const ThemePalette(
@@ -736,6 +843,14 @@ class ThemePalette {
       Color.fromRGBO(30, 130, 210, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background-gradient: 5,30,30 -> down: 5,20,40
+    backgroundGradientColors: [
+      Color.fromRGBO(5, 30, 30, 1),
+      Color.fromRGBO(5, 20, 40, 1),
+    ],
+    backgroundGradientStops: [0.0, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.blackOrange() => const ThemePalette(
@@ -760,5 +875,13 @@ class ThemePalette {
       Color.fromRGBO(138, 64, 7, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    // background-gradient: 10,10,10 -> down: 5,5,5
+    backgroundGradientColors: [
+      Color.fromRGBO(10, 10, 10, 1),
+      Color.fromRGBO(5, 5, 5, 1),
+    ],
+    backgroundGradientStops: [0.0, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:async';
 import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
@@ -61,6 +62,8 @@ class UserAccountService {
           // If profile fetch fails, keep server data as-is
           accountDetails.value = serverUser;
         }
+
+        unawaited(_applySelectedThemeFromServer());
       } else {
         throw Exception('${response.body}');
       }
@@ -259,5 +262,37 @@ class UserAccountService {
         );
       },
     );
+  }
+
+  // Fetches the user's currently selected theme from the backend and applies it
+  // locally via ThemeConfig. Non-fatal: failures are ignored.
+  Future<void> _applySelectedThemeFromServer() async {
+    try {
+      final token = await authService.getToken(forceRefresh: false);
+      final resp = await httpClient.get(
+        Uri.parse('$serverBaseUrl/api/user/themes/selected'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (resp.statusCode != 200) return; // silently ignore
+
+      final body = jsonDecode(resp.body);
+      if (body is! Map<String, dynamic>) return;
+      final themeName = (body['selectedTheme'] as String?)?.trim();
+      if (themeName == null || themeName.isEmpty) return;
+
+      // Only apply if it's a known theme to avoid exceptions
+      final names = ThemeConfig.availableThemeNames;
+      final normalized = themeName.toLowerCase();
+      final match = names.firstWhere(
+        (n) => n.toLowerCase() == normalized,
+        orElse: () => '',
+      );
+      if (match.isNotEmpty) {
+        ThemeConfig.setPaletteByName(match);
+      }
+    } catch (_) {
+      // ignore any error; keep current theme
+    }
   }
 }
