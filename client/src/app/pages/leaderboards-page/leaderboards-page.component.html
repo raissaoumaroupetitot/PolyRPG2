@@ -1,82 +1,8 @@
-<!-- <div class="leaderboards-page">
-    <app-header title="leaderboards"></app-header>
-    <div class="leaderboard-container">
-        <div class="leaderboard-header">
-            <h2>Top Players</h2>
-            <p>{{ users.length }} Total Users</p>
-        </div>
-        
-        @if(isLoading) {
-            <div class="loading-container">
-                <div class="spinner"></div>
-                <p>Loading leaderboard...</p>
-            </div>
-        } @else {
-            <div class="table-wrapper">
-                <table class="leaderboard-table">
-                    <thead>
-                        <tr>
-                            <th class="rank-col">Rank</th>
-                            <th class="username-col">Username</th>
-                            <th class="balance-col">Balance</th>
-                            <th class="games-col">Games Played</th>
-                            <th class="wins-col">Wins</th>
-                            <th class="winrate-col">Win Rate</th>
-                            <th class="email-col">Total Game Duration</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @for(user of users; track user.uid; let i = $index){
-                            <tr class="user-row" [class.top-rank]="i < 3">
-                                <td class="rank-col">
-                                    <span class="rank-badge" [class.gold]="i === 0" [class.silver]="i === 1" [class.bronze]="i === 2">
-                                        {{ i + 1 }}
-                                    </span>
-                                </td>
-                                <td class="username-col">
-                                    <div class="username-wrapper">
-                                        <span class="username">{{ user.username }}</span>
-                                    </div>
-                                </td>
-                                <td class="balance-col">
-                                    <span class="balance">${{ user.balance }}</span>
-                                </td>
-                                <td class="games-col">
-                                    <span class="stat-value">{{ user.totalGamesPlayed || 0 }}</span>
-                                </td>
-                                <td class="wins-col">
-                                    <span class="stat-value wins">{{ user.statistics?.numOfPartiesWon || 0 }}</span>
-                                </td>
-                                <td class="winrate-col">
-                                    <div class="winrate-wrapper">
-                                        <span class="winrate">
-                                            {{ user.winRate }}%
-                                        </span>
-                                        <div class="winrate-bar">
-                                            <div class="winrate-fill" [style.width.%]="user.winRate"></div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="email-col">
-                                    <span class="email">{{ formatDuration(user.totalGameDuration || 0) }}</span>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </div>
-</div> -->
-
-
-
 
 <div class="leaderboards-page">
     <app-header title="leaderboards"></app-header>
     <div class="leaderboard-container">
         <div class="leaderboard-header">
-            <h2>Top Players</h2>
             <p>{{ users.length }} Total Users</p>
         </div>
         
