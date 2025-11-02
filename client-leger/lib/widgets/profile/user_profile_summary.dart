@@ -35,7 +35,7 @@ class UserProfileSummary extends StatelessWidget {
         }
 
         final profile = snapshot.data;
-        final avatarPath = profile?.avatarURL ?? '';
+        final avatarPath = (profile?.avatarURL ?? '').trim();
 
         return Row(
           mainAxisSize: MainAxisSize.min,
@@ -45,12 +45,7 @@ class UserProfileSummary extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(80),
               child: avatarPath.isNotEmpty
-                  ? Image.asset(
-                      avatarPath,
-                      width: 60,
-                      height: 60,
-                      fit: BoxFit.cover,
-                    )
+                  ? _AvatarImage(pathOrUrl: avatarPath, size: 60)
                   : Container(
                       width: 40,
                       height: 40,
@@ -77,6 +72,44 @@ class UserProfileSummary extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _AvatarImage extends StatelessWidget {
+  final String pathOrUrl;
+  final double size;
+  const _AvatarImage({required this.pathOrUrl, this.size = 60});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = pathOrUrl.trim();
+    final isNetwork = p.startsWith('http://') || p.startsWith('https://');
+    if (isNetwork) {
+      return Image.network(
+        p,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Container(
+          width: size,
+          height: size,
+          color: Colors.white24,
+          child: const Icon(Icons.person, color: Colors.white),
+        ),
+      );
+    }
+    return Image.asset(
+      p,
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Container(
+        width: size,
+        height: size,
+        color: Colors.white24,
+        child: const Icon(Icons.person, color: Colors.white),
+      ),
     );
   }
 }

@@ -27,6 +27,13 @@ class UserCard extends StatelessWidget {
     return ValueListenableBuilder<ThemePalette>(
       valueListenable: ThemeConfig.palette,
       builder: (context, palette, _) {
+        final String url = avatarUrl.trim();
+        final bool isNetwork =
+            url.startsWith('http://') || url.startsWith('https://');
+        final ImageProvider imageProvider = isNetwork
+            ? NetworkImage(url)
+            : AssetImage(url);
+
         return Card(
           color: palette.secondaryVeryDark.withValues(alpha: 0.5),
           shape: RoundedRectangleBorder(
@@ -39,7 +46,9 @@ class UserCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 30,
-                  backgroundImage: AssetImage("$avatarUrl"),
+                  backgroundImage: imageProvider,
+                  backgroundColor: Colors.black12,
+                  onBackgroundImageError: (_, __) {},
                 ),
 
                 const SizedBox(width: 20),
