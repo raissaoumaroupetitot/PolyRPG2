@@ -958,7 +958,7 @@ export class UserService {
     return blockedUsers.filter((user) => user !== null);
   }
 
-  async getAllUsers(requestingUid: string): Promise<UserAccount[]> {
+  async getVisibleUsers(requestingUid: string): Promise<UserAccount[]> {
     try {
       const snapshot = await this.firebaseAdmin
         .firestore()
@@ -1000,6 +1000,29 @@ export class UserService {
           return true;
         });
       }
+
+      return users;
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      throw new Error("Failed to fetch users from Firestore");
+    }
+  }
+
+  async getEveryUser(): Promise<UserAccount[]> {
+    try {
+      const snapshot = await this.firebaseAdmin
+        .firestore()
+        .collection("users")
+        .get();
+
+      if (snapshot.empty) {
+        return [];
+      }
+
+      let users = snapshot.docs.map((doc) => ({
+        uid: doc.id,
+        ...(doc.data() as UserAccount),
+      }));
 
       return users;
     } catch (error) {

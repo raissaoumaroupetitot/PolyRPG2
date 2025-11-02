@@ -56,7 +56,9 @@ export enum ClientToServerEvent {
   GetUserStatistics = "getUserStatistics",
   GetAllUserStatistics = "getAllUserStatistics",
   ModifyUserAccount = "ModifyUserAccount",
-    GetWaitingRooms = 'getWaitingRooms',
+  GetWaitingRooms = 'getWaitingRooms',
+
+  GetEveryUser = "getEveryUser",
 }
 
 export enum ServerToClientEvent {
@@ -157,4 +159,6 @@ export enum ServerToClientEvent {
   NewUserCreated = "NewUserCreated",
   ModifyUserAccountErrorMessage = "ModifyUserAccountErrorMessage",
   WaitingRoomsUpdated = 'waitingRoomsUpdated',
+
+  EveryUser = "everyUser",
 }

@@ -556,6 +556,17 @@ export class SocketGateway
     this.friendService.getAllUsers(client, uid);
   }
 
+  @SubscribeMessage(ClientToServerEvent.GetEveryUser)
+  async handleGetEveryUsers(client: Socket) {
+    try {
+      const users = await this.userService.getEveryUser();
+      client.emit(ServerToClientEvent.EveryUser, users);
+    } catch (error) {
+      console.error('Error getting every user:', error);
+      client.emit(ServerToClientEvent.ErrorMessage, 'Failed to fetch users');
+    }
+  }
+
   @SubscribeMessage(ClientToServerEvent.SendFriendRequest)
   handleSendFriendRequest(
     client: Socket,

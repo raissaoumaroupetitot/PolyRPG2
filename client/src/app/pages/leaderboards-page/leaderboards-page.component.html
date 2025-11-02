@@ -17,11 +17,7 @@
                     <tr>
                         <th class="rank-col sortable" (click)="sortBy('rank')">
                             <span class="th-content">
-                                Rank @if(sortColumn === 'rank') {
-                                <span class="sort-indicator">{{
-                                    sortDirection === "asc" ? "↑" : "↓"
-                                }}</span>
-                                }
+                                Rank 
                             </span>
                         </th>
                         <th
@@ -29,11 +25,7 @@
                             (click)="sortBy('username')"
                         >
                             <span class="th-content">
-                                Username @if(sortColumn === 'username') {
-                                <span class="sort-indicator">{{
-                                    sortDirection === "asc" ? "↑" : "↓"
-                                }}</span>
-                                }
+                                Username
                             </span>
                         </th>
                         <th
