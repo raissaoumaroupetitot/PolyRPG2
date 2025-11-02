@@ -90,28 +90,39 @@
                 </thead>
                 <tbody>
                     @for(user of users; track user.uid; let i = $index){
-                    <tr class="user-row" [class.top-rank]="i < 3">
+                    <tr class="user-row" [class.top-rank]="user.uid === getCurrentUid()" [class.blocked]="isUserBlocked(user.uid) || isUserBlockedByAnother(user.uid)">
                         <td class="rank-col">
                             <span
-                                class="rank-badge"
-                                [class.gold]="i === 0"
-                                [class.silver]="i === 1"
-                                [class.bronze]="i === 2"
+                            class="rank-badge"
+                            [class.gold]="sortDirection === 'desc' ? i === 0 : i === users.length - 1"
+                            [class.silver]="sortDirection === 'desc' ? i === 1 : i === users.length - 2"
+                            [class.bronze]="sortDirection === 'desc' ? i === 2 : i === users.length - 3"
                             >
-                                {{ i + 1 }}
+                                {{ sortDirection === 'desc' ? i + 1 : users.length - i }}
                             </span>
                         </td>
                         <td class="username-col">
-                            <img
-                                [src]="user.avatarURL"
-                                alt="Avatar"
-                                class="avatar-img"
-                            />
-                            <div class="username-wrapper">
-                                <span class="username">{{
-                                    user.username
-                                }}</span>
-                            </div>
+                            @if(isUserBlocked(user.uid)) {
+                                <div class="blocked-avatar-img">
+                                </div>
+                                <span>Blocked User</span>
+                            } 
+                            @else if(isUserBlockedByAnother(user.uid)) {
+                                <div class="blocked-avatar-img">
+                                </div>
+                                <span>You are blocked by this user</span>
+                            }@else {
+                                <img
+                                    [src]="user.avatarURL"
+                                    alt="Avatar"
+                                    class="avatar-img"
+                                />
+                                <div class="username-wrapper">
+                                    <span class="username">{{
+                                        user.username
+                                    }}</span>
+                                </div>
+                            }
                         </td>
                         <td class="balance-col">
                             <span class="balance">${{ user.balance }}</span>

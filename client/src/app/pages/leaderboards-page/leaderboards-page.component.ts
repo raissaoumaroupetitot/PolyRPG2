@@ -36,6 +36,22 @@ export class LeaderboardsPageComponent {
         private socketService: SocketCommunicationService
     ) {}
 
+    getCurrentUid() {
+        return this.userService.accountDetails()?.uid;
+    }
+
+    isUserBlocked(uid: string): boolean {
+      return this.userService.isUserBlocked(uid);
+    }
+
+    isUserBlockedByAnother(uid: string): boolean {
+      const currentUid = this.getCurrentUid();
+      if (!currentUid) return false;
+
+      const user = this.userService.everyUser.find(u => u.uid === uid);
+      return !!user?.blockedUsers?.includes(currentUid);
+    }
+
     async ngOnInit() {
         this.isLoading = true;
         await this.socketService.connect();
