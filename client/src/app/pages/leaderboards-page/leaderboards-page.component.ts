@@ -52,7 +52,7 @@ interface LeaderboardUser extends UserAccount {
   statistics?: UserStatistics;
   totalGamesPlayed?: number;
   winRate?: number;
-  averageGameDuration?: number;
+  totalGameDuration?: number;
 }
 
 @Component({
@@ -120,8 +120,8 @@ export class LeaderboardsPageComponent {
             const winRate = Number(rawWinRate.toFixed(2));
         
             
-            const averageGameDuration = stats.gameDurationsForPlayer && stats.gameDurationsForPlayer.length > 0
-              ? stats.gameDurationsForPlayer.reduce((a, b) => a + b, 0) / stats.gameDurationsForPlayer.length
+            const totalGameDuration = stats.gameDurationsForPlayer && stats.gameDurationsForPlayer.length > 0
+              ? stats.gameDurationsForPlayer.reduce((a, b) => a + b, 0)
               : 0;
 
             return {
@@ -129,7 +129,7 @@ export class LeaderboardsPageComponent {
               statistics: stats,
               totalGamesPlayed,
               winRate,
-              averageGameDuration
+              totalGameDuration
             };
           }
           
@@ -137,7 +137,7 @@ export class LeaderboardsPageComponent {
             ...user,
             totalGamesPlayed: 0,
             winRate: 0,
-            averageGameDuration: 0
+            totalGameDuration: 0
           };
         });
 
@@ -149,6 +149,17 @@ export class LeaderboardsPageComponent {
       }
     );
   }
+
+   formatDuration(seconds: number): string {
+    if (!seconds || seconds === 0) return '00:00:00';
+    
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = Math.floor(seconds % 60);
+    
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+
 
   ngOnDestroy() {
     // Clean up socket listener

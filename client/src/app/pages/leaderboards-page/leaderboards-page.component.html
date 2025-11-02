@@ -1,53 +1,3 @@
-<!-- 
-<div class="leaderboards-page">
-    <app-header title="leaderboards"></app-header>
-    <div class="leaderboard-container">
-        <div class="leaderboard-header">
-            <p>{{ users.length }} Total Users</p>
-        </div>
-        <div class="table-wrapper">
-            <table class="leaderboard-table">
-                <thead>
-                    <tr>
-                        <th class="rank-col">Rank</th>
-                        <th class="username-col">Username</th>
-                        <th class="balance-col">Balance</th>
-                        <th class="uid-col">UID</th>
-                        <th class="email-col">Email</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @for(user of users; track user.uid; let i = $index){
-                        <tr class="user-row" [class.top-rank]="i < 3">
-                            <td class="rank-col">
-                                <span class="rank-badge" [class.gold]="i === 0" [class.silver]="i === 1" [class.bronze]="i === 2">
-                                    {{ i + 1 }}
-                                </span>
-                            </td>
-                            <td class="username-col">
-                                <div class="username-wrapper">
-                                    <span class="username">{{ user.username }}</span>
-                                </div>
-                            </td>
-                            <td class="balance-col">
-                                <span class="balance">${{ user.balance }}</span>
-                            </td>
-                            <td class="uid-col">
-                                <span class="uid">{{ user.uid }}</span>
-                            </td>
-                            <td class="email-col">
-                                <span class="email">{{ user.email }}</span>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div> -->
-
-
-
 <div class="leaderboards-page">
     <app-header title="leaderboards"></app-header>
     <div class="leaderboard-container">
@@ -72,7 +22,7 @@
                             <th class="games-col">Games Played</th>
                             <th class="wins-col">Wins</th>
                             <th class="winrate-col">Win Rate</th>
-                            <th class="email-col">Email</th>
+                            <th class="email-col">Total Game Duration</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -108,7 +58,7 @@
                                     </div>
                                 </td>
                                 <td class="email-col">
-                                    <span class="email">{{ user.email }}</span>
+                                    <span class="email">{{ formatDuration(user.totalGameDuration || 0) }}</span>
                                 </td>
                             </tr>
                         }

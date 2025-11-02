@@ -20,7 +20,7 @@
 
 .leaderboard-header h2 {
     font-size: 2rem;
-    font-weight: 700;
+    font-weight: 900;
     margin: 0 0 0.5rem 0;
     background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
     -webkit-text-fill-color: transparent;
@@ -29,7 +29,7 @@
 .leaderboard-header p {
     margin: 0;
     opacity: 0.7;
-    font-size: 0.9rem;
+    font-size: 1rem;
 }
 
 .table-wrapper {
@@ -58,8 +58,8 @@
 .leaderboard-table th {
     padding: 1rem;
     text-align: left;
-    font-weight: 600;
-    font-size: 0.85rem;
+    font-weight: 900;
+    font-size: 1rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--main-text-color);
@@ -138,14 +138,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
+    font-weight: 900;
     font-size: 1rem;
     color: white;
     flex-shrink: 0;
 }
 
 .username {
-    font-weight: 600;
+    font-weight: 900;
     font-size: 1rem;
 }
 
@@ -154,7 +154,7 @@
 }
 
 .balance {
-    font-weight: 700;
+    font-weight: 900;
     font-size: 1.1rem;
     color: #4ade80;
     text-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
@@ -164,22 +164,15 @@
     min-width: 100px;
 }
 
-.uid {
-    font-family: 'Courier New', monospace;
-    font-size: 0.85rem;
-    opacity: 0.8;
-    background: rgba(255, 255, 255, 0.05);
-    padding: 0.25rem 0.5rem;
-    border-radius: 4px;
-}
+
 
 .email-col {
     min-width: 220px;
 }
 
 .email {
-    font-size: 0.9rem;
-    opacity: 0.8;
+    font-weight: 900;
+    font-size: 1rem;
 }
 
 /* Scrollbar Styles */
