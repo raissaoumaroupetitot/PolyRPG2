@@ -15,6 +15,7 @@ import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 
 class JoinSession extends StatefulWidget {
   @override
@@ -83,8 +84,10 @@ class _JoinSessionState extends State<JoinSession> {
     if (!mounted || scanned == null) return;
     var code = scanned.trim();
     code = code.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
-    if (code.isEmpty) {
-      FeedbackService.showLong(context, 'QR invalide.');
+    // Validate that the QR contains a 4-digit access code
+    final err = _joinService.validateCode(code);
+    if (err != null) {
+      FeedbackService.showLong(context, err);
       return;
     }
     codeController.text = code;
@@ -266,28 +269,80 @@ class _JoinSessionState extends State<JoinSession> {
                                     const SizedBox(width: 12),
                                     Tooltip(
                                       message: 'Scanner le QR',
-                                      child: Material(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primary,
-                                        borderRadius: BorderRadius.circular(30),
-                                        child: InkWell(
-                                          onTap: _scanAndJoin,
-                                          borderRadius: BorderRadius.circular(
-                                            30,
-                                          ),
-                                          child: const Padding(
-                                            padding: EdgeInsets.symmetric(
-                                              horizontal: 16,
-                                              vertical: 12,
+                                      child: ValueListenableBuilder<ThemePalette>(
+                                        valueListenable: ThemeConfig.palette,
+                                        builder: (context, palette, _) {
+                                          final borderRadius =
+                                              BorderRadius.circular(30);
+                                          final shadows = <BoxShadow>[
+                                            BoxShadow(
+                                              color: palette.primaryBoxShadow,
+                                              blurRadius: 10,
+                                              spreadRadius: 3,
+                                              offset: const Offset(0, 0),
                                             ),
-                                            child: Icon(
-                                              Icons.qr_code_scanner,
-                                              color: Colors.white,
-                                              size: 28,
+                                            BoxShadow(
+                                              color: palette.secondaryDark
+                                                  .withValues(alpha: 0.8),
+                                              blurRadius: 12,
+                                              spreadRadius: 1,
+                                              offset: const Offset(0, 6),
                                             ),
-                                          ),
-                                        ),
+                                            BoxShadow(
+                                              color: const Color(
+                                                0xFFFFFFF0,
+                                              ).withValues(alpha: 0.9),
+                                              blurRadius: 4,
+                                              spreadRadius: -4,
+                                              offset: const Offset(0, -3),
+                                            ),
+                                          ];
+
+                                          final decoration = BoxDecoration(
+                                            gradient: LinearGradient(
+                                              colors:
+                                                  palette.primaryGradientColors,
+                                              stops:
+                                                  palette.primaryGradientStops,
+                                              begin: const Alignment(-1, 0),
+                                              end: const Alignment(1, 0),
+                                            ),
+                                            borderRadius: borderRadius,
+                                            border: Border.all(
+                                              color: palette.primaryLight,
+                                              width: 2.0,
+                                            ),
+                                            boxShadow: shadows,
+                                          );
+
+                                          return Material(
+                                            color: Colors.transparent,
+                                            borderRadius: borderRadius,
+                                            child: InkWell(
+                                              onTap: _scanAndJoin,
+                                              borderRadius: borderRadius,
+                                              splashColor: palette
+                                                  .invertedTextColor
+                                                  .withValues(alpha: 0.16),
+                                              highlightColor:
+                                                  Colors.transparent,
+                                              child: Container(
+                                                decoration: decoration,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 16,
+                                                      vertical: 12,
+                                                    ),
+                                                child: Icon(
+                                                  Icons.qr_code_scanner,
+                                                  color:
+                                                      palette.invertedTextColor,
+                                                  size: 28,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        },
                                       ),
                                     ),
                                   ],
