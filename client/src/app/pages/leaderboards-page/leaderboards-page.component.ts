@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HeaderComponent } from '@app/components/header/header.component';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
 import { UserAccount } from '@common/interfaces/user-account';
 import { UserStatistics } from '@common/interfaces/user-statistics';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
-import { DecimalPipe } from '@angular/common';
+import { TranslateModule } from '@ngx-translate/core';
 
 interface LeaderboardUser extends UserAccount {
   statistics?: UserStatistics;
@@ -17,7 +18,7 @@ interface LeaderboardUser extends UserAccount {
 @Component({
   selector: 'app-leaderboards-page',
   standalone: true,
-  imports: [HeaderComponent, DecimalPipe],
+  imports: [HeaderComponent, TranslateModule, RouterLink],
   templateUrl: './leaderboards-page.component.html',
   styleUrl: './leaderboards-page.component.scss'
 })
