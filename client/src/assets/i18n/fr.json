@@ -551,5 +551,19 @@
     "INVALID_MODE": "- Le mode de jeu est invalide",
     "INVALID_NB_PLAYERS": "- Le nombre de joueurs est invalide pour la taille de la carte sélectionnée",
     "INVALID_NB_OBJECTS": "- Le nombre d'objets est invalide pour la taille de la carte sélectionnée"
+  },
+  "LEADERBOARDS_PAGE": {
+    "TITLE": "Classements",
+    "TOTAL_USERS": "Nombre total d'utilisateurs",
+    "LOADING": "Chargement des classements...",
+    "USERNAME": "Nom d'utilisateur",
+    "RANK": "Rang",
+    "LIFETIME_EARNINGS": "Gains à vie",
+    "GAMES_PLAYED": "Parties jouées",
+    "WINS": "Victoires",
+    "WINRATE": "Taux de victoire",
+    "TOTAL_GAME_DURATION": "Durée totale de jeu",
+    "BLOCKED_USER": "Utilisateur bloqué",
+    "BLOCKED_ME": "Cet utilisateur m’a bloqué"
   }
 }

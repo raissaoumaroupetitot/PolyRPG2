@@ -1,14 +1,14 @@
 <div class="leaderboards-page">
-    <app-header title="leaderboards"></app-header>
+    <app-header title="{{ 'LEADERBOARDS_PAGE.TITLE' | translate }}"></app-header>
     <div class="leaderboard-container">
         <div class="leaderboard-header">
-            <p>{{ users.length }} Total Users</p>
+            <p>{{ users.length }} {{ 'LEADERBOARDS_PAGE.TOTAL_USERS' | translate }}</p>
         </div>
 
         @if(isLoading) {
         <div class="loading-container">
             <div class="spinner"></div>
-            <p>Loading leaderboard...</p>
+            <p>{{ 'LEADERBOARDS_PAGE.LOADING' | translate }}</p>
         </div>
         } @else {
         <div class="table-wrapper">
@@ -17,14 +17,14 @@
                     <tr>
                         <th class="rank-col">
                             <span class="th-content">
-                                Rank 
+                                {{ 'LEADERBOARDS_PAGE.RANK' | translate }}
                             </span>
                         </th>
                         <th
                             class="username-col"
                         >
                             <span class="th-content">
-                                Username
+                                {{ 'LEADERBOARDS_PAGE.USERNAME' | translate }}
                             </span>
                         </th>
                         <th
@@ -32,7 +32,7 @@
                             (click)="sortBy('lifetimeEarnings')"
                         >
                             <span class="th-content">
-                                Lifetime Earnings @if(sortColumn === 'lifetimeEarnings') {
+                                {{ 'LEADERBOARDS_PAGE.LIFETIME_EARNINGS' | translate }} @if(sortColumn === 'lifetimeEarnings') {
                                 <span class="sort-indicator">{{
                                     sortDirection === "asc" ? "↑" : "↓"
                                 }}</span>
@@ -44,7 +44,7 @@
                             (click)="sortBy('gamesPlayed')"
                         >
                             <span class="th-content">
-                                Games Played @if(sortColumn === 'gamesPlayed') {
+                                {{ 'LEADERBOARDS_PAGE.GAMES_PLAYED' | translate }} @if(sortColumn === 'gamesPlayed') {
                                 <span class="sort-indicator">{{
                                     sortDirection === "asc" ? "↑" : "↓"
                                 }}</span>
@@ -53,7 +53,7 @@
                         </th>
                         <th class="wins-col sortable" (click)="sortBy('wins')">
                             <span class="th-content">
-                                Wins @if(sortColumn === 'wins') {
+                                {{ 'LEADERBOARDS_PAGE.WINS' | translate }} @if(sortColumn === 'wins') {
                                 <span class="sort-indicator">{{
                                     sortDirection === "asc" ? "↑" : "↓"
                                 }}</span>
@@ -65,7 +65,7 @@
                             (click)="sortBy('winRate')"
                         >
                             <span class="th-content">
-                                Win Rate @if(sortColumn === 'winRate') {
+                                {{ 'LEADERBOARDS_PAGE.WINRATE' | translate }} @if(sortColumn === 'winRate') {
                                 <span class="sort-indicator">{{
                                     sortDirection === "asc" ? "↑" : "↓"
                                 }}</span>
@@ -77,7 +77,7 @@
                             (click)="sortBy('duration')"
                         >
                             <span class="th-content">
-                                Total Game Duration @if(sortColumn ===
+                                {{ 'LEADERBOARDS_PAGE.TOTAL_GAME_DURATION' | translate }} @if(sortColumn ===
                                 'duration') {
                                 <span class="sort-indicator">{{
                                     sortDirection === "asc" ? "↑" : "↓"
@@ -104,12 +104,12 @@
                             @if(isUserBlocked(user.uid)) {
                                 <div class="blocked-avatar-img">
                                 </div>
-                                <span>Blocked User</span>
+                                <span>{{ 'LEADERBOARDS_PAGE.BLOCKED_USER' | translate }}</span>
                             } 
                             @else if(isUserBlockedByAnother(user.uid)) {
                                 <div class="blocked-avatar-img">
                                 </div>
-                                <span>You are blocked by this user</span>
+                                <span>{{ 'LEADERBOARDS_PAGE.BLOCKED_ME' | translate }}</span>
                             }@else {
                                 <img
                                     [src]="user.avatarURL"

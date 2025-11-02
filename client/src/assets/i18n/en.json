@@ -552,5 +552,19 @@
     "INVALID_MODE": "- The game mode is invalid",
     "INVALID_NB_PLAYERS": "- The number of players is invalid for the selected map size",
     "INVALID_NB_OBJECTS": "- The number of objects is invalid for the selected map size"
+  },
+  "LEADERBOARDS_PAGE": {
+    "TITLE": "Leaderboards",
+    "TOTAL_USERS": "Total Users",
+    "LOADING": "Loading leaderboards...",
+    "USERNAME": "Username",
+    "RANK": "Rank",
+    "LIFETIME_EARNINGS": "Lifetime Earnings",
+    "GAMES_PLAYED": "Games Played",
+    "WINS": "Wins",
+    "WINRATE": "Win Rate",
+    "TOTAL_GAME_DURATION": "Total Game Duration",
+    "BLOCKED_USER": "Blocked User",
+    "BLOCKED_ME": "This user has blocked me"
   }
 }
