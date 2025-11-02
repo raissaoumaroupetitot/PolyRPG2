@@ -632,7 +632,6 @@ export class SocketGateway
     accountDetails: {
       username: string;
       email: string;
-      password: string;
       avatarURL: string;
     }
   ) {

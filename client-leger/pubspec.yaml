@@ -62,23 +62,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   assets:
-    - assets/images/backgrounds/title_page_bgd13.jpg
-    - assets/images/backgrounds/title_page_bgd17.jpg
-    - assets/images/backgrounds/title_page_bgd18.jpg
+    - assets/images/backgrounds/
+    - assets/images/characters/
     - assets/images/logo/Age_Of_Mythology.png
-    - assets/images/characters/Aphrodite.webp
-    - assets/images/characters/Apollo.webp
-    - assets/images/characters/Ares.webp
-    - assets/images/characters/Artemis.webp
-    - assets/images/characters/Athena.webp
-    - assets/images/characters/default-avatar.png
-    - assets/images/characters/Demeter.webp
-    - assets/images/characters/Hephaestus.webp
-    - assets/images/characters/Hera.webp
-    - assets/images/characters/Hermes.webp
-    - assets/images/characters/Hestia.webp
-    - assets/images/characters/Poseidon.webp
-    - assets/images/characters/Zeus.webp
     - assets/images/leaves/leafL_light.webp
     - assets/images/leaves/leafR_light.webp
     - assets/images/temp/temp-game-grid.jpg
