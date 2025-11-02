@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:flutter/material.dart';
 
@@ -32,7 +33,7 @@ class TempPlayer {
 
 class _IngamePlayerSidebarState extends State<IngamePlayerSidebar> {
   StreamSubscription? _allPlayersSub;
-  List<dynamic>? listAllPlayers;
+  List<Player>? listAllPlayers;
 
   void _bindToGameRoomService() {
     _allPlayersSub = widget.gameRoomService.listPlayers$.listen((allPlayers) {
@@ -61,12 +62,12 @@ class _IngamePlayerSidebarState extends State<IngamePlayerSidebar> {
       padding: const EdgeInsets.all(8),
       child: Column(
         children: (listAllPlayers ?? []).map((player) {
-          final bool isAdmin = player["status"] == 'admin';
+          final bool isAdmin = player.status == 'admin';
 
           return Container(
             margin: const EdgeInsets.symmetric(vertical: 2),
             padding: const EdgeInsets.all(2),
-            decoration: player["isActive"]
+            decoration: player.isActive
                 ? BoxDecoration(
                     gradient: const LinearGradient(
                       begin: Alignment.centerLeft,
@@ -86,7 +87,7 @@ class _IngamePlayerSidebarState extends State<IngamePlayerSidebar> {
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                player["isActive"]
+                player.isActive
                     ? Image.asset(
                         'assets/images/icones/golden-arrow.png',
                         width: 40,
@@ -106,7 +107,7 @@ class _IngamePlayerSidebarState extends State<IngamePlayerSidebar> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(100),
                     child: Image.asset(
-                      player["avatar"]["src"],
+                      player.avatar["src"],
                       width: 50,
                       height: 50,
                       fit: BoxFit.cover,
@@ -119,7 +120,7 @@ class _IngamePlayerSidebarState extends State<IngamePlayerSidebar> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      player["name"],
+                      player.name,
                       style: TextStyle(
                         fontSize: 16,
                         fontFamily: 'Papyrus',
@@ -129,7 +130,7 @@ class _IngamePlayerSidebarState extends State<IngamePlayerSidebar> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${player["postGameStats"]["victories"]} victoire(s)',
+                      '${player.postGameStats["victories"]} victoire(s)',
                       style: const TextStyle(
                         fontSize: 16,
                         color: Color.fromRGBO(255, 217, 25, 1),
