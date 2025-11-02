@@ -1,7 +1,7 @@
 <div class="game-list">
   @if(isLoading){
-  <div class="spinner">
-    <mat-spinner diameter="60"></mat-spinner>
+  <div class="loading">
+    <p>Chargement des cartes...</p>
   </div>
   } @else { @for (game of games; track game._id) {
   <div
@@ -45,7 +45,16 @@
             {{ game.dimension }} × {{ game.dimension }}
           </span>
           <span class="metadata-item">
-            <lucide-icon [name]="Gamepad2" class="metadata-icon"></lucide-icon>
+            <lucide-icon
+              *ngIf="game.mode === gameMode.Classic"
+              [name]="Sword"
+              class="metadata-icon"
+            ></lucide-icon>
+            <lucide-icon
+              *ngIf="game.mode === gameMode.CaptureTheFlag"
+              [name]="Flag"
+              class="metadata-icon"
+            ></lucide-icon>
             {{ game.mode | translate }}
           </span>
           <span class="metadata-item">

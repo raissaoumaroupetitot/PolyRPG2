@@ -3,7 +3,7 @@ import { Component, inject, Input, OnDestroy, OnInit } from "@angular/core";
 // import { MatSnackBar } from "@angular/material/snack-bar";
 import { Router } from "@angular/router";
 import { PAD_LENGTH } from "@app/constants";
-import { GameState } from "@common/constants";
+import { GameMode, GameState } from "@common/constants";
 import { GameCreationService } from "@app/services/game-creation/game-creation.service";
 import { GameListService } from "@app/services/game-list/game-list.service";
 import { MapEditorService } from "@app/services/map-editor/map-editor.service";
@@ -23,11 +23,11 @@ import {
   Trash2,
   Grid3x3,
   Calendar,
-  Gamepad2,
+  Sword,
+  Flag,
 } from "lucide-angular";
 import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
 import { ServerToClientEvent } from "@common/socket.events";
-import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component";
 import { MatDialog } from "@angular/material/dialog";
 import { HttpErrorResponse } from "@angular/common/http";
@@ -35,13 +35,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 @Component({
   selector: "app-game-list",
   standalone: true,
-  imports: [
-    CommonModule,
-    NgClass,
-    TranslateModule,
-    LucideAngularModule,
-    MatProgressSpinner,
-  ],
+  imports: [CommonModule, NgClass, TranslateModule, LucideAngularModule],
   templateUrl: "./game-list.component.html",
   styleUrl: "./game-list.component.scss",
 })
@@ -51,6 +45,7 @@ export class GameListComponent implements OnInit, OnDestroy {
   gameSelected: Game | null = null;
   showVisibilityMenu: string | null = null;
   gameState = GameState;
+  gameMode = GameMode;
   isLoading = false;
 
   readonly Link = Link;
@@ -63,7 +58,8 @@ export class GameListComponent implements OnInit, OnDestroy {
   readonly Trash2 = Trash2;
   readonly Grid3x3 = Grid3x3;
   readonly Calendar = Calendar;
-  readonly Gamepad2 = Gamepad2;
+  readonly Sword = Sword;
+  readonly Flag = Flag;
 
   private mapEditorService = inject(MapEditorService);
 
@@ -180,12 +176,6 @@ export class GameListComponent implements OnInit, OnDestroy {
       },
     });
   }
-
-  // private showSuccessMessage(message: string) {
-  //   this.snackBar.open(message, this.translate.instant("DIALOG.CLOSE"), {
-  //     duration: MESSAGE_DURATION_ERROR,
-  //   });
-  // }
 
   editGame(game: Game) {
     this.gameCreationService.isModifiable = true;

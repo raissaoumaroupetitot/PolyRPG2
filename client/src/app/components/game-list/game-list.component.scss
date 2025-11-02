@@ -156,7 +156,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  bottom:10rem;
+  bottom: 10rem;
   right: 3rem;
 }
 
@@ -173,7 +173,7 @@
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   min-width: 200px;
-  overflow:auto;
+  overflow: auto;
 }
 
 .visibility-option {
@@ -188,6 +188,8 @@
   width: 100%;
   text-align: left;
   color: var(--inverted-text-color);
+  font-family:"Papyrus";
+  font-weight: bolder;
 
   &:hover {
     background-color: var(--secondary-very-light);
@@ -284,18 +286,19 @@
   }
 }
 
-.game.loading {
-  background-color: var(--secondary-very-light);
-  background-size: 200px 100%;
-  animation: shimmer 2s infinite;
-}
-
-.spinner {
+.loading {
+  grid-column: 1 / -1;
   display: flex;
-  width: 100%;
-  height: 100%;
   justify-content: center;
   align-items: center;
+  padding: 12rem 2rem;
+}
+
+.loading p {
+  font-size: 2rem;
+  color: var(--primary-light);
+  font-weight: 500;
+  letter-spacing: 0.5px;
 }
 // Animations
 @keyframes slideInUp {
@@ -318,25 +321,25 @@
   }
 }
 
-.game.loading {
-    background-color: var(--secondary-very-light);
-    background-size: 200px 100%;
-    animation: shimmer 2s infinite;
+.game-card.loading {
+  background-color: var(--secondary-very-light);
+  background-size: 200px 100%;
+  animation: shimmer 2s infinite;
 }
 
 /* Responsive breakpoints */
 @media (max-width: 1200px) {
-    .game-list {
-        grid-template-columns: repeat(auto-fit, minmax(min(60vw, 100%), 1fr));
-    }
+  .game-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(60vw, 100%), 1fr));
+  }
 }
 
 @media (max-width: 768px) {
-    .game-list {
-        grid-template-columns: 1fr;
-    }
-    
-    .game {
-        width: 100%;
-    }
+  .game-list {
+    grid-template-columns: 1fr;
+  }
+
+  .game-card {
+    width: 100%;
+  }
 }
