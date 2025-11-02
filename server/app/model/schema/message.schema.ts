@@ -18,6 +18,9 @@ export class Message extends Document {
 
     @Prop({ type: String, enum: Object.values(MessageType), required: true })
     type: MessageType;
+
+    @Prop({type: String, required: false})
+    senderUid?: string;
 }
 
 export const messageSchema = SchemaFactory.createForClass(Message);

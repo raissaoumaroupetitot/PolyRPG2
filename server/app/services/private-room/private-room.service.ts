@@ -3,6 +3,8 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { PrivateRoom, PrivateRoomRole, PrivateRoomMember } from '@app/model/schema/private-room.schema';
 import { Server } from 'socket.io';
+import { UserAccount } from '@common/interfaces/user-account';
+import * as admin from 'firebase-admin'
 
 export interface CreatePrivateRoomDto {
     name: string;
@@ -184,6 +186,26 @@ export class PrivateRoomService {
             
             server.emit(`user:${member.userId}:${event}`, data);
         });
+    }
+
+    async getRoomMembers(roomId: string): Promise<{ uid: string; username: string }[]> {
+        const room = await this.privateRoomModel.findOne({ roomId, isActive: true });
+        if (!room) return [];
+        return room.members.map(member => ({
+            uid: member.userId,
+            username: member.username,
+        }));
+    }
+
+    async getUserByUid(uid: string): Promise<(UserAccount & { blockedUsers?: string[] }) | null> {
+        try {
+            const userDoc = await admin.firestore().collection('users').doc(uid).get();
+            if (!userDoc.exists) return null;
+            return userDoc.data() as UserAccount;
+        } catch (error) {
+            console.error(`Erreur lors de la récupération de l’utilisateur ${uid}:`, error);
+            return null;
+        }
     }
 
     private generateRoomId(): string {

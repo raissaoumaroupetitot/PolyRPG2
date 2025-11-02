@@ -41,6 +41,7 @@ export class ChatService {
                 username: backendMessage.username || 'Inconnu',
                 message: backendMessage.message,
                 timestamp: backendMessage.timestamp || new Date(),
+                senderUid: backendMessage.senderUid || 'Inconnu',
             };
             callback(formattedMessage, backendMessage.type);
         });
@@ -75,6 +76,7 @@ export class ChatService {
                     username: backendMessage.username,
                     message: backendMessage.message,
                     timestamp: backendMessage.timestamp,
+                    senderUid: backendMessage.senderUid || 'Inconnu',
                 })),
             ),
         );

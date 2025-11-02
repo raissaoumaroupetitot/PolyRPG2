@@ -6,5 +6,6 @@ export interface ChatMessage {
     username: string;
     message: string;
     roomId?: string;         
-    type?: MessageType;       
+    type?: MessageType;   
+    senderUid?: string;    
 }

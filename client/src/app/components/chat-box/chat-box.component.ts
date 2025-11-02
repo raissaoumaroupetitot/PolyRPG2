@@ -47,6 +47,7 @@ export class ChatBoxComponent implements OnInit, OnChanges, AfterViewChecked, On
     areLogsFiltered: boolean = false;
     chatType: string = "Messagerie";
     toggleIconImage: string = "./assets/images/icones/chat-message.png";
+    roomPartnerUid?: string;
     private routeSub: Subscription;
     private isAtBottom = true;
 
@@ -98,6 +99,10 @@ export class ChatBoxComponent implements OnInit, OnChanges, AfterViewChecked, On
     }
 
     ngOnInit() {
+    const user = this.userAccountService.accountDetails();
+    const myUid = user?.uid; 
+    const participants = this.roomCode?.split('_') ?? []; 
+    this.roomPartnerUid = participants.find(uid => uid !== myUid);
     if (!this.roomCode) {
         this.chatType = this.translate.instant('CHAT.TITLE');
 
@@ -110,10 +115,26 @@ export class ChatBoxComponent implements OnInit, OnChanges, AfterViewChecked, On
     }
 
     this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
-        if (type === MessageType.ROOM && this.roomCode) {
-        this.messages.push(message);
+        if (type === MessageType.ROOM && message.roomId === this.roomCode) {
+
+            if (!message.senderUid) {
+            this.messages.push(message);
+            return;
+            }
+
+            const blocked = this.userAccountService.blockedUsers.some(
+            u => u.uid === message.senderUid
+            );
+            const hasBlocked = this.userAccountService.isUserBlocked(message.senderUid);
+
+            if (blocked || hasBlocked) return;
+
+            this.messages.push(message);
         }
-    });
+        });
+
+
+
 
         this.chatService.onLogReceived((message: LogMessage) => {
             // Translate the log message before adding it
@@ -135,28 +156,26 @@ export class ChatBoxComponent implements OnInit, OnChanges, AfterViewChecked, On
     }
 
     sendMessage() {
-        if (this.newMessage.trim() && !this.areLogsVisible) {
-            const user = this.userAccountService.accountDetails();
-            const username = user?.username || '';
-            const message: ChatMessage = {
-                id: Date.now(),
-                timestamp: new Date(),
-                username, 
-                message: this.newMessage,
-            }
-            
-            this.messages.push(message)
+        if (!this.newMessage.trim() || this.areLogsVisible) return;
 
-            this.chatService.sendMessage(
-            this.newMessage,
-            MessageType.ROOM,
-            this.roomCode ?? undefined
-            );
+        const isBlocked = this.roomPartnerUid 
+            ? this.userAccountService.blockedUsers.some(u => u.uid === this.roomPartnerUid)
+            : false;
 
-            this.newMessage = '';
-            this.scrollToBottom();
+        const hasBeenBlocked = this.roomPartnerUid 
+            ? this.userAccountService.isUserBlocked(this.roomPartnerUid)
+            : false;
+
+        if (isBlocked || hasBeenBlocked) {
+            console.warn('Message non envoyé : blocage actif entre vous et cet utilisateur.');
+            return;
         }
+
+        this.chatService.sendMessage(this.newMessage, MessageType.ROOM, this.roomCode as string);
+        this.newMessage = '';
+        this.scrollToBottom();
     }
+
 
     ngOnDestroy() {
         if (this.routeSub) {
@@ -211,16 +230,28 @@ export class ChatBoxComponent implements OnInit, OnChanges, AfterViewChecked, On
     }
 
     private loadMessages() {
-        if (this.roomCode) {
-            this.chatService.getMessagesByRoom(this.roomCode).subscribe((messages: ChatMessage[]) => {
-                this.messages = messages;
+    if (this.roomCode) {
+        this.chatService.getMessagesByRoom(this.roomCode).subscribe((messages) => {
+        if (messages.length !== 0) {
+            this.messages = messages.filter((m) => {
+            if (!m.senderUid) return true;
+
+            const blocked = this.userAccountService.blockedUsers.some(
+                (u) => u.uid === m.senderUid
+            );
+            const hasBlocked = this.userAccountService.isUserBlocked(m.senderUid);
+
+            return !blocked && !hasBlocked;
             });
-        } else {
+        }
+        });
+    } else {
             this.chatService.getGlobalMessages().subscribe((messages: ChatMessage[]) => {
-                this.messages = messages;
+            this.messages = messages;
             });
         }
     }
+
 
     private scrollToBottom() {
         const container = this.getActiveContainer();
