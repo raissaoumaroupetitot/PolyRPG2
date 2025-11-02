@@ -28,7 +28,7 @@ interface LeaderboardUser extends UserAccount {
 export class LeaderboardsPageComponent {
     users: LeaderboardUser[] = [];
     isLoading: boolean = false;
-    sortColumn: string = "balance";
+    sortColumn: string = "lifetimeEarnings";
     sortDirection: "asc" | "desc" = "desc";
 
     constructor(
@@ -125,8 +125,7 @@ export class LeaderboardsPageComponent {
                         totalGameDuration: 0,
                     };
                 });
-
-                // Sort users by balance (or any other criteria you prefer)
+                
                 this.sortUsers();
 
                 this.isLoading = false;
@@ -134,12 +133,10 @@ export class LeaderboardsPageComponent {
             }
         );
 
-        // Subscribe to everyUser$ AFTER setting up the listener
         this.userService.everyUser$.subscribe((users) => {
             if (users.length > 0) {
                 this.users = [...users];
 
-                // Request statistics only after we have users
                 this.socketService.send(
                     ClientToServerEvent.GetAllUserStatistics
                 );
@@ -166,9 +163,9 @@ export class LeaderboardsPageComponent {
             let bValue: any;
 
             switch (this.sortColumn) {
-                case "balance":
-                    aValue = a.balance || 0;
-                    bValue = b.balance || 0;
+                case "lifetimeEarnings":
+                    aValue = a.lifetimeEarnings || 0;
+                    bValue = b.lifetimeEarnings || 0;
                     break;
                 case "gamesPlayed":
                     aValue = a.totalGamesPlayed || 0;

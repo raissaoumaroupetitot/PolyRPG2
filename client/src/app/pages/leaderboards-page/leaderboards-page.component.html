@@ -15,14 +15,13 @@
             <table class="leaderboard-table">
                 <thead>
                     <tr>
-                        <th class="rank-col sortable" (click)="sortBy('rank')">
+                        <th class="rank-col">
                             <span class="th-content">
                                 Rank 
                             </span>
                         </th>
                         <th
-                            class="username-col sortable"
-                            (click)="sortBy('username')"
+                            class="username-col"
                         >
                             <span class="th-content">
                                 Username
@@ -30,10 +29,10 @@
                         </th>
                         <th
                             class="balance-col sortable"
-                            (click)="sortBy('balance')"
+                            (click)="sortBy('lifetimeEarnings')"
                         >
                             <span class="th-content">
-                                Balance @if(sortColumn === 'balance') {
+                                Lifetime Earnings @if(sortColumn === 'lifetimeEarnings') {
                                 <span class="sort-indicator">{{
                                     sortDirection === "asc" ? "↑" : "↓"
                                 }}</span>
@@ -125,7 +124,7 @@
                             }
                         </td>
                         <td class="balance-col">
-                            <span class="balance">${{ user.balance }}</span>
+                            <span class="balance">${{ user.lifetimeEarnings || 0 }}</span>
                         </td>
                         <td class="games-col">
                             <span class="stat-value">{{

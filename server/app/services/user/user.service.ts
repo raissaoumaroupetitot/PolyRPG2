@@ -191,6 +191,7 @@ export class UserService {
           password,
           avatarURL: avatarURL ?? null,
           balance: 30,
+          lifetimeEarnings: 0,
           ownedBackgrounds: [
             "./assets/images/backgrounds/title_page_bgd16.jpg",
           ],
@@ -546,14 +547,27 @@ export class UserService {
       throw new Error("User not found");
     }
 
-    await userRef.update({
-      balance: amount,
-    });
+    const userData = userDoc.data();
+    const currentBalance = userData?.balance || 0;
+    const lifetimeEarnings = userData?.lifetimeEarnings || 0;
 
-    this.logger.log(`User balance updated to ${amount}`);
+    // Compute the difference
+    const diff = amount - currentBalance;
+
+    const updates: Record<string, number> = {
+      balance: amount,
+    };
+
+    if (diff > 0) {
+      updates.lifetimeEarnings = lifetimeEarnings + diff;
+    }
+
+    await userRef.update(updates);
 
     return amount;
   }
+
+
 
   async getOwnedBackgrounds(uid: string): Promise<string[]> {
     return this.getOwnedItems(uid, "ownedBackgrounds");
@@ -709,6 +723,11 @@ export class UserService {
     const newBalance = currentBalance + amount;
 
     await userRef.update({ balance: newBalance });
+
+    if(amount > 0) {
+      const lifetimeEarnings = (userData?.lifetimeEarnings || 0) + amount;
+      await userRef.update({ lifetimeEarnings });
+    }
 
     this.logger.log(
       `User balance adjusted by ${amount}. New balance: ${newBalance}`
