@@ -10,32 +10,41 @@ class FeedbackDialog extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 500),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        constraints: const BoxConstraints(maxWidth: 560),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
           color: const Color(0xFF2C2C2C),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(
-              textMessage,
-              style: TextStyle(
-                fontFamily: FontFamily.PAPYRUS,
-                color: Colors.white,
-                fontSize: 18,
-              ),
-            ),
-            GestureDetector(
-              onTap: () => Navigator.of(context, rootNavigator: true).pop(),
-              child: const Text(
-                "Fermer",
+            Expanded(
+              child: Text(
+                textMessage,
+                softWrap: true,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: FontFamily.PAPYRUS,
-                  color: Colors.pinkAccent,
+                  color: Colors.white,
                   fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            GestureDetector(
+              onTap: () => Navigator.of(context, rootNavigator: true).pop(),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                child: Text(
+                  "Fermer",
+                  style: TextStyle(
+                    fontFamily: FontFamily.PAPYRUS,
+                    color: Colors.pinkAccent,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),

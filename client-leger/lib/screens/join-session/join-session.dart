@@ -84,7 +84,7 @@ class _JoinSessionState extends State<JoinSession> {
     var code = scanned.trim();
     code = code.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
     if (code.isEmpty) {
-      FeedbackService.show(context, 'QR invalide.');
+      FeedbackService.showLong(context, 'QR invalide.');
       return;
     }
     codeController.text = code;
@@ -93,7 +93,7 @@ class _JoinSessionState extends State<JoinSession> {
 
   void _onJoinPressed() {
     if (!SocketService.I.isConnected) {
-      FeedbackService.show(
+      FeedbackService.showLong(
         context,
         "Connexion au serveur en cours... Réessayez dans un instant.",
       );
@@ -125,6 +125,7 @@ class _JoinSessionState extends State<JoinSession> {
           stats: _playerStats,
         );
 
+        if (!mounted) return;
         _joinService.joinLobby(
           context,
           roomId: room.roomId,
@@ -179,7 +180,7 @@ class _JoinSessionState extends State<JoinSession> {
           },
         );
       } else if (message.isNotEmpty) {
-        FeedbackService.show(context, message);
+        FeedbackService.showLong(context, message);
       }
     });
   }
