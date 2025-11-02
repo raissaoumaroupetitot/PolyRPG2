@@ -281,4 +281,35 @@ class ShopService {
       }
     }
   }
+
+  Future<List<String>> purchaseTheme(String themeName, int price) async {
+    final token = await auth.getToken(forceRefresh: false);
+    final resp = await httpClient.post(
+      Uri.parse('$serverBaseUrl/api/user/themes/purchase'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({'theme': themeName, 'price': price}),
+    );
+
+    if (resp.statusCode != 200 && resp.statusCode != 201) {
+      try {
+        final body = jsonDecode(resp.body);
+        final msg = body is Map<String, dynamic>
+            ? (body['message'] ?? resp.body).toString()
+            : resp.body.toString();
+        throw Exception(msg);
+      } catch (_) {
+        throw Exception('Failed to purchase theme: ${resp.statusCode}');
+      }
+    }
+
+    final data = jsonDecode(resp.body) as Map<String, dynamic>;
+    final list = (data['ownedThemes'] as List<dynamic>? ?? []);
+    return list
+        .map((e) => (e as String?)?.trim() ?? '')
+        .where((s) => s.isNotEmpty)
+        .toList();
+  }
 }

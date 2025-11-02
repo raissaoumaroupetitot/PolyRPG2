@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
+import 'package:client_leger/models/shop/shop_items.dart';
 
 class ShopPage extends StatefulWidget {
   const ShopPage({super.key});
@@ -205,11 +206,11 @@ class _AvatarsTabState extends State<_AvatarsTab> {
                 itemCount: items.length,
                 itemBuilder: (context, i) {
                   final a = items[i];
-                  final assetPath = _assetForAvatarName(a.name);
                   final filename = _filenameForAvatarName(a.name);
                   final owned = _owned.contains(filename);
                   final affordable = _balance >= (a.price as int);
                   final busy = _purchasing.contains(filename);
+
                   return ValueListenableBuilder<ThemePalette>(
                     valueListenable: ThemeConfig.palette,
                     builder: (context, palette, _) {
@@ -266,7 +267,7 @@ class _AvatarsTabState extends State<_AvatarsTab> {
                       }
 
                       return ShopCard(
-                        imageUrl: assetPath,
+                        imageUrl: _assetForAvatarName(a.name),
                         title: a.name,
                         subtitle: '${a.price} drachma',
                         useAsset: true,
@@ -492,14 +493,110 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
   }
 }
 
-class _ThemesTab extends StatelessWidget {
+class _ThemesTab extends StatefulWidget {
   final ShopService shop;
   const _ThemesTab({required this.shop});
 
   @override
+  State<_ThemesTab> createState() => _ThemesTabState();
+}
+
+class _ThemesTabState extends State<_ThemesTab> {
+  late Future<void> _loadFuture;
+  List<dynamic> _items = [];
+  Set<String> _owned = {};
+  int _balance = 0;
+  final Set<String> _purchasing = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFuture = _loadData();
+  }
+
+  Future<void> _loadData() async {
+    final items = await widget.shop.getAvailableThemes();
+    final balance = await ServiceLocator.userAccount.getBalance();
+    final owned = items
+        .where((e) => e.owned == true)
+        .map<String>((e) => _themeIdentifierFor(e))
+        .toSet();
+    setState(() {
+      _items = items;
+      _balance = balance;
+      _owned = owned;
+    });
+  }
+
+  String _idFromLabel(String label) {
+    final lower = label.trim().toLowerCase();
+    if (lower.contains('.')) return lower.split('.').last;
+    return lower;
+  }
+
+  String _themeIdentifierFor(ShopThemeItem t) {
+    final cc = (t.colorClass ?? '').trim().toLowerCase();
+    if (cc.isNotEmpty) return cc;
+    return _idFromLabel(t.label);
+  }
+
+  List<Color> _previewColorsFor(ShopThemeItem t) {
+    String id = _themeIdentifierFor(t);
+    id = id.replaceAll('_', '-').replaceAll(' ', '-');
+    final names = ThemeConfig.availableThemeNames;
+    final idx = names.indexWhere((n) => n.toLowerCase() == id);
+    final canonical = idx >= 0 ? names[idx] : id;
+
+    final pal = ThemeConfig.previewPaletteForName(canonical);
+    if (pal != null) {
+      return [pal.primary, pal.secondary, pal.secondaryDark];
+    }
+    return const [Color(0xFFE0E0E0), Color(0xFF9E9E9E), Color(0xFF424242)];
+  }
+
+  Future<void> _purchase(String identifier, int price) async {
+    if (_purchasing.contains(identifier)) return;
+    setState(() => _purchasing.add(identifier));
+    try {
+      final updatedOwned = await widget.shop.purchaseTheme(identifier, price);
+      final newBalance = await ServiceLocator.userAccount.getBalance();
+      setState(() {
+        _owned = updatedOwned.toSet();
+        _balance = newBalance;
+        // reflect in items
+        _items = _items.map((e) {
+          if (e is ShopThemeItem && _themeIdentifierFor(e) == identifier) {
+            return ShopThemeItem(
+              id: e.id,
+              label: e.label,
+              price: e.price,
+              owned: true,
+              colorClass: e.colorClass,
+            );
+          }
+          return e;
+        }).toList();
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Achat réussi')));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Achat échoué: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _purchasing.remove(identifier));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return FutureBuilder(
-      future: shop.getAvailableThemes(),
+      future: _loadFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
@@ -512,60 +609,161 @@ class _ThemesTab extends StatelessWidget {
             ),
           );
         }
-        final items = snapshot.data!;
+        final items = _items.cast<ShopThemeItem>();
         return Padding(
           padding: const EdgeInsets.all(16.0),
-          child: GridView.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 3.2,
-            ),
-            itemCount: items.length,
-            itemBuilder: (context, i) {
-              final t = items[i];
-              return ValueListenableBuilder<ThemePalette>(
-                valueListenable: ThemeConfig.palette,
-                builder: (context, palette, _) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: palette.secondaryVeryDark.withOpacity(0.6),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: palette.mainTextColor.withOpacity(0.24),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            t.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: palette.mainTextColor,
-                              fontWeight: FontWeight.w700,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return GridView.builder(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.95,
+                ),
+                itemCount: items.length,
+                itemBuilder: (context, i) {
+                  final t = items[i];
+                  final identifier = _themeIdentifierFor(t);
+                  final owned = _owned.contains(identifier);
+                  final affordable = _balance >= t.price;
+                  final busy = _purchasing.contains(identifier);
+                  final colors = _previewColorsFor(t);
+                  return ValueListenableBuilder<ThemePalette>(
+                    valueListenable: ThemeConfig.palette,
+                    builder: (context, palette, _) {
+                      Widget action;
+                      if (owned) {
+                        action = ElevatedButton(
+                          onPressed: null,
+                          style: ElevatedButton.styleFrom(
+                            disabledBackgroundColor: const Color(
+                              0xFF2E7D32,
+                            ).withOpacity(0.45),
+                            disabledForegroundColor: const Color(0xFF66BB6A),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          t.owned ? 'Possédé' : '${t.price} drachma',
-                          style: TextStyle(
-                            color: t.owned
-                                ? const Color(0xFF66BB6A)
-                                : palette.mainTextColor.withOpacity(0.7),
-                            fontWeight: FontWeight.w600,
+                          child: const Text('Possédé'),
+                        );
+                      } else if (!affordable) {
+                        action = ElevatedButton(
+                          onPressed: null,
+                          style: ElevatedButton.styleFrom(
+                            disabledBackgroundColor: palette.secondaryDark
+                                .withOpacity(0.7),
+                            disabledForegroundColor: palette.mainTextColor
+                                .withOpacity(0.7),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text('Solde insuffisant'),
+                        );
+                      } else if (busy) {
+                        action = const SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Center(
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        );
+                      } else {
+                        action = AppPrimaryButton(
+                          label: 'Acheter',
+                          height: 52,
+                          width: double.infinity,
+                          onPressed: () => _purchase(identifier, t.price),
+                        );
+                      }
+
+                      return AnimatedOpacity(
+                        duration: const Duration(milliseconds: 180),
+                        opacity: owned ? 0.8 : 1.0,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.6), // match cards
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.white24),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Preview area
+                              ClipRRect(
+                                borderRadius: const BorderRadius.only(
+                                  topLeft: Radius.circular(16),
+                                  topRight: Radius.circular(16),
+                                ),
+                                child: AspectRatio(
+                                  aspectRatio: 2,
+                                  child: Column(
+                                    children: [
+                                      Expanded(
+                                        child: Container(color: colors[0]),
+                                      ),
+                                      Expanded(
+                                        child: Container(color: colors[1]),
+                                      ),
+                                      Expanded(
+                                        child: Container(color: colors[2]),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              // Details and action
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 12,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      t.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 20,
+                                        fontFamily: 'Papyrus',
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      owned ? 'Possédé' : '${t.price} drachma',
+                                      style: TextStyle(
+                                        color: owned
+                                            ? const Color(0xFF66BB6A)
+                                            : Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                        fontFamily: 'Papyrus',
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: action,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      );
+                    },
                   );
                 },
               );

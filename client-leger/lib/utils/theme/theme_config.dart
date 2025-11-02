@@ -65,6 +65,12 @@ class ThemeConfig {
       currentThemeName.value = name;
     }
   }
+
+  static ThemePalette? previewPaletteForName(String name) {
+    final key = name.trim().toLowerCase();
+    final f = _paletteRegistry[key];
+    return f != null ? f() : null;
+  }
 }
 
 class ThemePalette {
