@@ -11,6 +11,7 @@ import { GameAvailability, Room } from '@common/interfaces/room';
 import { Avatar, Player } from '@common/interfaces/player';
 import { TranslateModule } from '@ngx-translate/core';
 import { DoorClosed, DoorOpen, Globe, LucideAngularModule, Users, CircleDollarSign } from 'lucide-angular';
+import { AvatarsPurchaseService } from '@app/services/user-account/avatars-purchase/avatars-purchase.service';
 
 @Component({
   selector: 'app-waiting-rooms-list',
@@ -24,6 +25,7 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
   isLoading = false;
   isCharacterFormVisible = false;
   availableAvatars: Avatar[] = [];
+  userOwnedAvatars: Avatar[] = [];
   currentRoomId: string = '';
 
   public GameAvailability = GameAvailability;
@@ -38,9 +40,11 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
     private socketCommunicationService: SocketCommunicationService,
     private joinGameService: JoinGameService,
     private snackBar: MatSnackBar,
+    private avatarsPurchaseService: AvatarsPurchaseService,
   ) {}
 
-  ngOnInit() {
+  async ngOnInit(): Promise<void> {
+    this.userOwnedAvatars = await this.avatarsPurchaseService.loadAvatars();
     this.setupWebSocketListeners();
     this.socketCommunicationService.connect();
     this.loadWaitingRooms();
@@ -60,8 +64,8 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
       this.isLoading = false;
     });
 
-    this.socketCommunicationService.on(ServerToClientEvent.CharacterSelected, (availableAvatars: Avatar[]) => {
-      this.availableAvatars = availableAvatars;
+    this.socketCommunicationService.on(ServerToClientEvent.CharacterSelected, (serverAvatars: Avatar[]) => {
+      this.availableAvatars = this.joinGameService.mergeAvatars(serverAvatars, this.userOwnedAvatars);
     });
   }
 
@@ -85,7 +89,7 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
 
     this.socketCommunicationService.on(ServerToClientEvent.JoinedRoom, (roomInfo: Room) => {
       this.isCharacterFormVisible = true;
-      this.availableAvatars = roomInfo.availableAvatars;
+      this.availableAvatars = this.joinGameService.mergeAvatars(roomInfo.availableAvatars, this.userOwnedAvatars);
     });
 
     this.socketCommunicationService.on(ServerToClientEvent.JoinError, (error) => {
