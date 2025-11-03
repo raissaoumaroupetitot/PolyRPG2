@@ -34,7 +34,7 @@ export class JoinGameComponent implements OnInit {
     ) {
         this.joinGameService.connect();
         this.socketCommunicationService.on(ServerToClientEvent.CharacterSelected, (serverAvatars: Avatar[]) => {
-            this.availableAvatars = this.mergeAvatars(serverAvatars, this.userOwnedAvatars);
+            this.availableAvatars = this.joinGameService.mergeAvatars(serverAvatars, this.userOwnedAvatars);
         });
     }
 
@@ -50,28 +50,11 @@ export class JoinGameComponent implements OnInit {
             if (roomInfo) {
                 this.isCharacterFormVisible = true;
                 this.roomEntryFee = roomInfo.entryFee ?? 0;
-                this.availableAvatars = this.mergeAvatars(roomInfo.availableAvatars, this.userOwnedAvatars);
+                this.availableAvatars = this.joinGameService.mergeAvatars(roomInfo.availableAvatars, this.userOwnedAvatars);
             } else {
                 this.errorMessage = message;
             }
         });
-    }
-
-    private mergeAvatars(serverAvatars: Avatar[], userOwnedAvatars: Avatar[]): Avatar[] {
-        const serverAvatarMap = new Map<string, Avatar>();
-        serverAvatars.forEach(avatar => {
-            serverAvatarMap.set(avatar.src, avatar);
-        });
-
-        const mergedAvatars = userOwnedAvatars.map(userAvatar => {
-            const serverAvatar = serverAvatarMap.get(userAvatar.src);
-            if (serverAvatar) {
-                return { ...userAvatar, isSelected: serverAvatar.isSelected, isTaken: serverAvatar.isTaken };
-            }
-            return userAvatar;
-        });
-
-        return mergedAvatars;
     }
 
     joinLobby(event: { player: Player; availability: GameAvailability }) {
