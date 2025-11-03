@@ -102,4 +102,12 @@ export class PrivateRoomService {
     const acc = this.userAccountService.accountDetails() as any;
     return acc?.uid ?? acc?.id ?? acc?._id ?? null;
   }
+
+  onRoomDeleted(callback: (data: { roomId: string; roomName?: string; deletedBy?: string }) => void): void {
+    this.socketService.socket.on('privateRoomDeleted', callback);
+  }
+
+  offRoomDeleted(callback: (data: any) => void): void {
+    this.socketService.socket.off('privateRoomDeleted', callback);
+  }
 }

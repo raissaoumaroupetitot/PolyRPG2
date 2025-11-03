@@ -469,60 +469,53 @@ export class SocketGateway
   }
 
   @SubscribeMessage(ClientToServerEvent.DeletePrivateRoom)
-  async handleDeletePrivateRoom(
-    client: Socket,
-    { roomId }: { roomId: string }
-  ) {
-    try {
-      if (!this.isAuthenticated(client)) {
+    async handleDeletePrivateRoom(client: Socket, { roomId }: { roomId: string }) {
+      try {
+        if (!this.isAuthenticated(client)) {
+          client.emit(ServerToClientEvent.ErrorMessage, "Authentification requise");
+          return;
+        }
+
+        const userId = this.getUserId(client);
+        if (!userId) {
+          client.emit(ServerToClientEvent.ErrorMessage, "Informations utilisateur manquantes");
+          return;
+        }
+
+        const roomBefore = await this.privateRoomService.getRoom(roomId);
+
+        const success = await this.privateRoomService.deleteRoom(roomId, userId);
+        if (success) {
+          await this.privateRoomService.notifyRoomMembers(
+            this.server,
+            roomId,
+            ServerToClientEvent.PrivateRoomDeleted, 
+            {
+              roomId,
+              roomName: roomBefore?.name,
+              deletedBy: userId,
+            },
+            userId
+          );
+
+          const socketsInRoom = await this.server.in(`private:${roomId}`).fetchSockets();
+          socketsInRoom.forEach((socket) => {
+            socket.leave(`private:${roomId}`);
+            if (socket.data.privateRooms) {
+              socket.data.privateRooms = socket.data.privateRooms.filter((id: string) => id !== roomId);
+            }
+          });
+
+          this.logger.log(`Private room ${roomId} deleted by ${userId}`);
+        }
+      } catch (error) {
         client.emit(
           ServerToClientEvent.ErrorMessage,
-          "Authentification requise"
+          `Erreur lors de la suppression: ${error.message}`
         );
-        return;
       }
-
-      const userId = this.getUserId(client);
-      if (!userId) {
-        client.emit(
-          ServerToClientEvent.ErrorMessage,
-          "Informations utilisateur manquantes"
-        );
-        return;
-      }
-
-      const success = await this.privateRoomService.deleteRoom(roomId, userId);
-
-      if (success) {
-        await this.privateRoomService.notifyRoomMembers(
-          this.server,
-          roomId,
-          ServerToClientEvent.PrivateRoomDeleted,
-          { roomId }
-        );
-
-        const socketsInRoom = await this.server
-          .in(`private:${roomId}`)
-          .fetchSockets();
-        socketsInRoom.forEach((socket) => {
-          socket.leave(`private:${roomId}`);
-          if (socket.data.privateRooms) {
-            socket.data.privateRooms = socket.data.privateRooms.filter(
-              (id: string) => id !== roomId
-            );
-          }
-        });
-
-        client.emit(ServerToClientEvent.PrivateRoomDeleted, { roomId });
-        this.logger.log(`Private room ${roomId} deleted by ${userId}`);
-      }
-    } catch (error) {
-      client.emit(
-        ServerToClientEvent.ErrorMessage,
-        `Erreur lors de la suppression: ${error.message}`
-      );
-    }
   }
+
 
   @SubscribeMessage(ClientToServerEvent.GetRoom)
   handleGetRoom(client: Socket) {

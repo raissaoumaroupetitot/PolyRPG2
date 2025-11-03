@@ -67,6 +67,33 @@ export class ChannelListComponent implements AfterViewChecked {
         }
     }
 
+    private roomDeletedHandler = (data: { roomId: string; roomName?: string; deletedBy?: string }) => {
+        console.log('[Socket] Reçu: privateRoomDeleted', data);
+        if (!data?.roomId) return;
+
+        if (data.deletedBy && this.currentUserId === data.deletedBy) {
+        return;
+        }
+
+        this.channels = this.channels.filter(c => c.roomId !== data.roomId);
+
+        if (this.selectedChannelId === data.roomId) {
+        this.selectedChannelId = null;
+        }
+
+        this.dialog.open(SimpleDialogComponent, {
+        disableClose: true,
+        data: {
+            title: 'Canal supprimé',
+            messages: [
+            `Le canal "${data.roomName ?? data.roomId}" a été supprimé par son propriétaire.`,
+            ],
+            options: ['OK'],
+            confirm: false,
+        },
+        });
+    };
+
     ngOnInit() {
         const acc = this.userAccountService.accountDetails() as Account | null;
         if (acc) {
@@ -77,6 +104,8 @@ export class ChannelListComponent implements AfterViewChecked {
         if (this.currentUserId) {
             this.privateRoomService.onNewOwnerAssigned(this.newOwnerHandler);
         }
+
+        this.privateRoomService.onRoomDeleted(this.roomDeletedHandler);
 
         this.channels = [
             { roomId: 'general', name: 'General', ownerId: 'system' } as PrivateRoom,
@@ -265,5 +294,6 @@ export class ChannelListComponent implements AfterViewChecked {
 
     ngOnDestroy() {
         this.privateRoomService.offNewOwnerAssigned(this.newOwnerHandler);
+        this.privateRoomService.offRoomDeleted(this.roomDeletedHandler);
     }
 }

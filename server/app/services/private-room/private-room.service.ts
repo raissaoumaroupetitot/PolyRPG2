@@ -6,6 +6,7 @@ import { Server } from 'socket.io';
 import { UserAccount } from '@common/interfaces/user-account';
 import * as admin from 'firebase-admin'
 import { NotFoundException } from '@nestjs/common';
+import { ServerToClientEvent } from '@common/socket.events';
 
 export interface CreatePrivateRoomDto {
     name: string;
@@ -159,6 +160,7 @@ export class PrivateRoomService {
 
 
 
+
     async getRoom(roomId: string): Promise<PrivateRoom | null> {
         return this.privateRoomModel.findOne({ 
             roomId,
@@ -176,23 +178,50 @@ export class PrivateRoomService {
     }
 
     async deleteRoom(roomId: string, userId: string): Promise<boolean> {
-        const room = await this.privateRoomModel.findOne({ 
-            roomId,
-            isActive: true 
-        });
+        const room = await this.privateRoomModel.findOne({ roomId, isActive: true });
+        if (!room) throw new Error('Salle introuvable');
+        if (room.ownerId !== userId) throw new Error('Seul le propriétaire peut supprimer la salle');
 
-        if (!room) {
-            throw new Error('Salle introuvable');
-        }
-
-        if (room.ownerId !== userId) {
-            throw new Error('Seul le propriétaire peut supprimer la salle');
-        }
+        const members = [...room.members];
 
         room.isActive = false;
         await room.save();
+
+        if (this.server) {
+            console.log('Émission PrivateRoomDeleted vers les membres:', {
+            roomId,
+            roomName: room.name,
+            deletedBy: userId,
+            });
+
+            await this.notifyUsers(
+            this.server,
+            members.map(m => m.userId),       
+            ServerToClientEvent.PrivateRoomDeleted,
+            { roomId, roomName: room.name, deletedBy: userId },
+            userId                                 
+            )
+        }
+
         return true;
-    }
+        }
+
+    private async notifyUsers(
+        server: Server,
+        userIds: string[],
+        event: string,
+        data: any,
+        excludeUserId?: string
+        ): Promise<void> {
+        const targets = new Set(userIds.filter(uid => !excludeUserId || uid !== excludeUserId));
+        for (const [_, socket] of server.sockets.sockets) {
+            const sid = socket.data?.userId ?? socket.data?.uid;
+            if (sid && targets.has(sid)) {
+            socket.emit(event, data);
+            }
+        }
+        }
+
 
     async updateLastActivity(roomId: string): Promise<void> {
         await this.privateRoomModel.updateOne(
