@@ -369,25 +369,53 @@ class _WaitingPageState extends State<WaitingPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AppHeader(
-                    title: widget.roomCode,
-                    titleStyle: const TextStyle(
-                      fontFamily: FontFamily.PAPYRUS,
-                      color: Colors.white,
-                      fontSize: 44,
-                      fontWeight: FontWeight.w900,
-                      decoration: TextDecoration.underline,
-                    ),
-                    onBack: () {
-                      if (!_hasLeftRoom) {
-                        _service.leaveRoom();
-                        _hasLeftRoom = true;
-                      }
-                      Navigator.of(context).maybePop();
-                    },
-                    showShop: false,
-                    showSettings: false,
-                    showLogout: false,
+                  Stack(
+                    children: [
+                      AppHeader(
+                        title: '',
+                        titleStyle: const TextStyle(
+                          fontFamily: FontFamily.PAPYRUS,
+                          color: Colors.white,
+                          fontSize: 44,
+                          fontWeight: FontWeight.w900,
+                          decoration: TextDecoration.underline,
+                        ),
+                        onBack: () {
+                          if (!_hasLeftRoom) {
+                            _service.leaveRoom();
+                            _hasLeftRoom = true;
+                          }
+                          Navigator.of(context).maybePop();
+                        },
+                        showShop: false,
+                        showSettings: false,
+                        showLogout: false,
+                      ),
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          ignoring: true,
+                          child: Align(
+                            alignment: Alignment.center,
+                            child: Transform.translate(
+                              offset: const Offset(-8, 0),
+                              child: Text(
+                                widget.roomCode,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontFamily: FontFamily.PAPYRUS,
+                                  color: Colors.white,
+                                  fontSize: 44,
+                                  fontWeight: FontWeight.w900,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const Divider(color: Colors.white, height: 16, thickness: 1),
                   WaitingHeader(
