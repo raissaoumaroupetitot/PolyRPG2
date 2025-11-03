@@ -415,7 +415,14 @@ class _WaitingPageState extends State<WaitingPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppHeader(
-                  title: 'Salle d\'attente',
+                  title: widget.roomCode,
+                  titleStyle: const TextStyle(
+                    fontFamily: FontFamily.PAPYRUS,
+                    color: Colors.white,
+                    fontSize: 44,
+                    fontWeight: FontWeight.w900,
+                    decoration: TextDecoration.underline,
+                  ),
                   onBack: () {
                     if (!_hasLeftRoom) {
                       _service.leaveRoom();

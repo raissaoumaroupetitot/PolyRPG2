@@ -8,6 +8,7 @@ class AppHeader extends StatelessWidget {
   final String title;
   final VoidCallback onBack;
   final bool showBack;
+  final TextStyle? titleStyle;
   final VoidCallback? onTapShop;
   final VoidCallback? onTapSettings;
   final VoidCallback? onTapLogout;
@@ -20,6 +21,7 @@ class AppHeader extends StatelessWidget {
     required this.title,
     required this.onBack,
     this.showBack = true,
+    this.titleStyle,
     this.onTapShop,
     this.onTapSettings,
     this.onTapLogout,
@@ -73,13 +75,15 @@ class AppHeader extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontFamily: FontFamily.PAPYRUS,
-                color: Colors.white,
-                fontSize: 32,
-                fontWeight: FontWeight.w700,
-                decoration: TextDecoration.underline,
-              ),
+              style:
+                  titleStyle ??
+                  const TextStyle(
+                    fontFamily: FontFamily.PAPYRUS,
+                    color: Colors.white,
+                    fontSize: 32,
+                    fontWeight: FontWeight.w700,
+                    decoration: TextDecoration.underline,
+                  ),
             ),
           ),
           const SizedBox(width: 12),

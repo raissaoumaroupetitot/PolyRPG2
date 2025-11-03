@@ -33,7 +33,6 @@ class WaitingHeader extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Left grouping: pills
             Flexible(
               child: Wrap(
                 alignment: WrapAlignment.start,
@@ -44,7 +43,6 @@ class WaitingHeader extends StatelessWidget {
                   if (mode.isNotEmpty) _pill(text: mode),
                   if (availability.isNotEmpty)
                     _pill(text: _availabilityLabel(availability)),
-                  _codePill(roomCode),
                 ],
               ),
             ),
@@ -85,26 +83,6 @@ class WaitingHeader extends StatelessWidget {
           fontSize: 20,
           fontFamily: FontFamily.PAPYRUS,
           fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-
-  Widget _codePill(String code) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.5),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text(
-        'Code: $code',
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 36,
-          fontFamily: FontFamily.PAPYRUS,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 2,
         ),
       ),
     );
