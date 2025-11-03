@@ -7,6 +7,7 @@ import 'package:client_leger/widgets/statistics/stat_action_button.dart';
 import 'package:client_leger/widgets/forms/character-grid.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:flutter/material.dart';
+import 'package:client_leger/services/singleton/service-locator.dart';
 
 class CharacterForms extends StatefulWidget {
   const CharacterForms({
@@ -33,7 +34,7 @@ class CharacterForms extends StatefulWidget {
 }
 
 class _CharacterFormsState extends State<CharacterForms> {
-  final List<String> characters = AppAssets.characters;
+  List<String> _characters = List<String>.from(AppAssets.characters);
   final List<String> leaves = AppAssets.leaves;
   final TextEditingController _nameController = TextEditingController();
   final GlobalKey<PlayerCreationStatisticState> playerStatsKey = GlobalKey();
@@ -47,6 +48,56 @@ class _CharacterFormsState extends State<CharacterForms> {
   void initState() {
     super.initState();
     _availability = widget.initialAvailability;
+    _loadOwnedAvatarsAndMerge();
+  }
+
+  String _assetForAvatarUrl(String url) {
+    try {
+      final uri = Uri.parse(url);
+      final filename = uri.pathSegments.isNotEmpty
+          ? uri.pathSegments.last
+          : url.split('/').last;
+      final clean = filename.trim();
+      return 'assets/images/characters/' + clean;
+    } catch (_) {
+      final fallback = url.split('/').last.trim();
+      return 'assets/images/characters/' + fallback;
+    }
+  }
+
+  Future<void> _loadOwnedAvatarsAndMerge() async {
+    try {
+      final ownedUrls = await ServiceLocator.shop.getOwnedAvatarUrls();
+      final ownedAssets = ownedUrls
+          .map((u) => u.trim())
+          .where((u) => u.isNotEmpty)
+          .map(_assetForAvatarUrl)
+          .toSet();
+
+      if (ownedAssets.isEmpty) return;
+
+      final currentSelection =
+          (selectedIndex >= 0 && selectedIndex < _characters.length)
+          ? _characters[selectedIndex]
+          : null;
+
+      final base = List<String>.from(AppAssets.characters);
+      final baseSet = base.toSet();
+      final extras = ownedAssets.where((a) => !baseSet.contains(a)).toList()
+        ..sort();
+      final merged = <String>[...base, ...extras];
+
+      if (!mounted) return;
+      setState(() {
+        _characters = merged;
+        if (currentSelection != null) {
+          final newIdx = _characters.indexOf(currentSelection);
+          selectedIndex = newIdx >= 0 ? newIdx : 0;
+        } else {
+          selectedIndex = 0;
+        }
+      });
+    } catch (_) {}
   }
 
   Map<String, int> _currentStats(PlayerCreationStatisticState s) {
@@ -94,7 +145,7 @@ class _CharacterFormsState extends State<CharacterForms> {
     }
     final stats = _currentStats(playerStatsKey.currentState!);
     final name = _nameController.text.trim();
-    final avatarPath = characters[selectedIndex];
+    final avatarPath = _characters[selectedIndex];
     widget.onConfirm?.call(name: name, avatarPath: avatarPath, stats: stats);
     Navigator.pop(context, {
       'name': name,
@@ -138,18 +189,33 @@ class _CharacterFormsState extends State<CharacterForms> {
                         ),
                         const SizedBox(height: 8),
                         Expanded(
-                          child: CharacterGrid(
-                            crossAxisCount: 3,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                            characters: characters,
-                            selectedIndex: selectedIndex,
-                            disabledNames: widget.disabledAvatarNames,
-                            onSelect: (index) {
-                              setState(() {
-                                selectedIndex = index;
-                              });
-                              widget.onSelectAvatar?.call(characters[index]);
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              int columns = 3;
+                              if (_characters.length > 12) {
+                                columns = 4;
+                              }
+
+                              final spacing = _characters.length > 12
+                                  ? 10.0
+                                  : 12.0;
+
+                              return CharacterGrid(
+                                crossAxisCount: columns,
+                                crossAxisSpacing: spacing,
+                                mainAxisSpacing: spacing,
+                                characters: _characters,
+                                selectedIndex: selectedIndex,
+                                disabledNames: widget.disabledAvatarNames,
+                                onSelect: (index) {
+                                  setState(() {
+                                    selectedIndex = index;
+                                  });
+                                  widget.onSelectAvatar?.call(
+                                    _characters[index],
+                                  );
+                                },
+                              );
                             },
                           ),
                         ),
@@ -193,7 +259,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                           ),
                                           clipBehavior: Clip.hardEdge,
                                           child: Image.asset(
-                                            characters[selectedIndex],
+                                            _characters[selectedIndex],
                                             fit: BoxFit.contain,
                                           ),
                                         ),

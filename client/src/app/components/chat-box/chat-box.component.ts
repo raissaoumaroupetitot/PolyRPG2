@@ -11,15 +11,16 @@ import {
     ViewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { ActivatedRoute } from "@angular/router";
 import { ChatMessageComponent } from "@app/components/chat-message/chat-message.component";
 import { ChatMessage } from "@app/interfaces/chat-message";
 import { LogMessage } from "@app/interfaces/log-message";
 import { ChatService } from "@app/services/sockets/chat/chat.service";
 import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 import { MessageType } from '@common/interfaces/message-type';
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { Subscription } from "rxjs";
+import { OnChanges, SimpleChanges } from "@angular/core";
 
 @Component({
     selector: "app-chat-box",
@@ -28,12 +29,13 @@ import { Subscription } from "rxjs";
     templateUrl: "./chat-box.component.html",
     styleUrl: "./chat-box.component.scss",
 })
-export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
+export class ChatBoxComponent implements OnInit, OnChanges, AfterViewChecked, OnDestroy {
     @ViewChild("messageContainer") messageContainer: ElementRef<HTMLDivElement>;
     @ViewChild("logContainer") logContainer: ElementRef<HTMLDivElement>;
     @Input() isToggleable: boolean;
     @Input() areLogsVisible: boolean = false;
     @Input() isSidebarChannel?: boolean = false;
+    @Input() roomCode: string | null = null;
     @Output() chatFocusChange = new EventEmitter<boolean>();
 
     messages: ChatMessage[] = [];
@@ -44,14 +46,14 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     areLogsFiltered: boolean = false;
     chatType: string = "Messagerie";
     toggleIconImage: string = "./assets/images/icones/chat-message.png";
-    roomCode: string;
+    roomPartnerUid?: string;
     private routeSub: Subscription;
     private isAtBottom = true;
 
     constructor(
         private chatService: ChatService,
-        private route: ActivatedRoute,
         private socketCommunicationService: SocketCommunicationService,
+        private userAccountService: UserAccountService,
         private translate: TranslateService
     ) {}
 
@@ -70,6 +72,15 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
         this.chatFocusChange.emit(true);
     }
 
+    ngOnChanges(changes: SimpleChanges): void {
+        if (changes['roomCode'] && !changes['roomCode'].firstChange) {
+            this.socketCommunicationService.socket.emit('joinRoom', { roomId: this.roomCode });
+            this.messages = [];
+            this.loadMessages();
+            this.scrollToBottom();
+        }
+    }
+
     onBlur() {
         this.chatFocusChange.emit(false);
     }
@@ -86,18 +97,41 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
             1;
     }
 
-    ngOnInit() {
-        this.chatType = this.translate.instant('CHAT.TITLE');
+    async ngOnInit() {
+    await this.socketCommunicationService.connect();
 
-        this.routeSub = this.route.queryParams.subscribe((params) => {
-            this.roomCode = params["roomCode"];
-            this.loadMessages();
-        });
-        this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
-            if (type === MessageType.ROOM) {
-                this.messages.push(message);
+    const user = this.userAccountService.accountDetails();
+    const myUid = user?.uid; 
+    const participants = this.roomCode?.split('_') ?? []; 
+    this.roomPartnerUid = participants.find(uid => uid !== myUid);
+
+    if (this.roomCode) {
+        this.socketCommunicationService.socket.emit('joinRoom', { roomId: this.roomCode });
+    }
+
+    this.loadMessages();
+
+    this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
+        if (type === MessageType.ROOM && message.roomId === this.roomCode) {
+
+            if (!message.senderUid) {
+            this.messages.push(message);
+            return;
             }
+
+            const blocked = this.userAccountService.blockedUsers.some(
+            u => u.uid === message.senderUid
+            );
+            const hasBlocked = this.userAccountService.isUserBlocked(message.senderUid);
+
+            if (blocked || hasBlocked) return;
+
+            this.messages.push(message);
+        }
         });
+
+
+
 
         this.chatService.onLogReceived((message: LogMessage) => {
             // Translate the log message before adding it
@@ -119,11 +153,26 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     }
 
     sendMessage() {
-        if (this.newMessage.trim() && !this.areLogsVisible) {
-            this.chatService.sendMessage(this.newMessage, MessageType.ROOM, this.roomCode);
-            this.newMessage = '';
+        if (!this.newMessage.trim() || this.areLogsVisible) return;
+
+        const isBlocked = this.roomPartnerUid 
+            ? this.userAccountService.blockedUsers.some(u => u.uid === this.roomPartnerUid)
+            : false;
+
+        const hasBeenBlocked = this.roomPartnerUid 
+            ? this.userAccountService.isUserBlocked(this.roomPartnerUid)
+            : false;
+
+        if (isBlocked || hasBeenBlocked) {
+            console.warn('Message non envoyé : blocage actif entre vous et cet utilisateur.');
+            return;
         }
+
+        this.chatService.sendMessage(this.newMessage, MessageType.ROOM, this.roomCode as string);
+        this.newMessage = '';
+        this.scrollToBottom();
     }
+
 
     ngOnDestroy() {
         if (this.routeSub) {
@@ -178,14 +227,28 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     }
 
     private loadMessages() {
-        this.chatService
-            .getMessagesByRoom(this.roomCode)
-            .subscribe((messages) => {
-                if (messages.length !== 0) {
-                    this.messages = messages;
-                }
+    if (this.roomCode) {
+        this.chatService.getMessagesByRoom(this.roomCode).subscribe((messages) => {
+        if (messages.length !== 0) {
+            this.messages = messages.filter((m) => {
+            if (!m.senderUid) return true;
+
+            const blocked = this.userAccountService.blockedUsers.some(
+                (u) => u.uid === m.senderUid
+            );
+            const hasBlocked = this.userAccountService.isUserBlocked(m.senderUid);
+
+            return !blocked && !hasBlocked;
             });
+        }
+        });
+    } else {
+            this.chatService.getGlobalMessages().subscribe((messages: ChatMessage[]) => {
+            this.messages = messages;
+            });
+        }
     }
+
 
     private scrollToBottom() {
         const container = this.getActiveContainer();

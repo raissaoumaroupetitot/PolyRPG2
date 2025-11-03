@@ -8,6 +8,7 @@ import { SocketCommunicationService } from '@app/services/sockets/socket-communi
 import { MessageType } from '@common/interfaces/message-type';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
+import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
 
 @Component({
     selector: 'app-global-chat-box',
@@ -26,7 +27,8 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
 
     constructor(
         private chatService: ChatService,
-        private socketService: SocketCommunicationService
+        private socketService: SocketCommunicationService,
+        private userAccountService: UserAccountService
     ) {}
 
     async ngOnInit() {
@@ -35,10 +37,13 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
         this.messageSubscription = new Subscription();
         
         this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
-            if (type === MessageType.GLOBAL) {
-                this.messages.push(message);
-            }
-        });
+            if (type !== MessageType.GLOBAL) return;
+
+            if (this.isBlockedMessage(message)) return; 
+
+            this.messages.push(message);
+            });
+
     }
 
     ngAfterViewChecked() {
@@ -65,13 +70,32 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
 
     private loadGlobalMessages() {
         this.chatService.getGlobalMessages().subscribe((messages) => {
-            this.messages = messages;
+            this.messages = messages.filter((m) => {
+            if (!m.senderUid) return true;
+
+            const blocked = this.userAccountService.blockedUsers.some(
+                (u) => u.uid === m.senderUid
+            );
+            const hasBlocked = this.userAccountService.isUserBlocked(m.senderUid);
+
+            return !blocked && !hasBlocked;
+            });
         });
     }
+
 
     private scrollToBottom() {
         if (this.messageContainer && this.isAtBottom) {
             this.messageContainer.nativeElement.scrollTop = this.messageContainer.nativeElement.scrollHeight;
         }
     }
+
+    private isBlockedMessage(msg: ChatMessage): boolean {
+        if (!msg.senderUid) return false;
+
+        const iBlockedThem = this.userAccountService.isUserBlocked(msg.senderUid);
+        const theyBlockedMe = this.userAccountService.blockedUsers.some(u => u.uid === msg.senderUid);
+        return iBlockedThem || theyBlockedMe;
+    }
+
 }

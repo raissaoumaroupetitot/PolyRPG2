@@ -12,10 +12,10 @@ import {
 import { MatDialog } from "@angular/material/dialog";
 import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
 import { ChannelSearchDialogComponent } from "../channel-search-dialog/channel-search-dialog.component";
-import {
-    Channel,
-    SIDEBAR_CHANNELS,
-} from "@app/temp-friends-and-channels-constants";
+import { PrivateRoomService, PrivateRoom} from "@app/services/sockets/private-room/private-room.service"
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+
+type Account = { id?: string; _id?: string; uid?: string; username?: string };
 import { TranslateModule } from "@ngx-translate/core";
 
 @Component({
@@ -26,10 +26,13 @@ import { TranslateModule } from "@ngx-translate/core";
     styleUrl: "./channel-list.component.scss",
 })
 export class ChannelListComponent implements AfterViewChecked {
-    @Output() channelSelected = new EventEmitter<Channel>();
+    @Output() channelSelected = new EventEmitter<PrivateRoom>();
     @ViewChild('channelInput') channelInput?: ElementRef<HTMLInputElement>;
 
-    constructor(private dialog: MatDialog) {}
+    constructor(private dialog: MatDialog,
+        private privateRoomService: PrivateRoomService,
+        private userAccountService: UserAccountService
+    ) {}
     readonly Plus = Plus;
     readonly Search = Search;
     readonly X = X;
@@ -37,16 +40,102 @@ export class ChannelListComponent implements AfterViewChecked {
     readonly LogOut = LogOut;
     readonly Trash2 = Trash2;
 
-    // TODO: Replace with real values
-    channels = SIDEBAR_CHANNELS;
-
-    selectedChannelId: number | null = null;
+    channels: PrivateRoom[] = [];
+    errorMessage: string | null = null;
+    selectedChannelId: string | null = null;
     creatingChannel = false;
     newChannelName = "";
     private shouldFocusInput = false;
+    private currentUserId: string | null = null;
+    private currentUsername: string | null = null;
+    private newOwnerHandler = (data: any) => {
+        console.log('[Socket] Reçu: NewOwnerAssigned', data);
+        if (!data) return;
 
-    selectChannel(channel: Channel) {
-        this.selectedChannelId = channel.id;
+        if (data.newOwnerId === this.currentUserId) {
+        this.dialog.open(SimpleDialogComponent, {
+            disableClose: true,
+            data: {
+            title: 'Changement de propriétaire',
+            messages: [
+                `Vous êtes désormais le propriétaire du canal "${data.roomName ?? data.roomId}".`,
+            ],
+            options: ['OK'],
+            confirm: false,
+            },
+        });
+        }
+    }
+
+    private roomDeletedHandler = (data: { roomId: string; roomName?: string; deletedBy?: string }) => {
+        console.log('[Socket] Reçu: privateRoomDeleted', data);
+        if (!data?.roomId) return;
+
+        if (data.deletedBy && this.currentUserId === data.deletedBy) {
+        return;
+        }
+
+        this.channels = this.channels.filter(c => c.roomId !== data.roomId);
+
+        if (this.selectedChannelId === data.roomId) {
+        this.selectedChannelId = null;
+        }
+
+        this.dialog.open(SimpleDialogComponent, {
+        disableClose: true,
+        data: {
+            title: 'Canal supprimé',
+            messages: [
+            `Le canal "${data.roomName ?? data.roomId}" a été supprimé par son propriétaire.`,
+            ],
+            options: ['OK'],
+            confirm: false,
+        },
+        });
+    };
+
+    ngOnInit() {
+        const acc = this.userAccountService.accountDetails() as Account | null;
+        if (acc) {
+            this.currentUserId = acc.id ?? acc._id ?? acc.uid ?? null;
+            this.currentUsername = acc.username ?? null;
+        }
+
+        if (this.currentUserId) {
+            this.privateRoomService.onNewOwnerAssigned(this.newOwnerHandler);
+        }
+
+        this.privateRoomService.onRoomDeleted(this.roomDeletedHandler);
+
+        this.channels = [
+            { roomId: 'general', name: 'General', ownerId: 'system' } as PrivateRoom,
+        ];
+
+        if (this.currentUserId) {
+            this.privateRoomService.getUserRooms(this.currentUserId).subscribe({
+            next: (rooms: PrivateRoom[]) => {
+                this.channels = [
+                this.channels[0],
+                ...rooms.filter((r) => r.roomId !== 'general'),
+                ];
+            },
+            error: (err: unknown) => console.error('Erreur de chargement des salles', err),
+            });
+
+            this.privateRoomService.onNewOwnerAssigned((data: any) => {
+            console.log('[Socket] Reçu: NewOwnerAssigned', data);
+
+            if (!data) return;
+            });
+        }
+        }
+
+    onInputChange() { 
+        this.errorMessage = null;
+    }
+
+    selectChannel(channel: PrivateRoom) {
+        this.selectedChannelId = channel.roomId;
         this.channelSelected.emit(channel);
     }
 
@@ -60,20 +149,41 @@ export class ChannelListComponent implements AfterViewChecked {
         this.creatingChannel = false;
         this.newChannelName = "";
         this.shouldFocusInput = false;
+        this.errorMessage = null;
     }
 
     confirmCreating() {
-        if (!this.newChannelName.trim()) return;
-        
-        const newChannel: Channel = {
-            id: Date.now(),
-            name: this.newChannelName.trim(),
-            isRemovable: true,
-        };
-        
-        // Insert after General (index 1)
-        this.channels.splice(1, 0, newChannel);
-        this.cancelCreating();
+        if (!this.newChannelName.trim() || !this.currentUserId || !this.currentUsername) return;
+
+        const normalize = (name: string) => name.replace(/\s+/g, '').toLowerCase();
+        const normalizedNewName = normalize(this.newChannelName.trim());
+
+        const exists = this.channels.some(
+            c => normalize(c.name) === normalizedNewName
+        );
+
+        if (exists) {
+            this.openErrorDialog(`Le canal "${this.newChannelName}" existe déjà.`);
+            return;
+        }
+
+        this.privateRoomService
+            .createRoom(this.newChannelName.trim(), this.currentUserId, this.currentUsername)
+            .subscribe({
+                next: (newRoom: PrivateRoom) => {
+                    this.channels.splice(1, 0, newRoom);
+                    this.cancelCreating();
+                },
+                error: (err: unknown) => {
+                    console.error("Erreur de création du canal", err);
+
+                    if (err instanceof Error && err.message.includes("existe deja")) {
+                        this.openErrorDialog(`Le canal "${this.newChannelName}" existe déjà.`);
+                    } else {
+                        this.openErrorDialog(`Une erreur est survenue lors de la création du canal.`);
+                    }
+                },
+            });
     }
 
     ngAfterViewChecked() {
@@ -96,15 +206,18 @@ export class ChannelListComponent implements AfterViewChecked {
                 confirm: true,
             },
         });
-        dialogRef.afterClosed().subscribe((result) => {
-            if (result.action === "right") {
-                this.channels = this.channels.filter(channel => channel.name !== channelName);
-                // If the deleted channel was selected, clear selection
-                const deletedChannel = this.channels.find(c => c.name === channelName);
-                if (deletedChannel && this.selectedChannelId === deletedChannel.id) {
-                    this.selectedChannelId = null;
-                }
-                // console.log("channel deleted");
+        dialogRef.afterClosed().subscribe((result: { action: "left" | "right" | "close" }) => {
+            if (result?.action === "right") {
+                const channel = this.channels.find((c) => c.name === channelName);
+                if (!channel || !this.currentUserId) return;
+
+                this.privateRoomService.deleteRoom(channel.roomId, this.currentUserId).subscribe({
+                next: () => {
+                    this.channels = this.channels.filter((c) => c.roomId !== channel.roomId);
+                    if (this.selectedChannelId === channel.roomId) this.selectedChannelId = null;
+                },
+                error: (err: unknown) => console.error("Erreur suppression canal", err),
+                });
             }
         });
     }
@@ -120,18 +233,67 @@ export class ChannelListComponent implements AfterViewChecked {
                 confirm: true,
             },
         });
-        dialogRef.afterClosed().subscribe((result) => {
-            if (result.action === "right") {
-                // TODO: place leaving channel logic here
-                // console.log("channel quitted");
+        dialogRef.afterClosed().subscribe((result: { action: "left" | "right" | "close" }) => {
+            if (result?.action === "right") {
+                const channel = this.channels.find((c) => c.name === channelName);
+                if (!channel || !this.currentUserId) return;
+
+                this.privateRoomService.leaveRoom(channel.roomId, this.currentUserId).subscribe({
+                next: () => {
+                    this.channels = this.channels.filter((c) => c.roomId !== channel.roomId);
+                    if (this.selectedChannelId === channel.roomId) this.selectedChannelId = null;
+                },
+                error: (err: unknown) => console.error("Erreur quitter canal", err),
+                });
             }
         });
     }
 
     openChannelSearchDialog() {
-        this.dialog.open(ChannelSearchDialogComponent, {
+        const dialogRef = this.dialog.open(ChannelSearchDialogComponent, {
             disableClose: true,
             panelClass: "custom-dialog-container",
         });
+
+        dialogRef.afterClosed().subscribe((joinedRoom: PrivateRoom | null) => {
+            if (joinedRoom && this.currentUserId) {
+                const exists = this.channels.some(r => r.roomId === joinedRoom.roomId);
+                if (!exists) {
+                    this.channels.push(joinedRoom);
+                }
+            }
+        })
+    }
+
+    canLeave(channel: PrivateRoom): boolean {
+        if (!this.currentUserId) return false;
+
+        if (channel.roomId === "general") return false;
+
+        const isMember = channel.members?.some(m => m.userId === this.currentUserId);
+        const isOwner = channel.ownerId === this.currentUserId;
+
+        return isMember || isOwner;
+    }
+
+    canDelete(channel: PrivateRoom): boolean {
+        return this.currentUserId !== null && channel.ownerId === this.currentUserId;
+    }
+
+        private openErrorDialog(message: string): void {
+        this.dialog.open(SimpleDialogComponent, {
+            disableClose: true,
+            data: {
+                title: "Erreur de création de canal",
+                messages: [message],
+                options: ["Fermer"],
+                confirm: false,
+            },
+        });
+    }
+
+    ngOnDestroy() {
+        this.privateRoomService.offNewOwnerAssigned(this.newOwnerHandler);
+        this.privateRoomService.offRoomDeleted(this.roomDeletedHandler);
     }
 }

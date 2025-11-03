@@ -16,12 +16,12 @@
             <lucide-icon [img]="Search" class="search-icon"></lucide-icon>
         </div>
         <div class="channel-list">
-            @for(channel of allChannels; track channel.id){
+            @for(channel of allChannels; track channel.roomId){
             <div class="channel">
                 <span>
                     {{ channel.name }}
                 </span>
-                <lucide-icon [img]="Plus" class="icon"></lucide-icon>
+                <lucide-icon [img]="Plus" class="icon" (click)="joinChannel(channel)"></lucide-icon>
             </div>
             }
         </div>
