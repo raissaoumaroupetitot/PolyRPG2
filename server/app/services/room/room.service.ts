@@ -71,6 +71,9 @@ export class RoomService {
     this.adminList.push(socket.id);
     socket.join(roomCode);
     socket.data.roomCode = roomCode;
+    
+    this.emitWaitingRoomsUpdate();
+    
     return room;
   }
 
@@ -247,6 +250,8 @@ export class RoomService {
     this.chatService.deleteMessagesByRoom(roomId);
     this.rooms.delete(roomId);
     this.io.in(roomId).socketsLeave(roomId);
+    
+    this.emitWaitingRoomsUpdate();
   }
 
   cleanSocketsData(roomId: string) {
@@ -316,5 +321,126 @@ export class RoomService {
       roomCode = this.generateRoomCode();
     }
     return roomCode;
+  }
+
+  /**
+   * Get all waiting rooms (rooms in Lobby status)
+   * @returns Array of waiting rooms with basic information
+   */
+  async getWaitingRooms(requestingUserId?: string): Promise<Array<{
+    roomId: string;
+    gameName: string;
+    gameImage: string;
+    gameDescription: string;
+    gameMode: string;
+    gameDimension: number;
+    playerCount: number;
+    maxPlayers: number;
+    gameAvailability: GameAvailability;
+    adminId: string;
+    entryFee: number;
+    dropInEnabled: boolean;
+  }>> {
+    const waitingRooms: Array<{
+      roomId: string;
+      gameName: string;
+      gameImage: string;
+      gameDescription: string;
+      gameMode: string;
+      gameDimension: number;
+      playerCount: number;
+      maxPlayers: number;
+      gameAvailability: GameAvailability;
+      adminId: string;
+      entryFee: number;
+      dropInEnabled: boolean;
+    }> = [];
+
+    let userFriends: string[] = [];
+    let usersWhoBlockedMe: string[] = [];
+    
+    if (requestingUserId) {
+      try {
+        const friends = await this.userService.getFriends(requestingUserId);
+        userFriends = friends.map(f => f.uid);
+        const userAccount = await this.userService.getUserAccount(requestingUserId);
+        usersWhoBlockedMe = userAccount?.blockers || [];
+      } catch (error) {
+        this.logger.error(`Error fetching user relationships: ${error.message}`);
+      }
+    }
+
+    for (const [roomId, room] of this.rooms.entries()) {
+      if (room.gameStatus === GameStatus.Lobby && !room.isLocked) {
+        
+        if (requestingUserId) {
+          const adminSocket = this.io.sockets.sockets.get(room.adminId);
+          const adminUserId = adminSocket?.data?.userId;
+
+          if (room.gameAvailability === GameAvailability.FriendsOnly) {
+            if (adminUserId && adminUserId !== requestingUserId && !userFriends.includes(adminUserId)) {
+              continue;
+            }
+          }
+
+          let isBlockedByRoomMember = false;
+          for (const player of room.listPlayers) {
+            const playerSocket = this.io.sockets.sockets.get(player.id);
+            const playerUserId = playerSocket?.data?.userId;
+            
+            if (playerUserId && usersWhoBlockedMe.includes(playerUserId)) {
+              isBlockedByRoomMember = true;
+              break;
+            }
+          }
+          
+          if (isBlockedByRoomMember) {
+            continue;
+          }
+        }
+
+        waitingRooms.push({
+          roomId: room.roomId,
+          gameName: room.gameMap.name,
+          gameImage: room.gameMap.image,
+          gameDescription: room.gameMap.description,
+          gameMode: room.gameMap.mode,
+          gameDimension: room.gameMap.dimension,
+          playerCount: room.listPlayers.length,
+          maxPlayers: room.gameMap.nbPlayers || 4,
+          gameAvailability: room.gameAvailability,
+          adminId: room.adminId,
+          entryFee: room.entryFee,
+          dropInEnabled: false,
+        });
+      }
+    }
+
+    return waitingRooms;
+  }
+
+  /**
+   * Emit waiting rooms update to all connected clients
+   * Each client receives a filtered list based on their friends and blocking relationships
+   */
+  async emitWaitingRoomsUpdate() {
+    if (this.io) {
+      try {
+        const sockets = await this.io.fetchSockets();
+        
+        for (const socket of sockets) {
+          try {
+            const userId = socket.data?.userId;
+            const waitingRooms = await this.getWaitingRooms(userId);
+            
+            socket.emit(ServerToClientEvent.WaitingRoomsUpdated, waitingRooms);
+          } catch (error) {
+            this.logger.error(`Error emitting waiting rooms to socket ${socket.id}: ${error.message}`);
+          }
+        }
+      } catch (error) {
+        this.logger.error(`Error in emitWaitingRoomsUpdate: ${error.message}`);
+      }
+    }
   }
 }

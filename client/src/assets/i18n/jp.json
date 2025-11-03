@@ -112,6 +112,7 @@
         "LOCK": "ゲームをロック",
         "MAX_PLAYERS_CANT_UNLOCK": "待機室は最大プレイヤー数に達しました。ゲームのロックを解除できません。",
         "ADD_BOT": "仮想プレイヤーを追加",
+        "SCAN_TO_JOIN": "スキャンして参加",
         "BOT_PROFILE_POPUP_TITLE": "仮想プレイヤーのプロフィールを選択してください",
         "BOT_PROFILES": {
             "DEFENSIVE": {
@@ -490,5 +491,19 @@
         "INVALID_MODE": "- ゲームモードが無効です",
         "INVALID_NB_PLAYERS": "- 選択されたマップサイズに対してプレイヤー数が無効です",
         "INVALID_NB_OBJECTS": "- 選択されたマップサイズに対してオブジェクト数が無効です"
+    },
+    "LEADERBOARDS_PAGE": {
+        "TITLE": "リーダーボード",
+        "TOTAL_USERS": "総ユーザー数",
+        "LOADING": "リーダーボードを読み込み中...",
+        "USERNAME": "ユーザー名",
+        "RANK": "順位",
+        "LIFETIME_EARNINGS": "累計収益",
+        "GAMES_PLAYED": "プレイした試合数",
+        "WINS": "勝利数",
+        "WINRATE": "勝率",
+        "TOTAL_GAME_DURATION": "総プレイ時間",
+        "BLOCKED_USER": "ブロックしたユーザー",
+        "BLOCKED_ME": "このユーザーにブロックされています"
     }
 }

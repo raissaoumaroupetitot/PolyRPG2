@@ -120,6 +120,7 @@
         "LOCK": "게임 잠금",
         "MAX_PLAYERS_CANT_UNLOCK": "대기실이 최대 플레이어 수에 도달했습니다. 게임 잠금을 해제할 수 없습니다.",
         "ADD_BOT": "가상 플레이어 추가",
+        "SCAN_TO_JOIN": "스캔하여 참가",
         "BOT_PROFILE_POPUP_TITLE": "가상 플레이어 프로필 선택",
         "BOT_PROFILES": {
             "DEFENSIVE": {

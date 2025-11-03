@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
+import 'package:client_leger/widgets/theme/app_primary_button.dart';
+import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+
+class AppDialogs {
+  static Future<void> showInfo({
+    required BuildContext context,
+    required String title,
+    required String message,
+    String okLabel = 'OK',
+    bool barrierDismissible = false,
+    VoidCallback? onOk,
+  }) async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: barrierDismissible,
+      builder: (ctx) {
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          backgroundColor: Colors.transparent,
+          child: Align(
+            alignment: Alignment.center,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: ValueListenableBuilder<ThemePalette>(
+                valueListenable: ThemeConfig.palette,
+                builder: (context, palette, _) {
+                  final headerGradient = LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: palette.primaryGradientColors,
+                    stops: palette.primaryGradientStops,
+                  );
+                  final panelColor = Color.alphaBlend(
+                    palette.primary.withValues(alpha: 0.06),
+                    palette.secondaryVeryDark.withValues(alpha: 0.94),
+                  );
+                  final borderColor = palette.mainTextColor.withValues(
+                    alpha: 0.15,
+                  );
+
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: panelColor,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: borderColor, width: 1),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.55),
+                          blurRadius: 24,
+                          spreadRadius: 2,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Header bar
+                        Container(
+                          decoration: BoxDecoration(
+                            gradient: headerGradient,
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(12),
+                              topRight: Radius.circular(12),
+                            ),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  title,
+                                  style: TextStyle(
+                                    color: palette.invertedTextColor,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    fontFamily: FontFamily.PAPYRUS,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Message
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
+                          child: Text(
+                            message,
+                            style: TextStyle(
+                              color: palette.mainTextColor,
+                              fontSize: 16,
+                              height: 1.35,
+                              fontFamily: FontFamily.PAPYRUS,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+
+                        // OK action
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          child: AppPrimaryButton(
+                            height: 52,
+                            label: okLabel,
+                            fontSize: 17,
+                            onPressed: () {
+                              Navigator.of(ctx).pop();
+                              if (onOk != null) onOk();
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

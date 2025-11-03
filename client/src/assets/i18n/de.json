@@ -112,6 +112,7 @@
         "LOCK": "Spiel sperren",
         "MAX_PLAYERS_CANT_UNLOCK": "Der Warteraum hat die maximale Spieleranzahl erreicht. Sie können das Spiel nicht entsperren.",
         "ADD_BOT": "Virtuellen Spieler hinzufügen",
+        "SCAN_TO_JOIN": "Scannen um beizutreten",
         "BOT_PROFILE_POPUP_TITLE": "Wählen Sie das Profil des virtuellen Spielers",
         "BOT_PROFILES": {
             "DEFENSIVE": {

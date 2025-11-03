@@ -9,9 +9,8 @@ import { MatIconModule } from "@angular/material/icon";
 import { ConfirmationDialogComponent } from "@app/components/confirmation-dialog/confirmation-dialog.component";
 import { FriendsBarComponent } from "../friends/friends-bar/friends-bar.component";
 import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component";
-import { LucideAngularModule, Store, Settings } from "lucide-angular";
+import { LucideAngularModule, Store, Settings, LogOut, Trophy } from "lucide-angular";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
-import { LanguageSelectorComponent } from "../language-selector/language-selector.component";
 
 @Component({
     selector: "app-header",
@@ -24,18 +23,20 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
         LucideAngularModule,
         RouterLink,
         TranslateModule,
-        LanguageSelectorComponent
     ],
     templateUrl: "./header.component.html",
     styleUrls: ["./header.component.scss"],
 })
 export class HeaderComponent {
     @Input() title: string = "";
-    @Input() isWaitingRoom?: boolean = false;
+    @Input() hasOnlyChat?: boolean = false;
+    @Input() isHeaderHidden?: boolean = false;
     @ViewChild("friendsBar") friendsBar!: FriendsBarComponent;
 
+    readonly Trophy = Trophy;
     readonly Store = Store;
     readonly Settings = Settings;
+    readonly LogOut = LogOut;
 
     photoURL = () =>
         this.accountDetails?.avatarURL || "assets/default-avatar.png";

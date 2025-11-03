@@ -4,6 +4,11 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'game_item.dart';
 import 'game_card.dart';
+import 'package:client_leger/widgets/header/app_header.dart';
+import 'package:client_leger/screens/settings/settings.dart';
+import 'package:client_leger/screens/shop/shop.dart';
+import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:client_leger/services/singleton/service-locator.dart';
 
 class CreateGame extends StatefulWidget {
   @override
@@ -36,7 +41,11 @@ class _CreateGameState extends State<CreateGame> {
     try {
       final base = _normalizeBase(baseUrl);
       final uri = Uri.parse('${base}api/maps/visible');
-      final res = await http.get(uri);
+      final token = await ServiceLocator.auth.getToken(forceRefresh: false);
+      final res = await http.get(
+        uri,
+        headers: {if (token != null) 'Authorization': 'Bearer $token'},
+      );
       if (res.statusCode >= 200 && res.statusCode < 300) {
         final List<dynamic> data = jsonDecode(res.body) as List<dynamic>;
         final games = data
@@ -60,53 +69,34 @@ class _CreateGameState extends State<CreateGame> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/backgrounds/title_page_bgd13.jpg',
-              fit: BoxFit.cover,
-            ),
+      body: ThemedBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              AppHeader(
+                title: createGameTitle,
+                onBack: () => Navigator.of(context).maybePop(),
+                onTapSettings: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SettingsPage()),
+                  );
+                },
+                onTapShop: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ShopPage()),
+                  );
+                },
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.0),
+                child: Divider(color: Colors.white70),
+              ),
+              Expanded(child: _buildBody()),
+            ],
           ),
-          SafeArea(
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    IconButton(
-                      icon: Icon(
-                        Icons.arrow_back,
-                        color: Colors.white,
-                        size: 32,
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                    ),
-                    Expanded(
-                      child: Center(
-                        child: Text(
-                          createGameTitle,
-                          style: TextStyle(
-                            fontFamily: fontFamily,
-                            color: Colors.white,
-                            fontSize: titleFontSize,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Divider(color: Colors.white70),
-                ),
-                Expanded(child: _buildBody()),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

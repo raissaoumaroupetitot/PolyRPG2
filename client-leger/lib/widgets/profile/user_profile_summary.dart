@@ -6,7 +6,14 @@ import 'package:flutter/material.dart';
 
 /// Compact header widget showing the current user's avatar and username.
 class UserProfileSummary extends StatelessWidget {
-  const UserProfileSummary({super.key});
+  final bool compact;
+  final double nameMaxWidth;
+
+  const UserProfileSummary({
+    super.key,
+    this.compact = false,
+    this.nameMaxWidth = 200,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -28,22 +35,17 @@ class UserProfileSummary extends StatelessWidget {
         }
 
         final profile = snapshot.data;
-        final avatarPath = profile?.avatarURL ?? '';
+        final avatarPath = (profile?.avatarURL ?? '').trim();
 
         return Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const SizedBox(width: 16),
+            if (!compact) const SizedBox(width: 16),
             ClipRRect(
               borderRadius: BorderRadius.circular(80),
               child: avatarPath.isNotEmpty
-                  ? Image.asset(
-                      avatarPath,
-                      width: 60,
-                      height: 60,
-                      fit: BoxFit.cover,
-                    )
+                  ? _AvatarImage(pathOrUrl: avatarPath, size: 60)
                   : Container(
                       width: 40,
                       height: 40,
@@ -51,9 +53,9 @@ class UserProfileSummary extends StatelessWidget {
                       child: const Icon(Icons.person, color: Colors.white),
                     ),
             ),
-            const SizedBox(width: 16),
-            SizedBox(
-              width: 200,
+            SizedBox(width: compact ? 8 : 16),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: nameMaxWidth),
               child: Text(
                 profile?.username ?? user.email ?? 'Utilisateur',
                 maxLines: 1,
@@ -70,6 +72,44 @@ class UserProfileSummary extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _AvatarImage extends StatelessWidget {
+  final String pathOrUrl;
+  final double size;
+  const _AvatarImage({required this.pathOrUrl, this.size = 60});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = pathOrUrl.trim();
+    final isNetwork = p.startsWith('http://') || p.startsWith('https://');
+    if (isNetwork) {
+      return Image.network(
+        p,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Container(
+          width: size,
+          height: size,
+          color: Colors.white24,
+          child: const Icon(Icons.person, color: Colors.white),
+        ),
+      );
+    }
+    return Image.asset(
+      p,
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Container(
+        width: size,
+        height: size,
+        color: Colors.white24,
+        child: const Icon(Icons.person, color: Colors.white),
+      ),
     );
   }
 }

@@ -1,9 +1,9 @@
-<div class="chat-container" [class.open]="selectedChannel && isOpen">   
+<div class="chat-container" [class.open]="selectedChannel && isOpen" [class.with-friends]="isOpen">   
   <div class="chat-header">
     <div class="chat-header-left">       
       <h3>{{ selectedChannel?.name }}</h3>     
     </div>     
-    <button class="close-chat-btn" (click)="selectedChannel = null">       
+    <button class="close-chat-btn" (click)="closeChat()">       
       <lucide-icon [img]="X"></lucide-icon>     
     </button>   
   </div>   

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
@@ -17,30 +17,40 @@ import { GameAvailability, Room } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { QRCodeModule } from 'angularx-qrcode';
+import { LucideAngularModule, QrCode } from 'lucide-angular';
 
 @Component({
     selector: 'app-waiting-page',
     standalone: true,
-    imports: [CommonModule, LobbyPlayerComponent, ChatBoxComponent, FormsModule, HeaderComponent, TranslateModule],
+    imports: [CommonModule, LobbyPlayerComponent, ChatBoxComponent, FormsModule, HeaderComponent, TranslateModule, QRCodeModule, LucideAngularModule],
     templateUrl: './waiting-page.component.html',
     styleUrl: './waiting-page.component.scss',
 })
 export class WaitingPageComponent implements OnInit {
+    @ViewChild(HeaderComponent) headerComponent!: HeaderComponent;
+
     accessCode: string;
     chosenGame: Game;
     isLocked: boolean = false;
     isAdmin: boolean = false;
     players: Player[];
     isBotProfileVisible: boolean = false;
+    isQrPopupVisible: boolean = false;
     status: Status;
     behavior: Behavior;
     entryFee: number;
+    readonly QrCode = QrCode;
 
     private router = inject(Router);
     public gameService = inject(GameService);
 
     get isFriendsOnly(): boolean {
         return this.gameService.gameAvailability === GameAvailability.FriendsOnly;
+    }
+
+    get isFriendsBarOpen(): boolean {
+        return this.headerComponent?.friendsBarOpen ?? false;
     }
     
     constructor(
@@ -155,6 +165,10 @@ export class WaitingPageComponent implements OnInit {
             return;
         }
         this.isBotProfileVisible = !this.isBotProfileVisible;
+    }
+
+    toggleQrPopup() {
+        this.isQrPopupVisible = !this.isQrPopupVisible;
     }
     addBot(isAgressive: boolean) {
         this.isBotProfileVisible = false;

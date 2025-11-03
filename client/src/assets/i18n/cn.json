@@ -114,6 +114,7 @@
         "LOCK": "锁定游戏",
         "MAX_PLAYERS_CANT_UNLOCK": "等候室已达最大玩家数。您无法解锁游戏。",
         "ADD_BOT": "添加虚拟玩家",
+        "SCAN_TO_JOIN": "扫描加入",
         "BOT_PROFILE_POPUP_TITLE": "选择虚拟玩家配置",
         "BOT_PROFILES": {
             "DEFENSIVE": {
@@ -493,5 +494,19 @@
         "INVALID_MODE": "- 游戏模式无效",
         "INVALID_NB_PLAYERS": "- 选定地图大小的玩家数量无效",
         "INVALID_NB_OBJECTS": "- 选定地图大小的对象数量无效"
+    },
+    "LEADERBOARDS_PAGE": {
+        "TITLE": "排行榜",
+        "TOTAL_USERS": "总用户数",
+        "LOADING": "正在加载排行榜...",
+        "USERNAME": "用户名",
+        "RANK": "排名",
+        "LIFETIME_EARNINGS": "累计收益",
+        "GAMES_PLAYED": "已玩游戏数",
+        "WINS": "胜场",
+        "WINRATE": "胜率",
+        "TOTAL_GAME_DURATION": "总游戏时长",
+        "BLOCKED_USER": "已屏蔽用户",
+        "BLOCKED_ME": "该用户已屏蔽我"
     }
 }

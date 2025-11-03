@@ -2,6 +2,7 @@ import 'package:client_leger/services/friends/friends-service.dart';
 import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/friends/user-card.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -284,135 +285,154 @@ class _UserSearchPageState extends State<UserSearchPage> {
         .where((u) => (u['uid'] ?? '').toString() != _selfUid)
         .toList();
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(15),
-      child: ScaffoldMessenger(
-        key: _messengerKey,
-        child: Scaffold(
-          backgroundColor: const Color(0xFF3C352A),
-          appBar: AppBar(
-            backgroundColor: const Color.fromARGB(255, 186, 173, 111),
-            elevation: 0,
-            centerTitle: true,
-            title: const Text(
-              "Recherche d'utilisateurs",
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                fontFamily: FontFamily.PAPYRUS,
-                color: Colors.black,
-              ),
-            ),
-          ),
-          body: SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 30,
+    return ValueListenableBuilder<ThemePalette>(
+      valueListenable: ThemeConfig.palette,
+      builder: (context, palette, _) {
+        final Color flatBg = Color.alphaBlend(
+          palette.primary.withOpacity(0.08),
+          palette.secondaryVeryDark.withOpacity(0.95),
+        );
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(15),
+          child: ScaffoldMessenger(
+            key: _messengerKey,
+            child: Scaffold(
+              backgroundColor: flatBg,
+              appBar: AppBar(
+                backgroundColor: palette.secondaryDark.withOpacity(0.95),
+                elevation: 0,
+                centerTitle: true,
+                title: Text(
+                  "Recherche d'utilisateurs",
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: FontFamily.PAPYRUS,
+                    color: palette.mainTextColor,
                   ),
-                  child: Center(
-                    child: SizedBox(
-                      width: 500,
-                      child: TextField(
-                        controller: searchController,
-                        onChanged: _filterUsers,
-                        maxLength: 20,
-                        decoration: InputDecoration(
-                          counterText: "",
-                          hintText: "Chercher un usager",
-                          hintStyle: const TextStyle(
-                            color: Colors.white70,
-                            fontFamily: FontFamily.PAPYRUS,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          prefixIcon: const Icon(
-                            Icons.search,
-                            color: Colors.white,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 14,
-                          ),
-                          filled: true,
-                          fillColor: const Color(0xFF2F2A22),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(30),
-                            borderSide: const BorderSide(
-                              color: Color.fromARGB(255, 186, 173, 111),
-                              width: 1.5,
+                ),
+              ),
+              body: SafeArea(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 30,
+                      ),
+                      child: Center(
+                        child: SizedBox(
+                          width: 500,
+                          child: TextField(
+                            controller: searchController,
+                            onChanged: _filterUsers,
+                            maxLength: 20,
+                            decoration: InputDecoration(
+                              counterText: "",
+                              hintText: "Chercher un usager",
+                              hintStyle: TextStyle(
+                                color: palette.mainTextColor.withOpacity(0.7),
+                                fontFamily: FontFamily.PAPYRUS,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              prefixIcon: Icon(
+                                Icons.search,
+                                color: palette.mainTextColor,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 14,
+                              ),
+                              filled: true,
+                              fillColor: palette.secondaryVeryDark,
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: BorderSide(
+                                  color: palette.primary,
+                                  width: 1.5,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: BorderSide(
+                                  color: palette.primary,
+                                  width: 2,
+                                ),
+                              ),
+                            ),
+                            style: TextStyle(
+                              color: palette.mainTextColor,
+                              fontFamily: FontFamily.PAPYRUS,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(30),
-                            borderSide: const BorderSide(
-                              color: Color.fromARGB(255, 186, 173, 111),
-                              width: 2,
-                            ),
-                          ),
-                        ),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontFamily: FontFamily.PAPYRUS,
-                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
-                  ),
-                ),
-                Expanded(
-                  child: visibleUsers.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: const [
-                              Icon(
-                                Icons.search_off,
-                                color: Colors.white70,
-                                size: 36,
+                    Expanded(
+                      child: visibleUsers.isEmpty
+                          ? Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.search_off,
+                                    color: palette.mainTextColor.withOpacity(
+                                      0.7,
+                                    ),
+                                    size: 36,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    "Aucun utilisateur trouvé.",
+                                    style: TextStyle(
+                                      color: palette.mainTextColor.withOpacity(
+                                        0.7,
+                                      ),
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              SizedBox(height: 8),
-                              Text(
-                                "Aucun utilisateur trouvé.",
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                  fontFamily: FontFamily.PAPYRUS,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : GridView.builder(
-                          padding: const EdgeInsets.all(10),
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 10,
-                                mainAxisSpacing: 10,
-                                childAspectRatio: 3.5,
-                              ),
-                          itemCount: visibleUsers.length,
-                          itemBuilder: (context, index) {
-                            final user = visibleUsers[index];
-                            return UserCard(
-                              username: user["username"] ?? "Inconnu",
-                              avatarUrl:
-                                  user["avatarURL"] ?? AppAssets.characters[3],
-                              onAddFriend: () {
-                                friend.sendFriendRequest(user["uid"]);
+                            )
+                          : LayoutBuilder(
+                              builder: (context, constraints) {
+                                int cols = 3;
+                                return GridView.builder(
+                                  padding: const EdgeInsets.all(10),
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: cols,
+                                        crossAxisSpacing: 10,
+                                        mainAxisSpacing: 10,
+                                        childAspectRatio: 3.8,
+                                      ),
+                                  itemCount: visibleUsers.length,
+                                  itemBuilder: (context, index) {
+                                    final user = visibleUsers[index];
+                                    return UserCard(
+                                      username: user["username"] ?? "Inconnu",
+                                      avatarUrl:
+                                          user["avatarURL"] ??
+                                          AppAssets.characters[3],
+                                      onAddFriend: () {
+                                        friend.sendFriendRequest(user["uid"]);
+                                      },
+                                      onBlock: () {},
+                                    );
+                                  },
+                                );
                               },
-                              onBlock: () {},
-                            );
-                          },
-                        ),
+                            ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

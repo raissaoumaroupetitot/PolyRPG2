@@ -15,14 +15,13 @@ import { UserSearchDialogComponent } from "../user-search-dialog/user-search-dia
 import { LucideAngularModule, Search, X } from "lucide-angular";
 import { ChannelListComponent } from "../channel-list/channel-list.component";
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { Channel } from "@app/temp-friends-and-channels-constants";
 import { GlobalChatBoxComponent } from "@app/components/global-chat-box/global-chat-box.component";
 import { UserAccount } from "@common/interfaces/user-account";
 import { Subscription } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
-import { PrivateRoom } from "@app/services/sockets/private-room/private-room.service";
-import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 
 export enum UserListType {
     Friends = "friends",
@@ -43,8 +42,7 @@ export enum UserListType {
         LucideAngularModule,
         ChannelListComponent,
         GlobalChatBoxComponent,
-        TranslateModule,
-        ChatBoxComponent
+        TranslateModule
     ],
     templateUrl: "./friends-bar.component.html",
     styleUrls: ["./friends-bar.component.scss"],
@@ -62,7 +60,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     isSearchDialogOpen = false;
     isBlockedDialogOpen = false;
 
-    selectedChannel: PrivateRoom | null = null;
+    selectedChannel: Channel | null = null;
     openDialogType: UserListType = UserListType.None;
 
     readonly Search = Search;
@@ -153,6 +151,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         if (this.isOpen && !this.socketInitialized) {
             this.initializeSocketConnection();
         }
+        this.updateContentMargin();
     }
 
     private initializeSocketConnection() {
@@ -167,6 +166,9 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);
         }
+        
+        // Clean up content margin when component is destroyed
+        this.removeContentMargin();
     }
 
     private setupDataUpdateListeners() {
@@ -272,6 +274,28 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         );
     }
 
+    /**
+     * Updates the main content margin based on sidebar states
+     */
+    private updateContentMargin() {
+        document.body.classList.remove('friends-open', 'chat-open', 'both-open');
+
+        if (this.isOpen && this.selectedChannel) {
+            document.body.classList.add('both-open');
+        } else if (this.isOpen) {
+            document.body.classList.add('friends-open');
+        } else if (this.selectedChannel) {
+            document.body.classList.add('chat-open');
+        }
+    }
+
+    /**
+     * Removes all margin classes from main content
+     */
+    private removeContentMargin() {
+        document.body.classList.remove('friends-open', 'chat-open', 'both-open');
+    }
+
     searchUsers(searchTerm: string) {
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);
@@ -290,19 +314,24 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
             this.selectedChannel = null;
         } else if (tab === "chatRooms") {
             this.selectedChannel = {
-                roomId: "general",
+                id: 1,
                 name: "General",
-                ownerId: "system",
-                members: [],
-                isActive: true,
-                lastActivity: new Date(),
+                isRemovable: false,
             };
         }
+        
+        this.updateContentMargin();
     }
 
     closeSidebar() {
         this.barClosed.emit();
         this.selectedChannel = null;
+        this.updateContentMargin();
+    }
+
+    closeChat(){
+        this.selectedChannel = null;
+        this.updateContentMargin();
     }
 
     openSearchDialog() {
@@ -336,8 +365,9 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         this.openDialogType = UserListType.None;
     }
 
-    onChannelSelected(channel: PrivateRoom) {
+    onChannelSelected(channel: Channel) {
         this.selectedChannel = channel;
+        this.updateContentMargin();
     }
 
     get hasFriendRequests(): boolean {
@@ -364,8 +394,8 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
             if (this.isOpen || this.selectedChannel) {
                 this.barClosed.emit();
                 this.selectedChannel = null;
+                this.updateContentMargin();
             }
         }
     }
 }
-

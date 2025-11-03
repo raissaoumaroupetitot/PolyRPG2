@@ -1,15 +1,20 @@
 import 'dart:async';
+import 'package:client_leger/screens/game/game.dart';
+import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/models/lobby_player.dart';
 import 'package:client_leger/widgets/waiting/waiting_header.dart';
+import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/widgets/waiting/lobby_players_row.dart';
 import 'package:client_leger/widgets/waiting/admin_controls.dart';
 import 'package:client_leger/widgets/waiting/waiting_chat.dart';
 import 'package:client_leger/services/waiting/waiting_room_service.dart';
 import 'package:client_leger/services/authentification/auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 
 class WaitingPage extends StatefulWidget {
   const WaitingPage({
@@ -58,35 +63,11 @@ class _WaitingPageState extends State<WaitingPage> {
   StreamSubscription<String?>? _deletedSub;
 
   Future<void> _showMaxPlayersReachedDialog() async {
-    await showDialog(
+    await AppDialogs.showInfo(
       context: context,
+      title: 'Nombre de joueurs maximal atteint',
+      message: 'Vous ne pouvez plus ajouter de joueurs virtuels',
       barrierDismissible: true,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.grey[900],
-        title: const Text(
-          'Nombre de joueurs maximal atteint',
-          style: TextStyle(
-            color: Colors.red,
-            fontFamily: FontFamily.PAPYRUS,
-            fontWeight: FontWeight.w700,
-            fontSize: 32,
-          ),
-        ),
-        content: const Text(
-          'Vous ne pouvez plus ajouter de joueurs virtuels',
-          style: TextStyle(
-            color: Colors.white,
-            fontFamily: FontFamily.PAPYRUS,
-            fontSize: 24,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('OK', style: TextStyle(color: Colors.amber)),
-          ),
-        ],
-      ),
     );
   }
 
@@ -254,43 +235,39 @@ class _WaitingPageState extends State<WaitingPage> {
     _mapNameSub = _service.mapName$.listen((name) {
       if (mounted) setState(() => _mapName = name);
     });
+    _startSub = _service.startGame$.listen((room) {
+      if (!mounted) return;
+      _service.dispose();
+      final gameRoomService = GameRoomService();
+      gameRoomService.initialize();
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) {
+            return Game(
+              room: room,
+              accesCode: widget.roomCode,
+              gameRoomService: gameRoomService,
+            );
+          },
+        ),
+      );
+    });
+
     _modeSub = _service.mode$.listen((m) {
       if (mounted) setState(() => _mode = m);
     });
     _availabilitySub = _service.availability$.listen((a) {
       if (mounted) setState(() => _availability = a);
     });
-    _startSub = _service.startGame$.listen((_) {
-      // TODO: Navigate to in-game page when implemented
-    });
+
     _kickSub = _service.kicked$.listen((_) async {
       if (mounted) {
-        await showDialog(
+        await AppDialogs.showInfo(
           context: context,
+          title: 'Exclu',
+          message: 'Vous avez été exclu de la salle d\'attente.',
           barrierDismissible: false,
-          builder: (ctx) => AlertDialog(
-            backgroundColor: Colors.grey[900],
-            title: const Text(
-              'Exclu',
-              style: TextStyle(
-                color: Colors.red,
-                fontFamily: FontFamily.PAPYRUS,
-              ),
-            ),
-            content: const Text(
-              'Vous avez été exclu de la salle d\'attente.',
-              style: TextStyle(
-                color: Colors.white,
-                fontFamily: FontFamily.PAPYRUS,
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('OK', style: TextStyle(color: Colors.amber)),
-              ),
-            ],
-          ),
         );
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
@@ -300,32 +277,11 @@ class _WaitingPageState extends State<WaitingPage> {
         final text = (msg != null && msg.isNotEmpty)
             ? msg
             : 'La partie a été annulée. Vous serez redirigés vers le menu principal.';
-        await showDialog(
+        await AppDialogs.showInfo(
           context: context,
+          title: 'Partie annulée',
+          message: text,
           barrierDismissible: false,
-          builder: (ctx) => AlertDialog(
-            backgroundColor: Colors.grey[900],
-            title: const Text(
-              'Partie annulée',
-              style: TextStyle(
-                color: Colors.red,
-                fontFamily: FontFamily.PAPYRUS,
-              ),
-            ),
-            content: Text(
-              text,
-              style: const TextStyle(
-                color: Colors.white,
-                fontFamily: FontFamily.PAPYRUS,
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('OK', style: TextStyle(color: Colors.amber)),
-              ),
-            ],
-          ),
         );
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
@@ -375,6 +331,23 @@ class _WaitingPageState extends State<WaitingPage> {
     if (mounted) setState(() => _username = name);
   }
 
+  // We calculate the card widths dynamically based on the number of players.
+  (double minW, double maxW) _cardWidthsForCount(int count) {
+    double base;
+    if (count <= 4) {
+      base = 250;
+    } else if (count == 5) {
+      base = 190;
+    } else if (count == 6) {
+      base = 160;
+    } else {
+      base = 160;
+    }
+    final double maxW = base;
+    final double minW = (base - 20).clamp(120, base).toDouble();
+    return (minW, maxW);
+  }
+
   @override
   void dispose() {
     // Cancel subscriptions
@@ -407,41 +380,63 @@ class _WaitingPageState extends State<WaitingPage> {
         return true; // allow pop after notifying server
       },
       child: Scaffold(
-        body: Stack(
-          children: [
-            Positioned.fill(
-              child: Image.asset(
-                'assets/images/backgrounds/title_page_bgd13.jpg',
-                fit: BoxFit.cover,
-              ),
-            ),
-            SafeArea(
+        body: ThemedBackground(
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+            child: SafeArea(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AppBar(
-                    leading: IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () {
-                        if (!_hasLeftRoom) {
-                          _service.leaveRoom();
-                          _hasLeftRoom = true;
-                        }
-                        Navigator.of(context).maybePop();
-                      },
-                    ),
-                    backgroundColor: Colors.grey.withOpacity(0.7),
-                    title: Text(
-                      'Salle d\'attente',
-                      style: TextStyle(
-                        fontFamily: FontFamily.PAPYRUS,
-                        color: Colors.white,
-                        fontSize: 32,
-                        decoration: TextDecoration.underline,
+                  Stack(
+                    children: [
+                      AppHeader(
+                        title: '',
+                        titleStyle: const TextStyle(
+                          fontFamily: FontFamily.PAPYRUS,
+                          color: Colors.white,
+                          fontSize: 44,
+                          fontWeight: FontWeight.w900,
+                          decoration: TextDecoration.underline,
+                        ),
+                        onBack: () {
+                          if (!_hasLeftRoom) {
+                            _service.leaveRoom();
+                            _hasLeftRoom = true;
+                          }
+                          Navigator.of(context).maybePop();
+                        },
+                        showShop: false,
+                        showSettings: false,
+                        showLogout: false,
                       ),
-                    ),
-                    elevation: 0,
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          ignoring: true,
+                          child: Align(
+                            alignment: Alignment.center,
+                            child: Transform.translate(
+                              offset: const Offset(-8, 0),
+                              child: Text(
+                                widget.roomCode,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontFamily: FontFamily.PAPYRUS,
+                                  color: Colors.white,
+                                  fontSize: 44,
+                                  fontWeight: FontWeight.w900,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+                  const Divider(color: Colors.white, height: 16, thickness: 1),
                   WaitingHeader(
                     roomCode: widget.roomCode,
                     mapName: _mapName,
@@ -455,38 +450,12 @@ class _WaitingPageState extends State<WaitingPage> {
                         ? (v) async {
                             final ok = _service.changeLock(v);
                             if (!ok) {
-                              await showDialog(
+                              await AppDialogs.showInfo(
                                 context: context,
-                                barrierDismissible: false,
-                                builder: (ctx) => AlertDialog(
-                                  backgroundColor: Colors.grey[900],
-                                  title: const Text(
-                                    'Capacité maximale atteinte',
-                                    style: TextStyle(
-                                      color: Colors.red,
-                                      fontFamily: FontFamily.PAPYRUS,
-                                      fontSize: 32,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  content: const Text(
+                                title: 'Capacité maximale atteinte',
+                                message:
                                     "La salle a déjà atteint la capacité maximale. Vous ne pouvez pas la déverrouiller tant qu'elle est pleine.",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontFamily: FontFamily.PAPYRUS,
-                                      fontSize: 24,
-                                    ),
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.of(ctx).pop(),
-                                      child: const Text(
-                                        'OK',
-                                        style: TextStyle(color: Colors.amber),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                barrierDismissible: false,
                               );
                             }
                           }
@@ -495,45 +464,100 @@ class _WaitingPageState extends State<WaitingPage> {
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Stack(
+                        fit: StackFit.expand,
                         children: [
-                          // Left chat panel
-                          Flexible(
-                            flex: 3,
-                            child: SizedBox(
-                              height: double.infinity,
-                              child: WaitingChat(
-                                roomCode: widget.roomCode,
-                                username: _username,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Left chat panel
+                              Flexible(
+                                flex: 2,
+                                child: SizedBox(
+                                  height: double.infinity,
+                                  child: WaitingChat(
+                                    roomCode: widget.roomCode,
+                                    username: _username,
+                                    compact: true,
+                                    reactionsGrid: true,
+                                    reactionsGridColumns: 2,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 7,
+                                child: Builder(
+                                  builder: (context) {
+                                    final (minW, maxW) = _cardWidthsForCount(
+                                      _players.length,
+                                    );
+                                    final row = LobbyPlayersRow(
+                                      players: _players,
+                                      isAdmin: _isAdmin,
+                                      currentPlayerId: SocketService.I.id,
+                                      minCardWidth: minW,
+                                      maxCardWidth: maxW,
+                                      onKick: (player) {
+                                        if (player.id == SocketService.I.id)
+                                          return;
+                                        _service.kick(
+                                          player.id,
+                                          isBot: player.isBot,
+                                        );
+                                      },
+                                    );
+                                    // If there is only one player, gently nudge the card left
+                                    // so it appears closer to the page center instead of too far right.
+                                    return (_players.length == 1)
+                                        ? Transform.translate(
+                                            offset: const Offset(-130, 0),
+                                            child: row,
+                                          )
+                                        : row;
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (_isAdmin)
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: AdminControls(
+                                onStartGame: () {
+                                  if (_players.length < 2) {
+                                    AppDialogs.showInfo(
+                                      context: context,
+                                      title: 'Debuter la partie',
+                                      message:
+                                          'Il faut au moins 2 joueurs pour commencer la partie',
+                                      barrierDismissible: false,
+                                    );
+                                    return;
+                                  }
+                                  if (!_isLocked) {
+                                    AppDialogs.showInfo(
+                                      context: context,
+                                      title: 'Debuter la partie',
+                                      message:
+                                          'Il faut verrouiller la salle afin de commencer la partie',
+                                      barrierDismissible: false,
+                                    );
+                                    return;
+                                  }
+                                  _service.startGame();
+                                },
+                                startButtonFontSize: 20,
+                                horizontalAlignment: MainAxisAlignment.center,
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 16),
-                          // Right players cards area
-                          Expanded(
-                            flex: 7,
-                            child: LobbyPlayersRow(
-                              players: _players,
-                              isAdmin: _isAdmin,
-                              currentPlayerId: SocketService.I.id,
-                              onKick: (player) {
-                                // Admin kicks target; avoid self
-                                if (player.id == SocketService.I.id) return;
-                                _service.kick(player.id, isBot: player.isBot);
-                              },
-                            ),
-                          ),
                         ],
                       ),
                     ),
                   ),
-                  if (_isAdmin)
-                    AdminControls(onStartGame: () => _service.startGame()),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

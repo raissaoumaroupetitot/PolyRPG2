@@ -114,6 +114,14 @@ export class SocketGateway
     client.emit(ServerToClientEvent.IsRoomLocked, room.isLocked);
   }
 
+  @SubscribeMessage(ClientToServerEvent.GetWaitingRooms)
+  async handleGetWaitingRooms(client: Socket) {
+    this.logger.log(`Client ${client.id} requested waiting rooms list via socket`);
+    const userId = client.data?.userId;
+    const waitingRooms = await this.roomService.getWaitingRooms(userId);
+    client.emit(ServerToClientEvent.WaitingRoomsUpdated, waitingRooms);
+  }
+
   @SubscribeMessage(ClientToServerEvent.CreatePlayer)
   handleCreatePlayer(client: Socket, player: Player) {
     const room = this.roomService.getRoom(client);
@@ -529,6 +537,17 @@ export class SocketGateway
     this.friendService.getAllUsers(client, uid);
   }
 
+  @SubscribeMessage(ClientToServerEvent.GetEveryUser)
+  async handleGetEveryUsers(client: Socket) {
+    try {
+      const users = await this.userService.getEveryUser();
+      client.emit(ServerToClientEvent.EveryUser, users);
+    } catch (error) {
+      console.error('Error getting every user:', error);
+      client.emit(ServerToClientEvent.ErrorMessage, 'Failed to fetch users');
+    }
+  }
+
   @SubscribeMessage(ClientToServerEvent.SendFriendRequest)
   handleSendFriendRequest(
     client: Socket,
@@ -599,41 +618,6 @@ export class SocketGateway
     this.friendService.getBlockedUsers(client);
   }
 
-  @SubscribeMessage(ClientToServerEvent.ModifyUserAccount)
-  async handleModifyUserAccount(
-    client: Socket,
-    accountDetails: {
-      username: string;
-      email: string;
-      password: string;
-      avatarURL: string;
-    }
-  ) {
-    await this.userService
-      .modifyUserAccount(client.data.userId, accountDetails)
-      .then(() => {
-        this.logger.log("User account modified");
-        if (
-          accountDetails.avatarURL !== client.data.avatarURL ||
-          accountDetails.username !== client.data.username
-        ) {
-          this.logger.log("Notifying User account modified to all users");
-          this.server.emit(
-            ServerToClientEvent.ModifiedUserAccount,
-            client.data.userId
-          );
-        }
-        client.emit(ServerToClientEvent.ModifiedUserAccountSuccessfully);
-        client.data.username = accountDetails.username;
-        client.data.email = accountDetails.email;
-        client.data.avatarURL = accountDetails.avatarURL;
-      })
-      .catch((error) => {
-        this.logger.log("User account modification error");
-        client.emit(ServerToClientEvent.ErrorMessage, error.message);
-      });
-  }
-
   @SubscribeMessage(ClientToServerEvent.GetUserStatistics)
   async handleGetUserStatistics(client: Socket) {
     const statistics = await this.userStatisticsService.getUserStatistics(
@@ -642,6 +626,14 @@ export class SocketGateway
     this.logger.log("User statistics fetched");
     client.emit(ServerToClientEvent.UserStatistics, statistics);
   }
+
+  @SubscribeMessage(ClientToServerEvent.GetAllUserStatistics)
+  async handleGetAllUsersStatistics(client: Socket) {
+    const allStatistics = await this.userStatisticsService.getAllUsersStatistics();
+    this.logger.log("All users statistics fetched");
+    client.emit(ServerToClientEvent.AllUserStatistics, allStatistics);
+  }
+
 
   private getSocketByUid(uid: string): Socket | undefined {
     const sockets = this.server.sockets.sockets;
@@ -659,20 +651,20 @@ export class SocketGateway
   }
 
   @SubscribeMessage(ClientToServerEvent.UpdateUserBalance)
-  async handleUpdateUserBalance(client: Socket, amount: number) {
+  async handleUpdateUserBalance(client: Socket, payload: { amount: number; addToLifetimeEarnings: boolean }) {
     try {
       const uid = this.getUserId(client);
       if (!uid) {
         return { success: false, error: "User not authenticated" };
       }
 
-      await this.userService.updateUserBalance(uid, amount);
+      await this.userService.updateUserBalance(uid, payload.amount, payload.addToLifetimeEarnings);
 
       client.emit(ServerToClientEvent.BalanceUpdated, {
-        balance: amount,
+        balance: payload.amount,
       });
 
-      return { success: true, balance: amount };
+      return { success: true, balance: payload.amount };
     } catch (error) {
       return { success: false, error: error.message };
     }
@@ -699,20 +691,22 @@ export class SocketGateway
     );
   }
 
-  handleDisconnect(client: Socket) {
-    const room = this.roomService.getRoom(client);
-    if (this.isAuthenticated(client)) {
-      this.userService.removeActiveUser(client.data.userId);
+    handleDisconnect(client: Socket) {
+        const room = this.roomService.getRoom(client);
+        if (this.isAuthenticated(client)) {
+            this.userService.removeActiveUser(client.data.userId);
+        }
+        if (!room) {
+            this.logger.log(
+                `Client disconnected but was not in a room: ${client.id}`
+            );
+            return;
+        }
+        this.combatService.handleDisconnectedPlayer(client, room);
+        this.logger.log(`Client disconnected: ${client.id}`);
+            
+        this.roomService.emitWaitingRoomsUpdate();
     }
-    if (!room) {
-      this.logger.log(
-        `Client disconnected but was not in a room: ${client.id}`
-      );
-      return;
-    }
-    this.combatService.handleDisconnectedPlayer(client, room);
-    this.logger.log(`Client disconnected: ${client.id}`);
-  }
 
   private async authenticateSocket(socket: Socket): Promise<boolean> {
     try {
@@ -770,5 +764,14 @@ export class SocketGateway
     if (this.server) this.server.sockets.emit(event, data);
   }
 
-
+  // Helper method to update socket client data from HTTP endpoint
+  modifyClientData(
+    userId: string,
+    data: { username: string; avatarURL: string; email: string }
+  ) {
+    const socket = this.getSocketByUid(userId);
+    if (socket) {
+      socket.data = { ...socket.data, ...data };
+    }
+  }
 }

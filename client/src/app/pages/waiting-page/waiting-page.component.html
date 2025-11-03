@@ -1,3 +1,23 @@
+@if(isQrPopupVisible){
+<div class="qr-popup-container">
+    <div class="close-button" (click)="toggleQrPopup()">
+        &times;
+    </div>
+    <div class="qr-popup-content">
+        <h2>{{ "WAITING_PAGE.SCAN_TO_JOIN" | translate }}</h2>
+        <div class="qr-popup-code">
+            <qrcode
+                [qrdata]="accessCode"
+                [width]="256"
+                [errorCorrectionLevel]="'M'"
+                [colorDark]="'#000000'"
+                [colorLight]="'#ffffff'"
+            ></qrcode>
+        </div>
+    </div>
+</div>
+}
+
 @if(isBotProfileVisible){
 <div class="add-virtual-player-container">
     <div class="close-button" (click)="toggleBotProfileVisibility()">
@@ -61,9 +81,9 @@
 </div>
 }
 
-<div id="waiting-page" [ngClass]="{ disabled: isBotProfileVisible }">
+<div id="waiting-page" [ngClass]="{ disabled: isBotProfileVisible || isQrPopupVisible }">
     <div class="disabled-overlay"></div>
-    <app-header title="{{ accessCode }}" [isWaitingRoom]="true"></app-header>
+    <app-header title="{{ accessCode }}" [hasOnlyChat]="true"></app-header>
     <header>
         <div id="game-info-container">
             @if(chosenGame){
@@ -86,6 +106,10 @@
             }
         </div>
         <div class="top-right-container">
+            <div class="qr-button" (click)="toggleQrPopup()">
+                <lucide-icon [img]="QrCode" [size]="24"></lucide-icon>
+                <div class="qr-button-tooltip">{{ "WAITING_PAGE.SCAN_TO_JOIN" | translate }}</div>
+            </div>
             <div
                 class="add-bot"
                 (click)="toggleBotProfileVisibility()"
@@ -140,9 +164,11 @@
     <footer>
         @if(!isBotProfileVisible){
         <div id="footer-container">
-            <div class="chat">
-                <app-chat-box [isToggleable]="false"></app-chat-box>
-            </div>
+            @if(!isFriendsBarOpen) {
+                <div class="chat">
+                    <app-chat-box [isToggleable]="false"></app-chat-box>
+                </div>
+            }
             <div id="start-container">
                 <button
                     id="start"

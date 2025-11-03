@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
 import { CombatModalComponent } from '@app/components/combat-modal/combat-modal.component';
+import { HeaderComponent } from '@app/components/header/header.component';
 import { IngamePlayersSidebarComponent } from '@app/components/ingame-players-sidebar/ingame-players-sidebar.component';
 import { GameGridComponent } from '@app/components/map-editor/game-grid/game-grid.component';
 import { PlayerInfoInventoryComponent } from '@app/components/player-info-inventory/player-info-inventory.component';
@@ -29,7 +30,8 @@ import { TranslateModule } from '@ngx-translate/core';
         CombatModalComponent,
         ChatBoxComponent,
         CommonModule,
-        TranslateModule
+        TranslateModule,
+        HeaderComponent
     ],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',
@@ -38,6 +40,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     @Input() selectedSize: string | null = 'small';
     @ViewChildren('pageElement') pageDiv: QueryList<ElementRef<HTMLDivElement>>;
     @ViewChild('turnTimer') turnTimer!: TimerComponent;
+    @ViewChild(HeaderComponent) headerComponent!: HeaderComponent;
 
     allPlayers: Player[];
     mapName: string;
@@ -71,6 +74,10 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
 
     getSocketId() {
         return this.socketCommunicationService.socket.id;
+    }
+
+    get isChannelsBarOpen(): boolean {
+        return this.headerComponent?.friendsBarOpen ?? false;
     }
 
     ngOnInit() {
