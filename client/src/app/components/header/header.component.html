@@ -17,6 +17,14 @@
     <div class="top-right-icons">
         @if(!hasOnlyChat){
         <lucide-icon
+            routerLink="/leaderboards-page"
+            class="store-icon"
+            [img]="Trophy"
+            stroke="white"
+            title="See leaderboards"
+        >
+        </lucide-icon>
+        <lucide-icon
             routerLink="/store-page"
             class="store-icon"
             [img]="Store"
