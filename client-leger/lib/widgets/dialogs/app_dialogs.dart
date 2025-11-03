@@ -114,6 +114,7 @@ class AppDialogs {
                           child: AppPrimaryButton(
                             height: 52,
                             label: okLabel,
+                            fontSize: 17,
                             onPressed: () {
                               Navigator.of(ctx).pop();
                               if (onOk != null) onOk();

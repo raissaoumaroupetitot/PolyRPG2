@@ -431,7 +431,10 @@ class _WaitingPageState extends State<WaitingPage> {
                   ),
                 ),
                 if (_isAdmin)
-                  AdminControls(onStartGame: () => _service.startGame()),
+                  AdminControls(
+                    onStartGame: () => _service.startGame(),
+                    startButtonFontSize: 20,
+                  ),
               ],
             ),
           ),

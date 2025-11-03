@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:client_leger/widgets/theme/app_primary_button.dart';
 
 class AdminControls extends StatelessWidget {
   final VoidCallback onStartGame;
+  final double? startButtonFontSize;
 
-  const AdminControls({super.key, required this.onStartGame});
+  const AdminControls({
+    super.key,
+    required this.onStartGame,
+    this.startButtonFontSize,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -15,9 +21,11 @@ class AdminControls extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              ElevatedButton(
+              AppPrimaryButton(
+                label: 'Démarrer la partie',
+                height: 56,
+                fontSize: startButtonFontSize ?? 25,
                 onPressed: onStartGame,
-                child: const Text('Démarrer la partie'),
               ),
             ],
           ),
