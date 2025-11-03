@@ -16,6 +16,8 @@ class WaitingChat extends StatefulWidget {
     this.readOnly = false,
     this.showHeader = true,
     this.compact = false,
+    this.reactionsGrid = false,
+    this.reactionsGridColumns = 2,
   });
 
   final String roomCode;
@@ -24,6 +26,8 @@ class WaitingChat extends StatefulWidget {
   final bool readOnly;
   final bool showHeader;
   final bool compact;
+  final bool reactionsGrid;
+  final int reactionsGridColumns;
 
   @override
   State<WaitingChat> createState() => _WaitingChatState();
@@ -418,38 +422,78 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                 ),
                 child: Row(
                   children: [
-                    Wrap(
-                      spacing: 4,
-                      children: _reactions.map((r) {
-                        final selected = r == _selectedReaction;
-                        return GestureDetector(
-                          onTap: () => setState(() => _selectedReaction = r),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? palette.primary.withValues(alpha: 0.25)
-                                  : Colors.black45,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
+                    if (!widget.reactionsGrid)
+                      Wrap(
+                        spacing: 4,
+                        children: _reactions.map((r) {
+                          final selected = r == _selectedReaction;
+                          return GestureDetector(
+                            onTap: () => setState(() => _selectedReaction = r),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 150),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
                                 color: selected
-                                    ? palette.primary
-                                    : Colors.white24,
-                                width: selected ? 2 : 1,
+                                    ? palette.primary.withValues(alpha: 0.25)
+                                    : Colors.black45,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: selected
+                                      ? palette.primary
+                                      : Colors.white24,
+                                  width: selected ? 2 : 1,
+                                ),
+                              ),
+                              child: Text(
+                                r,
+                                style: const TextStyle(fontSize: 20),
                               ),
                             ),
-                            child: Text(
-                              r,
-                              style: const TextStyle(fontSize: 20),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
+                          );
+                        }).toList(),
+                      )
+                    else
+                      SizedBox(
+                        width: 88,
+                        height: 90,
+                        child: GridView.count(
+                          crossAxisCount: widget.reactionsGridColumns,
+                          mainAxisSpacing: 6,
+                          crossAxisSpacing: 6,
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: EdgeInsets.zero,
+                          children: _reactions.map((r) {
+                            final selected = r == _selectedReaction;
+                            return GestureDetector(
+                              onTap: () =>
+                                  setState(() => _selectedReaction = r),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 150),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: selected
+                                      ? palette.primary.withValues(alpha: 0.25)
+                                      : Colors.black45,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: selected
+                                        ? palette.primary
+                                        : Colors.white24,
+                                    width: selected ? 2 : 1,
+                                  ),
+                                ),
+                                child: Text(
+                                  r,
+                                  style: const TextStyle(fontSize: 20),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: TextField(

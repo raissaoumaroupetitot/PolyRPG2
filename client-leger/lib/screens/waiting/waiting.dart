@@ -402,12 +402,15 @@ class _WaitingPageState extends State<WaitingPage> {
                       children: [
                         // Left chat panel
                         Flexible(
-                          flex: 3,
+                          flex: 2,
                           child: SizedBox(
                             height: double.infinity,
                             child: WaitingChat(
                               roomCode: widget.roomCode,
                               username: _username,
+                              compact: true,
+                              reactionsGrid: true,
+                              reactionsGridColumns: 2,
                             ),
                           ),
                         ),
