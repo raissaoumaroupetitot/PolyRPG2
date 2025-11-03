@@ -46,15 +46,28 @@ class _JoinSessionState extends State<JoinSession> {
     _joinService.connect();
 
     SocketService.I.off('blockedByUserInRoom');
-    SocketService.I.on('blockedByUserInRoom', (data) {
+    SocketService.I.on('blockedByUserInRoom', (data) async {
       if (!mounted) return;
-      AppDialogs.showInfo(
-        context: context,
-        title: 'Accès refusé',
-        message:
-            "Vous ne pouvez pas rejoindre cette partie car l'hôte vous a bloqué.",
-        barrierDismissible: true,
-      );
+      try {
+        final map = Map<String, dynamic>.from(data as Map);
+        final List<dynamic> blockedUsers =
+            (map['blockedUsers'] as List?) ?? const [];
+        final String roomId = (map['roomId'] ?? '').toString();
+        final int count = blockedUsers.length;
+        final String suffix = count > 1 ? 's' : '';
+        final bool confirm = await AppDialogs.showConfirm(
+          context: context,
+          title: 'Utilisateur bloqué détecté',
+          message:
+              "Il y a $count joueur$suffix que vous avez bloqué dans cette partie.\nVoulez-vous quand même rejoindre cette partie ?",
+        );
+        if (confirm && roomId.isNotEmpty) {
+          SocketService.I.emit('joinRoom', {
+            'roomId': roomId,
+            'forceJoin': true,
+          });
+        }
+      } catch (_) {}
     });
   }
 

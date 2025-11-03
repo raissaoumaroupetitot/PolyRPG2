@@ -61,7 +61,6 @@ class JoinGameService {
 
     SocketService.I.off('joinedRoom');
     SocketService.I.off('joinError');
-    SocketService.I.off('blockedByUserInRoom');
 
     SocketService.I.once('joinedRoom', (data) {
       final room = Room.fromJson(Map<String, dynamic>.from(data as Map));
@@ -74,13 +73,6 @@ class JoinGameService {
     SocketService.I.once('joinError', (res) {
       final key = (res is String) ? res : res.toString();
       callback(null, _errors[key] ?? key);
-    });
-
-    SocketService.I.once('blockedByUserInRoom', (res) {
-      callback(
-        null,
-        "Vous ne pouvez pas rejoindre cette partie car l'hôte vous a bloqué.",
-      );
     });
 
     SocketService.I.emit('joinRoom', accessCode);
