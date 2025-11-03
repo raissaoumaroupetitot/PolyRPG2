@@ -9,6 +9,7 @@ import 'package:client_leger/widgets/friends/friends_action_button.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'dart:async';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class FriendsChannel extends StatefulWidget {
   const FriendsChannel({super.key, this.onClose});
@@ -193,6 +194,7 @@ class FriendsChannelState extends State<FriendsChannel> {
           _friends = list;
           _friendsLoading = false;
         });
+        _prefetchFriendAvatars(list);
       } catch (_) {
         setState(() {
           _friends = [];
@@ -212,6 +214,7 @@ class FriendsChannelState extends State<FriendsChannel> {
           _friends = list;
           _friendsLoading = false;
         });
+        _prefetchFriendAvatars(list);
       } catch (_) {
         setState(() {
           _friends = [];
@@ -235,6 +238,23 @@ class FriendsChannelState extends State<FriendsChannel> {
         _showErrorSnackBar(text);
       }
     });
+  }
+
+  void _prefetchFriendAvatars(
+    List<Map<String, dynamic>> list, {
+    int limit = 50,
+  }) {
+    if (!mounted) return;
+    final ctx = context;
+    int count = 0;
+    for (final f in list) {
+      if (count >= limit) break;
+      final url = (f['avatarURL'] ?? '').toString().trim();
+      if (url.startsWith('http://') || url.startsWith('https://')) {
+        precacheImage(CachedNetworkImageProvider(url), ctx);
+        count++;
+      }
+    }
   }
 
   void _showErrorSnackBar(String message) {

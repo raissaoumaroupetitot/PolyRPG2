@@ -11,6 +11,9 @@ import 'package:flutter/services.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -594,6 +597,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
   bool _loading = true;
   String? _error;
   bool _saving = false;
+  bool _uploadingAvatar = false;
 
   @override
   void initState() {
@@ -608,6 +612,46 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     _emailCtrl.dispose();
     _blankFocus.dispose();
     super.dispose();
+  }
+
+  bool _looksLikeNetworkImage(String value) {
+    final v = value.trim();
+    if (v.isEmpty) return false;
+    final hasScheme = v.contains('://') || v.startsWith('data:');
+    return hasScheme;
+  }
+
+  Widget _buildAvatarPreview({
+    required String? src,
+    required ThemePalette palette,
+  }) {
+    if (src == null || src.isEmpty) {
+      return Icon(
+        Icons.person,
+        color: palette.mainTextColor.withValues(alpha: 0.6),
+        size: 64,
+      );
+    }
+    if (_looksLikeNetworkImage(src)) {
+      return Image.network(
+        src,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Icon(
+          Icons.person_off,
+          color: palette.mainTextColor.withValues(alpha: 0.6),
+          size: 64,
+        ),
+      );
+    }
+    return Image.asset(
+      src,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Icon(
+        Icons.person_off,
+        color: palette.mainTextColor.withValues(alpha: 0.6),
+        size: 64,
+      ),
+    );
   }
 
   String _normalizeAsset(String s) {
@@ -688,6 +732,54 @@ class _AccountEditTabState extends State<_AccountEditTab> {
         _loading = false;
         _error = 'Erreur lors du chargement: $e';
       });
+    }
+  }
+
+  Future<void> _captureAndUploadAvatar() async {
+    if (_uploadingAvatar) return;
+    setState(() => _uploadingAvatar = true);
+    try {
+      final picker = ImagePicker();
+      final XFile? photo = await picker.pickImage(
+        source: ImageSource.camera,
+        preferredCameraDevice: CameraDevice.front,
+        imageQuality: 85,
+        maxWidth: 1024,
+      );
+
+      if (photo == null) {
+        return;
+      }
+
+      final bytes = await photo.readAsBytes();
+      final uid = FirebaseAuth.instance.currentUser?.uid ?? 'anonymous';
+      final ts = DateTime.now().millisecondsSinceEpoch;
+      final path = 'images/avatars/$uid/$ts.jpg';
+
+      final ref = FirebaseStorage.instance.ref().child(path);
+      final uploadTask = ref.putData(
+        bytes,
+        SettableMetadata(contentType: 'image/jpeg'),
+      );
+      final snapshot = await uploadTask;
+      final url = await snapshot.ref.getDownloadURL();
+
+      if (!mounted) return;
+      setState(() {
+        _selectedAvatar = url; // live preview updates via network image
+      });
+
+      if (!mounted) return;
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Échec de la capture / téléversement: $e'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _uploadingAvatar = false);
     }
   }
 
@@ -974,9 +1066,70 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                   },
                 ),
                 const SizedBox(height: 24),
+                ValueListenableBuilder<ThemePalette>(
+                  valueListenable: ThemeConfig.palette,
+                  builder: (context, palette, _) {
+                    final previewPath = _selectedAvatar ?? _initialAvatar;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: Container(
+                            width: 200,
+                            height: 200,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.black.withValues(alpha: 0.15),
+                              border: Border.all(
+                                color: palette.primary,
+                                width: 2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: palette.primaryBoxShadow,
+                                  offset: const Offset(0, 2),
+                                  blurRadius: 6,
+                                ),
+                              ],
+                            ),
+                            child: ClipOval(
+                              child: _buildAvatarPreview(
+                                src: previewPath,
+                                palette: palette,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Center(
+                          child: OutlinedButton.icon(
+                            onPressed: _uploadingAvatar
+                                ? null
+                                : _captureAndUploadAvatar,
+                            icon: const Icon(Icons.photo_camera),
+                            label: Text(
+                              _uploadingAvatar ? 'Envoi…' : 'Prendre une photo',
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: palette.primary,
+                              side: BorderSide(
+                                color: palette.primary,
+                                width: 3,
+                              ),
+                              shape: const StadiumBorder(),
+                              textStyle: const TextStyle(
+                                fontFamily: FontFamily.PAPYRUS,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+
                 const _SectionTitle('Avatar'),
-                const SizedBox(height: 4),
-                const SizedBox(height: 8),
                 LayoutBuilder(
                   builder: (context, constraints) {
                     int columns = 6;
