@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
@@ -863,124 +864,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     required String title,
     required String message,
   }) async {
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) {
-        return Dialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-          backgroundColor: Colors.transparent,
-          child: Align(
-            alignment: Alignment.center,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: ValueListenableBuilder<ThemePalette>(
-                valueListenable: ThemeConfig.palette,
-                builder: (context, palette, _) {
-                  final headerGradient = LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: palette.primaryGradientColors,
-                    stops: palette.primaryGradientStops,
-                  );
-                  final panelColor = Color.alphaBlend(
-                    palette.primary.withOpacity(0.06),
-                    palette.secondaryVeryDark.withOpacity(0.94),
-                  );
-                  final borderColor = palette.mainTextColor.withOpacity(0.15);
-
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: panelColor,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: borderColor, width: 1),
-                      boxShadow: [
-                        BoxShadow(
-                          color: palette.secondaryDark.withOpacity(0.6),
-                          blurRadius: 14,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Header bar
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
-                            gradient: headerGradient,
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(12),
-                              topRight: Radius.circular(12),
-                            ),
-                          ),
-                          child: Text(
-                            title,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: palette.invertedTextColor,
-                              fontFamily: FontFamily.PAPYRUS,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 20,
-                            ),
-                          ),
-                        ),
-
-                        // Message
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
-                          child: Text(
-                            message,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: palette.mainTextColor,
-                              fontFamily: FontFamily.PAPYRUS,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 18,
-                            ),
-                          ),
-                        ),
-
-                        // OK action
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-                          child: Center(
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: palette.primary,
-                                foregroundColor: palette.invertedTextColor,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 24,
-                                  vertical: 10,
-                                ),
-                                elevation: 2,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
-                              onPressed: () => Navigator.of(ctx).pop(),
-                              child: const Text(
-                                'OK',
-                                style: TextStyle(
-                                  fontFamily: FontFamily.PAPYRUS,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        );
-      },
-    );
+    await AppDialogs.showInfo(context: context, title: title, message: message);
   }
 
   @override

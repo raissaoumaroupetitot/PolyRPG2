@@ -12,6 +12,7 @@ import 'package:client_leger/services/waiting/waiting_room_service.dart';
 import 'package:client_leger/services/authentification/auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 
 class WaitingPage extends StatefulWidget {
   const WaitingPage({
@@ -60,35 +61,11 @@ class _WaitingPageState extends State<WaitingPage> {
   StreamSubscription<String?>? _deletedSub;
 
   Future<void> _showMaxPlayersReachedDialog() async {
-    await showDialog(
+    await AppDialogs.showInfo(
       context: context,
+      title: 'Nombre de joueurs maximal atteint',
+      message: 'Vous ne pouvez plus ajouter de joueurs virtuels',
       barrierDismissible: true,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.grey[900],
-        title: const Text(
-          'Nombre de joueurs maximal atteint',
-          style: TextStyle(
-            color: Colors.red,
-            fontFamily: FontFamily.PAPYRUS,
-            fontWeight: FontWeight.w700,
-            fontSize: 32,
-          ),
-        ),
-        content: const Text(
-          'Vous ne pouvez plus ajouter de joueurs virtuels',
-          style: TextStyle(
-            color: Colors.white,
-            fontFamily: FontFamily.PAPYRUS,
-            fontSize: 24,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('OK', style: TextStyle(color: Colors.amber)),
-          ),
-        ],
-      ),
     );
   }
 
@@ -267,32 +244,11 @@ class _WaitingPageState extends State<WaitingPage> {
     });
     _kickSub = _service.kicked$.listen((_) async {
       if (mounted) {
-        await showDialog(
+        await AppDialogs.showInfo(
           context: context,
+          title: 'Exclu',
+          message: 'Vous avez été exclu de la salle d\'attente.',
           barrierDismissible: false,
-          builder: (ctx) => AlertDialog(
-            backgroundColor: Colors.grey[900],
-            title: const Text(
-              'Exclu',
-              style: TextStyle(
-                color: Colors.red,
-                fontFamily: FontFamily.PAPYRUS,
-              ),
-            ),
-            content: const Text(
-              'Vous avez été exclu de la salle d\'attente.',
-              style: TextStyle(
-                color: Colors.white,
-                fontFamily: FontFamily.PAPYRUS,
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('OK', style: TextStyle(color: Colors.amber)),
-              ),
-            ],
-          ),
         );
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
@@ -302,32 +258,11 @@ class _WaitingPageState extends State<WaitingPage> {
         final text = (msg != null && msg.isNotEmpty)
             ? msg
             : 'La partie a été annulée. Vous serez redirigés vers le menu principal.';
-        await showDialog(
+        await AppDialogs.showInfo(
           context: context,
+          title: 'Partie annulée',
+          message: text,
           barrierDismissible: false,
-          builder: (ctx) => AlertDialog(
-            backgroundColor: Colors.grey[900],
-            title: const Text(
-              'Partie annulée',
-              style: TextStyle(
-                color: Colors.red,
-                fontFamily: FontFamily.PAPYRUS,
-              ),
-            ),
-            content: Text(
-              text,
-              style: const TextStyle(
-                color: Colors.white,
-                fontFamily: FontFamily.PAPYRUS,
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('OK', style: TextStyle(color: Colors.amber)),
-              ),
-            ],
-          ),
         );
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
@@ -448,38 +383,12 @@ class _WaitingPageState extends State<WaitingPage> {
                       ? (v) async {
                           final ok = _service.changeLock(v);
                           if (!ok) {
-                            await showDialog(
+                            await AppDialogs.showInfo(
                               context: context,
-                              barrierDismissible: false,
-                              builder: (ctx) => AlertDialog(
-                                backgroundColor: Colors.grey[900],
-                                title: const Text(
-                                  'Capacité maximale atteinte',
-                                  style: TextStyle(
-                                    color: Colors.red,
-                                    fontFamily: FontFamily.PAPYRUS,
-                                    fontSize: 32,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                content: const Text(
+                              title: 'Capacité maximale atteinte',
+                              message:
                                   "La salle a déjà atteint la capacité maximale. Vous ne pouvez pas la déverrouiller tant qu'elle est pleine.",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontFamily: FontFamily.PAPYRUS,
-                                    fontSize: 24,
-                                  ),
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.of(ctx).pop(),
-                                    child: const Text(
-                                      'OK',
-                                      style: TextStyle(color: Colors.amber),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              barrierDismissible: false,
                             );
                           }
                         }
