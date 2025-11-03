@@ -177,6 +177,7 @@ class JoinGameService {
       'positionHistory': <dynamic>[],
       'spawnPosition': {'x': -1, 'y': -1},
       'behavior': 'sentient',
+      'collectedItems': <dynamic>[],
     };
   }
 

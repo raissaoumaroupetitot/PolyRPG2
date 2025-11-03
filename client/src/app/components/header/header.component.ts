@@ -9,7 +9,7 @@ import { MatIconModule } from "@angular/material/icon";
 import { ConfirmationDialogComponent } from "@app/components/confirmation-dialog/confirmation-dialog.component";
 import { FriendsBarComponent } from "../friends/friends-bar/friends-bar.component";
 import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component";
-import { LucideAngularModule, Store, Settings, LogOut } from "lucide-angular";
+import { LucideAngularModule, Store, Settings, LogOut, Trophy } from "lucide-angular";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 
 @Component({
@@ -33,6 +33,7 @@ export class HeaderComponent {
     @Input() isHeaderHidden?: boolean = false;
     @ViewChild("friendsBar") friendsBar!: FriendsBarComponent;
 
+    readonly Trophy = Trophy;
     readonly Store = Store;
     readonly Settings = Settings;
     readonly LogOut = LogOut;

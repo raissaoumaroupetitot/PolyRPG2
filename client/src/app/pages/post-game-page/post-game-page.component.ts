@@ -80,7 +80,7 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
                 : Math.floor((totalPrizePool * 1) / 3 / (nbPlayers - 1)) +
                   LOSER_PRIZE;
         }
-        this.userAccountService.adjustBalance(this.balanceVariation);
+        this.userAccountService.adjustBalance(this.balanceVariation, true);
     }
 
     quitPostGameLobby() {

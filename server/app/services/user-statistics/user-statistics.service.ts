@@ -27,6 +27,23 @@ export class UserStatisticsService {
     return docSnapshot.data();
   }
 
+  async getAllUsersStatistics() {
+    const snapshot = await this.firebaseAdmin
+      .firestore()
+      .collection("statistics")
+      .get();
+    
+    const allStatistics = [];
+    snapshot.forEach((doc) => {
+      allStatistics.push({
+        uid: doc.id,
+        ...doc.data()
+      });
+    });
+    
+    return allStatistics;
+  }
+
   async incrementNumOfPartiesWon(uid: string) {
     try {
       await this.firebaseAdmin

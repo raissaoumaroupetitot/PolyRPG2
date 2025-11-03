@@ -9,6 +9,7 @@ export interface UserAccount {
   blockers?: string[];
   createdAt?: Date;
   balance?: number;
+  lifetimeEarnings?: number;
   ownedBackgrounds?: string[];
   selectedBackground?: string;
   ownedPurchasableAvatars?: string[];

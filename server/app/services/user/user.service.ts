@@ -200,6 +200,7 @@ export class UserService {
           password,
           avatarURL: avatarURL ?? null,
           balance: 30,
+          lifetimeEarnings: 0,
           ownedBackgrounds: [
             "./assets/images/backgrounds/title_page_bgd16.jpg",
           ],
@@ -558,7 +559,7 @@ export class UserService {
     }
   }
 
-  async updateUserBalance(uid: string, amount: number): Promise<number> {
+  async updateUserBalance(uid: string, amount: number, addToLifetimeEarnings: boolean): Promise<number> {
     const userRef = this.firebaseAdmin.firestore().collection("users").doc(uid);
 
     const userDoc = await userRef.get();
@@ -566,14 +567,27 @@ export class UserService {
       throw new Error("User not found");
     }
 
-    await userRef.update({
-      balance: amount,
-    });
+    const userData = userDoc.data();
+    const currentBalance = userData?.balance || 0;
+    const lifetimeEarnings = userData?.lifetimeEarnings || 0;
 
-    this.logger.log(`User balance updated to ${amount}`);
+    // Compute the difference
+    const diff = amount - currentBalance;
+
+    const updates: Record<string, number> = {
+      balance: amount,
+    };
+
+    if (diff > 0 && addToLifetimeEarnings) {
+      updates.lifetimeEarnings = lifetimeEarnings + diff;
+    }
+
+    await userRef.update(updates);
 
     return amount;
   }
+
+
 
   async getOwnedBackgrounds(uid: string): Promise<string[]> {
     return this.getOwnedItems(uid, "ownedBackgrounds");
@@ -978,7 +992,7 @@ export class UserService {
     return blockedUsers.filter((user) => user !== null);
   }
 
-  async getAllUsers(requestingUid: string): Promise<UserAccount[]> {
+  async getVisibleUsers(requestingUid: string): Promise<UserAccount[]> {
     try {
       const snapshot = await this.firebaseAdmin
         .firestore()
@@ -1020,6 +1034,29 @@ export class UserService {
           return true;
         });
       }
+
+      return users;
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      throw new Error("Failed to fetch users from Firestore");
+    }
+  }
+
+  async getEveryUser(): Promise<UserAccount[]> {
+    try {
+      const snapshot = await this.firebaseAdmin
+        .firestore()
+        .collection("users")
+        .get();
+
+      if (snapshot.empty) {
+        return [];
+      }
+
+      let users = snapshot.docs.map((doc) => ({
+        uid: doc.id,
+        ...(doc.data() as UserAccount),
+      }));
 
       return users;
     } catch (error) {

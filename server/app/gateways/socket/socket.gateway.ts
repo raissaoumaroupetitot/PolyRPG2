@@ -556,6 +556,17 @@ export class SocketGateway
     this.friendService.getAllUsers(client, uid);
   }
 
+  @SubscribeMessage(ClientToServerEvent.GetEveryUser)
+  async handleGetEveryUsers(client: Socket) {
+    try {
+      const users = await this.userService.getEveryUser();
+      client.emit(ServerToClientEvent.EveryUser, users);
+    } catch (error) {
+      console.error('Error getting every user:', error);
+      client.emit(ServerToClientEvent.ErrorMessage, 'Failed to fetch users');
+    }
+  }
+
   @SubscribeMessage(ClientToServerEvent.SendFriendRequest)
   handleSendFriendRequest(
     client: Socket,
@@ -635,6 +646,14 @@ export class SocketGateway
     client.emit(ServerToClientEvent.UserStatistics, statistics);
   }
 
+  @SubscribeMessage(ClientToServerEvent.GetAllUserStatistics)
+  async handleGetAllUsersStatistics(client: Socket) {
+    const allStatistics = await this.userStatisticsService.getAllUsersStatistics();
+    this.logger.log("All users statistics fetched");
+    client.emit(ServerToClientEvent.AllUserStatistics, allStatistics);
+  }
+
+
   private getSocketByUid(uid: string): Socket | undefined {
     const sockets = this.server.sockets.sockets;
     for (const [_, socket] of sockets) {
@@ -650,20 +669,20 @@ export class SocketGateway
   }
 
   @SubscribeMessage(ClientToServerEvent.UpdateUserBalance)
-  async handleUpdateUserBalance(client: Socket, amount: number) {
+  async handleUpdateUserBalance(client: Socket, payload: { amount: number; addToLifetimeEarnings: boolean }) {
     try {
       const uid = this.getUserId(client);
       if (!uid) {
         return { success: false, error: "User not authenticated" };
       }
 
-      await this.userService.updateUserBalance(uid, amount);
+      await this.userService.updateUserBalance(uid, payload.amount, payload.addToLifetimeEarnings);
 
       client.emit(ServerToClientEvent.BalanceUpdated, {
-        balance: amount,
+        balance: payload.amount,
       });
 
-      return { success: true, balance: amount };
+      return { success: true, balance: payload.amount };
     } catch (error) {
       return { success: false, error: error.message };
     }
