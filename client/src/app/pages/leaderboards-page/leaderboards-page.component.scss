@@ -22,11 +22,6 @@
     font-size: 2rem;
     font-weight: 900;
     margin: 0 0 0.5rem 0;
-    background: linear-gradient(
-        135deg,
-        var(--primary-color),
-        var(--accent-color)
-    );
     -webkit-text-fill-color: transparent;
 }
 
@@ -111,21 +106,18 @@
 }
 
 .rank-badge.gold {
-    background: linear-gradient(135deg, #ffd700, #ffa500);
+    background: linear-gradient(135deg, #ffe96f, #ffea2a);
     color: #000;
-    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
 }
 
 .rank-badge.silver {
     background: linear-gradient(135deg, #c0c0c0, #808080);
     color: #000;
-    box-shadow: 0 4px 12px rgba(192, 192, 192, 0.4);
 }
 
 .rank-badge.bronze {
     background: linear-gradient(135deg, #cd7f32, #8b4513);
     color: #fff;
-    box-shadow: 0 4px 12px rgba(205, 127, 50, 0.4);
 }
 
 .username-col {
@@ -177,18 +169,15 @@
 }
 
 .leaderboard-table tbody tr.top-rank:nth-child(1) .avatar-img {
-    border-color: #ffd700;
-    box-shadow: 0 0 16px rgba(255, 215, 0, 0.6);
+    border-color: #ffe96f;
 }
 
 .leaderboard-table tbody tr.top-rank:nth-child(2) .avatar-img {
     border-color: #c0c0c0;
-    box-shadow: 0 0 16px rgba(192, 192, 192, 0.6);
 }
 
 .leaderboard-table tbody tr.top-rank:nth-child(3) .avatar-img {
     border-color: #cd7f32;
-    box-shadow: 0 0 16px rgba(205, 127, 50, 0.6);
 }
 
 .username {
@@ -207,13 +196,12 @@
 .balance {
     font-weight: 900;
     font-size: 1.1rem;
-    color: #4ade80;
-    text-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+    color: var(--primary);
 }
 
 .games-col,
 .wins-col {
-    width: 4rem;
+    width: 5rem;
     text-align: center;
 }
 
@@ -223,7 +211,7 @@
 }
 
 .stat-value.wins {
-    color: #60a5fa;
+    color: var(--main-text-color);
 }
 
 .winrate-col {
@@ -252,7 +240,7 @@
 
 .winrate-fill {
     height: 100%;
-    background: linear-gradient(90deg, #4ade80, #22c55e);
+    background-color: var(--primary);
     border-radius: 3px;
     transition: width 0.5s ease;
 }
