@@ -4,7 +4,6 @@ let appWindow;
 
 function initWindow() {
     appWindow = new BrowserWindow({
-        // fullscreen: true,
         height: 800,
         width: 1000,
         webPreferences: {
@@ -15,6 +14,8 @@ function initWindow() {
     // Electron Build Path
     const path = `file://${__dirname}/dist/client/index.html`;
     appWindow.loadURL(path);
+
+    appWindow.maximize();
 
     appWindow.setMenuBarVisibility(false)
 
