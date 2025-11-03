@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:client_leger/services/friends/friends-service.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
+import 'package:client_leger/widgets/friends/user-card.dart';
 import 'package:flutter/material.dart';
 
 class BlockedUsersPage extends StatefulWidget {
@@ -171,66 +171,30 @@ class _BlockedUsersPageState extends State<BlockedUsersPage> {
                       ),
                     ),
                   )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemCount: _blockedUsers.length,
-                    itemBuilder: (context, index) {
-                      final u = _blockedUsers[index];
-                      final username = (u['username'] ?? 'Inconnu').toString();
-                      final avatarUrl = (u['avatarURL'] ?? '').toString();
-                      final isNetwork =
-                          avatarUrl.startsWith('http://') ||
-                          avatarUrl.startsWith('https://');
-                      final ImageProvider<Object>? imageProvider = isNetwork
-                          ? CachedNetworkImageProvider(avatarUrl)
-                          : (avatarUrl.isNotEmpty
-                                ? AssetImage(avatarUrl)
-                                : null);
-
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: palette.secondaryVeryDark.withOpacity(0.5),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 26,
-                              backgroundImage: imageProvider,
-                              backgroundColor: Colors.black12,
-                              onBackgroundImageError: (_, __) {},
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      const int cols = 3;
+                      return GridView.builder(
+                        padding: const EdgeInsets.all(10),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: cols,
+                              crossAxisSpacing: 10,
+                              mainAxisSpacing: 10,
+                              childAspectRatio: 3.8,
                             ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Text(
-                                username,
-                                style: TextStyle(
-                                  color: palette.mainTextColor,
-                                  fontFamily: FontFamily.PAPYRUS,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 18,
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: 'Débloquer',
-                              icon: const Icon(
-                                Icons.lock_open_rounded,
-                                color: Colors.white,
-                                size: 28,
-                              ),
-                              onPressed: () => _onUnblock(u),
-                            ),
-                          ],
-                        ),
+                        itemCount: _blockedUsers.length,
+                        itemBuilder: (context, index) {
+                          final u = _blockedUsers[index];
+                          final username = (u['username'] ?? 'Inconnu')
+                              .toString();
+                          final avatarUrl = (u['avatarURL'] ?? '').toString();
+                          return UserCard(
+                            username: username,
+                            avatarUrl: avatarUrl,
+                            onUnblock: () => _onUnblock(u),
+                          );
+                        },
                       );
                     },
                   ),
