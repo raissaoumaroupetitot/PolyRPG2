@@ -6,6 +6,7 @@ import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 
 class UserSearchPage extends StatefulWidget {
   const UserSearchPage({super.key});
@@ -246,6 +247,15 @@ class _UserSearchPageState extends State<UserSearchPage> {
     });
   }
 
+  Future<bool> _confirmBlock(String username) async {
+    if (!mounted) return false;
+    return AppDialogs.showConfirm(
+      context: context,
+      title: 'Confirmation',
+      message: "Voulez-vous bloquer $username ?",
+    );
+  }
+
   void _startPolling() {
     _pollTimer?.cancel();
     _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) {
@@ -419,7 +429,35 @@ class _UserSearchPageState extends State<UserSearchPage> {
                                       onAddFriend: () {
                                         friend.sendFriendRequest(user["uid"]);
                                       },
-                                      onBlock: () {},
+                                      onBlock: () async {
+                                        final uid = (user['uid'] ?? '')
+                                            .toString();
+                                        if (uid.isEmpty) return;
+                                        final username =
+                                            (user['username'] ?? 'Inconnu')
+                                                .toString();
+                                        final confirmed = await _confirmBlock(
+                                          username,
+                                        );
+                                        if (!confirmed) return;
+                                        if (!mounted) return;
+                                        setState(() {
+                                          users.removeWhere(
+                                            (u) =>
+                                                (u['uid'] ?? '').toString() ==
+                                                uid,
+                                          );
+                                          allUsers.removeWhere(
+                                            (u) =>
+                                                (u['uid'] ?? '').toString() ==
+                                                uid,
+                                          );
+                                        });
+                                        friend.blockUser(uid);
+                                        _showSnackBarSuccess(
+                                          '$username a été bloqué.',
+                                        );
+                                      },
                                     );
                                   },
                                 );
