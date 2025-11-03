@@ -409,141 +409,154 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                 ),
               ),
             ),
-            ValueListenableBuilder<ThemePalette>(
-              valueListenable: ThemeConfig.palette,
-              builder: (context, palette, _) => Container(
-                decoration: const BoxDecoration(
-                  color: Color.fromARGB(255, 30, 30, 30),
-                ),
-                height: 100,
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(
-                  horizontal: widget.compact ? 8 : 12,
-                ),
-                child: Row(
-                  children: [
-                    if (!widget.reactionsGrid)
-                      Wrap(
-                        spacing: 4,
-                        children: _reactions.map((r) {
-                          final selected = r == _selectedReaction;
-                          return GestureDetector(
-                            onTap: () => setState(() => _selectedReaction = r),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 150),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: selected
-                                    ? palette.primary.withValues(alpha: 0.25)
-                                    : Colors.black45,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: selected
-                                      ? palette.primary
-                                      : Colors.white24,
-                                  width: selected ? 2 : 1,
-                                ),
-                              ),
-                              child: Text(
-                                r,
-                                style: const TextStyle(fontSize: 20),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      )
-                    else
-                      SizedBox(
-                        width: 88,
-                        height: 90,
-                        child: GridView.count(
-                          crossAxisCount: widget.reactionsGridColumns,
-                          mainAxisSpacing: 6,
-                          crossAxisSpacing: 6,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: EdgeInsets.zero,
-                          children: _reactions.map((r) {
-                            final selected = r == _selectedReaction;
-                            return GestureDetector(
-                              onTap: () =>
-                                  setState(() => _selectedReaction = r),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 150),
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: selected
-                                      ? palette.primary.withValues(alpha: 0.25)
-                                      : Colors.black45,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
+            SafeArea(
+              top: false,
+              child: ValueListenableBuilder<ThemePalette>(
+                valueListenable: ThemeConfig.palette,
+                builder: (context, palette, _) => Container(
+                  decoration: const BoxDecoration(
+                    color: Color.fromARGB(255, 30, 30, 30),
+                  ),
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: widget.compact ? 8 : 12,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 70),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (!widget.reactionsGrid)
+                          Wrap(
+                            spacing: 4,
+                            children: _reactions.map((r) {
+                              final selected = r == _selectedReaction;
+                              return GestureDetector(
+                                onTap: () =>
+                                    setState(() => _selectedReaction = r),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 150),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
                                     color: selected
-                                        ? palette.primary
-                                        : Colors.white24,
-                                    width: selected ? 2 : 1,
+                                        ? palette.primary.withValues(
+                                            alpha: 0.25,
+                                          )
+                                        : Colors.black45,
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: selected
+                                          ? palette.primary
+                                          : Colors.white24,
+                                      width: selected ? 2 : 1,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    r,
+                                    style: const TextStyle(fontSize: 20),
                                   ),
                                 ),
-                                child: Text(
-                                  r,
-                                  style: const TextStyle(fontSize: 20),
+                              );
+                            }).toList(),
+                          )
+                        else
+                          SizedBox(
+                            width: 80,
+                            height: 88,
+                            child: GridView.count(
+                              crossAxisCount: widget.reactionsGridColumns,
+                              mainAxisSpacing: 6,
+                              crossAxisSpacing: 6,
+                              physics: const NeverScrollableScrollPhysics(),
+                              padding: EdgeInsets.zero,
+                              children: _reactions.map((r) {
+                                final selected = r == _selectedReaction;
+                                return GestureDetector(
+                                  onTap: () =>
+                                      setState(() => _selectedReaction = r),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 150),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? palette.primary.withValues(
+                                              alpha: 0.25,
+                                            )
+                                          : Colors.black45,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: selected
+                                            ? palette.primary
+                                            : Colors.white24,
+                                        width: selected ? 2 : 1,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      r,
+                                      style: const TextStyle(fontSize: 20),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: _controller,
+                            focusNode: _inputFocusNode,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontFamily: FontFamily.PAPYRUS,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            autofocus: widget.autofocus,
+                            readOnly: widget.readOnly,
+                            enabled: !widget.readOnly,
+                            textInputAction: TextInputAction.send,
+                            maxLength: 200,
+                            decoration: InputDecoration(
+                              hintText: 'Écrire un message...',
+                              hintStyle: TextStyle(
+                                color: palette.primary,
+                                fontFamily: FontFamily.PAPYRUS,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              filled: true,
+                              fillColor: Colors.black.withOpacity(0.25),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(50),
+                                borderSide: const BorderSide(
+                                  color: Colors.white24,
                                 ),
                               ),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: _controller,
-                        focusNode: _inputFocusNode,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontFamily: FontFamily.PAPYRUS,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        autofocus: widget.autofocus,
-                        readOnly: widget.readOnly,
-                        enabled: !widget.readOnly,
-                        textInputAction: TextInputAction.send,
-                        maxLength: 200,
-                        decoration: InputDecoration(
-                          hintText: 'Écrire un message...',
-                          hintStyle: TextStyle(
-                            color: palette.primary,
-                            fontFamily: FontFamily.PAPYRUS,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          filled: true,
-                          fillColor: Colors.black.withOpacity(0.25),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(50),
-                            borderSide: const BorderSide(color: Colors.white24),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(50),
-                            borderSide: const BorderSide(color: Colors.white24),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(50),
-                            borderSide: BorderSide(color: palette.primary),
-                          ),
-                          counterText: "",
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: widget.compact ? 10 : 12,
-                            vertical: widget.compact ? 8 : 10,
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(50),
+                                borderSide: const BorderSide(
+                                  color: Colors.white24,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(50),
+                                borderSide: BorderSide(color: palette.primary),
+                              ),
+                              counterText: "",
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: widget.compact ? 10 : 12,
+                                vertical: widget.compact ? 8 : 10,
+                              ),
+                            ),
+                            onSubmitted: (_) => _send(),
+                            onEditingComplete: () {},
                           ),
                         ),
-                        onSubmitted: (_) => _send(),
-                        onEditingComplete: () {
-                          /* prevent default focus loss */
-                        },
-                      ),
+                        const SizedBox(width: 8),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                  ],
+                  ),
                 ),
               ),
             ),

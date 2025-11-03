@@ -320,9 +320,9 @@ class _WaitingPageState extends State<WaitingPage> {
     } else if (count == 5) {
       base = 190;
     } else if (count == 6) {
-      base = 170;
+      base = 160;
     } else {
-      base = 170;
+      base = 160;
     }
     final double maxW = base;
     final double minW = (base - 20).clamp(120, base).toDouble();
@@ -362,128 +362,135 @@ class _WaitingPageState extends State<WaitingPage> {
       },
       child: Scaffold(
         body: ThemedBackground(
-          child: SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppHeader(
-                  title: widget.roomCode,
-                  titleStyle: const TextStyle(
-                    fontFamily: FontFamily.PAPYRUS,
-                    color: Colors.white,
-                    fontSize: 44,
-                    fontWeight: FontWeight.w900,
-                    decoration: TextDecoration.underline,
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+            child: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppHeader(
+                    title: widget.roomCode,
+                    titleStyle: const TextStyle(
+                      fontFamily: FontFamily.PAPYRUS,
+                      color: Colors.white,
+                      fontSize: 44,
+                      fontWeight: FontWeight.w900,
+                      decoration: TextDecoration.underline,
+                    ),
+                    onBack: () {
+                      if (!_hasLeftRoom) {
+                        _service.leaveRoom();
+                        _hasLeftRoom = true;
+                      }
+                      Navigator.of(context).maybePop();
+                    },
+                    showShop: false,
+                    showSettings: false,
+                    showLogout: false,
                   ),
-                  onBack: () {
-                    if (!_hasLeftRoom) {
-                      _service.leaveRoom();
-                      _hasLeftRoom = true;
-                    }
-                    Navigator.of(context).maybePop();
-                  },
-                  showShop: false,
-                  showSettings: false,
-                  showLogout: false,
-                ),
-                const Divider(color: Colors.white, height: 16, thickness: 1),
-                WaitingHeader(
-                  roomCode: widget.roomCode,
-                  mapName: _mapName,
-                  mode: _mode,
-                  availability: _availability,
-                  showBotAction: _isAdmin,
-                  onAddBot: _onAddBotPressed,
-                  isLocked: _isLocked,
-                  canToggleLock: _isAdmin,
-                  onLockChanged: _isAdmin
-                      ? (v) async {
-                          final ok = _service.changeLock(v);
-                          if (!ok) {
-                            await AppDialogs.showInfo(
-                              context: context,
-                              title: 'Capacité maximale atteinte',
-                              message:
-                                  "La salle a déjà atteint la capacité maximale. Vous ne pouvez pas la déverrouiller tant qu'elle est pleine.",
-                              barrierDismissible: false,
-                            );
+                  const Divider(color: Colors.white, height: 16, thickness: 1),
+                  WaitingHeader(
+                    roomCode: widget.roomCode,
+                    mapName: _mapName,
+                    mode: _mode,
+                    availability: _availability,
+                    showBotAction: _isAdmin,
+                    onAddBot: _onAddBotPressed,
+                    isLocked: _isLocked,
+                    canToggleLock: _isAdmin,
+                    onLockChanged: _isAdmin
+                        ? (v) async {
+                            final ok = _service.changeLock(v);
+                            if (!ok) {
+                              await AppDialogs.showInfo(
+                                context: context,
+                                title: 'Capacité maximale atteinte',
+                                message:
+                                    "La salle a déjà atteint la capacité maximale. Vous ne pouvez pas la déverrouiller tant qu'elle est pleine.",
+                                barrierDismissible: false,
+                              );
+                            }
                           }
-                        }
-                      : null,
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Left chat panel
-                        Flexible(
-                          flex: 2,
-                          child: SizedBox(
-                            height: double.infinity,
-                            child: WaitingChat(
-                              roomCode: widget.roomCode,
-                              username: _username,
-                              compact: true,
-                              reactionsGrid: true,
-                              reactionsGridColumns: 2,
+                        : null,
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Left chat panel
+                          Flexible(
+                            flex: 2,
+                            child: SizedBox(
+                              height: double.infinity,
+                              child: WaitingChat(
+                                roomCode: widget.roomCode,
+                                username: _username,
+                                compact: true,
+                                reactionsGrid: true,
+                                reactionsGridColumns: 2,
+                              ),
                             ),
                           ),
-                        ),
-                        Expanded(
-                          flex: 7,
-                          child: Builder(
-                            builder: (context) {
-                              final (minW, maxW) = _cardWidthsForCount(
-                                _players.length,
-                              );
-                              return LobbyPlayersRow(
-                                players: _players,
-                                isAdmin: _isAdmin,
-                                currentPlayerId: SocketService.I.id,
-                                minCardWidth: minW,
-                                maxCardWidth: maxW,
-                                onKick: (player) {
-                                  if (player.id == SocketService.I.id) return;
-                                  _service.kick(player.id, isBot: player.isBot);
-                                },
-                              );
-                            },
+                          Expanded(
+                            flex: 7,
+                            child: Builder(
+                              builder: (context) {
+                                final (minW, maxW) = _cardWidthsForCount(
+                                  _players.length,
+                                );
+                                return LobbyPlayersRow(
+                                  players: _players,
+                                  isAdmin: _isAdmin,
+                                  currentPlayerId: SocketService.I.id,
+                                  minCardWidth: minW,
+                                  maxCardWidth: maxW,
+                                  onKick: (player) {
+                                    if (player.id == SocketService.I.id) return;
+                                    _service.kick(
+                                      player.id,
+                                      isBot: player.isBot,
+                                    );
+                                  },
+                                );
+                              },
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                if (_isAdmin)
-                  AdminControls(
-                    onStartGame: () {
-                      if (_players.length < 2) {
-                        AppDialogs.showInfo(
-                          context: context,
-                          title: 'Debuter la partie',
-                          message:
-                              'Il faut au moins 2 joueurs pour commencer la partie',
-                          barrierDismissible: false,
-                        );
-                        return;
-                      }
-                      if (!_isLocked) {
-                        AppDialogs.showInfo(
-                          context: context,
-                          title: 'Debuter la partie',
-                          message:
-                              'Il faut verrouiller la salle afin de commencer la partie',
-                          barrierDismissible: false,
-                        );
-                        return;
-                      }
-                      _service.startGame();
-                    },
-                    startButtonFontSize: 20,
-                  ),
-              ],
+                  if (_isAdmin)
+                    AdminControls(
+                      onStartGame: () {
+                        if (_players.length < 2) {
+                          AppDialogs.showInfo(
+                            context: context,
+                            title: 'Debuter la partie',
+                            message:
+                                'Il faut au moins 2 joueurs pour commencer la partie',
+                            barrierDismissible: false,
+                          );
+                          return;
+                        }
+                        if (!_isLocked) {
+                          AppDialogs.showInfo(
+                            context: context,
+                            title: 'Debuter la partie',
+                            message:
+                                'Il faut verrouiller la salle afin de commencer la partie',
+                            barrierDismissible: false,
+                          );
+                          return;
+                        }
+                        _service.startGame();
+                      },
+                      startButtonFontSize: 20,
+                    ),
+                ],
+              ),
             ),
           ),
         ),
