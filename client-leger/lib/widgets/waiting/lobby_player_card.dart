@@ -36,11 +36,11 @@ class LobbyPlayerCard extends StatelessWidget {
         final w = constraints.maxWidth;
         final h = constraints.maxHeight;
         final cardHeight = h.isFinite ? h : 280.0;
-        final nameFontSize = (w * 0.07).clamp(16.0, 28.0);
-        final iconSize = (w * 0.06).clamp(16.0, 22.0);
+        final nameFontSize = (w * 0.09).clamp(16.0, 28.0);
+        final iconSize = (w * 0.2).clamp(16.0, 22.0);
         final kickSize = (w * 0.07).clamp(18.0, 26.0);
-        final avatarSize = (w * 0.6).clamp(120.0, 200.0);
-        final borderWidth = (w * 0.01).clamp(2.0, 3.0);
+        final avatarSize = (w * 0.9).clamp(120.0, 200.0);
+        final borderWidth = (w * 0.001).clamp(2.0, 3.0);
         final motifHeight = (cardHeight * 0.07).clamp(16.0, 24.0);
 
         return Container(
@@ -51,10 +51,7 @@ class LobbyPlayerCard extends StatelessWidget {
             children: [
               _motif(isAdmin: isAdmin, isBot: isBot, height: motifHeight),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 8,
-                  horizontal: 12,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: isAdmin

@@ -28,8 +28,8 @@ class LobbyPlayersRow extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        const double itemMaxWidth = 340;
-        const double itemMinWidth = 280;
+        const double itemMaxWidth = 220;
+        const double itemMinWidth = 220;
         double itemWidth = itemMaxWidth;
         if (constraints.maxWidth < itemMaxWidth * 1.1) {
           itemWidth = constraints.maxWidth.clamp(itemMinWidth, itemMaxWidth);
@@ -46,7 +46,7 @@ class LobbyPlayersRow extends StatelessWidget {
               alignment: Alignment.topCenter,
               child: Wrap(
                 alignment: WrapAlignment.center,
-                spacing: 16,
+                spacing: 10,
                 runSpacing: 16,
                 children: [
                   for (int i = 0; i < players.length; i++)
