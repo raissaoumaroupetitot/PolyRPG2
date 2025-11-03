@@ -16,6 +16,7 @@ import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 
 class JoinSession extends StatefulWidget {
   @override
@@ -43,6 +44,25 @@ class _JoinSessionState extends State<JoinSession> {
   void initState() {
     super.initState();
     _joinService.connect();
+
+    SocketService.I.off('blockedByUserInRoom');
+    SocketService.I.on('blockedByUserInRoom', (data) {
+      if (!mounted) return;
+      AppDialogs.showInfo(
+        context: context,
+        title: 'Accès refusé',
+        message:
+            "Vous ne pouvez pas rejoindre cette partie car l'hôte vous a bloqué.",
+        barrierDismissible: true,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    SocketService.I.off('blockedByUserInRoom');
+    codeController.dispose();
+    super.dispose();
   }
 
   Future<bool> _openCharacterForm({
@@ -183,7 +203,13 @@ class _JoinSessionState extends State<JoinSession> {
           },
         );
       } else if (message.isNotEmpty) {
-        FeedbackService.showLong(context, message);
+        // Show unified OK-only dialog instead of a toast
+        AppDialogs.showInfo(
+          context: context,
+          title: 'Impossible de rejoindre',
+          message: message,
+          barrierDismissible: true,
+        );
       }
     });
   }
