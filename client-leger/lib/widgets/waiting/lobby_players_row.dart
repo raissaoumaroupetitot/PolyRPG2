@@ -7,12 +7,16 @@ class LobbyPlayersRow extends StatelessWidget {
   final bool isAdmin;
   final String? currentPlayerId;
   final void Function(LobbyPlayer player)? onKick;
+  final double minCardWidth;
+  final double maxCardWidth;
   const LobbyPlayersRow({
     super.key,
     required this.players,
     required this.isAdmin,
     this.currentPlayerId,
     this.onKick,
+    this.minCardWidth = 220,
+    this.maxCardWidth = 220,
   });
 
   @override
@@ -25,28 +29,57 @@ class LobbyPlayersRow extends StatelessWidget {
         ),
       );
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (int i = 0; i < players.length; i++) ...[
-          if (i != 0) const SizedBox(width: 12),
-          Expanded(
-            child: LobbyPlayerCard(
-              name: players[i].name.isEmpty
-                  ? (players[i].isBot ? 'Bot' : 'Joueur')
-                  : players[i].name,
-              status: players[i].status,
-              behavior: players[i].behavior,
-              avatarPath: players[i].avatarPath,
-              isKickVisible:
-                  isAdmin &&
-                  players[i].status != 'admin' &&
-                  (currentPlayerId == null || players[i].id != currentPlayerId),
-              onKick: onKick == null ? null : () => onKick!(players[i]),
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double itemMaxWidth = maxCardWidth;
+        final double itemMinWidth = minCardWidth;
+        double itemWidth = itemMaxWidth;
+        if (constraints.maxWidth < itemMaxWidth * 1.1) {
+          itemWidth = constraints.maxWidth.clamp(itemMinWidth, itemMaxWidth);
+        }
+
+        final double availableHeight = constraints.hasBoundedHeight
+            ? constraints.maxHeight
+            : 280.0;
+
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: availableHeight),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 10,
+                runSpacing: 16,
+                children: [
+                  for (int i = 0; i < players.length; i++)
+                    SizedBox(
+                      width: itemWidth,
+                      height: availableHeight,
+                      child: LobbyPlayerCard(
+                        name: players[i].name.isEmpty
+                            ? (players[i].isBot ? 'Bot' : 'Joueur')
+                            : players[i].name,
+                        status: players[i].status,
+                        behavior: players[i].behavior,
+                        avatarPath: players[i].avatarPath,
+                        isKickVisible:
+                            isAdmin &&
+                            players[i].status != 'admin' &&
+                            (currentPlayerId == null ||
+                                players[i].id != currentPlayerId),
+                        onKick: onKick == null
+                            ? null
+                            : () => onKick!(players[i]),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
-        ],
-      ],
+        );
+      },
     );
   }
 }
