@@ -147,7 +147,7 @@
 
     lucide-icon {
       font-size: 0.5rem;
-      color:var(--secondary)
+      color: var(--secondary);
     }
   }
 }
@@ -157,65 +157,31 @@
   position: relative;
   display: flex;
   align-items: center;
-  bottom: 10rem;
-  right: 3rem;
 }
 
-.visibility-dropdown {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 1000;
+// Style mat-menu items
+::ng-deep .mat-mdc-menu-panel {
+  min-width: 200px !important;
 }
 
-.visibility-options {
-  background: white;
-  border: 1px solid var(--secondary-light);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  min-width: 200px;
-  overflow: auto;
-}
-
-.visibility-option {
-  padding: 0.75rem 1rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  transition: background-color 0.2s;
-  border: none;
-  background: transparent;
-  width: 100%;
-  text-align: left;
-  color: var(--inverted-text-color);
-  font-family:"Papyrus";
+::ng-deep .mat-mdc-menu-item {
+  // display: flex !important;
+  // align-items: center;
+  font-family: "Papyrus";
   font-weight: bolder;
 
-  &:hover {
-    background-color: var(--secondary-very-light);
-  }
-
   &.active {
-    background-color: var(--primary-light);
-    color: var(--inverted-text-color);
+    background-color: var(--primary-dark);
   }
 
   lucide-icon {
-    font-size: 0.5rem;
-  }
-
-  .label {
-    font-size: 0.875rem;
-    flex: 1;
+   font-size: 2rem;
   }
 
   .check-icon {
-    color: var(--primary-dark);
     margin-left: auto;
   }
 }
-
 // Action Buttons
 .action-buttons {
   position: absolute;

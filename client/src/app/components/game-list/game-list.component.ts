@@ -31,11 +31,12 @@ import { ServerToClientEvent } from "@common/socket.events";
 import { SimpleDialogComponent } from "../simple-dialog/simple-dialog.component";
 import { MatDialog } from "@angular/material/dialog";
 import { HttpErrorResponse } from "@angular/common/http";
+import { MatMenuModule } from "@angular/material/menu";
 
 @Component({
   selector: "app-game-list",
   standalone: true,
-  imports: [CommonModule, NgClass, TranslateModule, LucideAngularModule],
+  imports: [CommonModule, NgClass, TranslateModule, LucideAngularModule, MatMenuModule],
   templateUrl: "./game-list.component.html",
   styleUrl: "./game-list.component.scss",
 })

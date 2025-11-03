@@ -43,8 +43,6 @@ export class GameListService {
   getAllGames(): Observable<Game[]> {
     return from(this.authService.getToken()).pipe(
       switchMap((token) => {
-        console.log("Getting all games...");
-        console.log(token);
         return this.http.get<Game[]>(this.allMapsApiUrl, {
           headers: new HttpHeaders({
             Authorization: `Bearer ${token}`,

@@ -164,20 +164,20 @@ label {
 }
 
 .visibility-option {
-  padding: 0.5rem 0;
+  padding: 0.5rem;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  border-radius: 0.75rem;
+  border-radius: 0.2rem;
   transition: background-color 0.2s;
   color: var(--main-text-color);
   &:hover {
-    background-color: var(--secondary-light);
+    background-color: var(--primary-very-dark);
   }
 
   &.active {
-    background-color: var(--secondary);
+    background-color: var(--primary-dark);
   }
 
   .icon {
