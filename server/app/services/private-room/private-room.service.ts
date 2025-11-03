@@ -5,6 +5,7 @@ import { PrivateRoom, PrivateRoomRole, PrivateRoomMember } from '@app/model/sche
 import { Server } from 'socket.io';
 import { UserAccount } from '@common/interfaces/user-account';
 import * as admin from 'firebase-admin'
+import { NotFoundException } from '@nestjs/common';
 
 export interface CreatePrivateRoomDto {
     name: string;
@@ -106,34 +107,43 @@ export class PrivateRoomService {
         return room.save();
     }
 
-    async leaveRoom(roomId: string, userId: string): Promise<PrivateRoom | null> {
-        const room = await this.privateRoomModel.findOne({ 
-            roomId,
-            isActive: true 
-        });
-
-        if (!room) {
-            throw new Error('Salle introuvable');
-        }
-
-        const member = room.members.find(m => m.userId === userId);
-        if (!member) {
-            throw new Error('Vous n\'êtes pas membre de cette salle');
-        }
-
+    async leaveRoom(roomId: string, userId: string, server?: Server): Promise<{ room: PrivateRoom, deleted: boolean }> {
+        const room = await this.privateRoomModel.findOne({ roomId, isActive: true });
+        if (!room) throw new NotFoundException('Canal introuvable.');
+        room.members = room.members.filter(m => m.userId !== userId);
 
         if (room.ownerId === userId) {
+            if (room.members.length > 0) {
+            const randomIndex = Math.floor(Math.random() * room.members.length);
+            const newOwner = room.members[randomIndex];
+            room.ownerId = newOwner.userId;
+
+            room.members = room.members.map(m => ({
+                ...m,
+                role: m.userId === newOwner.userId ? PrivateRoomRole.OWNER : PrivateRoomRole.MEMBER,
+            }));
+
+            if (server) {
+                await this.notifyRoomMembers(server, roomId, 'NewOwnerAssigned', {
+                    roomId,
+                    roomName: room.name,
+                    newOwnerId: newOwner.userId,
+                    newOwnerUsername: newOwner.username,
+                    }, userId);
+                }
+            } else {
             room.isActive = false;
-            await room.save();
-            return room;
+            }
         }
 
+        await room.save();
 
-        room.members = room.members.filter(m => m.userId !== userId);
-        room.lastActivity = new Date();
-
-        return room.save();
+        return {
+            room,
+            deleted: room.members.length === 0
+        };
     }
+
 
     async getRoom(roomId: string): Promise<PrivateRoom | null> {
         return this.privateRoomModel.findOne({ 
@@ -177,15 +187,25 @@ export class PrivateRoomService {
         );
     }
 
-    async notifyRoomMembers(server: Server, roomId: string, event: string, data: any, excludeUserId?: string): Promise<void> {
+    async notifyRoomMembers(
+        server: Server,
+        roomId: string,
+        event: string,
+        data: any,
+        excludeUserId?: string
+    ): Promise<void> {
         const room = await this.getRoom(roomId);
         if (!room) return;
 
-        room.members.forEach(member => {
-            if (excludeUserId && member.userId === excludeUserId) return;
-            
-            server.emit(`user:${member.userId}:${event}`, data);
-        });
+        for (const member of room.members) {
+            if (excludeUserId && member.userId === excludeUserId) continue;
+
+            for (const [_, socket] of server.sockets.sockets) {
+                if (socket.data?.userId === member.userId) {
+                    socket.emit(event, data);
+                }
+            }
+        }
     }
 
     async getRoomMembers(roomId: string): Promise<{ uid: string; username: string }[]> {

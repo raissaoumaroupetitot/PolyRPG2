@@ -438,7 +438,9 @@ export class SocketGateway
         );
       }
 
-      if (!room.isActive) {
+      const result = await this.privateRoomService.leaveRoom(roomId, userId, this.server);
+
+      if (!result.room.isActive) {
         await this.privateRoomService.notifyRoomMembers(
           this.server,
           roomId,
@@ -446,9 +448,7 @@ export class SocketGateway
           { roomId }
         );
 
-        const socketsInRoom = await this.server
-          .in(`private:${roomId}`)
-          .fetchSockets();
+        const socketsInRoom = await this.server.in(`private:${roomId}`).fetchSockets();
         socketsInRoom.forEach((socket) => {
           socket.leave(`private:${roomId}`);
           if (socket.data.privateRooms) {
@@ -462,13 +462,13 @@ export class SocketGateway
           this.server,
           roomId,
           ServerToClientEvent.PrivateRoomUpdated,
-          { room, leftUserId: userId }
+          { room: result.room, leftUserId: userId }
         );
       }
 
       client.emit(ServerToClientEvent.PrivateRoomLeft, {
         roomId,
-        deleted: !room.isActive,
+        deleted: !result.room.isActive,
       });
 
       this.logger.log(`User ${userId} left private room ${roomId}`);
@@ -787,4 +787,6 @@ export class SocketGateway
   emit(event: string, data: any = null) {
     if (this.server) this.server.sockets.emit(event, data);
   }
+
+
 }

@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { SocketCommunicationService } from '../socket-communication/socket-communication.service';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
 
 export interface PrivateRoom { 
   roomId: string; 
@@ -17,7 +18,7 @@ export interface PrivateRoom {
 export interface PrivateRoomMember { 
   userId: string; 
   username: string; 
-  role: 'OWNER' | 'MEMBER';
+  role: 'owner' | 'member';
   joinedAt: Date;
 }
 
@@ -39,7 +40,8 @@ export class PrivateRoomService {
 
   constructor(
     private http: HttpClient,
-    private socketService: SocketCommunicationService
+    private socketService: SocketCommunicationService,
+    private userAccountService: UserAccountService
   ) { }
 
   createRoom(name: string, ownerId: string, ownerUsername: string): Observable<PrivateRoom> {
@@ -82,5 +84,21 @@ export class PrivateRoomService {
         this.socketService.socket.off(ServerToClientEvent.AllPrivateRooms, listener);
       };
     });
+  }
+
+  onNewOwnerAssigned(callback: (data: any) => void): void {
+    const uid = this.userAccountService.accountDetails()?.uid;
+    if (!uid) return;
+
+    const eventName = `user:${uid}:NewOwnerAssigned`;
+    this.socketService.socket.on(eventName, callback);
+  }
+
+  offNewOwnerAssigned(callback: (data: any) => void): void {
+    const uid = this.userAccountService.accountDetails()?.uid;
+    if (!uid) return;
+
+    const eventName = `user:${uid}:NewOwnerAssigned`;
+    this.socketService.socket.off(eventName, callback);
   }
 }

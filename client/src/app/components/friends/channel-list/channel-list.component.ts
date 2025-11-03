@@ -48,6 +48,24 @@ export class ChannelListComponent implements AfterViewChecked {
     private shouldFocusInput = false;
     private currentUserId: string | null = null;
     private currentUsername: string | null = null;
+    private newOwnerHandler = (data: any) => {
+        console.log('[Socket] Reçu: NewOwnerAssigned', data);
+        if (!data) return;
+
+        if (data.newOwnerId === this.currentUserId) {
+        this.dialog.open(SimpleDialogComponent, {
+            disableClose: true,
+            data: {
+            title: 'Changement de propriétaire',
+            messages: [
+                `Vous êtes désormais le propriétaire du canal "${data.roomName ?? data.roomId}".`,
+            ],
+            options: ['OK'],
+            confirm: false,
+            },
+        });
+        }
+    }
 
     ngOnInit() {
         const acc = this.userAccountService.accountDetails() as Account | null;
@@ -56,12 +74,12 @@ export class ChannelListComponent implements AfterViewChecked {
             this.currentUsername = acc.username ?? null;
         }
 
+        if (this.currentUserId) {
+            this.privateRoomService.onNewOwnerAssigned(this.newOwnerHandler);
+        }
+
         this.channels = [
-            {
-            roomId: "general",
-            name: "General",
-            ownerId: "system", 
-            } as PrivateRoom,
+            { roomId: 'general', name: 'General', ownerId: 'system' } as PrivateRoom,
         ];
 
         if (this.currentUserId) {
@@ -69,14 +87,33 @@ export class ChannelListComponent implements AfterViewChecked {
             next: (rooms: PrivateRoom[]) => {
                 this.channels = [
                 this.channels[0],
-                ...rooms.filter((r) => r.roomId !== "general"),
+                ...rooms.filter((r) => r.roomId !== 'general'),
                 ];
             },
-            error: (err: unknown) =>
-                console.error("Erreur de chargement des salles", err),
+            error: (err: unknown) => console.error('Erreur de chargement des salles', err),
+            });
+
+            this.privateRoomService.onNewOwnerAssigned((data: any) => {
+            console.log('[Socket] Reçu: NewOwnerAssigned', data);
+
+            if (!data) return;
+
+            if (data.newOwnerId === this.currentUserId) {
+                this.dialog.open(SimpleDialogComponent, {
+                disableClose: true,
+                data: {
+                    title: 'Changement de propriétaire',
+                    messages: [
+                    `Vous êtes désormais le propriétaire du canal "${data.roomName ?? data.roomId}".`,
+                    ],
+                    options: ['OK'],
+                    confirm: false,
+                },
+                });
+            }
             });
         }
-    }
+        }
 
     onInputChange() { 
         this.errorMessage = null;
@@ -103,30 +140,35 @@ export class ChannelListComponent implements AfterViewChecked {
     confirmCreating() {
         if (!this.newChannelName.trim() || !this.currentUserId || !this.currentUsername) return;
 
-        const trimmedName = this.newChannelName.trim().toLowerCase()
+        const normalize = (name: string) => name.replace(/\s+/g, '').toLowerCase();
+        const normalizedNewName = normalize(this.newChannelName.trim());
 
         const exists = this.channels.some(
-            c => c.name.toLocaleLowerCase() === trimmedName
+            c => normalize(c.name) === normalizedNewName
         );
 
-        if (exists) { 
-            this.errorMessage = `"${this.newChannelName}" existe deja.`;
+        if (exists) {
+            this.openErrorDialog(`Le canal "${this.newChannelName}" existe déjà.`);
             return;
         }
+
         this.privateRoomService
-        .createRoom(this.newChannelName.trim(), this.currentUserId, this.currentUsername)
-        .subscribe({
-            next: (newRoom: PrivateRoom) => {
-            this.channels.splice(1, 0, newRoom);
-            this.cancelCreating();
-            },
-            error: (err: unknown) => {
-                console.error("Erreur de création du canal", err);
-                if (err instanceof Error && err.message.includes("existe deja")) {
-                    this.errorMessage = err.message;
-                }
-            },
-        });
+            .createRoom(this.newChannelName.trim(), this.currentUserId, this.currentUsername)
+            .subscribe({
+                next: (newRoom: PrivateRoom) => {
+                    this.channels.splice(1, 0, newRoom);
+                    this.cancelCreating();
+                },
+                error: (err: unknown) => {
+                    console.error("Erreur de création du canal", err);
+
+                    if (err instanceof Error && err.message.includes("existe deja")) {
+                        this.openErrorDialog(`Le canal "${this.newChannelName}" existe déjà.`);
+                    } else {
+                        this.openErrorDialog(`Une erreur est survenue lors de la création du canal.`);
+                    }
+                },
+            });
     }
 
     ngAfterViewChecked() {
@@ -213,10 +255,29 @@ export class ChannelListComponent implements AfterViewChecked {
 
         if (channel.roomId === "general") return false;
 
-        return channel.members?.some(m => m.userId === this.currentUserId) ?? false;
+        const isMember = channel.members?.some(m => m.userId === this.currentUserId);
+        const isOwner = channel.ownerId === this.currentUserId;
+
+        return isMember || isOwner;
     }
 
     canDelete(channel: PrivateRoom): boolean {
         return this.currentUserId !== null && channel.ownerId === this.currentUserId;
+    }
+
+        private openErrorDialog(message: string): void {
+        this.dialog.open(SimpleDialogComponent, {
+            disableClose: true,
+            data: {
+                title: "Erreur de création de canal",
+                messages: [message],
+                options: ["Fermer"],
+                confirm: false,
+            },
+        });
+    }
+
+    ngOnDestroy() {
+        this.privateRoomService.offNewOwnerAssigned(this.newOwnerHandler);
     }
 }

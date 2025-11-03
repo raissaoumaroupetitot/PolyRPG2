@@ -21,9 +21,6 @@
           (keyup.enter)="confirmCreating()"
           (keyup.escape)="cancelCreating()"
           (input)="onInputChange()" />
-        @if (errorMessage) {
-          <div class="error-message">{{errorMessage}}</div>
-        }
         <div class="channel-actions">
           <div class="clickable-icon confirm-icon" (click)="confirmCreating(); $event.stopPropagation()">
             <lucide-icon [img]="Check" class="icon"></lucide-icon>

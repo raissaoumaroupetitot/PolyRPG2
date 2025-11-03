@@ -43,13 +43,16 @@ export class PrivateRoomController {
         @Param('roomId') roomId: string,
         @Body() { userId }: { userId: string },
         @Res() response: Response
-    ) {
+        ) {
         try {
-            const room = await this.privateRoomService.leaveRoom(roomId, userId);
-            return response.status(HttpStatus.OK).json({ 
-                message: room.isActive ? 'Salle quittée avec succès' : 'Salle supprimée (propriétaire quitté)',
-                room,
-                deleted: !room.isActive
+            const result = await this.privateRoomService.leaveRoom(roomId, userId);
+
+            return response.status(HttpStatus.OK).json({
+            message: result.room.isActive
+                ? 'Salle quittée avec succès'
+                : 'Salle supprimée (propriétaire quitté)',
+            room: result.room,
+            deleted: !result.room.isActive
             });
         } catch (error) {
             return response.status(HttpStatus.BAD_REQUEST).json({ error: error.message });
