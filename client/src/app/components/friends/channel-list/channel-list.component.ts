@@ -97,20 +97,6 @@ export class ChannelListComponent implements AfterViewChecked {
             console.log('[Socket] Reçu: NewOwnerAssigned', data);
 
             if (!data) return;
-
-            if (data.newOwnerId === this.currentUserId) {
-                this.dialog.open(SimpleDialogComponent, {
-                disableClose: true,
-                data: {
-                    title: 'Changement de propriétaire',
-                    messages: [
-                    `Vous êtes désormais le propriétaire du canal "${data.roomName ?? data.roomId}".`,
-                    ],
-                    options: ['OK'],
-                    confirm: false,
-                },
-                });
-            }
             });
         }
         }

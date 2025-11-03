@@ -412,33 +412,23 @@ export class SocketGateway
   async handleLeavePrivateRoom(client: Socket, { roomId }: { roomId: string }) {
     try {
       if (!this.isAuthenticated(client)) {
-        client.emit(
-          ServerToClientEvent.ErrorMessage,
-          "Authentification requise"
-        );
+        client.emit(ServerToClientEvent.ErrorMessage, "Authentification requise");
         return;
       }
 
       const userId = this.getUserId(client);
       if (!userId) {
-        client.emit(
-          ServerToClientEvent.ErrorMessage,
-          "Informations utilisateur manquantes"
-        );
+        client.emit(ServerToClientEvent.ErrorMessage, "Informations utilisateur manquantes");
         return;
       }
 
-      const room = await this.privateRoomService.leaveRoom(roomId, userId);
+      const result = await this.privateRoomService.leaveRoom(roomId, userId);
 
       client.leave(`private:${roomId}`);
 
       if (client.data.privateRooms) {
-        client.data.privateRooms = client.data.privateRooms.filter(
-          (id: string) => id !== roomId
-        );
+        client.data.privateRooms = client.data.privateRooms.filter((id: string) => id !== roomId);
       }
-
-      const result = await this.privateRoomService.leaveRoom(roomId, userId, this.server);
 
       if (!result.room.isActive) {
         await this.privateRoomService.notifyRoomMembers(
@@ -452,9 +442,7 @@ export class SocketGateway
         socketsInRoom.forEach((socket) => {
           socket.leave(`private:${roomId}`);
           if (socket.data.privateRooms) {
-            socket.data.privateRooms = socket.data.privateRooms.filter(
-              (id: string) => id !== roomId
-            );
+            socket.data.privateRooms = socket.data.privateRooms.filter((id: string) => id !== roomId);
           }
         });
       } else {
@@ -674,6 +662,7 @@ export class SocketGateway
 
   onModuleInit() {
     this.roomService.setServer(this.server);
+    this.privateRoomService.setServer(this.server);
   }
 
   @SubscribeMessage(ClientToServerEvent.UpdateUserBalance)

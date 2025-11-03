@@ -87,18 +87,19 @@ export class PrivateRoomService {
   }
 
   onNewOwnerAssigned(callback: (data: any) => void): void {
-    const uid = this.userAccountService.accountDetails()?.uid;
+    const uid = this.getMyUid();
     if (!uid) return;
-
-    const eventName = `user:${uid}:NewOwnerAssigned`;
-    this.socketService.socket.on(eventName, callback);
+    this.socketService.socket.on('NewOwnerAssigned', callback);
   }
 
   offNewOwnerAssigned(callback: (data: any) => void): void {
-    const uid = this.userAccountService.accountDetails()?.uid;
+    const uid = this.getMyUid();
     if (!uid) return;
+    this.socketService.socket.off('NewOwnerAssigned', callback);
+  }
 
-    const eventName = `user:${uid}:NewOwnerAssigned`;
-    this.socketService.socket.off(eventName, callback);
+  private getMyUid(): string | null {
+    const acc = this.userAccountService.accountDetails() as any;
+    return acc?.uid ?? acc?.id ?? acc?._id ?? null;
   }
 }

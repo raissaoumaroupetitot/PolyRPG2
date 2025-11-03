@@ -21,6 +21,12 @@ export interface JoinPrivateRoomDto {
 
 @Injectable()
 export class PrivateRoomService {
+    private server?: Server;
+
+    setServer(server: Server) {
+        this.server = server;
+    }
+
     constructor(
         @InjectModel(PrivateRoom.name) private privateRoomModel: Model<PrivateRoom>
     ) {}
@@ -107,42 +113,50 @@ export class PrivateRoomService {
         return room.save();
     }
 
-    async leaveRoom(roomId: string, userId: string, server?: Server): Promise<{ room: PrivateRoom, deleted: boolean }> {
-        const room = await this.privateRoomModel.findOne({ roomId, isActive: true });
-        if (!room) throw new NotFoundException('Canal introuvable.');
-        room.members = room.members.filter(m => m.userId !== userId);
+    async leaveRoom(roomId: string, userId: string): Promise<{ room: PrivateRoom, deleted: boolean }> {
+    const room = await this.privateRoomModel.findOne({ roomId, isActive: true });
+    if (!room) throw new NotFoundException('Canal introuvable.');
 
-        if (room.ownerId === userId) {
-            if (room.members.length > 0) {
-            const randomIndex = Math.floor(Math.random() * room.members.length);
-            const newOwner = room.members[randomIndex];
-            room.ownerId = newOwner.userId;
+    room.members = room.members.filter(m => m.userId !== userId);
 
-            room.members = room.members.map(m => ({
-                ...m,
-                role: m.userId === newOwner.userId ? PrivateRoomRole.OWNER : PrivateRoomRole.MEMBER,
-            }));
+    if (room.ownerId === userId) {
+      if (room.members.length > 0) {
+        const randomIndex = Math.floor(Math.random() * room.members.length);
+        const newOwner = room.members[randomIndex];
+        room.ownerId = newOwner.userId;
 
-            if (server) {
-                await this.notifyRoomMembers(server, roomId, 'NewOwnerAssigned', {
-                    roomId,
-                    roomName: room.name,
-                    newOwnerId: newOwner.userId,
-                    newOwnerUsername: newOwner.username,
-                    }, userId);
-                }
-            } else {
-            room.isActive = false;
-            }
+        room.members = room.members.map(m => ({
+          ...m,
+          role: m.userId === newOwner.userId ? PrivateRoomRole.OWNER : PrivateRoomRole.MEMBER,
+        }));
+
+        if (this.server) {
+          await this.notifyRoomMembers(
+            this.server,
+            roomId,
+            'NewOwnerAssigned',
+            {
+              roomId,
+              roomName: room.name,
+              newOwnerId: newOwner.userId,
+              newOwnerUsername: newOwner.username,
+            },
+            userId
+          );
         }
-
-        await room.save();
-
-        return {
-            room,
-            deleted: room.members.length === 0
-        };
+      } else {
+        room.isActive = false;
+      }
     }
+
+    await room.save();
+
+    return {
+      room,
+      deleted: room.members.length === 0
+    };
+  }
+
 
 
     async getRoom(roomId: string): Promise<PrivateRoom | null> {
