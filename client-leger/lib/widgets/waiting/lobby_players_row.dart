@@ -7,12 +7,16 @@ class LobbyPlayersRow extends StatelessWidget {
   final bool isAdmin;
   final String? currentPlayerId;
   final void Function(LobbyPlayer player)? onKick;
+  final double minCardWidth;
+  final double maxCardWidth;
   const LobbyPlayersRow({
     super.key,
     required this.players,
     required this.isAdmin,
     this.currentPlayerId,
     this.onKick,
+    this.minCardWidth = 220,
+    this.maxCardWidth = 220,
   });
 
   @override
@@ -28,8 +32,8 @@ class LobbyPlayersRow extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        const double itemMaxWidth = 220;
-        const double itemMinWidth = 220;
+        final double itemMaxWidth = maxCardWidth;
+        final double itemMinWidth = minCardWidth;
         double itemWidth = itemMaxWidth;
         if (constraints.maxWidth < itemMaxWidth * 1.1) {
           itemWidth = constraints.maxWidth.clamp(itemMinWidth, itemMaxWidth);

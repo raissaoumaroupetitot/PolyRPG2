@@ -312,6 +312,23 @@ class _WaitingPageState extends State<WaitingPage> {
     if (mounted) setState(() => _username = name);
   }
 
+  // We calculate the card widths dynamically based on the number of players.
+  (double minW, double maxW) _cardWidthsForCount(int count) {
+    double base;
+    if (count <= 4) {
+      base = 220;
+    } else if (count == 5) {
+      base = 180;
+    } else if (count == 6) {
+      base = 150;
+    } else {
+      base = 150;
+    }
+    final double maxW = base;
+    final double minW = (base - 20).clamp(120, base).toDouble();
+    return (minW, maxW);
+  }
+
   @override
   void dispose() {
     // Cancel subscriptions
@@ -418,14 +435,22 @@ class _WaitingPageState extends State<WaitingPage> {
                         // Right players cards area
                         Expanded(
                           flex: 7,
-                          child: LobbyPlayersRow(
-                            players: _players,
-                            isAdmin: _isAdmin,
-                            currentPlayerId: SocketService.I.id,
-                            onKick: (player) {
-                              // Admin kicks target; avoid self
-                              if (player.id == SocketService.I.id) return;
-                              _service.kick(player.id, isBot: player.isBot);
+                          child: Builder(
+                            builder: (context) {
+                              final (minW, maxW) = _cardWidthsForCount(
+                                _players.length,
+                              );
+                              return LobbyPlayersRow(
+                                players: _players,
+                                isAdmin: _isAdmin,
+                                currentPlayerId: SocketService.I.id,
+                                minCardWidth: minW,
+                                maxCardWidth: maxW,
+                                onKick: (player) {
+                                  if (player.id == SocketService.I.id) return;
+                                  _service.kick(player.id, isBot: player.isBot);
+                                },
+                              );
                             },
                           ),
                         ),
