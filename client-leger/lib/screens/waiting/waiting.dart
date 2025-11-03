@@ -318,11 +318,11 @@ class _WaitingPageState extends State<WaitingPage> {
     if (count <= 4) {
       base = 220;
     } else if (count == 5) {
-      base = 180;
+      base = 190;
     } else if (count == 6) {
-      base = 150;
+      base = 170;
     } else {
-      base = 150;
+      base = 170;
     }
     final double maxW = base;
     final double minW = (base - 20).clamp(120, base).toDouble();
@@ -431,8 +431,6 @@ class _WaitingPageState extends State<WaitingPage> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 16),
-                        // Right players cards area
                         Expanded(
                           flex: 7,
                           child: Builder(
