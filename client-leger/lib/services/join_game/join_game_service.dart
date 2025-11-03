@@ -31,9 +31,9 @@ class JoinGameService {
     'friendsOnlyAccess':
         'Cette partie est réservée aux amis du créateur. Vous ne pouvez pas la rejoindre.',
     'hasBlockedUsersInRoom':
-        "Vous ne pouvez pas rejoindre cette partie car l'hôte vous a bloqué.",
+        "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué.",
     'blockedByUserInRoom':
-        "Vous ne pouvez pas rejoindre cette partie car l'hôte vous a bloqué.",
+        "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué.",
   };
 
   // Cache avatars from server to build valid payloads
