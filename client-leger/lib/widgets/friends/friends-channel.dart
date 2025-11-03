@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
+import 'package:client_leger/widgets/friends/blocked_users_page.dart';
 
 class FriendsChannel extends StatefulWidget {
   const FriendsChannel({super.key, this.onClose});
@@ -41,60 +43,20 @@ class FriendsChannelState extends State<FriendsChannel> {
 
   Future<bool> _confirmRemoveFriend(String username) async {
     if (!mounted) return false;
-    final result = await showDialog<bool>(
+    return AppDialogs.showConfirm(
       context: context,
-      barrierDismissible: true,
-      builder: (ctx) {
-        return AlertDialog(
-          backgroundColor: const Color(0xFF3C352A),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: const Text(
-            'Confirmation',
-            style: TextStyle(
-              fontFamily: FontFamily.PAPYRUS,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-          content: Text(
-            "Voulez-vous retirer $username de votre liste d'amis?",
-            style: const TextStyle(
-              color: Colors.white70,
-              fontFamily: FontFamily.PAPYRUS,
-              fontSize: 24,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text(
-                'Annuler',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontFamily: FontFamily.PAPYRUS,
-                  fontSize: 18,
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text(
-                'OK',
-                style: TextStyle(
-                  color: Colors.redAccent,
-                  fontFamily: FontFamily.PAPYRUS,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+      title: 'Confirmation',
+      message: "Voulez-vous retirer $username de votre liste d'amis?",
     );
-    return result ?? false;
+  }
+
+  Future<bool> _confirmBlockUser(String username) async {
+    if (!mounted) return false;
+    return AppDialogs.showConfirm(
+      context: context,
+      title: 'Confirmation',
+      message: "Voulez-vous bloquer $username ?",
+    );
   }
 
   @override
@@ -298,6 +260,12 @@ class FriendsChannelState extends State<FriendsChannel> {
     ).push(MaterialPageRoute(builder: (_) => const UserSearchPage()));
   }
 
+  void _openBlockedUsers() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const BlockedUsersPage()));
+  }
+
   void _handleClosePressed() {
     FocusScope.of(context).unfocus();
     if (widget.onClose != null) {
@@ -411,6 +379,15 @@ class FriendsChannelState extends State<FriendsChannel> {
                         width: double.infinity,
                         fontSize: 22,
                       ),
+                      const SizedBox(height: 12),
+                      FriendsActionButton(
+                        label: 'Usagers bloqués',
+                        isPressed: false,
+                        onTap: _openBlockedUsers,
+                        onHighlightChanged: (_) {},
+                        width: double.infinity,
+                        fontSize: 22,
+                      ),
                     ],
                   ),
                 ),
@@ -474,7 +451,21 @@ class FriendsChannelState extends State<FriendsChannel> {
                                     username: username,
                                   );
                                 },
-                                onBlock: () {},
+                                onBlock: () async {
+                                  final uid = (f['uid'] ?? '').toString();
+                                  if (uid.isEmpty) return;
+                                  final confirmed = await _confirmBlockUser(
+                                    username,
+                                  );
+                                  if (!confirmed) return;
+                                  if (!mounted) return;
+                                  setState(() {
+                                    _friends.removeWhere(
+                                      (e) => (e['uid'] ?? '') == uid,
+                                    );
+                                  });
+                                  _friend.blockUser(uid);
+                                },
                               ),
                             );
                           },
