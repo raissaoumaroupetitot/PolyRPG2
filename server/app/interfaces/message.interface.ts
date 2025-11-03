@@ -6,4 +6,5 @@ export interface IMessage {
     message: string;
     timestamp?: Date;
     type: MessageType;
+    senderUid?: string; 
 }

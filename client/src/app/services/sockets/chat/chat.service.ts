@@ -10,12 +10,15 @@ import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events'
 import { MessageType } from '@common/interfaces/message-type';
 import { map, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { Subject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class ChatService {
     private chatsUrl = `${environment.serverUrl}/chat`;
+    private messagesSubject = new Subject<ChatMessage>();
+    public messages$ = this.messagesSubject.asObservable();
     constructor(
         private socketCommunication: SocketCommunicationService,
         private http: HttpClient,
@@ -38,6 +41,8 @@ export class ChatService {
                 username: backendMessage.username || 'Inconnu',
                 message: backendMessage.message,
                 timestamp: backendMessage.timestamp || new Date(),
+                senderUid: backendMessage.senderUid || 'Inconnu',
+                roomId: backendMessage.roomId ?? undefined,
             };
             callback(formattedMessage, backendMessage.type);
         });
@@ -72,6 +77,7 @@ export class ChatService {
                     username: backendMessage.username,
                     message: backendMessage.message,
                     timestamp: backendMessage.timestamp,
+                    senderUid: backendMessage.senderUid || 'Inconnu',
                 })),
             ),
         );

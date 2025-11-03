@@ -29,44 +29,44 @@ export class MessageService {
             return;
         }
 
+        const serverTimestamp = new Date();
         let processedMessage: IMessage;
 
-        const serverTimestamp = new Date();
-
         switch (message.type) {
-            case MessageType.ROOM:
-                const roomId = this.roomService.getRoomId(client);
-                processedMessage = {
-                    ...message,
-                    roomId,
-                    username: authenticatedUsername,
-                    timestamp: serverTimestamp,
-                };
-                break;
-
             case MessageType.GLOBAL:
                 processedMessage = {
                     ...message,
                     roomId: 'global',
                     username: authenticatedUsername,
+                    senderUid: authenticatedUserId,
                     timestamp: serverTimestamp,
                 };
                 break;
 
             case MessageType.PRIVATE:
-                const hasAccess = await this.privateRoomService.hasAccess(message.roomId!, authenticatedUserId);
-                if (!hasAccess) {
-                    throw new Error('Accès refusé à cette salle privée');
+            case MessageType.ROOM: {
+                if (!message.roomId) {
+                    client.emit(ServerToClientEvent.ErrorMessage, 'roomId manquant pour un canal privé');
+                    return;
                 }
-                
+
+                const hasAccess = await this.privateRoomService.hasAccess(message.roomId, authenticatedUserId);
+                if (!hasAccess) {
+                    client.emit(ServerToClientEvent.ErrorMessage, 'Accès refusé à ce canal privé');
+                    return;
+                }
+
                 processedMessage = {
                     ...message,
+                    roomId: message.roomId,
                     username: authenticatedUsername,
+                    senderUid: authenticatedUserId,
                     timestamp: serverTimestamp,
                 };
-                
-                await this.privateRoomService.updateLastActivity(message.roomId!);
+
+                await this.privateRoomService.updateLastActivity(message.roomId);
                 break;
+            }
 
             default:
                 throw new Error(`Type de message non supporté: ${message.type}`);
@@ -75,25 +75,69 @@ export class MessageService {
         await this.saveMessage(client, server, processedMessage);
     }
 
+
     async saveMessage(client: Socket, server: Server, message: IMessage) {
         try {
             const savedMessage = await this.chatService.saveMessage(message);
-            
-            switch (message.type) {
-                case MessageType.ROOM:
-                    server.to(message.roomId).emit(ServerToClientEvent.MessageReceived, savedMessage);
-                    break;
 
-                case MessageType.GLOBAL:
-                    server.emit(ServerToClientEvent.MessageReceived, savedMessage);
+            const normalized = {
+                message: savedMessage.message,
+                username: savedMessage.username,
+                senderUid: savedMessage.senderUid,
+                timestamp: savedMessage.timestamp,
+                roomId: message.roomId,
+                type: message.type,
+            };
+
+            switch (message.type) {
+                case MessageType.GLOBAL: {
+                    const senderUid = normalized.senderUid!;
+                    for (const [_, socket] of server.sockets.sockets) {
+                        const uid = socket.data?.userId;
+                        if (!uid) continue;
+                        const blocked = await this.privateRoomService.isBlockedBetween(senderUid, uid);
+                        if (!blocked) {
+                            socket.emit(ServerToClientEvent.MessageReceived, normalized);
+                        }
+                    }
                     break;
+                }
 
                 case MessageType.PRIVATE:
-                    server.to(`private:${message.roomId}`).emit(ServerToClientEvent.MessageReceived, savedMessage);
+                case MessageType.ROOM: {
+                    const senderUid = normalized.senderUid!;
+                    const members = await this.privateRoomService.getRoomMembers(normalized.roomId!);
+
+                    for (const [_, socket] of server.sockets.sockets) {
+                        if (socket.data?.userId === senderUid) {
+                            socket.emit(ServerToClientEvent.MessageReceived, normalized);
+                            break;
+                        }
+                    }
+
+                    for (const member of members) {
+                        if (member.uid === senderUid) continue;
+
+                        const blocked = await this.privateRoomService.isBlockedBetween(senderUid, member.uid);
+                        if (blocked) continue; 
+
+                        for (const [_, socket] of server.sockets.sockets) {
+                            if (socket.data?.userId === member.uid) {
+                                socket.emit(ServerToClientEvent.MessageReceived, normalized);
+                            }
+                        }
+                    }
                     break;
+                }
+
+                default:
+                    console.warn(`Type de message non supporté: ${message.type}`);
             }
         } catch (error) {
-            client.emit(ServerToClientEvent.ErrorMessage, `Failed to send ${message.type} message.`);
+            client.emit(
+                ServerToClientEvent.ErrorMessage,
+                `Échec de l’envoi du message ${message.type}: ${error.message}`,
+            );
         }
     }
 }
