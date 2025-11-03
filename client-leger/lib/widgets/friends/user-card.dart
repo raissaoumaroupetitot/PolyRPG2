@@ -1,6 +1,7 @@
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class UserCard extends StatelessWidget {
   final String username;
@@ -31,7 +32,7 @@ class UserCard extends StatelessWidget {
         final bool isNetwork =
             url.startsWith('http://') || url.startsWith('https://');
         final ImageProvider imageProvider = isNetwork
-            ? NetworkImage(url)
+            ? CachedNetworkImageProvider(url)
             : AssetImage(url);
 
         return Card(

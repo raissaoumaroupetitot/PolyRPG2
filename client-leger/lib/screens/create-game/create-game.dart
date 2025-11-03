@@ -8,6 +8,7 @@ import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:client_leger/services/singleton/service-locator.dart';
 
 class CreateGame extends StatefulWidget {
   @override
@@ -40,7 +41,11 @@ class _CreateGameState extends State<CreateGame> {
     try {
       final base = _normalizeBase(baseUrl);
       final uri = Uri.parse('${base}api/maps/visible');
-      final res = await http.get(uri);
+      final token = await ServiceLocator.auth.getToken(forceRefresh: false);
+      final res = await http.get(
+        uri,
+        headers: {if (token != null) 'Authorization': 'Bearer $token'},
+      );
       if (res.statusCode >= 200 && res.statusCode < 300) {
         final List<dynamic> data = jsonDecode(res.body) as List<dynamic>;
         final games = data
