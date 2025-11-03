@@ -24,6 +24,7 @@ import { SettingsPageComponent } from "@app/pages/settings-page/settings-page.co
 import { StorePageComponent } from "@app/pages/store-page/store-page.component";
 import { TranslateLoader, TranslateModule } from "@ngx-translate/core";
 import { Observable } from "rxjs";
+import { LeaderboardsPageComponent } from "@app/pages/leaderboards-page/leaderboards-page.component";
 
 export class CustomTranslateLoader implements TranslateLoader {
   constructor(private http: HttpClient) {}
@@ -55,6 +56,7 @@ const routes: Routes = [
   { path: "signup", component: SignupPageComponent },
   { path: "store-page", component: StorePageComponent},
   { path: "settings-page", component: SettingsPageComponent },
+  { path: "leaderboards-page", component: LeaderboardsPageComponent },
   { path: "**", redirectTo: "/home" },
 ];
 bootstrapApplication(AppComponent, {

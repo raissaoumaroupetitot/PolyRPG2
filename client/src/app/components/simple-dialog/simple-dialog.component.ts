@@ -39,8 +39,8 @@ export class SimpleDialogComponent {
             action: this.data.confirm ? DialogResult.Left : DialogResult.Close,
             input: this.data.isInput ? this.inputValue : null,
         });
-        if (this.data.title === 'DIALOG.TITLE.SAVE_SUCCESS') {
-            this.router.navigate([PathRoute.Admin]);
+        if (this.data.title === "MAP_VALIDATOR.SAVE_SUCCESS") {
+          this.router.navigate([PathRoute.Admin]);
         }
     }
 

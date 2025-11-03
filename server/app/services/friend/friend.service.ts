@@ -15,7 +15,7 @@ export class FriendService {
 
     async getAllUsers(client: Socket, uid: string): Promise<void> {
         try {
-            const users = await this.userService.getAllUsers(uid);
+            const users = await this.userService.getVisibleUsers(uid);
             client.emit(ServerToClientEvent.AllUsers, users);
         } catch (error) {
             this.emitError(
@@ -401,7 +401,7 @@ export class FriendService {
         );
 
         if (userSocket) {
-            const users = await this.userService.getAllUsers(userId);
+            const users = await this.userService.getVisibleUsers(userId);
             userSocket.emit(ServerToClientEvent.AllUsers, users);
         }
     }

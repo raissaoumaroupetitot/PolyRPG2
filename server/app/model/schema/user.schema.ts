@@ -32,6 +32,10 @@ export class User {
   @Prop({ type: Number, default: 0 })
   balance: number;
 
+  @ApiProperty({ type: Number, required: false })
+  @Prop({ type: Number, default: 0 })
+  lifetimeEarnings: number;
+
   @ApiProperty({ type: String, required: false })
   @Prop({ type: String, default: ["./assets/images/backgrounds/title_page_bgd16.jpg"] })
   ownedBackgrounds: string[];

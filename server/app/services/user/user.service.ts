@@ -9,13 +9,17 @@ import {
 } from "@app/constants";
 import { Theme } from "@common/interfaces/theme";
 import { FieldValue, WriteBatch } from "firebase-admin/firestore";
+import { MapDocument } from "@app/model/schema/map.schema";
+import { InjectModel } from "@nestjs/mongoose";
+import { Model } from "mongoose";
 @Injectable()
 export class UserService {
   activeUsers: Set<string> = new Set();
   private readonly logger = new Logger(UserService.name);
 
   constructor(
-    @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin
+    @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin,
+    @InjectModel(Map.name) private mapModel: Model<MapDocument>
   ) {}
 
   addActiveUser(uid: string) {
@@ -53,6 +57,7 @@ export class UserService {
       await this.deleteLinks(uid, batch);
       await this.firebaseAdmin.auth().deleteUser(uid);
       await batch.commit();
+      await this.mapModel.deleteMany({ creatorId: uid });
       return true;
     } catch (error) {
       console.error(error);
@@ -134,7 +139,7 @@ export class UserService {
     return await this.firebaseAdmin.auth().verifyIdToken(token);
   }
 
-  async getUserAccount(uid: string) {
+  async getUserAccount(uid: string){
     const docSnapshot = await this.firebaseAdmin
       .firestore()
       .collection("users")
@@ -162,8 +167,12 @@ export class UserService {
         password,
         avatarURL: avatarURL ?? null,
         createdAt: createdAt as any,
-        balance: 0,
+        balance: 30,
         selectedLanguage: "fr",
+        ownedBackgrounds: ["./assets/images/backgrounds/title_page_bgd16.jpg"],
+        selectedBackground: "./assets/images/backgrounds/title_page_bgd16.jpg",
+        ownedThemes: [Theme.Gold, Theme.Blue],
+        selectedTheme: Theme.Gold,
       };
       await this.firebaseAdmin
         .firestore()
@@ -191,6 +200,7 @@ export class UserService {
           password,
           avatarURL: avatarURL ?? null,
           balance: 30,
+          lifetimeEarnings: 0,
           ownedBackgrounds: [
             "./assets/images/backgrounds/title_page_bgd16.jpg",
           ],
@@ -223,7 +233,7 @@ export class UserService {
     }
   }
 
-  async modifyUserAccount(uid: string, data: Partial<UserAccount>) {
+  async modifyUserAccount(uid: string, data: Partial<UserAccount>): Promise<string> {
     const user = await this.getUserAccount(uid);
     const email = UserAccountValidator.validateEmail(data.email);
     const username = UserAccountValidator.validateUsername(data.username);
@@ -241,20 +251,24 @@ export class UserService {
     ) {
       throw new Error("Pseudonyme existe déjà");
     }
-    if (user.email !== email)
+     let mayBeToken = null;
+    if (user.email !== email){
       await this.firebaseAdmin.auth().updateUser(uid, {
         email: email,
       });
+    
+        mayBeToken = await this.firebaseAdmin.auth().createCustomToken(uid);}
     if (user.username !== username) {
       await this.firebaseAdmin.auth().updateUser(uid, {
         displayName: username,
       });
     }
-    return this.firebaseAdmin
+      await this.firebaseAdmin
       .firestore()
       .collection("users")
       .doc(uid)
       .update(data);
+    return mayBeToken;
   }
 
   async sendFriendRequest(
@@ -545,7 +559,7 @@ export class UserService {
     }
   }
 
-  async updateUserBalance(uid: string, amount: number): Promise<number> {
+  async updateUserBalance(uid: string, amount: number, addToLifetimeEarnings: boolean): Promise<number> {
     const userRef = this.firebaseAdmin.firestore().collection("users").doc(uid);
 
     const userDoc = await userRef.get();
@@ -553,14 +567,27 @@ export class UserService {
       throw new Error("User not found");
     }
 
-    await userRef.update({
-      balance: amount,
-    });
+    const userData = userDoc.data();
+    const currentBalance = userData?.balance || 0;
+    const lifetimeEarnings = userData?.lifetimeEarnings || 0;
 
-    this.logger.log(`User balance updated to ${amount}`);
+    // Compute the difference
+    const diff = amount - currentBalance;
+
+    const updates: Record<string, number> = {
+      balance: amount,
+    };
+
+    if (diff > 0 && addToLifetimeEarnings) {
+      updates.lifetimeEarnings = lifetimeEarnings + diff;
+    }
+
+    await userRef.update(updates);
 
     return amount;
   }
+
+
 
   async getOwnedBackgrounds(uid: string): Promise<string[]> {
     return this.getOwnedItems(uid, "ownedBackgrounds");
@@ -965,7 +992,7 @@ export class UserService {
     return blockedUsers.filter((user) => user !== null);
   }
 
-  async getAllUsers(requestingUid: string): Promise<UserAccount[]> {
+  async getVisibleUsers(requestingUid: string): Promise<UserAccount[]> {
     try {
       const snapshot = await this.firebaseAdmin
         .firestore()
@@ -1007,6 +1034,29 @@ export class UserService {
           return true;
         });
       }
+
+      return users;
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      throw new Error("Failed to fetch users from Firestore");
+    }
+  }
+
+  async getEveryUser(): Promise<UserAccount[]> {
+    try {
+      const snapshot = await this.firebaseAdmin
+        .firestore()
+        .collection("users")
+        .get();
+
+      if (snapshot.empty) {
+        return [];
+      }
+
+      let users = snapshot.docs.map((doc) => ({
+        uid: doc.id,
+        ...(doc.data() as UserAccount),
+      }));
 
       return users;
     } catch (error) {

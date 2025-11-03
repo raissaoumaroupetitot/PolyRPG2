@@ -109,9 +109,9 @@
     "MAP_NAME_PLACEHOLDER": "Please enter map name",
     "MAP_DESCRIPTION": "Map Description",
     "MAP_DESCRIPTION_PLACEHOLDER": "Please enter map description",
-
     "OBJECTS": "Items",
-    "MAP_SIZE_AND_MODE_PROMPT": "Please choose map size and game mode"
+    "MAP_SIZE_AND_MODE_PROMPT": "Please choose map size and game mode",
+    "MAP_STATE": "Map Access Level"
   },
   "MAP_VALIDATOR": {
     "INVALID_MAP": "Invalid map",
@@ -163,6 +163,11 @@
       "CLASSIC": "Classic",
       "CTF": "CTF"
     },
+    "STATE": {
+      "PRIVATE": "private",
+      "SHARED": "private-shared",
+      "PUBLIC": "public"
+    },
     "MAP_NAME": "Map Name",
     "PLAYER_COUNT": "Player Count",
     "ACTIONS": {
@@ -205,7 +210,8 @@
       "ITEM_PICKED_UP": "{{playerName}} picked up {{itemKey}}",
       "COMBAT_RESULT": "Attack result: {{attack}} + {{attackDice}} (dice) = {{attackTotal}}\nDefense result: {{defense}} + {{defenseDice}} (dice) = {{defenseTotal}}",
       "UNKNOWN": "Unknown log message."
-    }
+    },
+    "CREATED_BY": "created by"
   },
   "CHANNELS": {
     "TITLE": "Channels",
@@ -327,24 +333,13 @@
         "EMAIL_PLACEHOLDER": "your.email@example.com",
         "EMAIL_REQUIRED": "Email address is required",
         "EMAIL_INVALID": "Invalid format",
-        "EMAIL_NO_SPACES": "Email address must not contain spaces",
-
-        "PASSWORD": "Password",
-        "PASSWORD_PLACEHOLDER": "8-20 characters",
-        "PASSWORD_REQUIRED": "Password is required",
-        "PASSWORD_MIN": "Minimum 8 characters",
-        "PASSWORD_NO_SPACES": "Password must not contain spaces",
-        "PASSWORD_NO_SPACES_MIN": "Minimum 8 characters, must not contain spaces",
-
-        "SHOW_PASSWORD": "Show password"
+        "EMAIL_NO_SPACES": "Email address must not contain spaces"
       },
       "MODIFY_ACCOUNT_ERRORS": {
         "EMAIL_REQUIRED": "Email required",
         "EMAIL_INVALID": "Invalid email address",
         "USERNAME_REQUIRED": "Username required",
         "USERNAME_LENGTH": "Username must be between 3 and 20 characters",
-        "PASSWORD_REQUIRED": "Password required",
-        "PASSWORD_LENGTH": "Password must be between 8 and 20 characters",
         "EMAIL_EXISTS": "Email already associated with an account",
         "USERNAME_EXISTS": "Username already exists"
       },
@@ -552,5 +547,19 @@
     "INVALID_MODE": "- The game mode is invalid",
     "INVALID_NB_PLAYERS": "- The number of players is invalid for the selected map size",
     "INVALID_NB_OBJECTS": "- The number of objects is invalid for the selected map size"
+  },
+  "LEADERBOARDS_PAGE": {
+    "TITLE": "Leaderboards",
+    "TOTAL_USERS": "Total Users",
+    "LOADING": "Loading leaderboards...",
+    "USERNAME": "Username",
+    "RANK": "Rank",
+    "LIFETIME_EARNINGS": "Lifetime Earnings",
+    "GAMES_PLAYED": "Games Played",
+    "WINS": "Wins",
+    "WINRATE": "Win Rate",
+    "TOTAL_GAME_DURATION": "Total Game Duration",
+    "BLOCKED_USER": "Blocked User",
+    "BLOCKED_ME": "This user has blocked me"
   }
 }

@@ -556,6 +556,17 @@ export class SocketGateway
     this.friendService.getAllUsers(client, uid);
   }
 
+  @SubscribeMessage(ClientToServerEvent.GetEveryUser)
+  async handleGetEveryUsers(client: Socket) {
+    try {
+      const users = await this.userService.getEveryUser();
+      client.emit(ServerToClientEvent.EveryUser, users);
+    } catch (error) {
+      console.error('Error getting every user:', error);
+      client.emit(ServerToClientEvent.ErrorMessage, 'Failed to fetch users');
+    }
+  }
+
   @SubscribeMessage(ClientToServerEvent.SendFriendRequest)
   handleSendFriendRequest(
     client: Socket,
@@ -626,41 +637,6 @@ export class SocketGateway
     this.friendService.getBlockedUsers(client);
   }
 
-  @SubscribeMessage(ClientToServerEvent.ModifyUserAccount)
-  async handleModifyUserAccount(
-    client: Socket,
-    accountDetails: {
-      username: string;
-      email: string;
-      avatarURL: string;
-    }
-  ) {
-    await this.userService
-      .modifyUserAccount(client.data.userId, accountDetails)
-      .then(() => {
-        this.logger.log("User account modified");
-        if (
-          accountDetails.avatarURL !== client.data.avatarURL ||
-          accountDetails.username !== client.data.username
-        ) {
-          this.logger.log("Notifying User account modified to all users");
-          this.server.emit(ServerToClientEvent.ModifiedUserAccount, {
-            uid: client.data.userId,
-            newAvatarURL:
-              accountDetails.avatarURL !== client.data.avatarURL? accountDetails.avatarURL : null,
-          });
-        }
-        client.emit(ServerToClientEvent.ModifiedUserAccountSuccessfully);
-        client.data.username = accountDetails.username;
-        client.data.email = accountDetails.email;
-        client.data.avatarURL = accountDetails.avatarURL;
-      })
-      .catch((error) => {
-        this.logger.log("User account modification error");
-        client.emit(ServerToClientEvent.ModifyUserAccountErrorMessage, error.message);
-      });
-  }
-
   @SubscribeMessage(ClientToServerEvent.GetUserStatistics)
   async handleGetUserStatistics(client: Socket) {
     const statistics = await this.userStatisticsService.getUserStatistics(
@@ -669,6 +645,14 @@ export class SocketGateway
     this.logger.log("User statistics fetched");
     client.emit(ServerToClientEvent.UserStatistics, statistics);
   }
+
+  @SubscribeMessage(ClientToServerEvent.GetAllUserStatistics)
+  async handleGetAllUsersStatistics(client: Socket) {
+    const allStatistics = await this.userStatisticsService.getAllUsersStatistics();
+    this.logger.log("All users statistics fetched");
+    client.emit(ServerToClientEvent.AllUserStatistics, allStatistics);
+  }
+
 
   private getSocketByUid(uid: string): Socket | undefined {
     const sockets = this.server.sockets.sockets;
@@ -685,20 +669,20 @@ export class SocketGateway
   }
 
   @SubscribeMessage(ClientToServerEvent.UpdateUserBalance)
-  async handleUpdateUserBalance(client: Socket, amount: number) {
+  async handleUpdateUserBalance(client: Socket, payload: { amount: number; addToLifetimeEarnings: boolean }) {
     try {
       const uid = this.getUserId(client);
       if (!uid) {
         return { success: false, error: "User not authenticated" };
       }
 
-      await this.userService.updateUserBalance(uid, amount);
+      await this.userService.updateUserBalance(uid, payload.amount, payload.addToLifetimeEarnings);
 
       client.emit(ServerToClientEvent.BalanceUpdated, {
-        balance: amount,
+        balance: payload.amount,
       });
 
-      return { success: true, balance: amount };
+      return { success: true, balance: payload.amount };
     } catch (error) {
       return { success: false, error: error.message };
     }
@@ -796,5 +780,16 @@ export class SocketGateway
 
   emit(event: string, data: any = null) {
     if (this.server) this.server.sockets.emit(event, data);
+  }
+
+  // Helper method to update socket client data from HTTP endpoint
+  modifyClientData(
+    userId: string,
+    data: { username: string; avatarURL: string; email: string }
+  ) {
+    const socket = this.getSocketByUid(userId);
+    if (socket) {
+      socket.data = { ...socket.data, ...data };
+    }
   }
 }
