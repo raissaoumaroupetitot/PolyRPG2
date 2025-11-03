@@ -343,7 +343,10 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.ModifiedUserAccount,
-      async (modificationInfos: { uid: string; newAvatarUrl: string | null; }) => {
+      async (modificationInfos: {
+        uid: string;
+        newAvatarUrl: string | null;
+      }) => {
         if (modificationInfos.newAvatarUrl) {
           await this.fireStorageService.loadAvatar(
             modificationInfos.newAvatarUrl
@@ -694,28 +697,31 @@ export class UserAccountService {
 
   async updateAccountDetails(
     email: string,
-    password: string,
     username: string,
     avatarURL: string
   ): Promise<void> {
-    if (
-      email === this.accountDetails.email &&
-      password === this.accountDetails.password &&
-      username === this.accountDetails.username &&
-      avatarURL === this.accountDetails.avatarURL
-    )
-      return;
-    if (!this.isSocketConnected()) {
-      console.error(
-        "Socket not connected, cannot send update account details request"
-      );
-      return;
+    const token = await this.authService.getToken();
+
+    const response: any = await firstValueFrom(
+      this.http.patch(
+        `${this.userURL}`,
+        {
+          email,
+          username,
+          avatarURL,
+        },
+        {
+          headers: new HttpHeaders({
+            Authorization: `Bearer ${token}`,
+          }),
+        }
+      )
+    );
+    if (response.token) {
+      await this.authService.signOut();
+      await this.authService.signInWithCustomToken(response.token);
     }
-    this.socketService.send(ClientToServerEvent.ModifyUserAccount, {
-      email,
-      password,
-      username,
-      avatarURL,
-    });
+    this.accountDetails.set(response.user);
+    console.log("Account details updated successfully");
   }
 }

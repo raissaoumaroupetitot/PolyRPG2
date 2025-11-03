@@ -89,10 +89,10 @@
     "MAP_NAME_PLACEHOLDER": "Entrez le nom de votre carte",
     "MAP_DESCRIPTION": "Description de la carte",
     "MAP_DESCRIPTION_PLACEHOLDER": "Entrez la description de votre carte",
-
     "OBJECTS": "Objets",
     "MAP_SIZE_AND_MODE_PROMPT": "Veuillez choisir la taille et le mode de jeu",
-    "GAME_ALREADY_DELETED": "Jeu déjà supprimé par un autre utilisateur"
+    "GAME_ALREADY_DELETED": "Jeu déjà supprimé par un autre utilisateur",
+    "MAP_STATE": "Niveau d'accès de la carte"
   },
   "MAP_VALIDATOR": {
     "INVALID_MAP": "Carte invalide",
@@ -164,6 +164,11 @@
       "CLASSIC": "Classique",
       "CTF": "CTF"
     },
+    "STATE": {
+      "PRIVATE": "privé",
+      "SHARED": "privé-partagé",
+      "PUBLIC": "publique"
+    },
     "MAP_NAME": "Nom de la carte",
     "PLAYER_COUNT": "Nombre de joueurs",
     "ACTIONS": {
@@ -206,7 +211,8 @@
       "ITEM_PICKED_UP": "{{playerName}} a ramassé {{itemKey}}",
       "COMBAT_RESULT": "Résultat de l'attaque : {{attack}} + {{attackDice}} (dé) = {{attackTotal}}\nRésultat de la défense : {{defense}} + {{defenseDice}} (dé) = {{defenseTotal}}",
       "UNKNOWN": "Message de log inconnu."
-    }
+    },
+    "CREATED_BY": "créé par"
   },
   "CHANNELS": {
     "TITLE": "Canaux",
@@ -327,24 +333,14 @@
         "EMAIL_PLACEHOLDER": "votre.email@exemple.com",
         "EMAIL_REQUIRED": "L'adresse courriel est requise",
         "EMAIL_INVALID": "Format invalide",
-        "EMAIL_NO_SPACES": "L'adresse courriel ne doit pas contenir d’espaces",
+        "EMAIL_NO_SPACES": "L'adresse courriel ne doit pas contenir d’espaces"
 
-        "PASSWORD": "Mot de passe",
-        "PASSWORD_PLACEHOLDER": "8-20 caractères",
-        "PASSWORD_REQUIRED": "Le mot de passe est requis",
-        "PASSWORD_MIN": "Minimum 8 caractères",
-        "PASSWORD_NO_SPACES": "Le mot de passe ne doit pas contenir d’espaces",
-        "PASSWORD_NO_SPACES_MIN": "Minimum 8 caractères, ne doit pas contenir d’espaces",
-
-        "SHOW_PASSWORD": "Afficher le mot de passe"
       },
       "MODIFY_ACCOUNT_ERRORS": {
         "EMAIL_REQUIRED": "Adresse e-mail requise",
         "EMAIL_INVALID": "Adresse e-mail invalide",
         "USERNAME_REQUIRED": "Pseudonyme requis",
         "USERNAME_LENGTH": "Pseudonyme doit contenir entre 3 et 20 caractères",
-        "PASSWORD_REQUIRED": "Mot de passe requis",
-        "PASSWORD_LENGTH": "Le mot de passe doit contenir entre 8 et 20 caractères",
         "EMAIL_EXISTS": "Adresse courriel déjà associée à un compte",
         "USERNAME_EXISTS": "Pseudonyme existe déjà"
       },

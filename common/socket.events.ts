@@ -153,12 +153,14 @@ export enum ServerToClientEvent {
 
   UserStatistics = "userStatistics",
   AllUserStatistics = "AllUserStatistics",
-  ModifiedUserAccountSuccessfully = "modifiedUserAccountSuccessfully",
   ModifiedUserAccount = "ModifiedUserAccount",
   UserDeleted = "UserDeleted",
   NewUserCreated = "NewUserCreated",
-  ModifyUserAccountErrorMessage = "ModifyUserAccountErrorMessage",
-  WaitingRoomsUpdated = 'waitingRoomsUpdated',
+
+  WaitingRoomsUpdated = "waitingRoomsUpdated",
+
+  MapsUpdated = "mapsUpdated",
+  MapsListUpdated = "MapsListUpdated",
 
   EveryUser = "everyUser",
 }
