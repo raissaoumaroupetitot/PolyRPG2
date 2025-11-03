@@ -159,7 +159,6 @@ export enum ServerToClientEvent {
   NewUserCreated = "NewUserCreated",
 
   WaitingRoomsUpdated = "waitingRoomsUpdated",
-
   MapsUpdated = "mapsUpdated",
   MapsListUpdated = "MapsListUpdated",
 
