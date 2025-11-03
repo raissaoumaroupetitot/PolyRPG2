@@ -42,6 +42,7 @@ export class ChatService {
                 message: backendMessage.message,
                 timestamp: backendMessage.timestamp || new Date(),
                 senderUid: backendMessage.senderUid || 'Inconnu',
+                roomId: backendMessage.roomId ?? undefined,
             };
             callback(formattedMessage, backendMessage.type);
         });

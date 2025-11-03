@@ -11,7 +11,6 @@ import {
     ViewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { ActivatedRoute } from "@angular/router";
 import { ChatMessageComponent } from "@app/components/chat-message/chat-message.component";
 import { ChatMessage } from "@app/interfaces/chat-message";
 import { LogMessage } from "@app/interfaces/log-message";
@@ -53,7 +52,6 @@ export class ChatBoxComponent implements OnInit, OnChanges, AfterViewChecked, On
 
     constructor(
         private chatService: ChatService,
-        private route: ActivatedRoute,
         private socketCommunicationService: SocketCommunicationService,
         private userAccountService: UserAccountService,
         private translate: TranslateService
@@ -76,9 +74,10 @@ export class ChatBoxComponent implements OnInit, OnChanges, AfterViewChecked, On
 
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['roomCode'] && !changes['roomCode'].firstChange) {
-        this.messages = [];
-        this.loadMessages();
-        this.scrollToBottom();
+            this.socketCommunicationService.socket.emit('joinRoom', { roomId: this.roomCode });
+            this.messages = [];
+            this.loadMessages();
+            this.scrollToBottom();
         }
     }
 
@@ -98,21 +97,19 @@ export class ChatBoxComponent implements OnInit, OnChanges, AfterViewChecked, On
             1;
     }
 
-    ngOnInit() {
+    async ngOnInit() {
+    await this.socketCommunicationService.connect();
+
     const user = this.userAccountService.accountDetails();
     const myUid = user?.uid; 
     const participants = this.roomCode?.split('_') ?? []; 
     this.roomPartnerUid = participants.find(uid => uid !== myUid);
-    if (!this.roomCode) {
-        this.chatType = this.translate.instant('CHAT.TITLE');
 
-        this.routeSub = this.route.queryParams.subscribe((params) => {
-        this.roomCode = params["roomCode"] ?? null;
-        this.loadMessages();
-        });
-    } else {
-        this.loadMessages(); 
+    if (this.roomCode) {
+        this.socketCommunicationService.socket.emit('joinRoom', { roomId: this.roomCode });
     }
+
+    this.loadMessages();
 
     this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
         if (type === MessageType.ROOM && message.roomId === this.roomCode) {

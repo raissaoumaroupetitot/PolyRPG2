@@ -211,4 +211,15 @@ export class PrivateRoomService {
     private generateRoomId(): string {
         return `private_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     }
+
+    async isBlockedBetween(aUid: string, bUid: string): Promise<boolean> {
+        const [a, b] = await Promise.all([
+            this.getUserByUid(aUid),
+            this.getUserByUid(bUid),
+        ]);
+        if (!a || !b) return false;
+        const aBlocksB = a.blockedUsers?.includes?.(bUid) ?? false;
+        const bBlocksA = b.blockedUsers?.includes?.(aUid) ?? false;
+        return aBlocksB || bBlocksA;
+    }
 }
