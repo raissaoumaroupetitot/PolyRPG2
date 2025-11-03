@@ -10,6 +10,12 @@ export enum GameMode {
     CaptureTheFlag = 'GAME.MODE.CTF',
 }
 
+export enum GameState {
+  Public = "GAME.STATE.PUBLIC",
+  Private = "GAME.STATE.PRIVATE",
+  Shared = "GAME.STATE.SHARED",
+}
+
 export enum TileType {
     Ground = 1,
     Ice = 2,

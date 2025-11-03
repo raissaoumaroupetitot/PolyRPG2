@@ -626,41 +626,6 @@ export class SocketGateway
     this.friendService.getBlockedUsers(client);
   }
 
-  @SubscribeMessage(ClientToServerEvent.ModifyUserAccount)
-  async handleModifyUserAccount(
-    client: Socket,
-    accountDetails: {
-      username: string;
-      email: string;
-      avatarURL: string;
-    }
-  ) {
-    await this.userService
-      .modifyUserAccount(client.data.userId, accountDetails)
-      .then(() => {
-        this.logger.log("User account modified");
-        if (
-          accountDetails.avatarURL !== client.data.avatarURL ||
-          accountDetails.username !== client.data.username
-        ) {
-          this.logger.log("Notifying User account modified to all users");
-          this.server.emit(ServerToClientEvent.ModifiedUserAccount, {
-            uid: client.data.userId,
-            newAvatarURL:
-              accountDetails.avatarURL !== client.data.avatarURL? accountDetails.avatarURL : null,
-          });
-        }
-        client.emit(ServerToClientEvent.ModifiedUserAccountSuccessfully);
-        client.data.username = accountDetails.username;
-        client.data.email = accountDetails.email;
-        client.data.avatarURL = accountDetails.avatarURL;
-      })
-      .catch((error) => {
-        this.logger.log("User account modification error");
-        client.emit(ServerToClientEvent.ModifyUserAccountErrorMessage, error.message);
-      });
-  }
-
   @SubscribeMessage(ClientToServerEvent.GetUserStatistics)
   async handleGetUserStatistics(client: Socket) {
     const statistics = await this.userStatisticsService.getUserStatistics(
@@ -796,5 +761,16 @@ export class SocketGateway
 
   emit(event: string, data: any = null) {
     if (this.server) this.server.sockets.emit(event, data);
+  }
+
+  // Helper method to update socket client data from HTTP endpoint
+  modifyClientData(
+    userId: string,
+    data: { username: string; avatarURL: string; email: string }
+  ) {
+    const socket = this.getSocketByUid(userId);
+    if (socket) {
+      socket.data = { ...socket.data, ...data };
+    }
   }
 }
