@@ -472,7 +472,7 @@ class _WaitingPageState extends State<WaitingPage> {
                                     final (minW, maxW) = _cardWidthsForCount(
                                       _players.length,
                                     );
-                                    return LobbyPlayersRow(
+                                    final row = LobbyPlayersRow(
                                       players: _players,
                                       isAdmin: _isAdmin,
                                       currentPlayerId: SocketService.I.id,
@@ -487,6 +487,14 @@ class _WaitingPageState extends State<WaitingPage> {
                                         );
                                       },
                                     );
+                                    // If there is only one player, gently nudge the card left
+                                    // so it appears closer to the page center instead of too far right.
+                                    return (_players.length == 1)
+                                        ? Transform.translate(
+                                            offset: const Offset(-115, 0),
+                                            child: row,
+                                          )
+                                        : row;
                                   },
                                 ),
                               ),
