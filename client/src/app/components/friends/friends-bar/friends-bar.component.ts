@@ -23,6 +23,7 @@ import { MatSnackBar } from "@angular/material/snack-bar";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { PrivateRoom } from "@app/services/sockets/private-room/private-room.service";
 import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
+import { PrivateChatBoxComponent } from "@app/private-chat-box/private-chat-box.component";
 
 export enum UserListType {
     Friends = "friends",
@@ -44,7 +45,8 @@ export enum UserListType {
         ChannelListComponent,
         GlobalChatBoxComponent,
         TranslateModule,
-        ChatBoxComponent
+        ChatBoxComponent, 
+        PrivateChatBoxComponent,
     ],
     templateUrl: "./friends-bar.component.html",
     styleUrls: ["./friends-bar.component.scss"],
@@ -55,6 +57,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     @Input() hasChatOnly?: boolean = false;
     @Output() tabChanged = new EventEmitter<"friends" | "chatRooms">();
     @Output() barClosed = new EventEmitter<void>();
+    
 
     @ViewChild("dialogContainer", { static: false })
     dialogContainer!: ElementRef;
@@ -340,6 +343,16 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     }
 
     onChannelSelected(channel: PrivateRoom) {
+        if (!channel.type) {
+            if (channel.roomId === "general") {
+                channel.type = "global";
+            } else if (channel.ownerId !== "system" && channel.members.length <= 2) {
+                channel.type = "private";
+            } else {
+                channel.type = "room";
+            }
+        }
+
         this.selectedChannel = channel;
         this.updateContentMargin();
     }

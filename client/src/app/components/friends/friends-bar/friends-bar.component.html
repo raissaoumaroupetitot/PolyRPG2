@@ -7,16 +7,22 @@
       <lucide-icon [img]="X"></lucide-icon>     
     </button>   
   </div>   
-  <div class="chat">    
-    @if (selectedChannel?.roomId === "general") {
-      <app-global-chat-box />
-    } @else if (selectedChannel) {
-      <app-chat-box 
-        [roomCode]="selectedChannel.roomId"
-        [isToggleable]="false"
-      /> 
-    }
-  </div> 
+  <div class="chat">
+  @if (selectedChannel?.type === "global") {
+    <app-global-chat-box />
+  } @else if (selectedChannel?.type === "private") {
+    <app-private-chat-box 
+      [roomCode]="selectedChannel?.roomId ?? null"
+      [isToggleable]="false"
+    />
+  } @else if (selectedChannel?.type === "room") {
+    <app-chat-box
+      [roomCode]="selectedChannel?.roomId"
+      [isToggleable]="false"
+      [isSidebarChannel]="true"
+    />
+  }
+</div>
 </div>  
 <div class="friends-bar" [class.open]="isOpen" [class.with-chat]="selectedChannel">
   <div class="tabs-container">     

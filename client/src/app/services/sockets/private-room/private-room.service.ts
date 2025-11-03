@@ -13,6 +13,7 @@ export interface PrivateRoom {
   members: PrivateRoomMember[];
   isActive: boolean; 
   lastActivity: Date;
+  type?: "global" | "private" | "room";
 }
 
 export interface PrivateRoomMember { 
