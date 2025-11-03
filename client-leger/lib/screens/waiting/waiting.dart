@@ -433,6 +433,16 @@ class _WaitingPageState extends State<WaitingPage> {
                 if (_isAdmin)
                   AdminControls(
                     onStartGame: () {
+                      if (_players.length < 2) {
+                        AppDialogs.showInfo(
+                          context: context,
+                          title: 'Debuter la partie',
+                          message:
+                              'Il faut au moins 2 joueurs pour commencer la partie',
+                          barrierDismissible: false,
+                        );
+                        return;
+                      }
                       if (!_isLocked) {
                         AppDialogs.showInfo(
                           context: context,
