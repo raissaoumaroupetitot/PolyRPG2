@@ -138,21 +138,21 @@ class _UserSearchPageState extends State<UserSearchPage> {
   }
 
   void _showSnackBarSuccess(String message) {
-    const accent = Color.fromARGB(255, 186, 173, 111);
+    final palette = ThemeConfig.palette.value;
     _messengerKey.currentState?.hideCurrentSnackBar();
     _messengerKey.currentState?.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: accent,
+        backgroundColor: palette.primary,
         content: Row(
           children: [
-            const Icon(Icons.check_circle, color: Colors.black87),
+            Icon(Icons.check_circle, color: palette.invertedTextColor),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(
-                  color: Colors.black,
+                style: TextStyle(
+                  color: palette.invertedTextColor,
                   fontFamily: FontFamily.PAPYRUS,
                   fontWeight: FontWeight.bold,
                 ),
@@ -166,20 +166,21 @@ class _UserSearchPageState extends State<UserSearchPage> {
   }
 
   void _showSnackBarError(String message) {
+    final palette = ThemeConfig.palette.value;
     _messengerKey.currentState?.hideCurrentSnackBar();
     _messengerKey.currentState?.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: Colors.red.shade700,
+        backgroundColor: palette.primary,
         content: Row(
           children: [
-            const Icon(Icons.error_outline, color: Colors.white),
+            Icon(Icons.error_outline, color: palette.invertedTextColor),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: palette.invertedTextColor,
                   fontFamily: FontFamily.PAPYRUS,
                   fontWeight: FontWeight.bold,
                 ),

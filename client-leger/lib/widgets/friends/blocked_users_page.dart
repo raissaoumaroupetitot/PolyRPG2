@@ -75,21 +75,22 @@ class _BlockedUsersPageState extends State<BlockedUsersPage> {
 
   void _showErrorSnackBar(String message) {
     final messenger = ScaffoldMessenger.of(context);
+    final palette = ThemeConfig.palette.value;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          backgroundColor: Colors.red.shade700,
+          backgroundColor: palette.primary,
           content: Row(
             children: [
-              const Icon(Icons.error_outline, color: Colors.white),
+              Icon(Icons.error_outline, color: palette.invertedTextColor),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   message,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: palette.invertedTextColor,
                     fontFamily: FontFamily.PAPYRUS,
                     fontWeight: FontWeight.bold,
                   ),
