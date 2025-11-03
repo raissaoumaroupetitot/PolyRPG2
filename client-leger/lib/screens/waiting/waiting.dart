@@ -417,78 +417,88 @@ class _WaitingPageState extends State<WaitingPage> {
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Stack(
+                        fit: StackFit.expand,
                         children: [
-                          // Left chat panel
-                          Flexible(
-                            flex: 2,
-                            child: SizedBox(
-                              height: double.infinity,
-                              child: WaitingChat(
-                                roomCode: widget.roomCode,
-                                username: _username,
-                                compact: true,
-                                reactionsGrid: true,
-                                reactionsGridColumns: 2,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Left chat panel
+                              Flexible(
+                                flex: 2,
+                                child: SizedBox(
+                                  height: double.infinity,
+                                  child: WaitingChat(
+                                    roomCode: widget.roomCode,
+                                    username: _username,
+                                    compact: true,
+                                    reactionsGrid: true,
+                                    reactionsGridColumns: 2,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 7,
-                            child: Builder(
-                              builder: (context) {
-                                final (minW, maxW) = _cardWidthsForCount(
-                                  _players.length,
-                                );
-                                return LobbyPlayersRow(
-                                  players: _players,
-                                  isAdmin: _isAdmin,
-                                  currentPlayerId: SocketService.I.id,
-                                  minCardWidth: minW,
-                                  maxCardWidth: maxW,
-                                  onKick: (player) {
-                                    if (player.id == SocketService.I.id) return;
-                                    _service.kick(
-                                      player.id,
-                                      isBot: player.isBot,
+                              Expanded(
+                                flex: 7,
+                                child: Builder(
+                                  builder: (context) {
+                                    final (minW, maxW) = _cardWidthsForCount(
+                                      _players.length,
+                                    );
+                                    return LobbyPlayersRow(
+                                      players: _players,
+                                      isAdmin: _isAdmin,
+                                      currentPlayerId: SocketService.I.id,
+                                      minCardWidth: minW,
+                                      maxCardWidth: maxW,
+                                      onKick: (player) {
+                                        if (player.id == SocketService.I.id)
+                                          return;
+                                        _service.kick(
+                                          player.id,
+                                          isBot: player.isBot,
+                                        );
+                                      },
                                     );
                                   },
-                                );
-                              },
-                            ),
+                                ),
+                              ),
+                            ],
                           ),
+                          if (_isAdmin)
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: AdminControls(
+                                onStartGame: () {
+                                  if (_players.length < 2) {
+                                    AppDialogs.showInfo(
+                                      context: context,
+                                      title: 'Debuter la partie',
+                                      message:
+                                          'Il faut au moins 2 joueurs pour commencer la partie',
+                                      barrierDismissible: false,
+                                    );
+                                    return;
+                                  }
+                                  if (!_isLocked) {
+                                    AppDialogs.showInfo(
+                                      context: context,
+                                      title: 'Debuter la partie',
+                                      message:
+                                          'Il faut verrouiller la salle afin de commencer la partie',
+                                      barrierDismissible: false,
+                                    );
+                                    return;
+                                  }
+                                  _service.startGame();
+                                },
+                                startButtonFontSize: 20,
+                                horizontalAlignment: MainAxisAlignment.center,
+                              ),
+                            ),
                         ],
                       ),
                     ),
                   ),
-                  if (_isAdmin)
-                    AdminControls(
-                      onStartGame: () {
-                        if (_players.length < 2) {
-                          AppDialogs.showInfo(
-                            context: context,
-                            title: 'Debuter la partie',
-                            message:
-                                'Il faut au moins 2 joueurs pour commencer la partie',
-                            barrierDismissible: false,
-                          );
-                          return;
-                        }
-                        if (!_isLocked) {
-                          AppDialogs.showInfo(
-                            context: context,
-                            title: 'Debuter la partie',
-                            message:
-                                'Il faut verrouiller la salle afin de commencer la partie',
-                            barrierDismissible: false,
-                          );
-                          return;
-                        }
-                        _service.startGame();
-                      },
-                      startButtonFontSize: 20,
-                    ),
                 ],
               ),
             ),
