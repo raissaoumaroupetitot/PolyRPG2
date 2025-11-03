@@ -335,7 +335,7 @@ class _WaitingPageState extends State<WaitingPage> {
   (double minW, double maxW) _cardWidthsForCount(int count) {
     double base;
     if (count <= 4) {
-      base = 220;
+      base = 250;
     } else if (count == 5) {
       base = 190;
     } else if (count == 6) {
@@ -510,7 +510,7 @@ class _WaitingPageState extends State<WaitingPage> {
                                     // so it appears closer to the page center instead of too far right.
                                     return (_players.length == 1)
                                         ? Transform.translate(
-                                            offset: const Offset(-115, 0),
+                                            offset: const Offset(-130, 0),
                                             child: row,
                                           )
                                         : row;
