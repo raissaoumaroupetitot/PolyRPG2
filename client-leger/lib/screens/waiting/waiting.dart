@@ -432,7 +432,19 @@ class _WaitingPageState extends State<WaitingPage> {
                 ),
                 if (_isAdmin)
                   AdminControls(
-                    onStartGame: () => _service.startGame(),
+                    onStartGame: () {
+                      if (!_isLocked) {
+                        AppDialogs.showInfo(
+                          context: context,
+                          title: 'Debuter la partie',
+                          message:
+                              'Il faut verrouiller la salle afin de commencer la partie',
+                          barrierDismissible: false,
+                        );
+                        return;
+                      }
+                      _service.startGame();
+                    },
                     startButtonFontSize: 20,
                   ),
               ],
