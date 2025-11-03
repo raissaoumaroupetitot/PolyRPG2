@@ -1,37 +1,113 @@
+import 'dart:async';
+
+import 'package:client_leger/interfaces/player.dart';
+import 'package:client_leger/interfaces/position.dart';
+import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:flutter/material.dart';
 
 class PlayerInfoInventory extends StatefulWidget {
-  const PlayerInfoInventory({super.key});
+  const PlayerInfoInventory({
+    super.key,
+    required this.gameRoomService,
+    this.room,
+  });
+  final GameRoomService gameRoomService;
+  final Map<String, dynamic>? room;
 
   @override
   State<PlayerInfoInventory> createState() => _PlayerInfoInventoryState();
 }
 
 class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
+  StreamSubscription? _listAllPlayersSub;
+  StreamSubscription? _activePlayerSub;
+  List<Player>? listAllPlayersStatic;
+  List<Player>? listAllPlayersDynamic;
+  Player? localPlayer;
+  int? movementPoints;
+
+  void _bindToGameRoomService() {
+    _listAllPlayersSub = widget.gameRoomService.listPlayers$.listen((
+      allPlayers,
+    ) {
+      if (mounted)
+        setState(() {
+          listAllPlayersDynamic = allPlayers;
+          localPlayer = getLocalPlayer(listAllPlayersDynamic);
+          movementPoints = localPlayer?.attributes["movementPointsLeft"];
+        });
+    });
+
+    _activePlayerSub = widget.gameRoomService.activePlayer$.listen((
+      activePlayer,
+    ) {
+      if (mounted) {
+        setState(() {
+          if (localPlayer?.name == activePlayer["name"]) {
+            localPlayer?.attributes = activePlayer["attributes"];
+            localPlayer?.inventory = activePlayer["inventory"];
+            localPlayer?.attributes["currentHp"] =
+                activePlayer["attributes"]["totalHp"];
+          }
+        });
+      }
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.room != null) {
+      listAllPlayersStatic = (widget.room!["listPlayers"] as List)
+          .map((p) => Player.fromJson(Map<String, dynamic>.from(p)))
+          .toList();
+      localPlayer = getLocalPlayer(listAllPlayersStatic);
+      movementPoints = localPlayer?.attributes["speed"];
+    }
+    _bindToGameRoomService();
+  }
+
+  @override
+  void dispose() {
+    _listAllPlayersSub?.cancel();
+    _activePlayerSub?.cancel();
+    super.dispose();
+  }
+
+  Player? getLocalPlayer(List<Player>? typeAllPlayers) {
+    if (widget.room == null) return null;
+    String? socketId = widget.gameRoomService.socket.id;
+    if (socketId == null || typeAllPlayers == null) return null;
+
+    return typeAllPlayers.firstWhere(
+      (player) => player.id == socketId,
+      orElse: () => Player(
+        id: '',
+        isActive: false,
+        name: '',
+        inventory: [],
+        position: Position(x: 0, y: 0),
+        positionHistory: [],
+        collectedItems: [],
+        spawnPosition: Position(x: 0, y: 0),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    String playerName = "Player 1";
-    String profileImage = 'assets/images/characters/Artemis.webp';
-
     int currentHealth = 3;
     int maxHealth = 4;
     double healthPercentage = currentHealth / maxHealth;
-    bool isD4Attack = true;
-    int movementPoints = 6;
+    // bool isD4Attack = true;
     int actionPoints = 1;
-
-    String object1 = 'assets/images/objects/zeus-lightning.jpg';
-    String object2 = 'assets/images/objects/helm-of-darkness.jpg';
-    // String object1 = '';
-    // String object2 = '';
-
     return Container(
       margin: const EdgeInsets.all(10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            playerName,
+            localPlayer!.name,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 18,
@@ -49,7 +125,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: Image.asset(
-                    profileImage,
+                    localPlayer!.avatar["src"],
                     width: 100,
                     height: 100,
                     fit: BoxFit.cover,
@@ -159,9 +235,9 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                           ),
                         ),
                         Image.asset(
-                          isD4Attack
-                              ? 'assets/images/icones/D4.png'
-                              : 'assets/images/icones/D6.png',
+                          // isD4Attack ?
+                          'assets/images/icones/D4.png',
+                          // : 'assets/images/icones/D6.png',
                           width: 20,
                           height: 20,
                           fit: BoxFit.cover,
@@ -184,9 +260,9 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                           ),
                         ),
                         Image.asset(
-                          isD4Attack
-                              ? 'assets/images/icones/D6.png'
-                              : 'assets/images/icones/D4.png',
+                          // isD4Attack?
+                          'assets/images/icones/D6.png',
+                          // : 'assets/images/icones/D4.png',
                           width: 20,
                           height: 20,
                           fit: BoxFit.cover,
@@ -212,7 +288,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
               ),
               SizedBox(width: 16),
               ...List.generate(
-                movementPoints,
+                movementPoints ?? 0,
                 (index) => Container(
                   margin: EdgeInsets.only(right: 7),
                   child: CircleAvatar(
@@ -281,35 +357,41 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
-                    width: 75,
-                    height: 75,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: object1 == "" ? Color.fromRGBO(40, 37, 37, 1) : null,
-                      image: object1 != ""
-                          ? DecorationImage(
-                              image: AssetImage(object1),
-                              fit: BoxFit.cover,
-                            )
-                          : null,
-                    )),
-                    const SizedBox(width: 20),
-                    Container(
-                    width: 75,
-                    height: 75,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: object2 == "" ? Color.fromRGBO(40, 37, 37, 1) : null,
-                      image: object2 != ""
-                          ? DecorationImage(
-                              image: AssetImage(object2),
-                              fit: BoxFit.cover,
-                            )
-                          : null,
-                    )),
-                  ]
-                )
+                    if (localPlayer?.inventory != null)
+                      ...List.generate(2, (index) {
+                        if (index < localPlayer!.inventory.length) {
+                          final item = localPlayer!.inventory[index];
+                          final imagePath = item["image"] ?? "";
+                          return Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 10),
+                            width: 75,
+                            height: 75,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              image: DecorationImage(
+                                image: AssetImage(imagePath),
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          );
+                        } else {
+                          return Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 10),
+                            width: 75,
+                            height: 75,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              color: const Color.fromRGBO(30, 30, 30, 1),
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.2),
+                                width: 1,
+                              ),
+                            ),
+                          );
+                        }
+                      }),
+                  ],
+                ),
               ],
             ),
           ),

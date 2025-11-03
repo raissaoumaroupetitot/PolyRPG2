@@ -1,3 +1,4 @@
+import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -8,10 +9,12 @@ class CircularTimerWidget extends StatefulWidget {
   final VoidCallback? onTimerComplete;
   final VoidCallback? onTimerStart;
   final VoidCallback? onTimerPause;
+  final GameRoomService gameRoomService;
 
   const CircularTimerWidget({
     Key? key,
     required this.totalTimeInSeconds,
+    required this.gameRoomService,
     this.warningTimeInSeconds = 5,
     this.onTimerComplete,
     this.onTimerStart,
@@ -28,10 +31,14 @@ class _TimerState extends State<CircularTimerWidget>
   Timer? _timer;
   int _timeRemaining = 0;
   bool _isTimerRunning = false;
+  int turnTime = 30;
+
+  StreamSubscription? _timerSub;
 
   @override
   void initState() {
     super.initState();
+    _bindToGameRoomService();
     _timeRemaining = widget.totalTimeInSeconds;
     _animationController = AnimationController(
       duration: Duration(seconds: widget.totalTimeInSeconds),
@@ -42,8 +49,15 @@ class _TimerState extends State<CircularTimerWidget>
   @override
   void dispose() {
     _animationController.dispose();
+    _timerSub?.cancel();
     _timer?.cancel();
     super.dispose();
+  }
+
+  void _bindToGameRoomService() {
+    _timerSub = widget.gameRoomService.time$.listen((timer) {
+      if (mounted) setState(() => turnTime = timer);
+    });
   }
 
   void startTimer() {
@@ -98,8 +112,13 @@ class _TimerState extends State<CircularTimerWidget>
 
   @override
   Widget build(BuildContext context) {
-    final bool isWarning = _timeRemaining < widget.warningTimeInSeconds;
+    final bool isWarning = turnTime < widget.warningTimeInSeconds;
     double timerSize = 120;
+
+    double computedProgress = (turnTime / widget.totalTimeInSeconds).clamp(
+      0.0,
+      1.0,
+    );
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -117,7 +136,7 @@ class _TimerState extends State<CircularTimerWidget>
                   builder: (context, child) {
                     return CustomPaint(
                       painter: CircularTimerPainter(
-                        progress: _animationController.value,
+                        progress: computedProgress,
                         isWarning: isWarning,
                       ),
                     );
@@ -125,7 +144,7 @@ class _TimerState extends State<CircularTimerWidget>
                 ),
               ),
               Text(
-                _isTimerRunning ? _timeRemaining.toString() : "--",
+                turnTime.toString(),
                 style: TextStyle(
                   fontSize: 32,
                   fontFamily: 'verdana',
@@ -137,34 +156,6 @@ class _TimerState extends State<CircularTimerWidget>
           ),
         ),
         const SizedBox(height: 30),
-        Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            ElevatedButton(
-              onPressed: _isTimerRunning ? null : startTimer,
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-              ),
-              child: const Text('Start'),
-            ),
-            const SizedBox(width: 5),
-            ElevatedButton(
-              onPressed: _isTimerRunning ? pauseTimer : null,
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-              ),
-              child: const Text('Pause'),
-            ),
-            const SizedBox(width: 5),
-            ElevatedButton(
-              onPressed: resetTimer,
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-              ),
-              child: const Text('Reset'),
-            ),
-          ],
-        ),
       ],
     );
   }
@@ -174,10 +165,7 @@ class CircularTimerPainter extends CustomPainter {
   final double progress;
   final bool isWarning;
 
-  CircularTimerPainter({
-    required this.progress,
-    required this.isWarning,
-  });
+  CircularTimerPainter({required this.progress, required this.isWarning});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -198,7 +186,7 @@ class CircularTimerPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     const startAngle = -math.pi / 2;
-    final sweepAngle = 2 * math.pi * (1 - progress);
+    final sweepAngle = 2 * math.pi * progress;
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
@@ -211,6 +199,7 @@ class CircularTimerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(CircularTimerPainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.isWarning != isWarning;
+    return oldDelegate.progress != progress ||
+        oldDelegate.isWarning != isWarning;
   }
 }

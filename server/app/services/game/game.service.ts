@@ -444,6 +444,14 @@ export class GameService {
     this.isPlayerFell = false;
     const player = this.getActivePlayer(room);
     this.initTileHistory(room);
+    if (!Array.isArray(path)) {
+      if (path && typeof path === 'object') {
+        path = [path];
+      } else {
+        console.warn("Invalid path received:", path);
+        return;
+      }
+    }
     for (const tile of path) {
       this.isMoving = true;
       player.position = tile;

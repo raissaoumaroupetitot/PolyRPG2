@@ -1,4 +1,9 @@
+import 'dart:async';
+
 import 'package:client_leger/screens/game/turn-actions.dart';
+import 'package:client_leger/screens/menu/menu.dart';
+import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:client_leger/widgets/time-turn-dialog/circular_timer_turn.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/screens/game/game-grid.dart';
 import 'package:client_leger/screens/game/timer.dart';
@@ -6,19 +11,73 @@ import 'package:client_leger/screens/game/player-info-inventory.dart';
 import 'package:client_leger/screens/game/ingame-player-sidebar.dart';
 
 class Game extends StatefulWidget {
-  const Game({super.key});
+  final Map<String, dynamic>? room;
+  final String accesCode;
+  final GameRoomService gameRoomService;
+  const Game({
+    super.key,
+    this.room,
+    required this.gameRoomService,
+    required this.accesCode,
+  });
 
   @override
   State<Game> createState() => _GameState();
 }
 
 class _GameState extends State<Game> {
+  StreamSubscription? _isActivePlayerSub;
+  StreamSubscription? _timeRemainingSub;
+  StreamSubscription? _otherPlayerSub;
+
+  bool isActivePlayer = false;
+  int? timeRemaining;
+  String? otherPlayerTurnName;
+  @override
+  void initState() {
+    super.initState();
+    _bindToGameRoomService();
+  }
+
+  void _bindToGameRoomService() {
+    _timeRemainingSub = widget.gameRoomService.timeBeforeTurn$.listen((
+      timeBeforeTurn,
+    ) {
+      if (mounted)
+        setState(() {
+          timeRemaining = timeBeforeTurn;
+        });
+    });
+
+    _otherPlayerSub = widget.gameRoomService.otherPlayerName$.listen((
+      otherPlayerName,
+    ) {
+      if (mounted)
+        setState(() {
+          otherPlayerTurnName = otherPlayerName;
+        });
+    });
+
+    _isActivePlayerSub = widget.gameRoomService.isActivePlayer$.listen((
+      isPlayerActive,
+    ) {
+      if (mounted)
+        setState(() {
+          isActivePlayer = isPlayerActive;
+        });
+    });
+  }
+
+  @override
+  void dispose() {
+    _isActivePlayerSub?.cancel();
+    _timeRemainingSub?.cancel();
+    _otherPlayerSub?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    String gridSize = '10x10';
-    String gameMode = 'Classic';
-    String playerCount = '2 players';
-
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -27,11 +86,7 @@ class _GameState extends State<Game> {
           gradient: LinearGradient(
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,
-            colors: [
-              Color(0xFF121211),
-              Color(0xFF282424),
-              Color(0xFF514c3e),
-            ],
+            colors: [Color(0xFF121211), Color(0xFF282424), Color(0xFF514c3e)],
             stops: [0.0, 0.5, 1.0],
           ),
         ),
@@ -44,10 +99,13 @@ class _GameState extends State<Game> {
                 child: Column(
                   children: [
                     const SizedBox(height: 20),
-                    const PlayerInfoInventory(),
+                    PlayerInfoInventory(
+                      gameRoomService: widget.gameRoomService,
+                      room: widget.room,
+                    ),
 
                     Container(
-                      height: 270,
+                      height: 250,
                       width: 300,
                       margin: EdgeInsets.only(top: 30),
                       decoration: BoxDecoration(
@@ -74,7 +132,7 @@ class _GameState extends State<Game> {
                     //   ),
                     // ),
                     Container(
-                      height: 50,
+                      height: 30,
                       width: 300,
                       margin: const EdgeInsets.only(
                         top: 30,
@@ -114,8 +172,102 @@ class _GameState extends State<Game> {
                         color: Colors.transparent,
                         child: InkWell(
                           borderRadius: BorderRadius.circular(25),
-                          onTap: () {
-                            print("Abandonner la partie pressed");
+                          // TODO : REFACTOR CE DIALOG !
+                          onTap: () async {
+                            // final players =
+                            //     widget.gameRoomService.lastKnownPlayers;
+
+                            final result = await showDialog<bool>(
+                              context: context,
+                              builder: (context) {
+                                return AlertDialog(
+                                  backgroundColor: const Color.fromRGBO(
+                                    30,
+                                    30,
+                                    30,
+                                    0.9,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                  title: const Text(
+                                    "Abandonner la partie",
+                                    style: TextStyle(
+                                      fontFamily: 'Papyrus',
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 20,
+                                      color: Color.fromRGBO(255, 245, 220, 1),
+                                      shadows: [
+                                        Shadow(
+                                          blurRadius: 3.0,
+                                          color: Color.fromRGBO(0, 0, 0, 0.8),
+                                          offset: Offset(1.0, 1.0),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  content: const Text(
+                                    "Voulez-vous quitter la partie ?",
+                                    style: TextStyle(
+                                      fontFamily: 'Papyrus',
+                                      fontSize: 16,
+                                      color: Color.fromRGBO(255, 255, 255, 0.9),
+                                    ),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(true),
+                                      child: const Text(
+                                        "Quitter",
+                                        style: TextStyle(
+                                          fontFamily: 'Papyrus',
+                                          fontWeight: FontWeight.bold,
+                                          color: Color.fromRGBO(
+                                            222,
+                                            207,
+                                            129,
+                                            1,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(false),
+                                      child: const Text(
+                                        "Rester",
+                                        style: TextStyle(
+                                          fontFamily: 'Papyrus',
+                                          fontWeight: FontWeight.bold,
+                                          color: Color.fromRGBO(
+                                            222,
+                                            207,
+                                            129,
+                                            1,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 25),
+                                  ],
+                                );
+                              },
+                            );
+
+                            // TODO: RAJOUTER SI LE PLAYER EST ADMIN COMME LOURD
+
+                            if (result == true) {
+                              widget.gameRoomService.socket.disconnect();
+                              Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute(
+                                  builder: (context) => const MenuPage(),
+                                ),
+                                (route) => false,
+                              );
+                              // Déconnexion socket + navigation
+                            }
                           },
                           child: Container(
                             alignment: Alignment.center,
@@ -148,50 +300,30 @@ class _GameState extends State<Game> {
                 ),
               ),
             ),
+
             Expanded(
               flex: 50,
-              child: Container(
-                width: double.infinity,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        Text(
-                          gridSize,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontFamily: 'Papyrus',
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          gameMode,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontFamily: 'Papyrus',
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          playerCount,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontFamily: 'Papyrus',
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 30),
+                    child: GameGrid(
+                      room: widget.room,
+                      gameRoomService: widget.gameRoomService,
                     ),
-                    const GameGrid(),
-                  ],
-                ),
+                  ),
+                  CircularTimerTurn(
+                    timeRemaining: timeRemaining ?? 0,
+                    isCurrentPlayer: isActivePlayer,
+                    activePlayerName:
+                        otherPlayerTurnName ??
+                        widget.gameRoomService.otherPlayerName,
+                  ),
+                ],
               ),
             ),
+
             Expanded(
               flex: 25,
               child: Container(
@@ -200,9 +332,17 @@ class _GameState extends State<Game> {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    CircularTimerWidget(totalTimeInSeconds: 30),
-                    IngamePlayerSidebar(),
-                    TurnActions(),
+                    CircularTimerWidget(
+                      totalTimeInSeconds: 30,
+                      gameRoomService: widget.gameRoomService,
+                    ),
+                    IngamePlayerSidebar(
+                      gameRoomService: widget.gameRoomService,
+                    ),
+                    TurnActions(
+                      gameRoomService: widget.gameRoomService,
+                      timeRemainingBeforeTurn: timeRemaining,
+                    ),
                   ],
                 ),
               ),

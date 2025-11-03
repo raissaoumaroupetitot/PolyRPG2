@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:client_leger/screens/game/game.dart';
+import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
@@ -256,15 +258,32 @@ class _WaitingPageState extends State<WaitingPage> {
     _mapNameSub = _service.mapName$.listen((name) {
       if (mounted) setState(() => _mapName = name);
     });
+    _startSub = _service.startGame$.listen((room) {
+      if (!mounted) return;
+      _service.dispose();
+      final gameRoomService = GameRoomService();
+      gameRoomService.initialize();
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) {
+            return Game(
+              room: room,
+              accesCode: widget.roomCode,
+              gameRoomService: gameRoomService,
+            );
+          },
+        ),
+      );
+    });
+
     _modeSub = _service.mode$.listen((m) {
       if (mounted) setState(() => _mode = m);
     });
     _availabilitySub = _service.availability$.listen((a) {
       if (mounted) setState(() => _availability = a);
     });
-    _startSub = _service.startGame$.listen((_) {
-      // TODO: Navigate to in-game page when implemented
-    });
+
     _kickSub = _service.kicked$.listen((_) async {
       if (mounted) {
         await showDialog(

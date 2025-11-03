@@ -223,7 +223,7 @@ class WaitingRoomService {
     SocketService.I.off(_evKickPlayer);
     SocketService.I.off(_evRoomDeleted);
     SocketService.I.off(_evJoinedRoom);
-
+    // SocketService.I.off(_evMapInformation);
     // Close streams
     _playersCtrl.close();
     _isAdminCtrl.close();
@@ -234,6 +234,7 @@ class WaitingRoomService {
     _startGameCtrl.close();
     _kickedCtrl.close();
     _roomDeletedCtrl.close();
+    // _mapInformationCtrl.close();
   }
 
   void _updateFromRoom(Map<String, dynamic> room) {
