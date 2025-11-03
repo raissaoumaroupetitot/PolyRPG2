@@ -666,52 +666,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
       final currentUsername = (profile?.username ?? '').trim();
       final currentEmail = (profile?.email ?? '').trim();
 
-      List<String> purchasableAssets = [];
-      try {
-        final items = await widget.shop.getAvailableAvatars();
-        purchasableAssets = items.map((a) {
-          final filename = Uri.parse(a.imageUrl).pathSegments.last;
-          return 'assets/images/characters/' + filename;
-        }).toList();
-      } catch (_) {
-        purchasableAssets = [];
-      }
-
-      Set<String> ownedAvatarFilenames = {};
-      try {
-        final ownedUrls = await widget.shop.getOwnedAvatarUrls();
-        ownedAvatarFilenames = ownedUrls
-            .map((u) => u.trim())
-            .where((u) => u.isNotEmpty)
-            .map((u) {
-              try {
-                final uri = Uri.parse(u);
-                if (uri.pathSegments.isNotEmpty) {
-                  return uri.pathSegments.last.trim();
-                }
-              } catch (_) {}
-              return u.split('/').last.trim();
-            })
-            .toSet();
-      } catch (_) {
-        ownedAvatarFilenames = {};
-      }
-
-      const restrictedFilenames = {
-        'Dionysus.webp',
-        'Hades.webp',
-        'Persephone.webp',
-      };
-
-      // Filter purchasable assets: allow all except restricted ones unless owned
-      final filteredPurchasable = purchasableAssets.where((assetPath) {
-        final filename = assetPath.split('/').last.trim();
-        if (!restrictedFilenames.contains(filename)) return true;
-        return ownedAvatarFilenames.contains(filename);
-      }).toList();
-
-      final set = <String>{..._defaultAvatars, ...filteredPurchasable};
-      final list = set.toList()..sort();
+      final list = List<String>.from(_defaultAvatars);
 
       setState(() {
         _availableAvatars = list;
