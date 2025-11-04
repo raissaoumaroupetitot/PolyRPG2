@@ -14,6 +14,7 @@ import { HeaderComponent } from "@app/components/header/header.component";
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { Player } from "@common/interfaces/player";
+import { ChallengeKey } from "@common/interfaces/challenges";
 
 @Component({
     selector: "app-post-game-page",
@@ -74,25 +75,25 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
             return 0;
         }
 
-        const { id, reward, goal } = challenge;
+        const { key, reward, goal } = challenge;
         const stats = player.postGameStats;
         
         let achieved = false;
         
-        switch (id) {
-            case 0:
+        switch (key) {
+            case ChallengeKey.VisitedTiles:
                 achieved = stats.tilesVisited >= goal;
                 break;
-            case 1:
+            case ChallengeKey.Evasions:
                 achieved = stats.evasions >= goal;
                 break;
-            case 2:
+            case ChallengeKey.Items:
                 achieved = stats.itemsObtained >= goal;
                 break;
-            case 3:
+            case ChallengeKey.Wins:
                 achieved = stats.victories >= goal;
                 break;
-            case 4:
+            case ChallengeKey.DoorsInteracted:
                 achieved = stats.doorsInteracted >= goal;
                 break;
         }
@@ -103,18 +104,20 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
     computeBalanceVariation() {
         const entryFee = this.postGameService.gameRoom.entryFee ?? 0;
         const nbPlayers = this.postGameService.players.length;
-
         const totalPrizePool = entryFee * nbPlayers;
         const isWinner = this.postGameService.isCurrentPlayerWinner();
-
-        if (totalPrizePool === 0) {
-            this.balanceVariation = isWinner ? WINNER_PRIZE + this.rewardChallenge(): LOSER_PRIZE + this.rewardChallenge();
-        } else {
-            this.balanceVariation = isWinner
-                ? Math.floor((totalPrizePool * 2) / 3) + WINNER_PRIZE + this.rewardChallenge()
-                : Math.floor((totalPrizePool * 1) / 3 / (nbPlayers - 1)) +
-                  LOSER_PRIZE + this.rewardChallenge();
+        const challengeReward = this.rewardChallenge();
+        
+        const basePrize = isWinner ? WINNER_PRIZE : LOSER_PRIZE;
+        
+        let poolShare = 0;
+        if (totalPrizePool > 0) {
+            poolShare = isWinner 
+                ? Math.floor((totalPrizePool * 2) / 3)
+                : Math.floor(totalPrizePool / 3 / (nbPlayers - 1));
         }
+        
+        this.balanceVariation = basePrize + poolShare + challengeReward;
         this.userAccountService.adjustBalance(this.balanceVariation, true);
     }
 

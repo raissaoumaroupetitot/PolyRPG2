@@ -7,7 +7,7 @@ import {
   PostGameStat,
 } from "@common/interfaces/post-game-stat";
 import { Theme, ThemeOption } from "@common/interfaces/theme";
-import { Challenge } from "@common/interfaces/challenges";
+import { Challenge, ChallengeKey } from "@common/interfaces/challenges";
 
 export const MAX_INVENTORY_ITEMS = 2;
 
@@ -622,46 +622,41 @@ export const REVERSED_MODIFY_USER_ERRORS: Record<string, string> = (() => {
 export const CHALLENGES: Challenge[] = [
   {
     id: 0,
+    key: ChallengeKey.VisitedTiles,
     title: "Explorer",
     description: "Visit at least 10 tiles",
-    isAssigned: false,
-    isSuccessful: false,
     goal: 10,
     reward: 50,
   },
   {
     id: 1,
+    key: ChallengeKey.Evasions,
     title: "Strategic Retreat",
     description: "Successfully evade from at least 2 combat duels",
-    isAssigned: false,
-    isSuccessful: false,
     goal: 2,
     reward: 50,
   },
   {
     id: 2,
+    key: ChallengeKey.Items,
     title: "Kleptomaniac",
     description: "Pick up at least 1 item",
-    isAssigned: false,
-    isSuccessful: false,
     goal: 1,
     reward: 50,
   },
   {
     id: 3,
+    key: ChallengeKey.Wins,
     title: "No Mercy",
     description: "Win at least 1 combat duel",
-    isAssigned: false,
-    isSuccessful: false,
     goal: 1,
     reward: 50,
   },
   {
     id: 4,
+    key: ChallengeKey.DoorsInteracted,
     title: "Door Master",
     description: "Interact with at least 1 door",
-    isAssigned: false,
-    isSuccessful: false,
     goal: 1,
     reward: 50,
   },

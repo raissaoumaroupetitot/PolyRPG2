@@ -1,9 +1,16 @@
 export interface Challenge {
     id: number;
+    key: ChallengeKey;
     title: string;
     description: string;
-    isAssigned: boolean;
-    isSuccessful: boolean;
     goal: number;
     reward: number;
+}
+
+export enum ChallengeKey {
+    VisitedTiles = 'explorer',
+    Evasions = 'strategicRetreat',
+    Items = 'kleptomaniac',
+    Wins ='noMercy',
+    DoorsInteracted = 'doorMaster',
 }

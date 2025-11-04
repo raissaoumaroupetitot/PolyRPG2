@@ -15,6 +15,7 @@ import { NavigationService } from '@app/services/navigation/navigation.service';
 import { CombatService } from '@app/services/sockets/combat/combat.service';
 import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
+import { ChallengeKey } from '@common/interfaces/challenges';
 import { Player, Position } from '@common/interfaces/player';
 import { Room } from '@common/interfaces/room';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
@@ -89,24 +90,24 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     
     getChallengeValue(player: Player): number {
         const challenge = player.assignedChallenge;
-        const challengeId = challenge?.id;
+        const challengeKey = challenge?.key;
         
         let value = 0;
         
-        switch (challengeId) {
-            case 0:
+        switch (challengeKey) {
+            case ChallengeKey.VisitedTiles:
                 value = this.getTilesVisited(player);
                 break;
-            case 1:
+            case ChallengeKey.Evasions:
                 value = player.postGameStats.evasions;
                 break;
-            case 2:
+            case ChallengeKey.Items:
                 value = player.collectedItems?.length ?? 0;
                 break;
-            case 3:
+            case ChallengeKey.Wins:
                 value = player.postGameStats.victories;
                 break;
-            case 4:
+            case ChallengeKey.DoorsInteracted:
                 value = player.postGameStats.doorsInteracted;
                 break;
             default:
