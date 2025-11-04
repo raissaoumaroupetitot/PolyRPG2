@@ -160,6 +160,9 @@ class _StatisticsTabState extends State<_StatisticsTab> {
   bool _loading = true;
   String? _error;
   void Function(dynamic)? _onStats;
+  void Function(dynamic)? _onError;
+  void Function(dynamic)? _onConnect;
+  bool _didRetry = false;
 
   @override
   void initState() {
@@ -210,8 +213,33 @@ class _StatisticsTabState extends State<_StatisticsTab> {
       };
       SocketService.I.on('userStatistics', _onStats!);
 
-      // Now that we are connected and authenticated, request stats.
-      SocketService.I.emit('getUserStatistics');
+      _onError = (data) {
+        if (_didRetry || !mounted) return;
+        final msg = data?.toString().toLowerCase() ?? '';
+        if (msg.contains('authentification') || msg.contains('utilisateur')) {
+          _didRetry = true;
+          Future.delayed(const Duration(milliseconds: 500), () {
+            SocketService.I.emit('getUserStatistics');
+          });
+        }
+      };
+      SocketService.I.on('errorMessage', _onError!);
+
+      _onConnect = (_) {
+        if (!_didRetry && mounted && _loading) {
+          _didRetry = true;
+          SocketService.I.emit('getUserStatistics');
+        }
+      };
+      SocketService.I.on('connect', _onConnect!);
+
+      // We need to wait a bit before fetching the user statistics.
+      Future.delayed(const Duration(milliseconds: 50), () {
+        if (mounted && _loading && !_didRetry) {
+          _didRetry = true;
+          SocketService.I.emit('getUserStatistics');
+        }
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -225,6 +253,12 @@ class _StatisticsTabState extends State<_StatisticsTab> {
   void dispose() {
     if (_onStats != null) {
       SocketService.I.offWithHandler('userStatistics', _onStats!);
+    }
+    if (_onError != null) {
+      SocketService.I.offWithHandler('errorMessage', _onError!);
+    }
+    if (_onConnect != null) {
+      SocketService.I.offWithHandler('connect', _onConnect!);
     }
     super.dispose();
   }
