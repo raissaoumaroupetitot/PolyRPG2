@@ -571,6 +571,7 @@ export class GameService {
   }
 
   private addUniqueTileToHistory(positionList: Position[], tile: Position) {
+    if (tile.x < 0 || tile.y < 0) return;
     if (!positionList.some((pos) => pos.x === tile.x && pos.y === tile.y)) {
       positionList.push(tile);
     }
@@ -780,6 +781,7 @@ export class GameService {
       room.globalPostGameStats.doorsInteracted,
       clickedPosition
     );
+    activePlayer.postGameStats.doorsInteracted++;
     this.gameLogsService.sendDoorLog(
       room.gameMap.tiles[clickedPosition.x][clickedPosition.y],
       activePlayer,

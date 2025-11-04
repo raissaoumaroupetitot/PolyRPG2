@@ -13,6 +13,7 @@ import { GlobalPostGameStat } from "@common/interfaces/global-post-game-stats";
 import { HeaderComponent } from "@app/components/header/header.component";
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { Player } from "@common/interfaces/player";
 
 @Component({
     selector: "app-post-game-page",
@@ -65,6 +66,37 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
         this.computeBalanceVariation();
     }
 
+    rewardChallenge(): number {
+        const challengeId = this.getCurrentPlayer().assignedChallenge?.id;
+        const reward = this.getCurrentPlayer().assignedChallenge?.reward;
+        const stats = this.getCurrentPlayer().postGameStats;
+        if (challengeId === undefined || reward === undefined) {
+            return 0;
+        }
+
+        switch (challengeId) {
+            // Visit at least 10 tiles
+            case 0:
+                return stats.tilesVisited >= 10 ? reward : 0;
+            // At least 2 evasions
+            case 1:
+                // TODO
+                return 0;
+            // Pick up at least 1 item
+            case 2:
+                return stats.itemsObtained >= 1 ? reward : 0;
+            // win at least 1 duel
+            case 3:
+                return stats.victories >= 1 ? reward : 0;
+            // Interact with at least 1 door    
+            case 4:
+                return stats.doorsInteracted >= 1 ? reward : 0;
+
+            default:
+                return 0;
+        }
+    }
+
     computeBalanceVariation() {
         const entryFee = this.postGameService.gameRoom.entryFee ?? 0;
         const nbPlayers = this.postGameService.players.length;
@@ -73,12 +105,12 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
         const isWinner = this.postGameService.isCurrentPlayerWinner();
 
         if (totalPrizePool === 0) {
-            this.balanceVariation = isWinner ? WINNER_PRIZE : LOSER_PRIZE;
+            this.balanceVariation = isWinner ? WINNER_PRIZE + this.rewardChallenge(): LOSER_PRIZE + this.rewardChallenge();
         } else {
             this.balanceVariation = isWinner
-                ? Math.floor((totalPrizePool * 2) / 3) + WINNER_PRIZE
+                ? Math.floor((totalPrizePool * 2) / 3) + WINNER_PRIZE + this.rewardChallenge()
                 : Math.floor((totalPrizePool * 1) / 3 / (nbPlayers - 1)) +
-                  LOSER_PRIZE;
+                  LOSER_PRIZE + this.rewardChallenge();
         }
         this.userAccountService.adjustBalance(this.balanceVariation, true);
     }
@@ -91,6 +123,14 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
 
     getPostGameStatTypes() {
         return this.postGameService.postGameStatTypes;
+    }
+
+    getCurrentPlayer(): Player {
+        return this.getPlayers().find(player => player.id === this.getSocketId()) ?? this.getPlayers()[0];
+    }
+
+    getSocketId() {
+        return this.socketCommunicationService.socket?.id;
     }
 
     getPlayers() {
