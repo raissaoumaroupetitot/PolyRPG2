@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
 import { HeaderComponent } from '@app/components/header/header.component';
 import { LobbyPlayerComponent } from '@app/components/waiting-page/lobby-player/lobby-player.component';
-import { DialogMessages, DialogOptions, DialogResult, DialogTitle, MIN_NUMBER_PLAYER } from '@app/constants';
+import { CHALLENGES, DialogMessages, DialogOptions, DialogResult, DialogTitle, MIN_NUMBER_PLAYER } from '@app/constants';
 import { GameCreationService } from '@app/services/game-creation/game-creation.service';
 import { GameListService } from '@app/services/game-list/game-list.service';
 import { MapEditorService } from '@app/services/map-editor/map-editor.service';
@@ -74,6 +74,15 @@ export class WaitingPageComponent implements OnInit {
             this.router.navigate([PathRoute.Home]);
         }
         this.initSocketListeners();
+    }
+
+    getSocketId() {
+        return this.socketCommunicationService.socket.id;
+    }
+
+    getCurrentChallenge(){
+        const currentPlayer = this.players.find((player) => player.id === this.getSocketId())
+        return currentPlayer?.assignedChallenge ?? CHALLENGES[0];
     }
 
     initSocketListeners() {

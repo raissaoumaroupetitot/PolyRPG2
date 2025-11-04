@@ -24,4 +24,5 @@ export const defaultPostGameStats: PostGameStats = {
     damageTaken: 0,
     itemsObtained: 0,
     tilesVisited: 0,
+    doorsInteracted: 0,
 };

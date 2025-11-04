@@ -7,6 +7,7 @@ import {
   PostGameStat,
 } from "@common/interfaces/post-game-stat";
 import { Theme, ThemeOption } from "@common/interfaces/theme";
+import { Challenge } from "@common/interfaces/challenges";
 
 export const MAX_INVENTORY_ITEMS = 2;
 
@@ -617,3 +618,46 @@ export const REVERSED_MODIFY_USER_ERRORS: Record<string, string> = (() => {
     {}
   );
 })();
+
+export const CHALLENGES: Challenge[] = [
+  {
+    id: 0,
+    title: "Explore Tiles",
+    description: "Visit at least 10 tiles",
+    isAssigned: false,
+    isSuccessful: false,
+    reward: 50,
+  },
+  {
+    id: 1,
+    title: "Evasion Expert",
+    description: "Successfully evade from at least 2 combat duels",
+    isAssigned: false,
+    isSuccessful: false,
+    reward: 50,
+  },
+  {
+    id: 2,
+    title: "Item Collector",
+    description: "Pick up at least 1 item",
+    isAssigned: false,
+    isSuccessful: false,
+    reward: 50,
+  },
+  {
+    id: 3,
+    title: "Duel Champion",
+    description: "Win at least 1 combat duel",
+    isAssigned: false,
+    isSuccessful: false,
+    reward: 50,
+  },
+  {
+    id: 4,
+    title: "Door Interaction",
+    description: "Interact with at least 1 door",
+    isAssigned: false,
+    isSuccessful: false,
+    reward: 50,
+  },
+]

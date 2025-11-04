@@ -1,4 +1,5 @@
 import { GameObject } from '@common/interfaces/game-object';
+import { Challenge } from './challenges';
 
 export interface Avatar {
     id?: number;
@@ -40,6 +41,7 @@ export interface Player {
     collectedItems?: number[];
     spawnPosition: Position;
     behavior: Behavior;
+    assignedChallenge: Challenge;
 }
 
 export interface Attributes {
@@ -69,6 +71,7 @@ export interface PostGameStats {
     damageTaken: number;
     itemsObtained: number;
     tilesVisited: number;
+    doorsInteracted: number;
 }
 
 export interface Position {

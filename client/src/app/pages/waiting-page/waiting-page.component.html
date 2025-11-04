@@ -103,6 +103,14 @@
                 {{ "GAME_CREATION.ENTRY_FEE" | translate }}:
                 {{ gameService.entryFee }} $
             </p>
+            <span class="dot-separator">•</span>
+            <p class="elem-title-small">
+                {{ getCurrentChallenge().title }}:
+                {{ getCurrentChallenge().description }}
+
+                (reward: 
+                {{ getCurrentChallenge().reward }} $)
+            </p>
             }
         </div>
         <div class="top-right-container">

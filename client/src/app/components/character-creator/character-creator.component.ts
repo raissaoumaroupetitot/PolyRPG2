@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ErrorMessages, MESSAGE_DURATION_VALIDATION_ERROR } from '@app/constants';
+import { CHALLENGES, ErrorMessages, MESSAGE_DURATION_VALIDATION_ERROR } from '@app/constants';
 import { defaultPostGameStats } from '@app/default-attributes';
 import { AttributesService } from '@app/services/attributes/attributes.service';
 import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
@@ -12,6 +12,7 @@ import { Attributes, Avatar, Behavior, Player, Status } from '@common/interfaces
 import { GameAvailability } from '@common/interfaces/room';
 import { A11yModule } from "@angular/cdk/a11y";
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Challenge } from '@common/interfaces/challenges';
 
 @Component({
     selector: 'app-character-creator',
@@ -167,6 +168,11 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
         this.attributes = this.attributesService.getAttributes();
     }
 
+    assignRandomChallenge(): Challenge {
+        const randomIndex = Math.floor(Math.random() * CHALLENGES.length);
+        return CHALLENGES[randomIndex];
+    }
+
     createPlayer() {
         this.player = {
             id: 'test',
@@ -182,6 +188,7 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
             spawnPosition: { x: -1, y: -1 },
             positionHistory: [],
             collectedItems: [],
+            assignedChallenge: this.assignRandomChallenge()
         };
     }
 
