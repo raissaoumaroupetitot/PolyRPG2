@@ -17,7 +17,7 @@
         </div>
         }
         <div class="right-container">
-            <div>'tiles visited number:' {{ this.getCurrentPlayer().postGameStats.tilesVisited }}</div>
+            <!-- <div>'tiles visited number:' {{ this.getCurrentPlayer().postGameStats.tilesVisited }}</div>
             <div>'tiles visited:'</div>
             @for(position of this.getCurrentPlayer().positionHistory; track position){
             <div> -- {{ position.x }}, {{ position.y }} </div>
@@ -25,7 +25,7 @@
             <div>'items obtained:' {{ this.getCurrentPlayer().postGameStats.itemsObtained }}</div>
             <div>'victories:' {{ this.getCurrentPlayer().postGameStats.victories }}</div>
             <div>'evasions:' {{ this.getCurrentPlayer().postGameStats.evasions }}</div>
-            <div>'doors interacted:' {{ this.getCurrentPlayer().postGameStats.doorsInteracted }}</div>
+            <div>'doors interacted:' {{ this.getCurrentPlayer().postGameStats.doorsInteracted }}</div> -->
             <div class="attributes">
                 @for(attribute of getPostGameStatTypes(); track attribute.id){
                 <app-post-game-attribute
