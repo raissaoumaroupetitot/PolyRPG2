@@ -1,18 +1,32 @@
-import { Injectable } from '@angular/core';
-import { PLAYER_STAT_TYPES, SortOrder, TOTAL_PERCENTAGE, VICTORIES_FOR_WIN } from '@app/constants';
-import { GameMode, ObjectType, TileType } from '@common/constants';
-import { GlobalPostGameStat, GlobalPostGameStats } from '@common/interfaces/global-post-game-stats';
-import { Player, Position, Status } from '@common/interfaces/player';
-import { PlayerStatType, PostGameStat } from '@common/interfaces/post-game-stat';
-import { Room } from '@common/interfaces/room';
-import { SocketCommunicationService } from '../sockets/socket-communication/socket-communication.service';
+import { Injectable } from "@angular/core";
+import {
+    PLAYER_STAT_TYPES,
+    SortOrder,
+    TOTAL_PERCENTAGE,
+    VICTORIES_FOR_WIN,
+} from "@app/constants";
+import { GameMode, ObjectType } from "@common/constants";
+import {
+    GlobalPostGameStat,
+    GlobalPostGameStats,
+} from "@common/interfaces/global-post-game-stats";
+import { Player, Position, Status } from "@common/interfaces/player";
+import {
+    PlayerStatType,
+    PostGameStat,
+} from "@common/interfaces/post-game-stat";
+import { Room } from "@common/interfaces/room";
+import { SocketCommunicationService } from "../sockets/socket-communication/socket-communication.service";
+import { TileService } from "../tile/tile.service";
 
 @Injectable({
-    providedIn: 'root',
+    providedIn: "root",
 })
 export class PostGameService {
-
-    constructor(private socketService: SocketCommunicationService) {}
+    constructor(
+        private socketService: SocketCommunicationService,
+        private tileService: TileService
+    ) {}
 
     gameRoom: Room;
     doorsInteractedPercentage: string;
@@ -20,8 +34,8 @@ export class PostGameService {
     globalTilesVisitedPercentage: number;
     totalTerrainTiles: number = -1;
     totalDoors: number = -1;
-    explanations: string = '';
-    selectedAttribute: string = '';
+    explanations: string = "";
+    selectedAttribute: string = "";
     sortOrder: { [key: string]: SortOrder } = {
         combats: SortOrder.Unsorted,
         victories: SortOrder.Unsorted,
@@ -34,7 +48,7 @@ export class PostGameService {
     };
 
     globalStats: GlobalPostGameStats = {
-        gameDuration: '00:00',
+        gameDuration: "00:00",
         turns: 0,
         globalTilesVisited: [],
         doorsInteracted: [],
@@ -46,7 +60,7 @@ export class PostGameService {
     isFlagMode: boolean;
     postGameStatTypes: PostGameStat[] = PLAYER_STAT_TYPES;
 
-    resetOtherAttributes(attribute: keyof Player['postGameStats']) {
+    resetOtherAttributes(attribute: keyof Player["postGameStats"]) {
         Object.keys(this.sortOrder).forEach((key) => {
             if (key !== attribute) {
                 this.sortOrder[key] = SortOrder.Unsorted;
@@ -54,14 +68,15 @@ export class PostGameService {
         });
     }
 
-    toggleSortOrder(attribute: keyof Player['postGameStats']) {
+    toggleSortOrder(attribute: keyof Player["postGameStats"]) {
         this.sortOrder[attribute] =
-            this.sortOrder[attribute] === SortOrder.Unsorted || this.sortOrder[attribute] === SortOrder.Ascending
+            this.sortOrder[attribute] === SortOrder.Unsorted ||
+            this.sortOrder[attribute] === SortOrder.Ascending
                 ? SortOrder.Descending
                 : SortOrder.Ascending;
     }
 
-    performSorting(attribute: keyof Player['postGameStats']) {
+    performSorting(attribute: keyof Player["postGameStats"]) {
         const isAscending = this.sortOrder[attribute] === SortOrder.Ascending;
 
         this.players.sort((frontElement, backElement) => {
@@ -74,65 +89,59 @@ export class PostGameService {
         });
     }
 
-    sortPlayers(attribute: keyof Player['postGameStats']) {
+    sortPlayers(attribute: keyof Player["postGameStats"]) {
         this.selectedAttribute = attribute;
         this.resetOtherAttributes(attribute);
         this.toggleSortOrder(attribute);
         this.performSorting(attribute);
     }
 
-    updateExplanations(selectedAttribute: keyof Player['postGameStats'] | '') {
+    updateExplanations(selectedAttribute: keyof Player["postGameStats"] | "") {
         for (const attribute of this.postGameStatTypes) {
             if (attribute.key === selectedAttribute) {
                 this.explanations = attribute.explanations;
                 return;
             }
         }
-        this.explanations = '';
+        this.explanations = "";
     }
 
     updateExplanationsGlobal(stat: GlobalPostGameStat) {
         this.explanations = stat.explanations;
     }
 
-    getMaxStat(statKey: keyof Player['postGameStats']): number {
-        return Math.max(...this.players.map((player) => player.postGameStats[statKey]));
+    getMaxStat(statKey: keyof Player["postGameStats"]): number {
+        return Math.max(
+            ...this.players.map((player) => player.postGameStats[statKey])
+        );
     }
 
-    countTiles(condition: (tile: number) => boolean): number {
-        let count = 0;
-        for (const row of this.tilesGrid) {
-            for (const tile of row) {
-                if (condition(tile)) {
-                    count++;
-                }
-            }
-        }
-        return count;
-    }
-
-    findTotalTerrainTiles(): number {
-        return this.countTiles((tile) => tile < TileType.Wall);
-    }
-
-    findTotalDoors(): number {
-        return this.countTiles((tile) => tile > TileType.Wall);
-    }
-
-    calculateInteractionPercentage(elementList: Position[], maxElement: number): number {
+    calculateInteractionPercentage(
+        elementList: Position[],
+        maxElement: number
+    ): number {
         if (maxElement === 0) {
             return -1;
         }
-        return Number(((elementList.length / maxElement) * TOTAL_PERCENTAGE).toFixed(2));
+        return Number(
+            ((elementList.length / maxElement) * TOTAL_PERCENTAGE).toFixed(2)
+        );
     }
 
     calculateDoorsInteracted(): number {
-        return this.calculateInteractionPercentage(this.globalStats.doorsInteracted, this.findTotalDoors());
+        return this.calculateInteractionPercentage(
+            this.globalStats.doorsInteracted,
+            this.tileService.findTotalDoors(this.tilesGrid)
+        );
     }
 
     calculatePlayerTilesVisited() {
         for (const player of this.players) {
-            player.postGameStats.tilesVisited = this.calculateInteractionPercentage(player.positionHistory, this.findTotalTerrainTiles());
+            player.postGameStats.tilesVisited =
+                this.calculateInteractionPercentage(
+                    player.positionHistory,
+                    this.tileService.findTotalTerrainTiles(this.tilesGrid)
+                );
         }
     }
 
@@ -144,7 +153,9 @@ export class PostGameService {
         this.isFlagMode = room.gameMap.mode === GameMode.CaptureTheFlag;
 
         for (const player of this.players) {
-            const matchingPlayer = room.listPlayers.find((p) => p.id === player.id);
+            const matchingPlayer = room.listPlayers.find(
+                (p) => p.id === player.id
+            );
             if (matchingPlayer) {
                 player.positionHistory = matchingPlayer.positionHistory;
                 player.collectedItems = matchingPlayer.collectedItems;
@@ -164,57 +175,74 @@ export class PostGameService {
     }
 
     computeGlobalTilesVisitedPercentage() {
-        this.totalTerrainTiles = this.findTotalTerrainTiles();
-        this.globalTilesVisitedPercentage = this.calculateInteractionPercentage(this.globalStats.globalTilesVisited, this.totalTerrainTiles);
+        this.totalTerrainTiles = this.tileService.findTotalTerrainTiles(
+            this.tilesGrid
+        );
+        this.globalTilesVisitedPercentage = this.calculateInteractionPercentage(
+            this.globalStats.globalTilesVisited,
+            this.totalTerrainTiles
+        );
     }
 
     computeDoorsInteractedPercentage() {
-        this.totalDoors = this.findTotalDoors();
-        this.doorsInteractedPercentage = this.calculateInteractionPercentage(this.globalStats.doorsInteracted, this.totalDoors).toString();
-        if (this.doorsInteractedPercentage === '-1') {
-            this.doorsInteractedPercentage = 'NA';
+        this.totalDoors = this.tileService.findTotalDoors(this.tilesGrid);
+        this.doorsInteractedPercentage = this.calculateInteractionPercentage(
+            this.globalStats.doorsInteracted,
+            this.totalDoors
+        ).toString();
+        if (this.doorsInteractedPercentage === "-1") {
+            this.doorsInteractedPercentage = "NA";
         } else {
-            this.doorsInteractedPercentage += '%';
+            this.doorsInteractedPercentage += "%";
         }
     }
 
     calculateUniqueItems() {
         for (const player of this.players) {
             if (player.collectedItems) {
-                player.postGameStats.itemsObtained = player.collectedItems.length;
+                player.postGameStats.itemsObtained =
+                    player.collectedItems.length;
             }
         }
     }
 
-    isAttributeVictories(selectedAttribute: keyof Player['postGameStats']) {
+    isAttributeVictories(selectedAttribute: keyof Player["postGameStats"]) {
         return selectedAttribute === PlayerStatType.Victories;
     }
 
     calculateFlagBearers() {
         this.globalStats.nbFlagBearers = this.players.reduce(
-            (count, player) => count + (player.collectedItems?.filter((itemId) => itemId === ObjectType.Flag).length || 0),
-            0,
+            (count, player) =>
+                count +
+                (player.collectedItems?.filter(
+                    (itemId) => itemId === ObjectType.Flag
+                ).length || 0),
+            0
         );
     }
 
     isCurrentPlayerWinner(): boolean {
         const currentPlayerId = this.getSocketId();
-        const currentPlayer = this.players.find(p => p.id === currentPlayerId);
-        
+        const currentPlayer = this.players.find(
+            (p) => p.id === currentPlayerId
+        );
+
         if (!currentPlayer) {
             return false;
         }
 
         const allOthersDisconnected = this.players
-            .filter(p => p.id !== currentPlayerId)
-            .every(p => p.status === Status.Disconnected);
-        
+            .filter((p) => p.id !== currentPlayerId)
+            .every((p) => p.status === Status.Disconnected);
+
         if (allOthersDisconnected) {
             return true;
         }
-        
+
         if (this.isFlagMode) {
-            return !!currentPlayer.inventory.find((item) => item.id === ObjectType.Flag);
+            return !!currentPlayer.inventory.find(
+                (item) => item.id === ObjectType.Flag
+            );
         }
         return currentPlayer.postGameStats.victories === VICTORIES_FOR_WIN;
     }
