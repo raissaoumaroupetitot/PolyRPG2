@@ -78,10 +78,9 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
             // Visit at least 10 tiles
             case 0:
                 return stats.tilesVisited >= 10 ? reward : 0;
-            // At least 2 evasions
+            // At least 2 successful evasions
             case 1:
-                // TODO
-                return 0;
+                return stats.evasions >= 2 ? reward : 0;;
             // Pick up at least 1 item
             case 2:
                 return stats.itemsObtained >= 1 ? reward : 0;

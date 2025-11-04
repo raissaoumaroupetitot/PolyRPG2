@@ -24,6 +24,7 @@
             }
             <div>'items obtained:' {{ this.getCurrentPlayer().postGameStats.itemsObtained }}</div>
             <div>'victories:' {{ this.getCurrentPlayer().postGameStats.victories }}</div>
+            <div>'evasions:' {{ this.getCurrentPlayer().postGameStats.evasions }}</div>
             <div>'doors interacted:' {{ this.getCurrentPlayer().postGameStats.doorsInteracted }}</div>
             <div class="attributes">
                 @for(attribute of getPostGameStatTypes(); track attribute.id){

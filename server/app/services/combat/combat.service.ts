@@ -87,12 +87,12 @@ export class CombatService {
         this.checkCombatOutcome(room, combatPlayers);
     }
 
-    evadingPlayer(room: Room) {
+    evadingPlayer(room: Room, evaderId?: string) {
         const combatInfos = this.combatInfos.get(room.roomId);
         const combatPlayers = combatInfos.combatPlayers;
         combatPlayers.attacker.attributes.evasion--;
         if (this.isEvasionSuccessful()) {
-            this.handleEvasionSuccess(room);
+            this.handleEvasionSuccess(room, evaderId);
         } else {
             this.logService.sendCombatActionLog(
                 room.roomId,
@@ -230,7 +230,7 @@ export class CombatService {
         return { attackValues, defenseValues };
     }
 
-    private handleEvasionSuccess(room: Room) {
+    private handleEvasionSuccess(room: Room, evaderId: string) {
         const combatInfos = this.combatInfos.get(room.roomId);
         const combatPlayers = combatInfos.combatPlayers;
         this.logService.sendCombatActionLog(
@@ -253,6 +253,7 @@ export class CombatService {
                 player: combatPlayers.attacker,
             }
         );
+        this.addEvadeToPostGameStats(evaderId, room);
         this.addToPostGameStats(
             room,
             combatPlayers,
@@ -444,6 +445,15 @@ export class CombatService {
             return attacker;
         }
         return null;
+    }
+
+    private addEvadeToPostGameStats(evaderId: string, room: Room) {
+        const evader = room.listPlayers.find(
+            (p) => p.id === evaderId
+        );
+        if (evader) {
+            evader.postGameStats.evasions++;
+        }
     }
 
     private isBothPlayersBot(combatPlayers: CombatPlayers): boolean {
