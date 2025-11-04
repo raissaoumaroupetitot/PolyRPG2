@@ -6,6 +6,7 @@ import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 
 class UserSearchPage extends StatefulWidget {
   const UserSearchPage({super.key});
@@ -137,21 +138,21 @@ class _UserSearchPageState extends State<UserSearchPage> {
   }
 
   void _showSnackBarSuccess(String message) {
-    const accent = Color.fromARGB(255, 186, 173, 111);
+    final palette = ThemeConfig.palette.value;
     _messengerKey.currentState?.hideCurrentSnackBar();
     _messengerKey.currentState?.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: accent,
+        backgroundColor: palette.primary,
         content: Row(
           children: [
-            const Icon(Icons.check_circle, color: Colors.black87),
+            Icon(Icons.check_circle, color: palette.invertedTextColor),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(
-                  color: Colors.black,
+                style: TextStyle(
+                  color: palette.invertedTextColor,
                   fontFamily: FontFamily.PAPYRUS,
                   fontWeight: FontWeight.bold,
                 ),
@@ -165,20 +166,21 @@ class _UserSearchPageState extends State<UserSearchPage> {
   }
 
   void _showSnackBarError(String message) {
+    final palette = ThemeConfig.palette.value;
     _messengerKey.currentState?.hideCurrentSnackBar();
     _messengerKey.currentState?.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: Colors.red.shade700,
+        backgroundColor: palette.primary,
         content: Row(
           children: [
-            const Icon(Icons.error_outline, color: Colors.white),
+            Icon(Icons.error_outline, color: palette.invertedTextColor),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: palette.invertedTextColor,
                   fontFamily: FontFamily.PAPYRUS,
                   fontWeight: FontWeight.bold,
                 ),
@@ -244,6 +246,15 @@ class _UserSearchPageState extends State<UserSearchPage> {
             .toList();
       }
     });
+  }
+
+  Future<bool> _confirmBlock(String username) async {
+    if (!mounted) return false;
+    return AppDialogs.showConfirm(
+      context: context,
+      title: 'Confirmation',
+      message: "Voulez-vous bloquer $username ?",
+    );
   }
 
   void _startPolling() {
@@ -419,7 +430,35 @@ class _UserSearchPageState extends State<UserSearchPage> {
                                       onAddFriend: () {
                                         friend.sendFriendRequest(user["uid"]);
                                       },
-                                      onBlock: () {},
+                                      onBlock: () async {
+                                        final uid = (user['uid'] ?? '')
+                                            .toString();
+                                        if (uid.isEmpty) return;
+                                        final username =
+                                            (user['username'] ?? 'Inconnu')
+                                                .toString();
+                                        final confirmed = await _confirmBlock(
+                                          username,
+                                        );
+                                        if (!confirmed) return;
+                                        if (!mounted) return;
+                                        setState(() {
+                                          users.removeWhere(
+                                            (u) =>
+                                                (u['uid'] ?? '').toString() ==
+                                                uid,
+                                          );
+                                          allUsers.removeWhere(
+                                            (u) =>
+                                                (u['uid'] ?? '').toString() ==
+                                                uid,
+                                          );
+                                        });
+                                        friend.blockUser(uid);
+                                        _showSnackBarSuccess(
+                                          '$username a été bloqué.',
+                                        );
+                                      },
                                     );
                                   },
                                 );

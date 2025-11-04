@@ -9,6 +9,7 @@ class UserCard extends StatelessWidget {
   final VoidCallback? onAddFriend;
   final VoidCallback? onRemoveFriend;
   final VoidCallback? onBlock;
+  final VoidCallback? onUnblock;
   final VoidCallback? onAccept;
   final VoidCallback? onReject;
 
@@ -19,6 +20,7 @@ class UserCard extends StatelessWidget {
     this.onAddFriend,
     this.onRemoveFriend,
     this.onBlock,
+    this.onUnblock,
     this.onAccept,
     this.onReject,
   });
@@ -92,6 +94,16 @@ class UserCard extends StatelessWidget {
                       size: 30,
                     ),
                     onPressed: onBlock,
+                  ),
+                if (this.onUnblock != null)
+                  IconButton(
+                    tooltip: 'Débloquer',
+                    icon: const Icon(
+                      Icons.lock_open_rounded,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                    onPressed: onUnblock,
                   ),
                 if (this.onAccept != null)
                   IconButton(

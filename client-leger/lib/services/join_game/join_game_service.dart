@@ -30,6 +30,10 @@ class JoinGameService {
     'roomLocked': 'La partie est verrouillée',
     'friendsOnlyAccess':
         'Cette partie est réservée aux amis du créateur. Vous ne pouvez pas la rejoindre.',
+    'hasBlockedUsersInRoom':
+        "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué.",
+    'blockedByUserInRoom':
+        "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué.",
   };
 
   // Cache avatars from server to build valid payloads
@@ -55,7 +59,6 @@ class JoinGameService {
       return;
     }
 
-    SocketService.I.emit('joinRoom', accessCode);
     SocketService.I.off('joinedRoom');
     SocketService.I.off('joinError');
 
@@ -69,8 +72,10 @@ class JoinGameService {
 
     SocketService.I.once('joinError', (res) {
       final key = (res is String) ? res : res.toString();
-      callback(null, _errors[key] ?? '');
+      callback(null, _errors[key] ?? key);
     });
+
+    SocketService.I.emit('joinRoom', accessCode);
   }
 
   void selectCharacter(String avatar) {
