@@ -96,8 +96,10 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
             case 1:
                 return player.postGameStats.evasions <= challenge.goal ? player.postGameStats.evasions : challenge.goal;
             case 2:
-                // doesnt work
-                return player.postGameStats.itemsObtained <= challenge.goal ? player.postGameStats.itemsObtained : challenge.goal;
+                if (!player.collectedItems) {
+                    return 0;
+                }
+                return player.collectedItems.length <= challenge.goal ? player.collectedItems.length : challenge.goal;
             case 3:
                 return player.postGameStats.victories <= challenge.goal ? player.postGameStats.victories : challenge.goal;
             case 4:
