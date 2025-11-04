@@ -19,11 +19,12 @@ import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events'
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { QRCodeModule } from 'angularx-qrcode';
 import { LucideAngularModule, QrCode } from 'lucide-angular';
+import { ChallengeCardComponent } from "@app/components/challenge-card/challenge-card.component";
 
 @Component({
     selector: 'app-waiting-page',
     standalone: true,
-    imports: [CommonModule, LobbyPlayerComponent, ChatBoxComponent, FormsModule, HeaderComponent, TranslateModule, QRCodeModule, LucideAngularModule],
+    imports: [CommonModule, LobbyPlayerComponent, ChatBoxComponent, FormsModule, HeaderComponent, TranslateModule, QRCodeModule, LucideAngularModule, ChallengeCardComponent],
     templateUrl: './waiting-page.component.html',
     styleUrl: './waiting-page.component.scss',
 })

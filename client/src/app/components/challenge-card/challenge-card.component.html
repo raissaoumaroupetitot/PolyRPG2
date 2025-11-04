@@ -1,0 +1,20 @@
+<div class="challenge-card">
+  <div class="challenge-header">
+    <h3 class="challenge-title">{{ challenge.title }}</h3>
+    <span class="reward-value">Reward: {{ challenge.reward }}$</span>
+  </div>
+  
+  <div class="challenge-body">
+    <p class="challenge-description">{{ challenge.description }}</p>
+    
+    <div class="progress-section">
+      <div class="progress-text">
+        <span class="progress-label">Progress:</span>
+        <span class="progress-numbers">{{ currentValue }}/{{ challenge.goal }}</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="(currentValue / challenge.goal) * 100"></div>
+      </div>
+    </div>
+  </div>
+</div>

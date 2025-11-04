@@ -98,6 +98,14 @@
                 #turnTimer>
             </app-timer>
         </div>
+        <div class="challenge-card">
+            @if (getCurrentPlayer(); as currentPlayer) {
+                <app-challenge-card
+                    [challenge]="currentPlayer.assignedChallenge"
+                    [currentValue]="getChallengeValue(currentPlayer)"
+                ></app-challenge-card>
+            }
+        </div>
 
         <div class="players">
             @for (player of allPlayers; track player.id;){

@@ -4,5 +4,6 @@ export interface Challenge {
     description: string;
     isAssigned: boolean;
     isSuccessful: boolean;
+    goal: number;
     reward: number;
 }

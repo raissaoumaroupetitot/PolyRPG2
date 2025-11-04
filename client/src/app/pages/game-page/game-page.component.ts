@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { ChallengeCardComponent } from '@app/components/challenge-card/challenge-card.component';
 import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
 import { CombatModalComponent } from '@app/components/combat-modal/combat-modal.component';
 import { HeaderComponent } from '@app/components/header/header.component';
@@ -31,7 +32,8 @@ import { TranslateModule } from '@ngx-translate/core';
         ChatBoxComponent,
         CommonModule,
         TranslateModule,
-        HeaderComponent
+        HeaderComponent,
+        ChallengeCardComponent
     ],
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',
@@ -74,6 +76,35 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
 
     getSocketId() {
         return this.socketCommunicationService.socket.id;
+    }
+
+    getCurrentPlayer(){
+        return this.gameService.getCurrentPlayer(this.allPlayers) ?? this.allPlayers[0];
+    }
+
+    getTilesVisited(player: Player): number {
+        const uniqueTiles = new Set(player.positionHistory.map(pos => `${pos.x},${pos.y}`)).size;
+        return uniqueTiles;
+    }
+
+    getChallengeValue(player: Player): number {
+        const challenge = player.assignedChallenge
+        const challengeId = challenge?.id;
+        switch (challengeId) {
+            case 0:
+                return this.getTilesVisited(player) <= challenge.goal ? this.getTilesVisited(player) : challenge.goal;
+            case 1:
+                return player.postGameStats.evasions <= challenge.goal ? player.postGameStats.evasions : challenge.goal;
+            case 2:
+                // doesnt work
+                return player.postGameStats.itemsObtained <= challenge.goal ? player.postGameStats.itemsObtained : challenge.goal;
+            case 3:
+                return player.postGameStats.victories <= challenge.goal ? player.postGameStats.victories : challenge.goal;
+            case 4:
+                return player.postGameStats.doorsInteracted <= challenge.goal ? player.postGameStats.doorsInteracted : challenge.goal;
+            default:
+                return 0;
+        }
     }
 
     get isChannelsBarOpen(): boolean {

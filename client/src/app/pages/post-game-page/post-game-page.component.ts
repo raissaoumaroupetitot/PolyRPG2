@@ -69,6 +69,7 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
     rewardChallenge(): number {
         const challengeId = this.getCurrentPlayer().assignedChallenge?.id;
         const reward = this.getCurrentPlayer().assignedChallenge?.reward;
+        const goal = this.getCurrentPlayer().assignedChallenge?.goal;
         const stats = this.getCurrentPlayer().postGameStats;
         if (challengeId === undefined || reward === undefined) {
             return 0;
@@ -77,19 +78,19 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
         switch (challengeId) {
             // Visit at least 10 tiles
             case 0:
-                return stats.tilesVisited >= 10 ? reward : 0;
+                return stats.tilesVisited >= goal ? reward : 0;
             // At least 2 successful evasions
             case 1:
-                return stats.evasions >= 2 ? reward : 0;;
+                return stats.evasions >= goal ? reward : 0;;
             // Pick up at least 1 item
             case 2:
-                return stats.itemsObtained >= 1 ? reward : 0;
+                return stats.itemsObtained >= goal ? reward : 0;
             // win at least 1 duel
             case 3:
-                return stats.victories >= 1 ? reward : 0;
+                return stats.victories >= goal ? reward : 0;
             // Interact with at least 1 door    
             case 4:
-                return stats.doorsInteracted >= 1 ? reward : 0;
+                return stats.doorsInteracted >= goal ? reward : 0;
 
             default:
                 return 0;

@@ -103,14 +103,14 @@
                 {{ "GAME_CREATION.ENTRY_FEE" | translate }}:
                 {{ gameService.entryFee }} $
             </p>
-            <span class="dot-separator">•</span>
+            <!-- <span class="dot-separator">•</span>
             <p class="elem-title-small">
                 {{ getCurrentChallenge().title }}:
                 {{ getCurrentChallenge().description }}
 
                 (reward: 
                 {{ getCurrentChallenge().reward }} $)
-            </p>
+            </p> -->
             }
         </div>
         <div class="top-right-container">
@@ -196,7 +196,12 @@
                     {{ "FOOTER.QUIT" | translate }}
                 </button>
             </div>
-            <div class="gap">.</div>
+            <div class="challenge-card">
+            <app-challenge-card
+                [challenge]="getCurrentChallenge()"
+                [currentValue]="0"
+            ></app-challenge-card>
+            </div>
         </div>
         }
     </footer>

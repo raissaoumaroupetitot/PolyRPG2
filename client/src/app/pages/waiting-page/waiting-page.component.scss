@@ -636,3 +636,10 @@ app-lobby-player {
     text-align: center;
     letter-spacing: 0.2rem;
 }
+
+.challenge-card {
+  position: absolute;
+  bottom: 1rem;
+  right: 10rem;
+  z-index: 100;
+}
