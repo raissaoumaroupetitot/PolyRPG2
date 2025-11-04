@@ -67,34 +67,37 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
     }
 
     rewardChallenge(): number {
-        const challengeId = this.getCurrentPlayer().assignedChallenge?.id;
-        const reward = this.getCurrentPlayer().assignedChallenge?.reward;
-        const goal = this.getCurrentPlayer().assignedChallenge?.goal;
-        const stats = this.getCurrentPlayer().postGameStats;
-        if (challengeId === undefined || reward === undefined) {
+        const player = this.getCurrentPlayer();
+        const challenge = player.assignedChallenge;
+        
+        if (!challenge?.id || !challenge?.reward) {
             return 0;
         }
 
-        switch (challengeId) {
-            // Visit at least 10 tiles
+        const { id, reward, goal } = challenge;
+        const stats = player.postGameStats;
+        
+        let achieved = false;
+        
+        switch (id) {
             case 0:
-                return stats.tilesVisited >= goal ? reward : 0;
-            // At least 2 successful evasions
+                achieved = stats.tilesVisited >= goal;
+                break;
             case 1:
-                return stats.evasions >= goal ? reward : 0;;
-            // Pick up at least 1 item
+                achieved = stats.evasions >= goal;
+                break;
             case 2:
-                return stats.itemsObtained >= goal ? reward : 0;
-            // win at least 1 duel
+                achieved = stats.itemsObtained >= goal;
+                break;
             case 3:
-                return stats.victories >= goal ? reward : 0;
-            // Interact with at least 1 door    
+                achieved = stats.victories >= goal;
+                break;
             case 4:
-                return stats.doorsInteracted >= goal ? reward : 0;
-
-            default:
-                return 0;
+                achieved = stats.doorsInteracted >= goal;
+                break;
         }
+        
+        return achieved ? reward : 0;
     }
 
     computeBalanceVariation() {

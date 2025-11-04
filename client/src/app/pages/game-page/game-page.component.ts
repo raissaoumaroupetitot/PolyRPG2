@@ -86,27 +86,34 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
         const uniqueTiles = new Set(player.positionHistory.map(pos => `${pos.x},${pos.y}`)).size;
         return uniqueTiles;
     }
-
+    
     getChallengeValue(player: Player): number {
-        const challenge = player.assignedChallenge
+        const challenge = player.assignedChallenge;
         const challengeId = challenge?.id;
+        
+        let value = 0;
+        
         switch (challengeId) {
             case 0:
-                return this.getTilesVisited(player) <= challenge.goal ? this.getTilesVisited(player) : challenge.goal;
+                value = this.getTilesVisited(player);
+                break;
             case 1:
-                return player.postGameStats.evasions <= challenge.goal ? player.postGameStats.evasions : challenge.goal;
+                value = player.postGameStats.evasions;
+                break;
             case 2:
-                if (!player.collectedItems) {
-                    return 0;
-                }
-                return player.collectedItems.length <= challenge.goal ? player.collectedItems.length : challenge.goal;
+                value = player.collectedItems?.length ?? 0;
+                break;
             case 3:
-                return player.postGameStats.victories <= challenge.goal ? player.postGameStats.victories : challenge.goal;
+                value = player.postGameStats.victories;
+                break;
             case 4:
-                return player.postGameStats.doorsInteracted <= challenge.goal ? player.postGameStats.doorsInteracted : challenge.goal;
+                value = player.postGameStats.doorsInteracted;
+                break;
             default:
                 return 0;
         }
+        
+        return Math.min(value, challenge.goal);
     }
 
     get isChannelsBarOpen(): boolean {
