@@ -65,7 +65,8 @@
     "FRIENDS_ONLY": "Amis seulement",
     "ENTRY_FEE": "Prix d'entrée",
     "SELECT_BEFORE_CREATING_GAME": "Veuillez sélectionner un jeu avant de créer la partie",
-    "HIDDEN_GAME": "Le jeu sélectionné n'existe pas ou a été caché"
+    "HIDDEN_GAME": "Le jeu sélectionné n'existe pas ou a été caché",
+    "INSUFFICIENT_FUNDS" : "Vous n'avez pas assez de fonds pour créer une partie avec ce prix d'entrée"
   },
   "ATTRIBUTES": {
     "HEALTH": "Vie",
