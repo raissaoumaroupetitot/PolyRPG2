@@ -65,6 +65,7 @@ export interface Attributes {
 export interface PostGameStats {
     combats: number;
     victories: number;
+    draws: number;
     evasions: number;
     defeats: number;
     damageDealt: number;

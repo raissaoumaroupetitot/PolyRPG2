@@ -25,7 +25,7 @@ export class PostGameService {
     sortOrder: { [key: string]: SortOrder } = {
         combats: SortOrder.Unsorted,
         victories: SortOrder.Unsorted,
-        evasions: SortOrder.Unsorted,
+        draws: SortOrder.Unsorted,
         defeats: SortOrder.Unsorted,
         damageDealt: SortOrder.Unsorted,
         damageTaken: SortOrder.Unsorted,

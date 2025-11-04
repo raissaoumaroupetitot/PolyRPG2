@@ -13,20 +13,20 @@ import {
     VICTORIES,
     XIPHOS_ATTACK_BONUS,
     XIPHOS_DEFENSE_PENALTY,
-} from '@app/constants';
-import { GameLogsService } from '@app/services/game-logs/game-logs.service';
-import { GameService } from '@app/services/game/game.service';
-import { ObjectType } from '@common/avatars-info';
-import { GameMode, TileType, XiphosEffect } from '@common/constants';
-import { CombatInfos, CombatPlayers } from '@common/interfaces/combat-info';
-import { Game } from '@common/interfaces/game';
-import { Behavior, Player, Position, Status } from '@common/interfaces/player';
-import { PlayerStatType } from '@common/interfaces/post-game-stat';
-import { Room } from '@common/interfaces/room';
-import { ActionData } from '@common/interfaces/socket-data.interface';
-import { ServerToClientEvent } from '@common/socket.events';
-import { Injectable } from '@nestjs/common';
-import { Socket } from 'socket.io';
+} from "@app/constants";
+import { GameLogsService } from "@app/services/game-logs/game-logs.service";
+import { GameService } from "@app/services/game/game.service";
+import { ObjectType } from "@common/avatars-info";
+import { GameMode, TileType, XiphosEffect } from "@common/constants";
+import { CombatInfos, CombatPlayers } from "@common/interfaces/combat-info";
+import { Game } from "@common/interfaces/game";
+import { Behavior, Player, Position, Status } from "@common/interfaces/player";
+import { PlayerStatType } from "@common/interfaces/post-game-stat";
+import { Room } from "@common/interfaces/room";
+import { ActionData } from "@common/interfaces/socket-data.interface";
+import { ServerToClientEvent } from "@common/socket.events";
+import { Injectable } from "@nestjs/common";
+import { Socket } from "socket.io";
 
 /* eslint-disable max-lines */
 @Injectable()
@@ -35,17 +35,29 @@ export class CombatService {
 
     constructor(
         private gameService: GameService,
-        private logService: GameLogsService,
+        private logService: GameLogsService
     ) {}
 
     startFight(room: Room, combatActionData: ActionData) {
         const combatInfos = this.initializeCombatInfos(combatActionData, room);
         if (!combatInfos) return;
         const combatPlayers = combatInfos.combatPlayers;
-        this.logService.sendGlobalCombatLog(room.roomId, this.getServer(), combatPlayers, LogType.StartCombat);
+        this.logService.sendGlobalCombatLog(
+            room.roomId,
+            this.getServer(),
+            combatPlayers,
+            LogType.StartCombat
+        );
         this.gameService.getTurnTimer(room.roomId).pauseTimer();
-        const isActivePlayerAttacker = this.isAttacker(combatActionData.player, combatPlayers);
-        this.emitToCombatPlayers(combatPlayers, ServerToClientEvent.StartFight, { combatPlayers, isActivePlayerAttacker });
+        const isActivePlayerAttacker = this.isAttacker(
+            combatActionData.player,
+            combatPlayers
+        );
+        this.emitToCombatPlayers(
+            combatPlayers,
+            ServerToClientEvent.StartFight,
+            { combatPlayers, isActivePlayerAttacker }
+        );
         this.emitEventToRoom(room.roomId, ServerToClientEvent.CombatInProgress);
         this.onStartTurn(room);
     }
@@ -53,14 +65,25 @@ export class CombatService {
     attackPlayer(room: Room) {
         const combatPlayers = this.combatInfos.get(room.roomId).combatPlayers;
         const debugMode = room.isDebug;
-        const { attackValues, defenseValues } = this.getCombatValues(combatPlayers, debugMode);
-        this.emitToCombatPlayers(combatPlayers, ServerToClientEvent.AttackValues, { attackValues, defenseValues });
+        const { attackValues, defenseValues } = this.getCombatValues(
+            combatPlayers,
+            debugMode
+        );
+        this.emitToCombatPlayers(
+            combatPlayers,
+            ServerToClientEvent.AttackValues,
+            { attackValues, defenseValues }
+        );
         if (attackValues.total > defenseValues.total) {
             this.handleAttackSuccess(combatPlayers, room);
         } else {
             this.handleFailAttack(combatPlayers, room);
         }
-        this.logService.sendCombatResultLog(room.roomId, this.getServer(), combatPlayers);
+        this.logService.sendCombatResultLog(
+            room.roomId,
+            this.getServer(),
+            combatPlayers
+        );
         this.checkCombatOutcome(room, combatPlayers);
     }
 
@@ -71,8 +94,17 @@ export class CombatService {
         if (this.isEvasionSuccessful()) {
             this.handleEvasionSuccess(room);
         } else {
-            this.logService.sendCombatActionLog(room.roomId, this.getServer(), combatPlayers, LogType.EvadeCombatFail);
-            this.emitToCombatPlayers(combatPlayers, ServerToClientEvent.EvasionFail, combatPlayers.attacker);
+            this.logService.sendCombatActionLog(
+                room.roomId,
+                this.getServer(),
+                combatPlayers,
+                LogType.EvadeCombatFail
+            );
+            this.emitToCombatPlayers(
+                combatPlayers,
+                ServerToClientEvent.EvasionFail,
+                combatPlayers.attacker
+            );
             combatInfos.failEvasion = true;
             this.onEndTurn(room);
         }
@@ -93,7 +125,12 @@ export class CombatService {
         const winner = this.getOpponent(client);
         this.resetCombatState(room);
         if (!this.hasValidActivePlayers(room)) return;
-        this.logService.sendPlayerLog(room.roomId, this.getServer(), winner, LogType.WinCombat);
+        this.logService.sendPlayerLog(
+            room.roomId,
+            this.getServer(),
+            winner,
+            LogType.WinCombat
+        );
         this.handleDefaultCombatWin(room, winner);
         if (winner.isActive) {
             this.continuePlayerTurn(room);
@@ -102,8 +139,13 @@ export class CombatService {
 
     private isInCombat(client: Socket) {
         if (!this.combatInfos.has(client.data?.roomCode)) return false;
-        const combatPlayers = this.combatInfos.get(client.data.roomCode).combatPlayers;
-        return client.id === combatPlayers.attacker?.id || client.id === combatPlayers.defender?.id;
+        const combatPlayers = this.combatInfos.get(
+            client.data.roomCode
+        ).combatPlayers;
+        return (
+            client.id === combatPlayers.attacker?.id ||
+            client.id === combatPlayers.defender?.id
+        );
     }
 
     private getServer() {
@@ -134,35 +176,52 @@ export class CombatService {
 
     private setFightTimer(room: Room, combatPlayers: CombatPlayers) {
         const turnTime = this.getTurnTime(combatPlayers);
-        this.gameService.getFightTimer(room.roomId).resetTimer(turnTime, (timeRemaining: number) => {
-            this.emitToCombatPlayers(combatPlayers, ServerToClientEvent.CombatTime, timeRemaining);
-            if (timeRemaining <= 0) {
-                this.attackPlayer(room);
-            }
-            if (this.canBotAttack(turnTime, timeRemaining, combatPlayers)) {
-                this.attackPlayer(room);
-                return;
-            }
-        });
+        this.gameService
+            .getFightTimer(room.roomId)
+            .resetTimer(turnTime, (timeRemaining: number) => {
+                this.emitToCombatPlayers(
+                    combatPlayers,
+                    ServerToClientEvent.CombatTime,
+                    timeRemaining
+                );
+                if (timeRemaining <= 0) {
+                    this.attackPlayer(room);
+                }
+                if (this.canBotAttack(turnTime, timeRemaining, combatPlayers)) {
+                    this.attackPlayer(room);
+                    return;
+                }
+            });
     }
 
     private onEndTurn(room: Room) {
         const combatInfos = this.combatInfos.get(room.roomId);
         const combatPlayers = combatInfos.combatPlayers;
-        [combatPlayers.attacker, combatPlayers.defender] = [combatPlayers.defender, combatPlayers.attacker];
-        this.emitToCombatPlayers(combatPlayers, ServerToClientEvent.CombatTurnEnded, { combatPlayers, failEvasion: combatInfos.failEvasion });
+        [combatPlayers.attacker, combatPlayers.defender] = [
+            combatPlayers.defender,
+            combatPlayers.attacker,
+        ];
+        this.emitToCombatPlayers(
+            combatPlayers,
+            ServerToClientEvent.CombatTurnEnded,
+            { combatPlayers, failEvasion: combatInfos.failEvasion }
+        );
         combatInfos.failEvasion = false;
         this.onStartTurn(room);
     }
 
     private getCombatValues(combatPlayers: CombatPlayers, debugMode: boolean) {
         const { attacker, defender } = combatPlayers;
-        const attackDiceValue = debugMode ? attacker.attributes.atkDiceMax : this.getRandomValue(attacker.attributes.atkDiceMax);
+        const attackDiceValue = debugMode
+            ? attacker.attributes.atkDiceMax
+            : this.getRandomValue(attacker.attributes.atkDiceMax);
         const attackValues = {
             total: attacker.attributes.attack + attackDiceValue,
             diceValue: attackDiceValue,
         };
-        const defenseDiceValue = debugMode ? MIN_DICE_VALUE : this.getRandomValue(defender.attributes.defDiceMax);
+        const defenseDiceValue = debugMode
+            ? MIN_DICE_VALUE
+            : this.getRandomValue(defender.attributes.defDiceMax);
         const defenseValues = {
             total: defender.attributes.defense + defenseDiceValue,
             diceValue: defenseDiceValue,
@@ -174,14 +233,38 @@ export class CombatService {
     private handleEvasionSuccess(room: Room) {
         const combatInfos = this.combatInfos.get(room.roomId);
         const combatPlayers = combatInfos.combatPlayers;
-        this.logService.sendCombatActionLog(room.roomId, this.getServer(), combatPlayers, LogType.EvadeCombatSuccess);
-        this.logService.sendGlobalCombatLog(room.roomId, this.getServer(), combatPlayers, LogType.NoWinnerCombat);
-        this.emitToCombatPlayers(combatPlayers, ServerToClientEvent.EvasionSuccess, {
-            listPlayers: room.listPlayers,
-            player: combatPlayers.attacker,
-        });
-        this.addToPostGameStats(room, combatPlayers, PlayerStatType.Evasions, PlayerStatType.Evasions);
-        this.addToPostGameStats(room, combatPlayers, PlayerStatType.Combats, PlayerStatType.Combats);
+        this.logService.sendCombatActionLog(
+            room.roomId,
+            this.getServer(),
+            combatPlayers,
+            LogType.EvadeCombatSuccess
+        );
+        this.logService.sendGlobalCombatLog(
+            room.roomId,
+            this.getServer(),
+            combatPlayers,
+            LogType.NoWinnerCombat
+        );
+        this.emitToCombatPlayers(
+            combatPlayers,
+            ServerToClientEvent.EvasionSuccess,
+            {
+                listPlayers: room.listPlayers,
+                player: combatPlayers.attacker,
+            }
+        );
+        this.addToPostGameStats(
+            room,
+            combatPlayers,
+            PlayerStatType.Draws,
+            PlayerStatType.Draws
+        );
+        this.addToPostGameStats(
+            room,
+            combatPlayers,
+            PlayerStatType.Combats,
+            PlayerStatType.Combats
+        );
         this.emitEventToRoom(room.roomId, ServerToClientEvent.CombatOver);
         this.continuePlayerTurn(room);
         this.resetCombatState(room);
@@ -192,7 +275,12 @@ export class CombatService {
         const combatPlayers = this.combatInfos.get(room.roomId).combatPlayers;
         const isWinnerAttacker = this.isAttacker(winner, combatPlayers);
         this.resetCombatState(room);
-        this.logService.sendPlayerLog(room.roomId, this.getServer(), winner, LogType.WinCombat);
+        this.logService.sendPlayerLog(
+            room.roomId,
+            this.getServer(),
+            winner,
+            LogType.WinCombat
+        );
         this.addVictory(combatPlayers, room, isWinnerAttacker);
         this.combatInfos.delete(room.roomId);
         this.emitEventToRoom(room.roomId, ServerToClientEvent.CombatOver);
@@ -200,12 +288,18 @@ export class CombatService {
 
     private continuePlayerTurn(room: Room) {
         setTimeout(() => {
-            this.gameService.getTurnTimer(room.roomId).resumeTimer((timeRemaining) => {
-                if (timeRemaining <= 0) {
-                    this.gameService.onTurnEnded(room);
-                }
-                this.emitEventToRoom(room.roomId, ServerToClientEvent.StartedTurnTimer, timeRemaining);
-            });
+            this.gameService
+                .getTurnTimer(room.roomId)
+                .resumeTimer((timeRemaining) => {
+                    if (timeRemaining <= 0) {
+                        this.gameService.onTurnEnded(room);
+                    }
+                    this.emitEventToRoom(
+                        room.roomId,
+                        ServerToClientEvent.StartedTurnTimer,
+                        timeRemaining
+                    );
+                });
         }, END_COMBAT_DELAY);
     }
 
@@ -222,15 +316,40 @@ export class CombatService {
 
     private handleAttackSuccess(combatPlayers: CombatPlayers, room: Room) {
         combatPlayers.defender.attributes.currentHp--;
-        this.addToPostGameStats(room, combatPlayers, PlayerStatType.DamageDealt, PlayerStatType.DamageTaken);
-        this.emitToCombatPlayers(combatPlayers, ServerToClientEvent.AttackSuccess, combatPlayers.attacker);
-        this.logService.sendCombatActionLog(room.roomId, this.getServer(), combatPlayers, LogType.AttackSuccess);
+        this.addToPostGameStats(
+            room,
+            combatPlayers,
+            PlayerStatType.DamageDealt,
+            PlayerStatType.DamageTaken
+        );
+        this.emitToCombatPlayers(
+            combatPlayers,
+            ServerToClientEvent.AttackSuccess,
+            combatPlayers.attacker
+        );
+        this.logService.sendCombatActionLog(
+            room.roomId,
+            this.getServer(),
+            combatPlayers,
+            LogType.AttackSuccess
+        );
     }
 
     private handleFailAttack(combatPlayers: CombatPlayers, room: Room) {
-        const shouldDamageSelf = this.checkAchillesArmor(combatPlayers.attacker);
-        this.emitToCombatPlayers(combatPlayers, ServerToClientEvent.AttackFail, { attacker: combatPlayers.attacker, shouldDamageSelf });
-        this.logService.sendCombatActionLog(room.roomId, this.getServer(), combatPlayers, LogType.AttackFail);
+        const shouldDamageSelf = this.checkAchillesArmor(
+            combatPlayers.attacker
+        );
+        this.emitToCombatPlayers(
+            combatPlayers,
+            ServerToClientEvent.AttackFail,
+            { attacker: combatPlayers.attacker, shouldDamageSelf }
+        );
+        this.logService.sendCombatActionLog(
+            room.roomId,
+            this.getServer(),
+            combatPlayers,
+            LogType.AttackFail
+        );
     }
 
     private handleWinnerTurn(winner: Player, room: Room) {
@@ -238,21 +357,38 @@ export class CombatService {
             this.gameService.onTurnEnded(room);
         } else {
             this.continuePlayerTurn(room);
-            const reachability = room.navigation.findReachableTiles(winner, room);
-            this.emitEventToRoom(room.roomId, ServerToClientEvent.ReachableTiles, reachability);
+            const reachability = room.navigation.findReachableTiles(
+                winner,
+                room
+            );
+            this.emitEventToRoom(
+                room.roomId,
+                ServerToClientEvent.ReachableTiles,
+                reachability
+            );
         }
     }
 
-    private canBotAttack(turnTime: number, timeRemaining: number, combatPlayers: CombatPlayers) {
+    private canBotAttack(
+        turnTime: number,
+        timeRemaining: number,
+        combatPlayers: CombatPlayers
+    ) {
         const timeToAttack = this.generateRandom(turnTime - 1);
-        return this.isPlayerBot(combatPlayers.attacker) && timeRemaining === timeToAttack && !this.isBothPlayersBot(combatPlayers);
+        return (
+            this.isPlayerBot(combatPlayers.attacker) &&
+            timeRemaining === timeToAttack &&
+            !this.isBothPlayersBot(combatPlayers)
+        );
     }
 
     private getTurnTime(combatPlayers: CombatPlayers) {
         if (this.isBothPlayersBot(combatPlayers)) {
             return TWO_BOTS_FIGHT_TIME;
         }
-        return this.hasEvasionLeft(combatPlayers.attacker) ? FIGHT_TIME : NO_EVASION_TIME;
+        return this.hasEvasionLeft(combatPlayers.attacker)
+            ? FIGHT_TIME
+            : NO_EVASION_TIME;
     }
 
     private hasEvasionLeft(player: Player) {
@@ -263,11 +399,18 @@ export class CombatService {
         const socket = this.getServer().sockets.adapter.rooms.get(room.roomId);
         if (!socket) return false;
         const connectedPlayers = this.getPlayerConnectedInRoom(room);
-        return this.hasBotInPlayers(connectedPlayers) || socket.size > SINGLE_PLAYER;
+        return (
+            this.hasBotInPlayers(connectedPlayers) ||
+            socket.size > SINGLE_PLAYER
+        );
     }
 
     private getPlayerConnectedInRoom(room: Room) {
-        return room.listPlayers.filter((player) => player.status !== Status.Disconnected && player.status !== Status.PendingDisconnection);
+        return room.listPlayers.filter(
+            (player) =>
+                player.status !== Status.Disconnected &&
+                player.status !== Status.PendingDisconnection
+        );
     }
 
     private hasBotInPlayers(players: Player[]) {
@@ -283,19 +426,31 @@ export class CombatService {
         );
     }
 
-    private addToPostGameStats(room: Room, players: CombatPlayers, attr1: string, attr2: string): Player | null {
-        const attacker = room.listPlayers.find((p) => p.id === players.attacker.id);
-        const defender = room.listPlayers.find((p) => p.id === players.defender.id);
+    private addToPostGameStats(
+        room: Room,
+        players: CombatPlayers,
+        attr1: string,
+        attr2: string
+    ): Player | null {
+        const attacker = room.listPlayers.find(
+            (p) => p.id === players.attacker.id
+        );
+        const defender = room.listPlayers.find(
+            (p) => p.id === players.defender.id
+        );
         if (attacker && defender) {
-            attacker.postGameStats[attr1 as keyof Player['postGameStats']]++;
-            defender.postGameStats[attr2 as keyof Player['postGameStats']]++;
+            attacker.postGameStats[attr1 as keyof Player["postGameStats"]]++;
+            defender.postGameStats[attr2 as keyof Player["postGameStats"]]++;
             return attacker;
         }
         return null;
     }
 
     private isBothPlayersBot(combatPlayers: CombatPlayers): boolean {
-        return this.isPlayerBot(combatPlayers.attacker) && this.isPlayerBot(combatPlayers.defender);
+        return (
+            this.isPlayerBot(combatPlayers.attacker) &&
+            this.isPlayerBot(combatPlayers.defender)
+        );
     }
 
     private isPlayerBot(player: Player) {
@@ -309,9 +464,18 @@ export class CombatService {
     private initializeCombatInfos(combatActionData: ActionData, room: Room) {
         const opponent = room.navigation.getCombatOpponent(combatActionData);
         if (!opponent) return;
-        const gameTime = this.gameService.getTurnTimer(room.roomId).getTimeRemaining();
-        const [attacker, defender] = this.setFirstAttacker(combatActionData, opponent);
-        const combatPlayers = { attacker, defender, combatResultDetails: DEFAULT_COMBAT_RESULT };
+        const gameTime = this.gameService
+            .getTurnTimer(room.roomId)
+            .getTimeRemaining();
+        const [attacker, defender] = this.setFirstAttacker(
+            combatActionData,
+            opponent
+        );
+        const combatPlayers = {
+            attacker,
+            defender,
+            combatResultDetails: DEFAULT_COMBAT_RESULT,
+        };
         const combatInfos: CombatInfos = {
             combatPlayers,
             gameTime,
@@ -319,14 +483,23 @@ export class CombatService {
             failEvasion: false,
             checkedXiphos: false,
         };
-        this.handlePlayerOnIce(combatPlayers.attacker, room.gameMap.tiles, room.listPlayers);
-        this.handlePlayerOnIce(combatPlayers.defender, room.gameMap.tiles, room.listPlayers);
+        this.handlePlayerOnIce(
+            combatPlayers.attacker,
+            room.gameMap.tiles,
+            room.listPlayers
+        );
+        this.handlePlayerOnIce(
+            combatPlayers.defender,
+            room.gameMap.tiles,
+            room.listPlayers
+        );
         this.combatInfos.set(room.roomId, combatInfos);
         return combatInfos;
     }
 
     private setFirstAttacker(combatActionData: ActionData, opponent: Player) {
-        return opponent && combatActionData.player.attributes.speed < opponent.attributes.speed
+        return opponent &&
+            combatActionData.player.attributes.speed < opponent.attributes.speed
             ? [opponent, combatActionData.player]
             : [combatActionData.player, opponent];
     }
@@ -347,7 +520,11 @@ export class CombatService {
         return player.attributes.currentHp <= player.attributes.totalHp / 2;
     }
 
-    private applyXiphosEffect(player: Player, opponent: Player, roomId: string) {
+    private applyXiphosEffect(
+        player: Player,
+        opponent: Player,
+        roomId: string
+    ) {
         player.attributes.attack += XIPHOS_ATTACK_BONUS;
         opponent.attributes.defense -= XIPHOS_DEFENSE_PENALTY;
         this.combatInfos.get(roomId).checkedXiphos = true;
@@ -362,7 +539,9 @@ export class CombatService {
     }
 
     private resetCombatState(room: Room) {
-        const { combatPlayers, checkedXiphos } = this.combatInfos.get(room.roomId);
+        const { combatPlayers, checkedXiphos } = this.combatInfos.get(
+            room.roomId
+        );
         this.gameService.getFightTimer(room.roomId).stopTimer();
         this.removeXiphosEffect(combatPlayers, checkedXiphos);
         room.listPlayers.forEach((player) => {
@@ -370,7 +549,10 @@ export class CombatService {
         });
     }
 
-    private removeXiphosEffect(combatPlayers: CombatPlayers, checkedXiphos: boolean) {
+    private removeXiphosEffect(
+        combatPlayers: CombatPlayers,
+        checkedXiphos: boolean
+    ) {
         const { attacker, defender } = combatPlayers;
         if (this.isPlayerAffectedByXiphos(attacker, checkedXiphos)) {
             this.updateXiphosAttributes(attacker, defender);
@@ -389,7 +571,10 @@ export class CombatService {
     }
 
     private resetPlayerIcePenalty(room: Room, player: Player) {
-        if (room.gameMap.tiles[player.position.x][player.position.y] === TileType.Ice) {
+        if (
+            room.gameMap.tiles[player.position.x][player.position.y] ===
+            TileType.Ice
+        ) {
             player.attributes.attack += ICE_TILE_PENALTY_VALUE;
             player.attributes.defense += ICE_TILE_PENALTY_VALUE;
         }
@@ -402,7 +587,11 @@ export class CombatService {
         this.handleCombatWon(winner, room);
         this.resetPlayerIcePenalty(room, winner);
         this.resetPlayerIcePenalty(room, loser);
-        this.emitToCombatPlayers({ attacker: winner, defender: loser }, ServerToClientEvent.UpdateStats, { winner, loser });
+        this.emitToCombatPlayers(
+            { attacker: winner, defender: loser },
+            ServerToClientEvent.UpdateStats,
+            { winner, loser }
+        );
     }
 
     private checkCombatOutcome(room: Room, combatPlayers: CombatPlayers) {
@@ -420,11 +609,21 @@ export class CombatService {
     }
 
     private checkEndGame(player: Player, room: Room) {
-        if (player.postGameStats.victories >= VICTORIES && room.gameMap.mode === GameMode.Classic) {
+        if (
+            player.postGameStats.victories >= VICTORIES &&
+            room.gameMap.mode === GameMode.Classic
+        ) {
             this.gameService.onEndGame(player, room);
-            this.logService.sendEndGameLog(room.listPlayers, room.roomId, this.getServer());
+            this.logService.sendEndGameLog(
+                room.listPlayers,
+                room.roomId,
+                this.getServer()
+            );
         } else {
-            this.emitEventToRoom(room.roomId, ServerToClientEvent.CombatEnd, { listPlayers: room.listPlayers, player });
+            this.emitEventToRoom(room.roomId, ServerToClientEvent.CombatEnd, {
+                listPlayers: room.listPlayers,
+                player,
+            });
         }
     }
 
@@ -437,7 +636,11 @@ export class CombatService {
         if (this.isXiphosActive(defender)) {
             this.applyXiphosEffect(defender, attacker, room.roomId);
         }
-        this.emitToCombatPlayers(combatPlayers, ServerToClientEvent.UpdateStats, combatPlayers);
+        this.emitToCombatPlayers(
+            combatPlayers,
+            ServerToClientEvent.UpdateStats,
+            combatPlayers
+        );
     }
 
     private checkAchillesArmor(player: Player) {
@@ -452,9 +655,17 @@ export class CombatService {
         return player.inventory.find((items) => items.id === ObjectType.Armor);
     }
 
-    private addStatsForWinLoss(room: Room, combatPlayers: CombatPlayers, attackerWon: boolean) {
-        const attacker = room.listPlayers.find((players) => players.id === combatPlayers.attacker.id);
-        const defender = room.listPlayers.find((players) => players.id === combatPlayers.defender.id);
+    private addStatsForWinLoss(
+        room: Room,
+        combatPlayers: CombatPlayers,
+        attackerWon: boolean
+    ) {
+        const attacker = room.listPlayers.find(
+            (players) => players.id === combatPlayers.attacker.id
+        );
+        const defender = room.listPlayers.find(
+            (players) => players.id === combatPlayers.defender.id
+        );
         if (attacker && defender) {
             if (attackerWon) {
                 attacker.postGameStats.victories++;
@@ -468,39 +679,73 @@ export class CombatService {
         }
     }
 
-    private addVictory(combatPlayers: CombatPlayers, room: Room, attackerWon: boolean) {
-        const playerWinner = this.addStatsForWinLoss(room, combatPlayers, attackerWon);
-        this.addToPostGameStats(room, combatPlayers, PlayerStatType.Combats, PlayerStatType.Combats);
+    private addVictory(
+        combatPlayers: CombatPlayers,
+        room: Room,
+        attackerWon: boolean
+    ) {
+        const playerWinner = this.addStatsForWinLoss(
+            room,
+            combatPlayers,
+            attackerWon
+        );
+        this.addToPostGameStats(
+            room,
+            combatPlayers,
+            PlayerStatType.Combats,
+            PlayerStatType.Combats
+        );
         this.checkEndGame(playerWinner, room);
     }
 
     private replacePlayerOnSpawnPoint(player: Player, room: Room) {
         const players = room.listPlayers;
-        const playerToReplace = room.listPlayers.find((p) => p.id === player.id);
+        const playerToReplace = room.listPlayers.find(
+            (p) => p.id === player.id
+        );
         if (!playerToReplace) return;
-        room.gameMap.itemPlacement[playerToReplace.position.x][playerToReplace.position.y] = 0;
+        room.gameMap.itemPlacement[playerToReplace.position.x][
+            playerToReplace.position.y
+        ] = 0;
         if (this.checkSpawnPointAvailability(playerToReplace, players)) {
             const oldPosition = playerToReplace.position;
             playerToReplace.position = playerToReplace.spawnPosition;
-            this.emitEventToRoom(room.roomId, ServerToClientEvent.RespawnPlayer, { oldPosition, playerToReplace });
+            this.emitEventToRoom(
+                room.roomId,
+                ServerToClientEvent.RespawnPlayer,
+                { oldPosition, playerToReplace }
+            );
         } else {
             const oldPosition = playerToReplace.position;
             this.replacePlayerOnNeighborTile(playerToReplace, room.gameMap);
-            this.emitEventToRoom(room.roomId, ServerToClientEvent.RespawnPlayer, { oldPosition, playerToReplace });
+            this.emitEventToRoom(
+                room.roomId,
+                ServerToClientEvent.RespawnPlayer,
+                { oldPosition, playerToReplace }
+            );
         }
     }
 
-    private checkSpawnPointAvailability(player: Player, players: Player[]): boolean {
+    private checkSpawnPointAvailability(
+        player: Player,
+        players: Player[]
+    ): boolean {
         for (const p of players) {
             if (p.id === player.id) continue;
-            if (p.position.x === player.spawnPosition.x && p.position.y === player.spawnPosition.y) {
+            if (
+                p.position.x === player.spawnPosition.x &&
+                p.position.y === player.spawnPosition.y
+            ) {
                 return false;
             }
         }
         return true;
     }
 
-    private replacePlayerOnNeighborTile(player: Player, gameMap: Game): Position {
+    private replacePlayerOnNeighborTile(
+        player: Player,
+        gameMap: Game
+    ): Position {
         const neighbors = this.getNeighbors(player.spawnPosition, gameMap);
         for (const neighbor of neighbors) {
             if (gameMap.itemPlacement[neighbor.x][neighbor.y] === 0) {
@@ -533,17 +778,26 @@ export class CombatService {
     }
 
     private handleDefaultCombatWin(room: Room, player: Player) {
-        this.getServer().to(player.id).emit(ServerToClientEvent.DefaultCombatWin);
+        this.getServer()
+            .to(player.id)
+            .emit(ServerToClientEvent.DefaultCombatWin);
         this.handleCombatWon(player, room);
     }
 
     private getOpponent(client: Socket) {
-        const combatPlayers = this.combatInfos.get(client.data?.roomCode)?.combatPlayers;
+        const combatPlayers = this.combatInfos.get(client.data?.roomCode)
+            ?.combatPlayers;
         if (!combatPlayers) return;
-        return client.id === combatPlayers.attacker.id ? combatPlayers.defender : combatPlayers.attacker;
+        return client.id === combatPlayers.attacker.id
+            ? combatPlayers.defender
+            : combatPlayers.attacker;
     }
 
-    private handlePlayerOnIce(player: Player, tiles: number[][], listPlayers: Player[]) {
+    private handlePlayerOnIce(
+        player: Player,
+        tiles: number[][],
+        listPlayers: Player[]
+    ) {
         const playerInRoom = listPlayers.find((p) => p.id === player.id);
         const { x, y } = playerInRoom.position;
         if (tiles[x][y] === TileType.Ice) {
