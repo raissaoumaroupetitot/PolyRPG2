@@ -27,11 +27,13 @@ import { UserService } from "@app/services/user/user.service";
 import { SocketGateway } from "@app/gateways/socket/socket.gateway";
 import { ServerToClientEvent } from "@common/socket.events";
 import { MapService } from "@app/services/map/map.service";
+import { UserStatisticsService } from "@app/services/user-statistics/user-statistics.service";
 
 @Controller("user")
 export class UserController {
   constructor(
     private userService: UserService,
+    private userStatisticsService: UserStatisticsService,
     private logger: Logger,
     private socketGateway: SocketGateway,
     private readonly mapService: MapService
@@ -609,6 +611,25 @@ export class UserController {
         return {
           message: "Langue sélectionnée avec succès",
           selectedLanguage: language,
+        };
+      }
+    );
+  }
+
+  @Post("/statistics/challenges/increment")
+  @ApiOperation({ summary: "Increment user's completed challenges count" })
+  async incrementChallengesCompleted(
+    @Headers("Authorization") authHeader: string,
+    @Res() response: Response
+  ) {
+    return this.handleAuthenticatedRequest(
+      authHeader,
+      response,
+      "Increment challenges completed",
+      async (uid) => {
+        await this.userStatisticsService.incrementChallengesCompleted(uid);
+        return {
+          message: "Défi complété avec succès",
         };
       }
     );

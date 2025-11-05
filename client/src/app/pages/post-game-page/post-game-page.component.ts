@@ -15,6 +15,7 @@ import { UserAccountService } from "@app/services/user-account/user-account/user
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { Player } from "@common/interfaces/player";
 import { ChallengeKey } from "@common/interfaces/challenges";
+import { ChallengeService } from "@app/services/user-account/challenge/challenge.service";
 
 @Component({
     selector: "app-post-game-page",
@@ -42,7 +43,8 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
         public postGameService: PostGameService,
         private gameService: GameService,
         private userAccountService: UserAccountService,
-        private translateService: TranslateService
+        private translateService: TranslateService,
+        private challengeService: ChallengeService
     ) {}
 
     titre() {
@@ -96,6 +98,12 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
             case ChallengeKey.DoorsInteracted:
                 achieved = stats.doorsInteracted >= goal;
                 break;
+        }
+
+        if (achieved) {
+            this.challengeService.incrementChallengesCompleted().catch(error => {
+                console.error('Failed to increment challenge statistics:', error);
+            });
         }
         
         return achieved ? reward : 0;

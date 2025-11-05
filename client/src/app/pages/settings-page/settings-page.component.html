@@ -271,6 +271,15 @@
               {{ "SETTINGS_PAGE.SECTIONS.STATS.AVG_GAME_TIME" | translate }}
             </div>
           </div>
+          <div class="stat-card">
+            <span class="stat-value">
+              {{ userStats ? userStats.challengesCompleted : "N/A" }}
+            </span>
+            <lucide-icon [name]="Swords" class="icon"></lucide-icon>
+            <div class="stat-label">
+              Challenges Completed
+            </div>
+          </div>
         </div>
       </div>
       }

@@ -59,6 +59,7 @@ export class UserStatisticsService {
       throw error;
     }
   }
+
   async addGameDurationForPlayers(uids: string[], gameDuration: number) {
     uids.map(
       async (uid: string) =>
@@ -86,14 +87,14 @@ export class UserStatisticsService {
   async incrementNumOfPartiesPlayed(uids: string[], isClassic: boolean) {
     uids.map(
       async (uid: string) =>
-        await this.incrementNumOfPartiesPlayedForPlayer(
+        await this.incrementStat(
           uid,
           isClassic ? "numOfClassicPartiesPlayed" : "numOfCTFPartiesPlayed"
         )
     );
   }
 
-  private async incrementNumOfPartiesPlayedForPlayer(
+  private async incrementStat(
     uid: string,
     fieldToUpdate: string
   ) {
@@ -118,12 +119,17 @@ export class UserStatisticsService {
     }
   }
 
+  async incrementChallengesCompleted(uid: string) {
+    await this.incrementStat(uid, "challengesCompleted");
+  }
+
   private async createUserStatistics(uid: string) {
     const initialStats = {
       numOfPartiesWon: 0,
       numOfClassicPartiesPlayed: 0,
       numOfCTFPartiesPlayed: 0,
       gameDurationsForPlayer: [],
+      challengesCompleted: 0,
     };
 
     await this.firebaseAdmin

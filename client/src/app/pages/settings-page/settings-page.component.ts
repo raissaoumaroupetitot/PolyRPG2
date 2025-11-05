@@ -35,6 +35,7 @@ import {
   Sword,
   Hourglass,
   Trophy,
+  Swords,
 } from "lucide-angular";
 import { AvatarSelectorComponent } from "@app/components/avatar-selector/avatar-selector.component";
 import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
@@ -79,6 +80,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   readonly Sword = Sword;
   readonly Hourglass = Hourglass;
   readonly Trophy = Trophy;
+  readonly Swords = Swords;
 
   form = this.fb.group({
     email: ["", [Validators.required, Validators.email]],
@@ -124,6 +126,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
           numOfCTFPartiesPlayed: statistics.numOfCTFPartiesPlayed,
           numOfPartiesWon: statistics.numOfPartiesWon,
           gameDurationsForPlayer: statistics.gameDurationsForPlayer,
+          challengesCompleted: statistics.challengesCompleted
         };
       }
     );
