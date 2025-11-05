@@ -104,8 +104,8 @@ export class LeaderboardsPageComponent {
                             stats.gameDurationsForPlayer &&
                             stats.gameDurationsForPlayer.length > 0
                                 ? stats.gameDurationsForPlayer.reduce(
-                                      (a, b) => a + b,
-                                      0
+                                    (sum, duration) => sum + (Number(duration) || 0),
+                                    0
                                   )
                                 : 0;
 
@@ -180,8 +180,8 @@ export class LeaderboardsPageComponent {
                     bValue = b.winRate || 0;
                     break;
                 case "duration":
-                    aValue = a.totalGameDuration || 0;
-                    bValue = b.totalGameDuration || 0;
+                    aValue = Number(a.totalGameDuration) || 0;
+                    bValue = Number(b.totalGameDuration) || 0;
                     break;
                 default:
                     return 0;

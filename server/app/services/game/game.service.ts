@@ -436,7 +436,7 @@ export class GameService {
           case ChallengeKey.Evasions:
               return stats.evasions >= goal;
           case ChallengeKey.Items:
-              return stats.itemsObtained >= goal;
+              return player.collectedItems.length >= goal;
           case ChallengeKey.Wins:
               return stats.victories >= goal;
           case ChallengeKey.DoorsInteracted:
