@@ -43,9 +43,7 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
     private joinGameService: JoinGameService,
     private snackBar: MatSnackBar,
     private avatarsPurchaseService: AvatarsPurchaseService,
-  ) {
-    this.selectedGame = this.gameService.selectedGame;
-  }
+  ) {}
 
   async ngOnInit(): Promise<void> {
     this.userOwnedAvatars = await this.avatarsPurchaseService.loadAvatars();
@@ -94,6 +92,7 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
     this.socketCommunicationService.on(ServerToClientEvent.JoinedRoom, (roomInfo: Room) => {
       this.isCharacterFormVisible = true;
       this.availableAvatars = this.joinGameService.mergeAvatars(roomInfo.availableAvatars, this.userOwnedAvatars);
+      this.selectedGame = roomInfo.gameMap;
     });
 
     this.socketCommunicationService.on(ServerToClientEvent.JoinError, (error) => {

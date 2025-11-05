@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { CHALLENGES, ErrorMessages, MESSAGE_DURATION_VALIDATION_ERROR } from '@app/constants';
+import { CHALLENGES, ErrorMessages, MESSAGE_DURATION_VALIDATION_ERROR, SIZE_LARGE_MAP, SIZE_MEDIUM_MAP, SIZE_SMALL_MAP } from '@app/constants';
 import { defaultPostGameStats } from '@app/default-attributes';
 import { AttributesService } from '@app/services/attributes/attributes.service';
 import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
@@ -185,7 +185,33 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
         const doors = this.tileService.findTotalDoors(this.selectedGame?.tiles || [[]]);
         const maxIndex = doors > 0 ? CHALLENGES.length : CHALLENGES.length - 1;
         const randomIndex = Math.floor(Math.random() * maxIndex);
-        return CHALLENGES[randomIndex];
+
+        const challenge = { ...CHALLENGES[randomIndex] };
+        const dimension = this.selectedGame?.dimension;
+        
+        const scalingConfig = this.getChallengeScaling(randomIndex, dimension);
+        if (scalingConfig) {
+            Object.assign(challenge, scalingConfig);
+        }
+        
+        return challenge;
+    }
+
+    private getChallengeScaling(challengeIndex: number, dimension?: number): Partial<Challenge> | null {
+        const scalingMap: Record<number, Record<number, Partial<Challenge>>> = {
+            0: {
+                [SIZE_SMALL_MAP]: { goal: 5, reward: 50, description: "Visit at least 5 tiles" },
+                [SIZE_MEDIUM_MAP]: { goal: 10, reward: 100, description: "Visit at least 10 tiles" },
+                [SIZE_LARGE_MAP]: { goal: 15, reward: 150, description: "Visit at least 15 tiles" }
+            },
+            2: {
+                [SIZE_SMALL_MAP]: { goal: 1, reward: 50, description: "Pick up at least 1 item" },
+                [SIZE_MEDIUM_MAP]: { goal: 2, reward: 100, description: "Pick up at least 2 items" },
+                [SIZE_LARGE_MAP]: { goal: 3, reward: 150, description: "Pick up at least 3 items" }
+            }
+        };
+        
+        return dimension !== undefined && scalingMap[challengeIndex]?.[dimension] || null;
     }
 
     createPlayer() {

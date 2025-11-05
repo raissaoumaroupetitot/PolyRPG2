@@ -82,8 +82,8 @@ export class WaitingPageComponent implements OnInit {
     }
 
     getCurrentChallenge(){
-        const currentPlayer = this.players.find((player) => player.id === this.getSocketId())
-        return currentPlayer?.assignedChallenge ?? CHALLENGES[0];
+        const currentPlayer = this.players?.find((player) => player.id === this.getSocketId())
+        return currentPlayer?.assignedChallenge ?? CHALLENGES[3];
     }
 
     initSocketListeners() {
