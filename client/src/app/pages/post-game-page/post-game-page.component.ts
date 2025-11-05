@@ -36,7 +36,10 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
     
     globalStats: GlobalPostGameStat[] = GLOBAL_STAT_TYPES;
     balanceVariation: number = 0;
-
+    winnerPrize: number = WINNER_PRIZE;
+    loserPrize: number = LOSER_PRIZE;
+    showBalanceBreakdown: boolean = false;
+    
     constructor(
         private socketCommunicationService: SocketCommunicationService,
         public postGameService: PostGameService,
@@ -98,24 +101,33 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
         }
     }
 
+
     computeBalanceVariation() {
-        const entryFee = this.postGameService.gameRoom.entryFee ?? 0;
-        const nbPlayers = this.postGameService.players.length;
-        const totalPrizePool = entryFee * nbPlayers;
         const isWinner = this.postGameService.isCurrentPlayerWinner();
         const challengeReward = this.rewardChallenge();
         
-        const basePrize = isWinner ? WINNER_PRIZE : LOSER_PRIZE;
-        
-        let poolShare = 0;
-        if (totalPrizePool > 0) {
-            poolShare = isWinner 
-                ? Math.floor((totalPrizePool * 2) / 3)
-                : Math.floor(totalPrizePool / 3 / (nbPlayers - 1));
-        }
+        const basePrize = isWinner ? this.winnerPrize : this.loserPrize;
+        const poolShare = this.calculatePoolShare(isWinner);
         
         this.balanceVariation = basePrize + poolShare + challengeReward;
         this.userAccountService.adjustBalance(this.balanceVariation, true);
+    }
+
+    calculatePoolShare(isWinner: boolean): number {
+        const entryFee = this.postGameService.gameRoom.entryFee ?? 0;
+        const nbPlayers = this.postGameService.players.length;
+        const totalPrizePool = entryFee * nbPlayers;
+        
+        if (totalPrizePool <= 0) {
+            return 0;
+        }
+        
+        if (isWinner) {
+            return Math.floor((totalPrizePool * 2) / 3);
+        }
+        
+        const nbLosers = nbPlayers - 1;
+        return nbLosers > 0 ? Math.floor(totalPrizePool / 3 / nbLosers) : 0;
     }
 
     quitPostGameLobby() {

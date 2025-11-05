@@ -2,19 +2,44 @@
     <app-header [title]="titre()"></app-header>
     <div class="middle-container">
         @if(!isFriendsBarOpen) {
-        <div class="left-container">
-            <div class="balance-variation">
-                {{ 'POST_GAME_LOBBY.REWARD' | translate }}: {{ balanceUpdate }} $
-            </div>
-            <div class="global-stats">
-                @for(globalStat of globalStats; track globalStat.id){
-                <app-single-global-stat [globalStat]="globalStat"></app-single-global-stat>
+            <div class="left-container">
+                <div class="balance-variation" 
+                    (mouseenter)="showBalanceBreakdown = true"
+                    (mouseleave)="showBalanceBreakdown = false">
+                    {{ 'POST_GAME_LOBBY.REWARD' | translate }}: {{ balanceUpdate }} $
+                </div>
+                
+                @if(!showBalanceBreakdown) {
+                    <div class="global-stats">
+                        @for(globalStat of globalStats; track globalStat.id){
+                            <app-single-global-stat [globalStat]="globalStat"></app-single-global-stat>
+                        }
+                    </div>
+                } @else {
+                    <div class="global-stats balance-breakdown">
+                        <div class="global-attribute">
+                            <span class="label">Base prize:</span>
+                            <span class="value">{{ postGameService.isCurrentPlayerWinner() ? winnerPrize : loserPrize }}$</span>
+                        </div>
+                        <div class="global-attribute">
+                            <span class="label">Pool prize:</span>
+                            <span class="value">{{ calculatePoolShare(postGameService.isCurrentPlayerWinner()) }}$</span>
+                        </div>
+                        <div class="global-attribute">
+                            <span class="label">Challenge Reward:</span>
+                            <span class="value">{{ rewardChallenge() }}$</span>
+                        </div>
+                        <div class="global-attribute total-reward">
+                            <span class="label">Total reward:</span>
+                            <span class="value">{{ balanceUpdate }}$</span>
+                        </div>
+                    </div>
                 }
+                
+                <div class="chat">
+                    <!-- <app-chat-box [isToggleable]="false"></app-chat-box> -->
+                </div>
             </div>
-            <div class="chat">
-                <!-- <app-chat-box [isToggleable]="false"></app-chat-box> -->
-            </div>
-        </div>
         }
         <div class="right-container">
             <!-- <div>'this.getCurrentPlayer().postGameStats.tilesVisited:' {{ this.getCurrentPlayer().postGameStats.tilesVisited }}</div>
