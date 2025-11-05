@@ -1,4 +1,3 @@
-// settings-page.component.ts - Updated with theme loading
 import { Component, effect, OnDestroy, OnInit } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { CommonModule } from "@angular/common";

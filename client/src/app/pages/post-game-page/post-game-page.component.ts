@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnDestroy, OnInit, ViewChild } from "@angular/core";
-import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
+//import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 import { PlayerStatisticsComponent } from "@app/components/player-statistics/player-statistics.component";
 import { PostGameAttributeComponent } from "@app/components/post-game-attribute/post-game-attribute.component";
 import { SingleGlobalStatComponent } from "@app/components/single-global-stat/single-global-stat.component";
@@ -15,14 +15,13 @@ import { UserAccountService } from "@app/services/user-account/user-account/user
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { Player } from "@common/interfaces/player";
 import { ChallengeKey } from "@common/interfaces/challenges";
-import { ChallengeService } from "@app/services/user-account/challenge/challenge.service";
 
 @Component({
     selector: "app-post-game-page",
     standalone: true,
     imports: [
         PlayerStatisticsComponent,
-        ChatBoxComponent,
+        //ChatBoxComponent,
         CommonModule,
         PostGameAttributeComponent,
         SingleGlobalStatComponent,
@@ -44,7 +43,6 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
         private gameService: GameService,
         private userAccountService: UserAccountService,
         private translateService: TranslateService,
-        private challengeService: ChallengeService
     ) {}
 
     titre() {
@@ -69,44 +67,35 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
         this.computeBalanceVariation();
     }
 
+    getTilesVisited(player: Player): number {
+        return new Set(player.positionHistory.map(pos => `${pos.x},${pos.y}`)).size;
+    }
+
     rewardChallenge(): number {
         const player = this.getCurrentPlayer();
-        const challenge = player.assignedChallenge;
+        const { reward } = player.assignedChallenge;
         
-        if (!challenge?.id || !challenge?.reward) {
-            return 0;
-        }
+        return this.isChallengeAchieved(player) ? reward : 0;
+    }
 
-        const { key, reward, goal } = challenge;
+    private isChallengeAchieved(player: Player): boolean {
+        const { key, goal } = player.assignedChallenge;
         const stats = player.postGameStats;
-        
-        let achieved = false;
         
         switch (key) {
             case ChallengeKey.VisitedTiles:
-                achieved = stats.tilesVisited >= goal;
-                break;
+                return this.getTilesVisited(player) >= goal;
             case ChallengeKey.Evasions:
-                achieved = stats.evasions >= goal;
-                break;
+                return stats.evasions >= goal;
             case ChallengeKey.Items:
-                achieved = stats.itemsObtained >= goal;
-                break;
+                return stats.itemsObtained >= goal;
             case ChallengeKey.Wins:
-                achieved = stats.victories >= goal;
-                break;
+                return stats.victories >= goal;
             case ChallengeKey.DoorsInteracted:
-                achieved = stats.doorsInteracted >= goal;
-                break;
+                return stats.doorsInteracted >= goal;
+            default:
+                return false;
         }
-
-        if (achieved) {
-            this.challengeService.incrementChallengesCompleted().catch(error => {
-                console.error('Failed to increment challenge statistics:', error);
-            });
-        }
-        
-        return achieved ? reward : 0;
     }
 
     computeBalanceVariation() {

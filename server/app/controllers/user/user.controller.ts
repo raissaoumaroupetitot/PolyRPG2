@@ -616,25 +616,6 @@ export class UserController {
     );
   }
 
-  @Post("/statistics/challenges/increment")
-  @ApiOperation({ summary: "Increment user's completed challenges count" })
-  async incrementChallengesCompleted(
-    @Headers("Authorization") authHeader: string,
-    @Res() response: Response
-  ) {
-    return this.handleAuthenticatedRequest(
-      authHeader,
-      response,
-      "Increment challenges completed",
-      async (uid) => {
-        await this.userStatisticsService.incrementChallengesCompleted(uid);
-        return {
-          message: "Défi complété avec succès",
-        };
-      }
-    );
-  }
-
   // ========== HELPER METHOD ==========
 
   private async handleAuthenticatedRequest(

@@ -13,7 +13,7 @@ export class UserStatisticsService {
       .collection("statistics")
       .doc(uid)
       .get();
-
+    
     if (!docSnapshot.exists) {
       await this.createUserStatistics(uid);
       const newDocSnapshot = await this.firebaseAdmin
@@ -23,8 +23,9 @@ export class UserStatisticsService {
         .get();
       return newDocSnapshot.data();
     }
+    const data = docSnapshot.data();
 
-    return docSnapshot.data();
+    return data;
   }
 
   async getAllUsersStatistics() {

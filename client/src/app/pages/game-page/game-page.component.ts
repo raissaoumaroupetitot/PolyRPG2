@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { ChallengeCardComponent } from '@app/components/challenge-card/challenge-card.component';
-import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
+//import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
 import { CombatModalComponent } from '@app/components/combat-modal/combat-modal.component';
 import { HeaderComponent } from '@app/components/header/header.component';
 import { IngamePlayersSidebarComponent } from '@app/components/ingame-players-sidebar/ingame-players-sidebar.component';
@@ -30,7 +30,7 @@ import { TranslateModule } from '@ngx-translate/core';
         IngamePlayersSidebarComponent,
         TimerComponent,
         CombatModalComponent,
-        ChatBoxComponent,
+        //ChatBoxComponent,
         CommonModule,
         TranslateModule,
         HeaderComponent,
