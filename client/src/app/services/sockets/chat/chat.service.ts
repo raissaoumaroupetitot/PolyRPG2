@@ -28,7 +28,7 @@ export class ChatService {
         const message: IMessage = {
             message: content,
             type,
-            ...(type === MessageType.ROOM && roomId && { roomId })
+            ...(type !== MessageType.GLOBAL && roomId ? { roomId } : {})
         };
 
         this.socketCommunication.send(ClientToServerEvent.SendMessage, message);
@@ -66,7 +66,7 @@ export class ChatService {
 
     getMessagesByType(type: MessageType, roomCode?: string): Observable<ChatMessage[]> {
         let params = new HttpParams().set('type', type);
-        if (roomCode && type === MessageType.ROOM) {
+        if (roomCode && (type === MessageType.ROOM || type === MessageType.PRIVATE)) {
             params = params.set('roomCode', roomCode);
         }
         

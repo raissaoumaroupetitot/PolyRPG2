@@ -43,8 +43,7 @@ export class MessageService {
                 };
                 break;
 
-            case MessageType.PRIVATE:
-            case MessageType.ROOM: {
+            case MessageType.PRIVATE: {
                 if (!message.roomId) {
                     client.emit(ServerToClientEvent.ErrorMessage, 'roomId manquant pour un canal privé');
                     return;
@@ -65,6 +64,34 @@ export class MessageService {
                 };
 
                 await this.privateRoomService.updateLastActivity(message.roomId);
+                break;
+            }
+            case MessageType.ROOM: {
+                if (!message.roomId) {
+                    client.emit(ServerToClientEvent.ErrorMessage, 'roomId manquant pour ce canal');
+                    return;
+                }
+
+                const gameRoom = this.roomService.getRoomById(message.roomId);
+                if (!gameRoom) {
+                    client.emit(ServerToClientEvent.ErrorMessage, 'Cette salle de jeu est introuvable ou inactive.');
+                    return;
+                }
+
+                const isInRoom = client.rooms.has(message.roomId);
+                if (!isInRoom) {
+                    client.emit(ServerToClientEvent.ErrorMessage, 'Vous ne faites pas partie de cette salle.');
+                    return;
+                }
+
+                processedMessage = {
+                    ...message,
+                    roomId: message.roomId,
+                    username: authenticatedUsername,
+                    senderUid: authenticatedUserId,
+                    timestamp: serverTimestamp,
+                };
+
                 break;
             }
 
@@ -103,8 +130,7 @@ export class MessageService {
                     break;
                 }
 
-                case MessageType.PRIVATE:
-                case MessageType.ROOM: {
+                case MessageType.PRIVATE: { 
                     const senderUid = normalized.senderUid!;
                     const members = await this.privateRoomService.getRoomMembers(normalized.roomId!);
 
@@ -119,12 +145,28 @@ export class MessageService {
                         if (member.uid === senderUid) continue;
 
                         const blocked = await this.privateRoomService.isBlockedBetween(senderUid, member.uid);
-                        if (blocked) continue; 
+                        if (blocked) continue;
 
                         for (const [_, socket] of server.sockets.sockets) {
                             if (socket.data?.userId === member.uid) {
                                 socket.emit(ServerToClientEvent.MessageReceived, normalized);
                             }
+                        }
+                    }
+                    break;
+                }
+                case MessageType.ROOM: {
+                    const senderUid = normalized.senderUid!;
+
+                    const socketsInRoom = await server.in(normalized.roomId!).fetchSockets();
+
+                    for (const socket of socketsInRoom) {
+                        const targetUid = socket.data?.userId;
+                        if (!targetUid) continue;
+
+                        const blocked = await this.privateRoomService.isBlockedBetween(senderUid, targetUid);
+                        if (!blocked) {
+                            socket.emit(ServerToClientEvent.MessageReceived, normalized);
                         }
                     }
                     break;

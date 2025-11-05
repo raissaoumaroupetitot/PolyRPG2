@@ -21,7 +21,7 @@ export class ChatService {
     async getMessagesByType(type: MessageType, roomId?: string): Promise<Message[]> {
         const query: any = { type };
         
-        if (type === MessageType.ROOM && roomId) {
+        if ((type === MessageType.ROOM || type === MessageType.PRIVATE) && roomId) {
             query.roomId = roomId;
         } else if (type === MessageType.GLOBAL) {
             query.roomId = 'global';
