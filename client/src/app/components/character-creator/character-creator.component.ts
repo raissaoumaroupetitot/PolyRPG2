@@ -35,10 +35,10 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
     player: Player;
     attributes: Attributes;
     userBalance: number = 0;
+    maxEntryFee: number = 200;
 
     GameAvailability = GameAvailability;
     entryFee: number = 0;
-    entryFeeOptions: number[] = [0, 15, 30, 60, 120];
 
     constructor(
         private attributesService: AttributesService,
@@ -95,16 +95,14 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
         return this.selectedAvailability === availability;
     }
 
-    setEntryFee(fee: number) {
-        this.entryFee = fee;
-    }
-
-    isEntryFeeSelected(fee: number): boolean {
-        return this.entryFee === fee;
-    }
-
-    isEntryFeeDisabled(fee: number): boolean {
-        return this.userBalance < fee;
+    onEntryFeeChange(event: Event) {
+        const target = event.target as HTMLInputElement;
+        const value = parseInt(target.value, 10);
+        this.entryFee = value;
+        
+        // Update CSS variable for slider progress
+        const progress = (value / this.maxEntryFee) * 100;
+        target.style.setProperty('--slider-progress', `${progress}%`);
     }
 
     isButtonSelected(buttonName: string) {
@@ -138,14 +136,23 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
     saveChoices() {
         this.attributesService.setCharacterName(this.characterName);
         const saveStatus = this.attributesService.saveAttributesValue();
+        
         if (!this.clickedAvatar) {
             this.showSaveErroMessage(this.translate.instant(ErrorMessages.MissingAvatar));
             return;
         }
+        
         if (saveStatus.length > 1) {
             this.showSaveErroMessage(saveStatus);
             return;
         }
+
+        // Verify user has sufficient funds for entry fee
+        if (this.entryFee > this.userBalance) {
+            this.showSaveErroMessage(this.translate.instant('GAME_CREATION.INSUFFICIENT_FUNDS'));
+            return;
+        }
+        
         this.setAttributes();
         this.createPlayer();
         

@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { SimpleDialogComponent } from '@app/components/simple-dialog/simple-dialog.component';
 import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
-import { Player } from '@common/interfaces/player';
+import { Avatar, Player } from '@common/interfaces/player';
 import { Room, GameAvailability } from '@common/interfaces/room';
 import { PathRoute } from '@common/interfaces/route';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
@@ -145,5 +145,22 @@ export class JoinGameService {
                 this.router.navigate([PathRoute.Home]);
             }
         });
+    }
+
+    mergeAvatars(serverAvatars: Avatar[], userOwnedAvatars: Avatar[]): Avatar[] {
+        const serverAvatarMap = new Map<string, Avatar>();
+        serverAvatars.forEach(avatar => {
+            serverAvatarMap.set(avatar.src, avatar);
+        });
+
+        const mergedAvatars = userOwnedAvatars.map(userAvatar => {
+            const serverAvatar = serverAvatarMap.get(userAvatar.src);
+            if (serverAvatar) {
+                return { ...userAvatar, isSelected: serverAvatar.isSelected, isTaken: serverAvatar.isTaken };
+            }
+            return userAvatar;
+        });
+
+        return mergedAvatars;
     }
 }

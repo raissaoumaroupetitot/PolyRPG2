@@ -11,6 +11,8 @@ import 'package:flutter/services.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
+import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
@@ -41,15 +43,15 @@ class _SettingsPageState extends State<SettingsPage> {
             children: [
               AppHeader(
                 title: 'Paramètres',
+                showSettings: false,
                 onBack: () => Navigator.of(context).maybePop(),
-                onTapLogout: () => performLogoutFlow(context),
                 onTapShop: () {
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(builder: (_) => const ShopPage()),
                   );
                 },
-                showSettings: false,
+                onTapLogout: () => performLogoutFlow(context),
               ),
               const Divider(color: Colors.white, height: 16, thickness: 1),
               const SizedBox(height: 8),
@@ -74,7 +76,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 labelStyle: const TextStyle(
                                   fontFamily: FontFamily.PAPYRUS,
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 18,
+                                  fontSize: 20,
                                 ),
                                 tabs: const [
                                   Tab(text: 'Visuel et Langues'),
@@ -92,7 +94,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           children: [
                             _VisualAndLanguageTab(shop: _shop),
                             _AccountEditTab(shop: _shop),
-                            _PlaceholderTab(label: 'Statistiques du compte'),
+                            const _StatisticsTab(),
                           ],
                         ),
                       ),
@@ -108,21 +110,313 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 }
 
-class _PlaceholderTab extends StatelessWidget {
-  final String label;
-  const _PlaceholderTab({required this.label});
+class _UserStats {
+  final String uid;
+  final int numOfClassicPartiesPlayed;
+  final int numOfCTFPartiesPlayed;
+  final int numOfPartiesWon;
+  final List<double> gameDurationsForPlayer;
+
+  const _UserStats({
+    required this.uid,
+    required this.numOfClassicPartiesPlayed,
+    required this.numOfCTFPartiesPlayed,
+    required this.numOfPartiesWon,
+    required this.gameDurationsForPlayer,
+  });
+
+  factory _UserStats.fromJson(Map<String, dynamic> j) => _UserStats(
+    uid: (j['uid'] ?? '').toString(),
+    numOfClassicPartiesPlayed: ((j['numOfClassicPartiesPlayed'] as num?) ?? 0)
+        .toInt(),
+    numOfCTFPartiesPlayed: ((j['numOfCTFPartiesPlayed'] as num?) ?? 0).toInt(),
+    numOfPartiesWon: ((j['numOfPartiesWon'] as num?) ?? 0).toInt(),
+    gameDurationsForPlayer: ((j['gameDurationsForPlayer'] as List?) ?? const [])
+        .map<double>((e) {
+          if (e is num) return e.toDouble();
+          if (e is String) return double.tryParse(e) ?? 0.0;
+          return 0.0;
+        })
+        .toList(),
+  );
+
+  Duration get averageDuration {
+    if (gameDurationsForPlayer.isEmpty) return Duration.zero;
+    final total = gameDurationsForPlayer.fold<double>(0, (a, b) => a + b);
+    final avgSeconds = total / gameDurationsForPlayer.length;
+    return Duration(seconds: avgSeconds.round());
+  }
+}
+
+class _StatisticsTab extends StatefulWidget {
+  const _StatisticsTab();
+
+  @override
+  State<_StatisticsTab> createState() => _StatisticsTabState();
+}
+
+class _StatisticsTabState extends State<_StatisticsTab> {
+  _UserStats? _stats;
+  bool _loading = true;
+  String? _error;
+  void Function(dynamic)? _onStats;
+  void Function(dynamic)? _onError;
+  void Function(dynamic)? _onConnect;
+  bool _didRetry = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    try {
+      final auth = FirebaseAuth.instance;
+      if (auth.currentUser == null) {
+        try {
+          await auth
+              .authStateChanges()
+              .firstWhere((u) => u != null)
+              .timeout(const Duration(seconds: 5));
+        } catch (_) {
+          if (!mounted) return;
+          setState(() {
+            _loading = false;
+            _error = 'Authentification requise pour charger les statistiques';
+          });
+          return;
+        }
+      }
+
+      await SocketService.I.connect();
+
+      _onStats = (data) {
+        try {
+          if (!mounted) return;
+          final map = (data is Map)
+              ? Map<String, dynamic>.from(data)
+              : <String, dynamic>{};
+          final parsed = _UserStats.fromJson(map);
+          setState(() {
+            _stats = parsed;
+            _loading = false;
+            _error = null;
+          });
+        } catch (e) {
+          if (!mounted) return;
+          setState(() {
+            _loading = false;
+            _error = 'Erreur de lecture des statistiques';
+          });
+        }
+      };
+      SocketService.I.on('userStatistics', _onStats!);
+
+      _onError = (data) {
+        if (_didRetry || !mounted) return;
+        final msg = data?.toString().toLowerCase() ?? '';
+        if (msg.contains('authentification') || msg.contains('utilisateur')) {
+          _didRetry = true;
+          Future.delayed(const Duration(milliseconds: 500), () {
+            SocketService.I.emit('getUserStatistics');
+          });
+        }
+      };
+      SocketService.I.on('errorMessage', _onError!);
+
+      _onConnect = (_) {
+        if (!_didRetry && mounted && _loading) {
+          _didRetry = true;
+          SocketService.I.emit('getUserStatistics');
+        }
+      };
+      SocketService.I.on('connect', _onConnect!);
+
+      // We need to wait a bit before fetching the user statistics.
+      Future.delayed(const Duration(milliseconds: 50), () {
+        if (mounted && _loading && !_didRetry) {
+          _didRetry = true;
+          SocketService.I.emit('getUserStatistics');
+        }
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'Erreur de connexion au serveur: $e';
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_onStats != null) {
+      SocketService.I.offWithHandler('userStatistics', _onStats!);
+    }
+    if (_onError != null) {
+      SocketService.I.offWithHandler('errorMessage', _onError!);
+    }
+    if (_onConnect != null) {
+      SocketService.I.offWithHandler('connect', _onConnect!);
+    }
+    super.dispose();
+  }
+
+  String _formatDuration(Duration d) {
+    final h = d.inHours;
+    final m = d.inMinutes.remainder(60);
+    final s = d.inSeconds.remainder(60);
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(h)}:${two(m)}:${two(s)}';
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        '$label — À venir',
-        style: const TextStyle(
-          color: Colors.white70,
-          fontFamily: FontFamily.PAPYRUS,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
+    if (_loading) {
+      return const Center(
+        child: CircularProgressIndicator(color: Colors.white70),
+      );
+    }
+    if (_error != null) {
+      return Center(
+        child: Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+      );
+    }
+    final stats = _stats;
+    if (stats == null) {
+      return const Center(
+        child: Text(
+          'Aucune statistique disponible',
+          style: TextStyle(color: Colors.white70),
         ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: ValueListenableBuilder<ThemePalette>(
+        valueListenable: ThemeConfig.palette,
+        builder: (context, palette, _) {
+          final labelStyle = TextStyle(
+            color: palette.mainTextColor,
+            fontFamily: FontFamily.PAPYRUS,
+            fontWeight: FontWeight.bold,
+            fontSize: 30,
+          );
+          final valueStyle = TextStyle(
+            color: palette.primary,
+            fontFamily: FontFamily.PAPYRUS,
+            fontWeight: FontWeight.w900,
+            fontSize: 48,
+          );
+          final boxDecoration = BoxDecoration(
+            color: palette.secondaryVeryDark.withOpacity(0.55),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white24),
+          );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const _SectionTitle('Statistiques du compte'),
+              const SizedBox(height: 12),
+              GridView(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  childAspectRatio: 3.8,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                ),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: boxDecoration,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              'Parties classiques jouées',
+                              style: labelStyle,
+                            ),
+                            const SizedBox(width: 6),
+                            Text('⚔️', style: labelStyle),
+                          ],
+                        ),
+                        Text(
+                          '${stats.numOfClassicPartiesPlayed}',
+                          style: valueStyle,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: boxDecoration,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Text('Parties CTF jouées', style: labelStyle),
+                            const SizedBox(width: 6),
+                            Text('🚩', style: labelStyle),
+                          ],
+                        ),
+                        Text(
+                          '${stats.numOfCTFPartiesPlayed}',
+                          style: valueStyle,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: boxDecoration,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Text('Parties gagnées', style: labelStyle),
+                            const SizedBox(width: 6),
+                            Text('🏆', style: labelStyle),
+                          ],
+                        ),
+                        Text('${stats.numOfPartiesWon}', style: valueStyle),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: boxDecoration,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Text('Durée moyenne', style: labelStyle),
+                            const SizedBox(width: 6),
+                            Text('⏳', style: labelStyle),
+                          ],
+                        ),
+                        Text(
+                          _formatDuration(stats.averageDuration),
+                          style: valueStyle,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+            ],
+          );
+        },
       ),
     );
   }
@@ -665,52 +959,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
       final currentUsername = (profile?.username ?? '').trim();
       final currentEmail = (profile?.email ?? '').trim();
 
-      List<String> purchasableAssets = [];
-      try {
-        final items = await widget.shop.getAvailableAvatars();
-        purchasableAssets = items.map((a) {
-          final filename = Uri.parse(a.imageUrl).pathSegments.last;
-          return 'assets/images/characters/' + filename;
-        }).toList();
-      } catch (_) {
-        purchasableAssets = [];
-      }
-
-      Set<String> ownedAvatarFilenames = {};
-      try {
-        final ownedUrls = await widget.shop.getOwnedAvatarUrls();
-        ownedAvatarFilenames = ownedUrls
-            .map((u) => u.trim())
-            .where((u) => u.isNotEmpty)
-            .map((u) {
-              try {
-                final uri = Uri.parse(u);
-                if (uri.pathSegments.isNotEmpty) {
-                  return uri.pathSegments.last.trim();
-                }
-              } catch (_) {}
-              return u.split('/').last.trim();
-            })
-            .toSet();
-      } catch (_) {
-        ownedAvatarFilenames = {};
-      }
-
-      const restrictedFilenames = {
-        'Dionysus.webp',
-        'Hades.webp',
-        'Persephone.webp',
-      };
-
-      // Filter purchasable assets: allow all except restricted ones unless owned
-      final filteredPurchasable = purchasableAssets.where((assetPath) {
-        final filename = assetPath.split('/').last.trim();
-        if (!restrictedFilenames.contains(filename)) return true;
-        return ownedAvatarFilenames.contains(filename);
-      }).toList();
-
-      final set = <String>{..._defaultAvatars, ...filteredPurchasable};
-      final list = set.toList()..sort();
+      final list = List<String>.from(_defaultAvatars);
 
       setState(() {
         _availableAvatars = list;
@@ -863,124 +1112,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     required String title,
     required String message,
   }) async {
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) {
-        return Dialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-          backgroundColor: Colors.transparent,
-          child: Align(
-            alignment: Alignment.center,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: ValueListenableBuilder<ThemePalette>(
-                valueListenable: ThemeConfig.palette,
-                builder: (context, palette, _) {
-                  final headerGradient = LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: palette.primaryGradientColors,
-                    stops: palette.primaryGradientStops,
-                  );
-                  final panelColor = Color.alphaBlend(
-                    palette.primary.withOpacity(0.06),
-                    palette.secondaryVeryDark.withOpacity(0.94),
-                  );
-                  final borderColor = palette.mainTextColor.withOpacity(0.15);
-
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: panelColor,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: borderColor, width: 1),
-                      boxShadow: [
-                        BoxShadow(
-                          color: palette.secondaryDark.withOpacity(0.6),
-                          blurRadius: 14,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Header bar
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
-                            gradient: headerGradient,
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(12),
-                              topRight: Radius.circular(12),
-                            ),
-                          ),
-                          child: Text(
-                            title,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: palette.invertedTextColor,
-                              fontFamily: FontFamily.PAPYRUS,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 20,
-                            ),
-                          ),
-                        ),
-
-                        // Message
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
-                          child: Text(
-                            message,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: palette.mainTextColor,
-                              fontFamily: FontFamily.PAPYRUS,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 18,
-                            ),
-                          ),
-                        ),
-
-                        // OK action
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-                          child: Center(
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: palette.primary,
-                                foregroundColor: palette.invertedTextColor,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 24,
-                                  vertical: 10,
-                                ),
-                                elevation: 2,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
-                              onPressed: () => Navigator.of(ctx).pop(),
-                              child: const Text(
-                                'OK',
-                                style: TextStyle(
-                                  fontFamily: FontFamily.PAPYRUS,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        );
-      },
-    );
+    await AppDialogs.showInfo(context: context, title: title, message: message);
   }
 
   @override

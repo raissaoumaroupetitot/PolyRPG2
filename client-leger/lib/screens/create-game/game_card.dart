@@ -15,6 +15,9 @@ class GameCard extends StatelessWidget {
   static const double cardSize = 250;
   final GameItem game;
   final String fontFamily;
+  String get gameState =>
+      game.state == "GAME.STATE.SHARED" ? "Privé-partagé" : "Publique";
+  String get gameMode => game.mode == "GAME.MODE.CLASSIC" ? "Classique" : "CTF";
   const GameCard({required this.game, required this.fontFamily, super.key});
 
   @override
@@ -164,7 +167,7 @@ class GameCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${game.dimension} x ${game.dimension} • ${game.mode}',
+                    '${game.dimension} x ${game.dimension} • ${this.gameMode} • ${this.gameState}',
                     style: TextStyle(
                       fontFamily: fontFamily,
                       fontSize: 24,

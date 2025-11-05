@@ -16,6 +16,7 @@ import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 
 class JoinSession extends StatefulWidget {
   @override
@@ -43,6 +44,38 @@ class _JoinSessionState extends State<JoinSession> {
   void initState() {
     super.initState();
     _joinService.connect();
+
+    SocketService.I.off('blockedByUserInRoom');
+    SocketService.I.on('blockedByUserInRoom', (data) async {
+      if (!mounted) return;
+      try {
+        final map = Map<String, dynamic>.from(data as Map);
+        final List<dynamic> blockedUsers =
+            (map['blockedUsers'] as List?) ?? const [];
+        final String roomId = (map['roomId'] ?? '').toString();
+        final int count = blockedUsers.length;
+        final String suffix = count > 1 ? 's' : '';
+        final bool confirm = await AppDialogs.showConfirm(
+          context: context,
+          title: 'Utilisateur bloqué détecté',
+          message:
+              "Il y a $count joueur$suffix que vous avez bloqué dans cette partie.\nVoulez-vous quand même rejoindre cette partie ?",
+        );
+        if (confirm && roomId.isNotEmpty) {
+          SocketService.I.emit('joinRoom', {
+            'roomId': roomId,
+            'forceJoin': true,
+          });
+        }
+      } catch (_) {}
+    });
+  }
+
+  @override
+  void dispose() {
+    SocketService.I.off('blockedByUserInRoom');
+    codeController.dispose();
+    super.dispose();
   }
 
   Future<bool> _openCharacterForm({
@@ -183,7 +216,13 @@ class _JoinSessionState extends State<JoinSession> {
           },
         );
       } else if (message.isNotEmpty) {
-        FeedbackService.showLong(context, message);
+        // Show unified OK-only dialog instead of a toast
+        AppDialogs.showInfo(
+          context: context,
+          title: 'Impossible de rejoindre',
+          message: message,
+          barrierDismissible: true,
+        );
       }
     });
   }
