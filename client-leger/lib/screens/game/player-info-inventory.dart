@@ -43,11 +43,11 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
     ) {
       if (mounted) {
         setState(() {
-          if (localPlayer?.name == activePlayer["name"]) {
-            localPlayer?.attributes = activePlayer["attributes"];
-            localPlayer?.inventory = activePlayer["inventory"];
+          if (localPlayer?.name == activePlayer.name) {
+            localPlayer?.attributes = activePlayer.attributes;
+            localPlayer?.inventory = activePlayer.inventory;
             localPlayer?.attributes["currentHp"] =
-                activePlayer["attributes"]["totalHp"];
+                activePlayer.attributes["totalHp"];
           }
         });
       }
@@ -100,7 +100,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
     int maxHealth = 4;
     double healthPercentage = currentHealth / maxHealth;
     // bool isD4Attack = true;
-    int actionPoints = 1;
+    int actionPoints = localPlayer?.attributes["actionPoints"] ?? 0;
     return Container(
       margin: const EdgeInsets.all(10),
       child: Column(

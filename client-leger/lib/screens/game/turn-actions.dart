@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/screens/game/turn-action.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:flutter/material.dart';
@@ -19,9 +20,25 @@ class TurnActions extends StatefulWidget {
 
 class _TurnActionsState extends State<TurnActions> {
   StreamSubscription? _isActivePlayerSub;
+  StreamSubscription? _activePlayerSub;
+  StreamSubscription? _isDoorAroundSub;
+  StreamSubscription? _isDoorToggledSub;
+  bool isDoorActionSelected = false;
   bool isPlayerActive = false;
+  bool isDoorAround = false;
+  Player? activePlayer;
 
   void _bindToGameRoomService() {
+    _isDoorToggledSub = widget.gameRoomService.isDoorToggled$.listen((
+      isToggled,
+    ) {
+      if (mounted) {
+        setState(() {
+          isDoorActionSelected = widget.gameRoomService.isActionSelected();
+        });
+      }
+    });
+
     _isActivePlayerSub = widget.gameRoomService.isActivePlayer$.listen((
       isActivePlayer,
     ) {
@@ -29,6 +46,26 @@ class _TurnActionsState extends State<TurnActions> {
         setState(() {
           isPlayerActive = isActivePlayer;
         });
+    });
+
+    _activePlayerSub = widget.gameRoomService.activePlayer$.listen((
+      activePlayer,
+    ) {
+      if (mounted) {
+        setState(() {
+          this.activePlayer = activePlayer;
+        });
+      }
+    });
+
+    _isDoorAroundSub = widget.gameRoomService.isDoorAround$.listen((
+      doorAround,
+    ) {
+      if (mounted) {
+        setState(() {
+          isDoorAround = doorAround;
+        });
+      }
     });
   }
 
@@ -41,6 +78,9 @@ class _TurnActionsState extends State<TurnActions> {
   @override
   void dispose() {
     _isActivePlayerSub?.cancel();
+    _activePlayerSub?.cancel();
+    _isDoorAroundSub?.cancel();
+    _isDoorToggledSub?.cancel();
     super.dispose();
   }
 
@@ -50,14 +90,48 @@ class _TurnActionsState extends State<TurnActions> {
         (widget.timeRemainingBeforeTurn != null &&
         widget.timeRemainingBeforeTurn! > 0);
 
+    final hasActionPoints =
+        activePlayer != null &&
+        widget.gameRoomService.hasActionPoints(activePlayer!);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        TurnAction(
-          actionText: 'Porte',
-          imagePath: 'assets/images/icones/door-button.jpg',
+        Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow:
+                isDoorActionSelected &&
+                    isPlayerActive &&
+                    widget.timeRemainingBeforeTurn == 0
+                ? [
+                    BoxShadow(
+                      color: Colors.redAccent.withOpacity(0.8),
+                      blurRadius: 4.5,
+                      spreadRadius: 2.8,
+                      offset: const Offset(0, 11),
+                    ),
+                  ]
+                : [],
+          ),
+          child: ClipOval(
+            child: TurnAction(
+              actionText: 'Porte',
+              enabled:
+                  isPlayerActive &&
+                  !isDisabledBecauseOfPopup &&
+                  isDoorAround &&
+                  hasActionPoints,
+              imagePath: 'assets/images/icones/door-button.jpg',
+              onTap: () {
+                if (!isPlayerActive) return;
+                widget.gameRoomService.toggleActionDoorSelected();
+              },
+            ),
+          ),
         ),
+
         const SizedBox(width: 10),
         TurnAction(
           actionText: 'Attaquer',
