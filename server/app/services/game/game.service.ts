@@ -29,6 +29,7 @@ import {
   Avatar,
   Behavior,
   Player,
+  PlayerRecord,
   Position,
   Status,
 } from "@common/interfaces/player";
@@ -69,12 +70,22 @@ export class GameService {
       client.emit(connectionRes.event, connectionRes.errorType);
       return false;
     }
-
-        client.emit(connectionRes.event, room);
-        this.roomService.emitWaitingRoomsUpdate();
-        return true;
-      
+    client.emit(connectionRes.event, room);
+    this.roomService.emitWaitingRoomsUpdate();
+    if (room.gameStatus === GameStatus.Started && room.dropInEnabled) {
+      this.matchService.assignPlayerToAvailableSpawnPoint(client);
+      this.updatePlayerRecordAfterDropIn(
+        room,
+        room.listPlayers.find((player) => player.uid === client.data.userid),
+        Date.now()
+      );
+      this.sortPlayersBySpeed(room);
+      client
+        .to(room.roomId)
+        .emit(ServerToClientEvent.UpdatePlayerList, room.listPlayers);
     }
+    return true;
+  }
 
   async handleJoinRoom(
     client: Socket,
@@ -186,17 +197,68 @@ export class GameService {
         player,
         LogType.GiveUp
       );
-      console.log("GAME DURATION LEAVE");
-      console.log(room.stopwatch.getCurrentTimeInterval());
-      this.userStatisticsService.addGameDurationForPlayer(
-        player.uid,
-        room.stopwatch.getCurrentTimeInterval()
-      );
-
+      this.updatePlayerRecordAfterDropOut(room, player, Date.now());
       this.handleStartedGameDisconnection(room, socket, player);
     } else {
       this.removePlayerFromRoom(room, socket);
     }
+  }
+  private updatePlayersRecordsAfterDropOut(
+    room: Room,
+    players: Player[],
+    dropOutTime: number
+  ): void {
+    players.forEach((player) =>
+      this.updatePlayerRecordAfterDropOut(room, player, dropOutTime)
+    );
+  }
+  private updatePlayerRecordAfterDropOut(
+    room: Room,
+    player: Player,
+    dropOutTime: number
+  ): void {
+    if (player.status === Status.Bot) {
+      return;
+    }
+    const playerRecord = room.playersRecords[player.uid];
+    playerRecord.uid = player.uid;
+    playerRecord.attributes = player.attributes;
+    playerRecord.postGameStats = player.postGameStats;
+    playerRecord.dropOuts.push(dropOutTime);
+  }
+  private updatePlayersRecordsAfterDropIn(
+    room: Room,
+    players: Player[],
+    dropInTime: number
+  ): void {
+    players.forEach((player) =>
+      this.updatePlayerRecordAfterDropIn(room, player, dropInTime)
+    );
+  }
+
+  private updatePlayerRecordAfterDropIn(
+    room: Room,
+    player: Player,
+    dropInTime: number
+  ): void {
+    if (player.status === Status.Bot) return;
+    if (!room.playersRecords) room.playersRecords = new Map();
+
+    let record: PlayerRecord = room.playersRecords[player.uid];
+    if (!record) {
+      record = {
+        uid: player.uid,
+        attributes: player.attributes,
+        postGameStats: player.postGameStats,
+        dropOuts: [],
+        dropIns: [],
+      };
+    }
+    record.dropIns.push(dropInTime);
+    room.playersRecords[player.uid] = record as PlayerRecord;
+
+    player.attributes = record.attributes;
+    player.postGameStats = record.postGameStats;
   }
 
   selectedAvatar(room: Room, avatar: Avatar, socket: Socket) {
@@ -220,6 +282,12 @@ export class GameService {
     this.roomService.emitWaitingRoomsUpdate();
   }
 
+  toggleDropInRoom(roomId: string, dropInEnabled: boolean) {
+    const game = this.getRoomById(roomId);
+    game.dropInEnabled = dropInEnabled;
+    this.roomService.emitWaitingRoomsUpdate();
+  }
+
   onStartGame(socket: Socket) {
     const room = this.roomService.getRoom(socket);
     this.initTileHistory(room);
@@ -233,15 +301,9 @@ export class GameService {
     this.matchService.processMapObjects(socket);
     room.gameStatus = GameStatus.Started;
     this.sortPlayersBySpeed(room);
-    room.navigation.removeUnusedSpawnPoints();
+    if (!room.dropInEnabled) room.navigation.removeUnusedSpawnPoints();
     room.listPlayers[0].isActive = true;
-    const realPlayersUids = room.listPlayers
-      .filter((player) => player.status !== Status.Bot)
-      .map((player) => player.uid);
-    this.userStatisticsService.incrementNumOfPartiesPlayed(
-      realPlayersUids,
-      room.gameMap.mode === GameMode.Classic
-    );
+    this.updatePlayersRecordsAfterDropIn(room, room.listPlayers, Date.now());
     this.emitStartGameEvents(room);
     this.roomService.emitWaitingRoomsUpdate();
   }
@@ -393,17 +455,12 @@ export class GameService {
     room.gameStatus = GameStatus.Ended;
     room.stopwatch.stop();
     room.globalPostGameStats.gameDuration = room.stopwatch.getTime();
-    this.userStatisticsService.incrementNumOfPartiesWon(winner.uid);
-    const realPlayersUids = room.listPlayers
-      .filter((player) => player.status !== Status.Bot)
-      .map((player) => player.uid);
-    console.log("GAME DURATION END GAME");
-    console.log(room.stopwatch.getElapsedTime());
-    this.userStatisticsService.addGameDurationForPlayers(
-      realPlayersUids,
-      room.stopwatch.getElapsedTime()
+    this.updatePlayersRecordsAfterDropOut(room, room.listPlayers, Date.now());
+    this.userStatisticsService.updatePlayersStatsAfterGame(
+      room.playersRecords,
+      winner.uid,
+      room.gameMap.mode
     );
-
     this.emitEventToRoom(room.roomId, ServerToClientEvent.EndGame, {
       winner,
       room,
@@ -445,7 +502,7 @@ export class GameService {
     const player = this.getActivePlayer(room);
     this.initTileHistory(room);
     if (!Array.isArray(path)) {
-      if (path && typeof path === 'object') {
+      if (path && typeof path === "object") {
         path = [path];
       } else {
         console.warn("Invalid path received:", path);
@@ -1127,6 +1184,7 @@ export class GameService {
     player: Player
   ) {
     this.handlePlayerDisconnection(room, socket);
+    room.availableAvatars.push(player.avatar);
     socket
       .to(room.roomId)
       .emit(ServerToClientEvent.UpdatePlayerList, room.listPlayers);
@@ -1174,15 +1232,15 @@ export class GameService {
     }
   }
 
-    private removePlayerFromRoom(room: Room, socket: Socket) {
-        room.listPlayers = room.listPlayers.filter(
-            (player) => player.id !== socket.id
-        );
-        this.freeUpAvatar(room, socket);
-        this.updateAvatarsForAllClients(room.roomId);
-        this.roomService.leaveRoom(room.roomId, socket);
-        socket.to(room.roomId).emit(ServerToClientEvent.UpdatedPlayer, room);
-      this.roomService.emitWaitingRoomsUpdate();
+  private removePlayerFromRoom(room: Room, socket: Socket) {
+    room.listPlayers = room.listPlayers.filter(
+      (player) => player.id !== socket.id
+    );
+    this.freeUpAvatar(room, socket);
+    this.updateAvatarsForAllClients(room.roomId);
+    this.roomService.leaveRoom(room.roomId, socket);
+    socket.to(room.roomId).emit(ServerToClientEvent.UpdatedPlayer, room);
+    this.roomService.emitWaitingRoomsUpdate();
   }
 
   async validateAndJoinRoom(

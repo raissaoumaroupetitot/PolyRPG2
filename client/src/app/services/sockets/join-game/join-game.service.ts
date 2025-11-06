@@ -59,6 +59,8 @@ export class JoinGameService {
         this.gameService.setRoomId(roomInfo.roomId);
         this.gameService.selectedGame = roomInfo.gameMap;
         this.gameService.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
+        this.gameService.isRoomDropInEnabled = roomInfo.dropInEnabled || false;
+        this.gameService.isRoomQuickEliminationEnabled = roomInfo.quickEliminationEnabled ||false;
         this.gameService.entryFee = roomInfo.entryFee || 0;
     }
 

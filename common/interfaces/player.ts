@@ -41,7 +41,13 @@ export interface Player {
     spawnPosition: Position;
     behavior: Behavior;
 }
-
+export interface PlayerRecord {
+  uid: string;
+  attributes: Attributes;
+  postGameStats: PostGameStats;
+  dropIns: number[];
+  dropOuts: number[];
+}
 export interface Attributes {
     initialHp?: number;
     initialSpeed?: number;

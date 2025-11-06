@@ -34,347 +34,427 @@ import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events'
 import { TranslateService } from '@ngx-translate/core';
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: "root",
 })
 export class GameService {
-    roomId: string;
-    isRoomLocked: boolean;
-    isJoined: boolean = false;
-    selectedGame: Game;
-    isActionDoorSelected: boolean = false;
-    isActionCombatSelected: boolean = false;
-    playersTarget: Player[];
-    doorsTarget: Position[];
-    gameAvailability: GameAvailability;
-    entryFee: number;
+  roomId: string;
+  isRoomLocked: boolean;
+  isJoined: boolean = false;
+  selectedGame: Game;
+  isActionDoorSelected: boolean = false;
+  isActionCombatSelected: boolean = false;
+  playersTarget: Player[];
+  doorsTarget: Position[];
+  gameAvailability: GameAvailability;
+  entryFee: number;
+  isRoomDropInEnabled: boolean;
+  isRoomQuickEliminationEnabled:boolean;
 
-    constructor(
-        private socketCommunicationService: SocketCommunicationService,
-        private dialog: MatDialog,
-        private router: Router,
-        private postGameService: PostGameService,
-        private navigationService: NavigationService,
-        private translateService: TranslateService
-    ) {}
+  constructor(
+    private socketCommunicationService: SocketCommunicationService,
+    private dialog: MatDialog,
+    private router: Router,
+    private postGameService: PostGameService,
+    private navigationService: NavigationService,
+    private translateService: TranslateService
+  ) {}
 
-    setRoomId(room: string) {
-        this.roomId = room;
+  setRoomId(room: string) {
+    this.roomId = room;
+  }
+
+  joinRoom(roomCode: string) {
+    this.socketCommunicationService.send(
+      ClientToServerEvent.JoinRoom,
+      roomCode
+    );
+
+    this.socketCommunicationService.on(
+      ServerToClientEvent.JoinedRoom,
+      (roomInfo: Room) => {
+        // console.log("Room Info: " + roomInfo.gameAvailability);
+        this.isJoined = true;
+        this.roomId = roomInfo.roomId;
+        this.selectedGame = roomInfo.gameMap;
+        this.gameAvailability =
+          roomInfo.gameAvailability || GameAvailability.Public;
+        this.entryFee = roomInfo.entryFee || 0;
+        this.gameAvailability =
+          roomInfo.gameAvailability || GameAvailability.Public;
+        this.isRoomDropInEnabled = roomInfo.dropInEnabled || false;
+        this.isRoomQuickEliminationEnabled = roomInfo.quickEliminationEnabled || false;
+      }
+    );
+  }
+
+  canOpenDoor(player: Player) {
+    return this.isActionDoorSelected && this.hasActionPoints(player);
+  }
+
+  canStartCombat(player: Player) {
+    return this.isActionCombatSelected && this.hasActionPoints(player);
+  }
+
+  handleTileClick(position: Position, activePlayer: Player, tiles: number[][]) {
+    if (this.canOpenDoor(activePlayer)) {
+      this.socketCommunicationService.send(ClientToServerEvent.DoorAction, {
+        clickedPosition: position,
+        player: activePlayer,
+      });
+      return false;
+    } else if (this.canStartCombat(activePlayer)) {
+      this.socketCommunicationService.send(ClientToServerEvent.CombatAction, {
+        clickedPosition: position,
+        player: activePlayer,
+      });
+      return false;
+    } else if (
+      !this.navigationService.isInteractionPossible(
+        { row: position.x, col: position.y },
+        tiles,
+        activePlayer
+      )
+    ) {
+      return true;
     }
+    return false;
+  }
 
-    joinRoom(roomCode: string) {
-        this.socketCommunicationService.send(ClientToServerEvent.JoinRoom, roomCode);
+  handleFightAction({ position, objects }: GridOperationsInfo, player: Player) {
+    if (
+      this.navigationService.isNeighbor(position, player) &&
+      !this.navigationService.isObject(position)
+    ) {
+      player.attributes.actionPoints--;
+      this.isActionCombatSelected = false;
+      const player2 = this.getPlayerByAvatarName(
+        this.navigationService.players,
+        objects[position.x][position.y]
+      );
+      const [attacker, defender] =
+        player2 && player.attributes.speed < player2.attributes.speed
+          ? [player2, player]
+          : [player, player2];
+      const isActivePlayerAttacker = player.id === attacker.id;
+      this.socketCommunicationService.send(ClientToServerEvent.StartFight, {
+        player1: attacker,
+        player2: defender,
+        isPlayer1Active: isActivePlayerAttacker,
+      });
+      return player;
+    }
+    return player;
+  }
 
-        this.socketCommunicationService.on(ServerToClientEvent.JoinedRoom, (roomInfo: Room) => {
-            // console.log("Room Info: " + roomInfo.gameAvailability);
-            this.isJoined = true;
-            this.roomId = roomInfo.roomId;
-            this.selectedGame = roomInfo.gameMap;
-            this.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
-            this.entryFee = roomInfo.entryFee || 0;
-            this.gameAvailability = roomInfo.gameAvailability || GameAvailability.Public;
+  getPlayerByAvatarName(players: Player[], id: ObjectType) {
+    const avatarName = gameObjects.find((obj) => obj.id === id)?.name;
+    const clickedPlayer = players.find(
+      (player) => player.avatar?.name === avatarName
+    );
+    return clickedPlayer;
+  }
+
+  getPlayerNumber(height: number): number {
+    switch (height) {
+      case SIZE_SMALL_MAP:
+        return MAX_PLAYER_SMALL_MAP;
+      case SIZE_MEDIUM_MAP:
+        return MAX_PLAYER_MEDIUM_MAP;
+      case SIZE_LARGE_MAP:
+        return MAX_PLAYER_LARGE_MAP;
+      default:
+        throw new Error("Nombre de joueur invalide");
+    }
+  }
+
+  openDialog(dialogData: DialogData) {
+    const dialogRef = this.dialog.open(SimpleDialogComponent, {
+      disableClose: true,
+      data: dialogData,
+    });
+    return dialogRef.afterClosed();
+  }
+
+  openTempDialog(dialogData: TempDialogData) {
+    const dialogRef = this.dialog.open(TemporaryDialogComponent, {
+      disableClose: true,
+      data: dialogData,
+    });
+    return dialogRef.afterClosed();
+  }
+
+  openAdminQuitDialog(message: string) {
+    this.openDialog({
+      title: DialogTitle.GameCanceled,
+      messages: [message],
+      confirm: false,
+      options: [DialogOptions.Close],
+    }).subscribe(() => {
+      this.navigateToHome();
+    });
+  }
+
+  handleLastRemainingPlayer() {
+    this.socketCommunicationService.on(ServerToClientEvent.DrawGame, () => {
+      console.log("YOU WINNNNN");
+      this.socketCommunicationService.send(ClientToServerEvent.ForceEndGame);
+    });
+  }
+
+  handleEndGame() {
+    this.socketCommunicationService.once(
+      ServerToClientEvent.EndGame,
+      (data: { winner: Player; room: Room }) => {
+        this.removeGamePageListeners();
+        this.postGameService.transferRoomStats(data.room);
+        this.openDialog({
+          title: DialogTitle.EndGame,
+          messages: [
+            this.translateService.instant("DIALOG.MESSAGE.WINNER_ANNOUNCED", {
+              winner: data.winner.name,
+            }),
+          ],
+          options: [DialogOptions.Close],
+          confirm: false,
+          image: data.winner.avatar?.src,
+        }).subscribe((result) => {
+          if (result.action === DialogResult.Close) {
+            this.router.navigate([PathRoute.PostGame], {
+              queryParams: { roomCode: data.room.roomId },
+            });
+          }
         });
-    }
+      }
+    );
+  }
 
-    canOpenDoor(player: Player) {
-        return this.isActionDoorSelected && this.hasActionPoints(player);
-    }
+  handleRoomDeleted() {
+    this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
+    this.socketCommunicationService.once(
+      ServerToClientEvent.RoomDeleted,
+      (message: string) => {
+        this.openAdminQuitDialog(this.translateService.instant(message));
+      }
+    );
+  }
 
-    canStartCombat(player: Player) {
-        return this.isActionCombatSelected && this.hasActionPoints(player);
-    }
+  handleKickPlayer() {
+    this.socketCommunicationService.once(ServerToClientEvent.KickPlayer, () => {
+      this.openPlayerKickoutDialog();
+    });
+  }
 
-    handleTileClick(position: Position, activePlayer: Player, tiles: number[][]) {
-        if (this.canOpenDoor(activePlayer)) {
-            this.socketCommunicationService.send(ClientToServerEvent.DoorAction, { clickedPosition: position, player: activePlayer });
-            return false;
-        } else if (this.canStartCombat(activePlayer)) {
-            this.socketCommunicationService.send(ClientToServerEvent.CombatAction, { clickedPosition: position, player: activePlayer });
-            return false;
-        } else if (!this.navigationService.isInteractionPossible({ row: position.x, col: position.y }, tiles, activePlayer)) {
-            return true;
+  openPlayerQuitDialog(roomId: string) {
+    this.openDialog({
+      title: DialogTitle.QuitGame,
+      messages: [this.translateService.instant(DialogMessages.QuitGame)],
+      options: [DialogOptions.Quit, DialogOptions.Stay],
+      confirm: true,
+    }).subscribe((result) => {
+      if (result.action === DialogResult.Left) {
+        this.socketCommunicationService.send(
+          ClientToServerEvent.LeaveRoom,
+          roomId
+        );
+      }
+    });
+  }
+
+  openQuitPostGameLobby(roomId: string) {
+    this.openDialog({
+      title: DialogTitle.QuitPostGameLobby,
+      messages: [
+        this.translateService.instant(DialogMessages.QuitPostGameLobby),
+      ],
+      options: [DialogOptions.Quit, DialogOptions.Stay],
+      confirm: true,
+    }).subscribe((result) => {
+      if (result.action === DialogResult.Left) {
+        this.navigateToHome();
+        this.socketCommunicationService.send(
+          ClientToServerEvent.LeaveRoom,
+          roomId
+        );
+      }
+    });
+  }
+
+  openPlayerKickoutDialog() {
+    this.openDialog({
+      title: DialogTitle.KickedOut,
+      messages: [this.translateService.instant(DialogMessages.KickedOut)],
+      options: [DialogOptions.Close],
+      confirm: false,
+    }).subscribe((result) => {
+      if (result.action === DialogResult.Close) {
+        this.navigateToHome();
+      }
+    });
+  }
+
+  handleLeftRoom() {
+    this.socketCommunicationService.on(
+      ServerToClientEvent.LeftRoom,
+      (isAdmin) => {
+        if (isAdmin) {
+          this.router.navigate([PathRoute.CreateGame]);
+        } else {
+          this.navigateToHome();
         }
-        return false;
-    }
+      }
+    );
+  }
 
-    handleFightAction({ position, objects }: GridOperationsInfo, player: Player) {
-        if (this.navigationService.isNeighbor(position, player) && !this.navigationService.isObject(position)) {
-            player.attributes.actionPoints--;
-            this.isActionCombatSelected = false;
-            const player2 = this.getPlayerByAvatarName(this.navigationService.players, objects[position.x][position.y]);
-            const [attacker, defender] = player2 && player.attributes.speed < player2.attributes.speed ? [player2, player] : [player, player2];
-            const isActivePlayerAttacker = player.id === attacker.id;
-            this.socketCommunicationService.send(ClientToServerEvent.StartFight, {
-                player1: attacker,
-                player2: defender,
-                isPlayer1Active: isActivePlayerAttacker,
-            });
-            return player;
+  handleOpenItemSwitchModal() {
+    this.socketCommunicationService.on(
+      ServerToClientEvent.OpenItemSwitchModal,
+      (data: { activePlayer: Player; foundItem: number }) => {
+        const itemObject = gameObjects.find(
+          (items) => items.id === data.foundItem
+        );
+        if (!itemObject) return;
+        this.openSwitchItemDialog(data.activePlayer, itemObject);
+      }
+    );
+  }
+
+  handleExit(players: Player[]) {
+    this.openDialog({
+      title: DialogTitle.QuitGame,
+      messages: [this.translateService.instant(DialogMessages.QuitGame)],
+      options: [DialogOptions.Quit, DialogOptions.Stay],
+      confirm: true,
+    }).subscribe((result) => {
+      if (result.action === DialogResult.Left) {
+        if (this.isCurrentPlayerAdmin(players)) {
+          this.navigationService.isDebugMode = false;
+          this.socketCommunicationService.send(
+            ClientToServerEvent.DebugMode,
+            this.navigationService.isDebugMode
+          );
         }
-        return player;
-    }
+        this.socketCommunicationService.disconnect();
+        this.navigateToHome();
+      }
+    });
+  }
 
-    getPlayerByAvatarName(players: Player[], id: ObjectType) {
-        const avatarName = gameObjects.find((obj) => obj.id === id)?.name;
-        const clickedPlayer = players.find((player) => player.avatar?.name === avatarName);
-        return clickedPlayer;
-    }
+  handlePlayerFell() {
+    this.socketCommunicationService.on(ServerToClientEvent.PlayerFell, () => {
+      this.openTempDialog({
+        title: DialogTitle.EndTurn,
+        message: this.translateService.instant(DialogMessages.Fell),
+        duration: INFO_DIALOG_TIME,
+      }).subscribe(() => {
+        this.socketCommunicationService.send(ClientToServerEvent.EndTurn);
+      });
+    });
+  }
 
-    getPlayerNumber(height: number): number {
-        switch (height) {
-            case SIZE_SMALL_MAP:
-                return MAX_PLAYER_SMALL_MAP;
-            case SIZE_MEDIUM_MAP:
-                return MAX_PLAYER_MEDIUM_MAP;
-            case SIZE_LARGE_MAP:
-                return MAX_PLAYER_LARGE_MAP;
-            default:
-                throw new Error('Nombre de joueur invalide');
-        }
-    }
+  hasActionPoints(player: Player) {
+    return player?.attributes.actionPoints > 0;
+  }
 
-    openDialog(dialogData: DialogData) {
-        const dialogRef = this.dialog.open(SimpleDialogComponent, {
-            disableClose: true,
-            data: dialogData,
-        });
-        return dialogRef.afterClosed();
-    }
+  isActionSelected() {
+    return this.isActionDoorSelected || this.isActionCombatSelected;
+  }
 
-    openTempDialog(dialogData: TempDialogData) {
-        const dialogRef = this.dialog.open(TemporaryDialogComponent, {
-            disableClose: true,
-            data: dialogData,
-        });
-        return dialogRef.afterClosed();
-    }
+  isTarget(row: number, col: number) {
+    return this.isTargetDoor(row, col) || this.isTargetPlayer(row, col);
+  }
 
-    openAdminQuitDialog(message: string) {
-        this.openDialog({
-            title: DialogTitle.GameCanceled,
-            messages: [message],
-            confirm: false,
-            options: [DialogOptions.Close],
-        }).subscribe(() => {
-            this.navigateToHome();
-        });
-    }
+  isTargetDoor(row: number, col: number) {
+    return this.isActionDoorSelected
+      ? this.doorsTarget.some((tile) => tile.x === row && tile.y === col)
+      : false;
+  }
 
-    handleLastRemainingPlayer() {
-        this.socketCommunicationService.on(ServerToClientEvent.DrawGame, () => {
-            console.log("YOU WINNNNN");
-            this.socketCommunicationService.send(ClientToServerEvent.ForceEndGame);
-        });
-    }
+  isTargetPlayer(row: number, col: number) {
+    return this.isActionCombatSelected
+      ? this.playersTarget.some(
+          (tile) => tile.position.x === row && tile.position.y === col
+        )
+      : false;
+  }
 
-    handleEndGame() {
-        this.socketCommunicationService.once(ServerToClientEvent.EndGame, (data: { winner: Player; room: Room }) => {
-            this.removeGamePageListeners();
-            this.postGameService.transferRoomStats(data.room);
-            this.openDialog({
-                title: DialogTitle.EndGame,
-                messages: [this.translateService.instant('DIALOG.MESSAGE.WINNER_ANNOUNCED', {
-                    winner: data.winner.name,
-                })],
-                options: [DialogOptions.Close],
-                confirm: false,
-                image: data.winner.avatar?.src,
-            }).subscribe((result) => {
-                if (result.action === DialogResult.Close) {
-                    this.router.navigate([PathRoute.PostGame], { queryParams: { roomCode: data.room.roomId } });
-                }
-            });
-        });
-    }
+  isActivePlayer(player: Player) {
+    return player.id === this.socketCommunicationService.socket.id;
+  }
 
-    handleRoomDeleted() {
-        this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
-        this.socketCommunicationService.once(ServerToClientEvent.RoomDeleted, (message: string) => {
-            this.openAdminQuitDialog(this.translateService.instant(message));
-        });
-    }
+  getCurrentPlayer(players: Player[]) {
+    return players.find(
+      (player) => player.id === this.socketCommunicationService.socket.id
+    );
+  }
 
-    handleKickPlayer() {
-        this.socketCommunicationService.once(ServerToClientEvent.KickPlayer, () => {
-            this.openPlayerKickoutDialog();
-        });
-    }
+  isCurrentPlayerAdmin(players: Player[]): boolean {
+    const admin = players.find((player) => player.status === Status.Admin);
+    const currentPlayer = this.getCurrentPlayer(players);
+    return !!(currentPlayer && admin && currentPlayer.id === admin.id);
+  }
 
-    openPlayerQuitDialog(roomId: string) {
-        this.openDialog({
-            title: DialogTitle.QuitGame,
-            messages: [this.translateService.instant(DialogMessages.QuitGame)],
-            options: [DialogOptions.Quit, DialogOptions.Stay],
-            confirm: true,
-        }).subscribe((result) => {
-            if (result.action === DialogResult.Left) {
-                this.socketCommunicationService.send(ClientToServerEvent.LeaveRoom, roomId);
-            }
-        });
-    }
+  removeGamePageListeners() {
+    this.socketCommunicationService.off(ServerToClientEvent.ActivePlayer);
+    this.socketCommunicationService.off(ServerToClientEvent.AttackAround);
+    this.socketCommunicationService.off(
+      ServerToClientEvent.BeforeStartTurnTimer
+    );
+    this.socketCommunicationService.off(ServerToClientEvent.CombatEnd);
+    this.socketCommunicationService.off(ServerToClientEvent.DebugMode);
+    this.socketCommunicationService.off(ServerToClientEvent.DrawGame);
+    this.socketCommunicationService.off(ServerToClientEvent.DoorAround);
+    this.socketCommunicationService.off(ServerToClientEvent.DoorClicked);
+    this.socketCommunicationService.off(ServerToClientEvent.EndGame);
+    this.socketCommunicationService.off(ServerToClientEvent.EvasionSuccess);
+    this.socketCommunicationService.off(
+      ServerToClientEvent.OpenItemSwitchModal
+    );
+    this.socketCommunicationService.off(ServerToClientEvent.StartedTurnTimer);
+    this.socketCommunicationService.off(ServerToClientEvent.StartFight);
+    this.socketCommunicationService.off(ServerToClientEvent.TurnEnded);
+    this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
+  }
 
-    openQuitPostGameLobby(roomId: string) {
-        this.openDialog({
-            title: DialogTitle.QuitPostGameLobby,
-            messages: [this.translateService.instant(DialogMessages.QuitPostGameLobby)],
-            options: [DialogOptions.Quit, DialogOptions.Stay],
-            confirm: true,
-        }).subscribe((result) => {
-            if (result.action === DialogResult.Left) {
-                this.navigateToHome();
-                this.socketCommunicationService.send(ClientToServerEvent.LeaveRoom, roomId);
-            }
-        });
-    }
+  addGamePageListeners() {
+    this.handleEndGame();
+    this.handleOpenItemSwitchModal();
+    this.handleLastRemainingPlayer();
+    this.handlePlayerFell();
+  }
 
-    openPlayerKickoutDialog() {
-        this.openDialog({
-            title: DialogTitle.KickedOut,
-            messages: [this.translateService.instant(DialogMessages.KickedOut)],
-            options: [DialogOptions.Close],
-            confirm: false,
-        }).subscribe((result) => {
-            if (result.action === DialogResult.Close) {
-                this.navigateToHome();
-            }
-        });
-    }
+  toggleActionDoorSelected() {
+    this.isActionDoorSelected = !this.isActionDoorSelected;
+    this.isActionCombatSelected = false;
+  }
 
-    handleLeftRoom() {
-        this.socketCommunicationService.on(ServerToClientEvent.LeftRoom, (isAdmin) => {
-            if (isAdmin) {
-                this.router.navigate([PathRoute.CreateGame]);
-            } else {
-                this.navigateToHome();
-            }
-        });
-    }
+  toggleActionCombatSelected() {
+    this.isActionCombatSelected = !this.isActionCombatSelected;
+    this.isActionDoorSelected = false;
+  }
 
-    handleOpenItemSwitchModal() {
-        this.socketCommunicationService.on(ServerToClientEvent.OpenItemSwitchModal, (data: { activePlayer: Player; foundItem: number }) => {
-            const itemObject = gameObjects.find((items) => items.id === data.foundItem);
-            if (!itemObject) return;
-            this.openSwitchItemDialog(data.activePlayer, itemObject);
-        });
-    }
+  navigateToHome() {
+    this.router.navigate([PathRoute.Home]);
+  }
 
-    handleExit(players: Player[]) {
-        this.openDialog({
-            title: DialogTitle.QuitGame,
-            messages: [this.translateService.instant(DialogMessages.QuitGame)],
-            options: [DialogOptions.Quit, DialogOptions.Stay],
-            confirm: true,
-        }).subscribe((result) => {
-            if (result.action === DialogResult.Left) {
-                if (this.isCurrentPlayerAdmin(players)) {
-                    this.navigationService.isDebugMode = false;
-                    this.socketCommunicationService.send(ClientToServerEvent.DebugMode, this.navigationService.isDebugMode);
-                }
-                this.socketCommunicationService.disconnect();
-                this.navigateToHome();
-            }
-        });
-    }
-
-    handlePlayerFell() {
-        this.socketCommunicationService.on(ServerToClientEvent.PlayerFell, () => {
-            this.openTempDialog({ title: DialogTitle.EndTurn, message: this.translateService.instant(DialogMessages.Fell), duration: INFO_DIALOG_TIME }).subscribe(() => {
-                this.socketCommunicationService.send(ClientToServerEvent.EndTurn);
-            });
-        });
-    }
-
-    hasActionPoints(player: Player) {
-        return player?.attributes.actionPoints > 0;
-    }
-
-    isActionSelected() {
-        return this.isActionDoorSelected || this.isActionCombatSelected;
-    }
-
-    isTarget(row: number, col: number) {
-        return this.isTargetDoor(row, col) || this.isTargetPlayer(row, col);
-    }
-
-    isTargetDoor(row: number, col: number) {
-        return this.isActionDoorSelected ? this.doorsTarget.some((tile) => tile.x === row && tile.y === col) : false;
-    }
-
-    isTargetPlayer(row: number, col: number) {
-        return this.isActionCombatSelected ? this.playersTarget.some((tile) => tile.position.x === row && tile.position.y === col) : false;
-    }
-
-    isActivePlayer(player: Player) {
-        return player.id === this.socketCommunicationService.socket.id;
-    }
-
-    getCurrentPlayer(players: Player[]) {
-        return players.find((player) => player.id === this.socketCommunicationService.socket.id);
-    }
-
-    isCurrentPlayerAdmin(players: Player[]): boolean {
-        const admin = players.find((player) => player.status === Status.Admin);
-        const currentPlayer = this.getCurrentPlayer(players);
-        return !!(currentPlayer && admin && currentPlayer.id === admin.id);
-    }
-
-    removeGamePageListeners() {
-        this.socketCommunicationService.off(ServerToClientEvent.ActivePlayer);
-        this.socketCommunicationService.off(ServerToClientEvent.AttackAround);
-        this.socketCommunicationService.off(ServerToClientEvent.BeforeStartTurnTimer);
-        this.socketCommunicationService.off(ServerToClientEvent.CombatEnd);
-        this.socketCommunicationService.off(ServerToClientEvent.DebugMode);
-        this.socketCommunicationService.off(ServerToClientEvent.DrawGame);
-        this.socketCommunicationService.off(ServerToClientEvent.DoorAround);
-        this.socketCommunicationService.off(ServerToClientEvent.DoorClicked);
-        this.socketCommunicationService.off(ServerToClientEvent.EndGame);
-        this.socketCommunicationService.off(ServerToClientEvent.EvasionSuccess);
-        this.socketCommunicationService.off(ServerToClientEvent.OpenItemSwitchModal);
-        this.socketCommunicationService.off(ServerToClientEvent.StartedTurnTimer);
-        this.socketCommunicationService.off(ServerToClientEvent.StartFight);
-        this.socketCommunicationService.off(ServerToClientEvent.TurnEnded);
-        this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
-    }
-
-    addGamePageListeners() {
-        this.handleEndGame();
-        this.handleOpenItemSwitchModal();
-        this.handleLastRemainingPlayer();
-        this.handlePlayerFell();
-    }
-
-    toggleActionDoorSelected() {
-        this.isActionDoorSelected = !this.isActionDoorSelected;
-        this.isActionCombatSelected = false;
-    }
-
-    toggleActionCombatSelected() {
-        this.isActionCombatSelected = !this.isActionCombatSelected;
-        this.isActionDoorSelected = false;
-    }
-
-    navigateToHome() {
-        this.router.navigate([PathRoute.Home]);
-    }
-
-    private openSwitchItemDialog(activePlayer: Player, foundItem: GameObject) {
-        const oldInventory = JSON.parse(JSON.stringify(activePlayer.inventory));
-        const itemSwap: ItemSwap = {
-            currentItem1: activePlayer.inventory[0],
-            currentItem2: activePlayer.inventory[1],
-            pickedUpItem: foundItem,
-        };
-        this.openDialog({
-            title: DialogTitle.ItemExchange,
-            messages: [`Quel objet voulez échangé pour celui-ci: ${foundItem?.name}`],
-            options: [],
-            confirm: false,
-            itemSwap,
-        }).subscribe(() => {
-            this.socketCommunicationService.send(ClientToServerEvent.ItemSwapped, {
-                inventoryToUndo: oldInventory,
-                newInventory: activePlayer.inventory,
-                droppedItem: itemSwap.pickedUpItem.id,
-            });
-        });
-    }
+  private openSwitchItemDialog(activePlayer: Player, foundItem: GameObject) {
+    const oldInventory = JSON.parse(JSON.stringify(activePlayer.inventory));
+    const itemSwap: ItemSwap = {
+      currentItem1: activePlayer.inventory[0],
+      currentItem2: activePlayer.inventory[1],
+      pickedUpItem: foundItem,
+    };
+    this.openDialog({
+      title: DialogTitle.ItemExchange,
+      messages: [`Quel objet voulez échangé pour celui-ci: ${foundItem?.name}`],
+      options: [],
+      confirm: false,
+      itemSwap,
+    }).subscribe(() => {
+      this.socketCommunicationService.send(ClientToServerEvent.ItemSwapped, {
+        inventoryToUndo: oldInventory,
+        newInventory: activePlayer.inventory,
+        droppedItem: itemSwap.pickedUpItem.id,
+      });
+    });
+  }
 }

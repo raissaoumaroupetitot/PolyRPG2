@@ -65,13 +65,15 @@ export class SocketGateway
       game: Game;
       gameAvailability: GameAvailability;
       entryFee: number;
+      quickEliminationEnabled: boolean;
     }
   ): void {
     const room = this.roomService.createRoom(
       client,
       roomData.game,
       roomData.gameAvailability,
-      roomData.entryFee
+      roomData.entryFee,
+      roomData.quickEliminationEnabled
     );
     client.emit(ServerToClientEvent.RoomCreated, room);
     this.logger.log(`Room ${room.roomId} created by admin: ${client.id}`);
@@ -116,7 +118,9 @@ export class SocketGateway
 
   @SubscribeMessage(ClientToServerEvent.GetWaitingRooms)
   async handleGetWaitingRooms(client: Socket) {
-    this.logger.log(`Client ${client.id} requested waiting rooms list via socket`);
+    this.logger.log(
+      `Client ${client.id} requested waiting rooms list via socket`
+    );
     const userId = client.data?.userId;
     const waitingRooms = await this.roomService.getWaitingRooms(userId);
     client.emit(ServerToClientEvent.WaitingRoomsUpdated, waitingRooms);
@@ -420,13 +424,19 @@ export class SocketGateway
   async handleLeavePrivateRoom(client: Socket, { roomId }: { roomId: string }) {
     try {
       if (!this.isAuthenticated(client)) {
-        client.emit(ServerToClientEvent.ErrorMessage, "Authentification requise");
+        client.emit(
+          ServerToClientEvent.ErrorMessage,
+          "Authentification requise"
+        );
         return;
       }
 
       const userId = this.getUserId(client);
       if (!userId) {
-        client.emit(ServerToClientEvent.ErrorMessage, "Informations utilisateur manquantes");
+        client.emit(
+          ServerToClientEvent.ErrorMessage,
+          "Informations utilisateur manquantes"
+        );
         return;
       }
 
@@ -435,7 +445,9 @@ export class SocketGateway
       client.leave(`private:${roomId}`);
 
       if (client.data.privateRooms) {
-        client.data.privateRooms = client.data.privateRooms.filter((id: string) => id !== roomId);
+        client.data.privateRooms = client.data.privateRooms.filter(
+          (id: string) => id !== roomId
+        );
       }
 
       if (!result.room.isActive) {
@@ -446,11 +458,15 @@ export class SocketGateway
           { roomId }
         );
 
-        const socketsInRoom = await this.server.in(`private:${roomId}`).fetchSockets();
+        const socketsInRoom = await this.server
+          .in(`private:${roomId}`)
+          .fetchSockets();
         socketsInRoom.forEach((socket) => {
           socket.leave(`private:${roomId}`);
           if (socket.data.privateRooms) {
-            socket.data.privateRooms = socket.data.privateRooms.filter((id: string) => id !== roomId);
+            socket.data.privateRooms = socket.data.privateRooms.filter(
+              (id: string) => id !== roomId
+            );
           }
         });
       } else {
@@ -477,53 +493,65 @@ export class SocketGateway
   }
 
   @SubscribeMessage(ClientToServerEvent.DeletePrivateRoom)
-    async handleDeletePrivateRoom(client: Socket, { roomId }: { roomId: string }) {
-      try {
-        if (!this.isAuthenticated(client)) {
-          client.emit(ServerToClientEvent.ErrorMessage, "Authentification requise");
-          return;
-        }
-
-        const userId = this.getUserId(client);
-        if (!userId) {
-          client.emit(ServerToClientEvent.ErrorMessage, "Informations utilisateur manquantes");
-          return;
-        }
-
-        const roomBefore = await this.privateRoomService.getRoom(roomId);
-
-        const success = await this.privateRoomService.deleteRoom(roomId, userId);
-        if (success) {
-          await this.privateRoomService.notifyRoomMembers(
-            this.server,
-            roomId,
-            ServerToClientEvent.PrivateRoomDeleted, 
-            {
-              roomId,
-              roomName: roomBefore?.name,
-              deletedBy: userId,
-            },
-            userId
-          );
-
-          const socketsInRoom = await this.server.in(`private:${roomId}`).fetchSockets();
-          socketsInRoom.forEach((socket) => {
-            socket.leave(`private:${roomId}`);
-            if (socket.data.privateRooms) {
-              socket.data.privateRooms = socket.data.privateRooms.filter((id: string) => id !== roomId);
-            }
-          });
-
-          this.logger.log(`Private room ${roomId} deleted by ${userId}`);
-        }
-      } catch (error) {
+  async handleDeletePrivateRoom(
+    client: Socket,
+    { roomId }: { roomId: string }
+  ) {
+    try {
+      if (!this.isAuthenticated(client)) {
         client.emit(
           ServerToClientEvent.ErrorMessage,
-          `Erreur lors de la suppression: ${error.message}`
+          "Authentification requise"
         );
+        return;
       }
-  }
 
+      const userId = this.getUserId(client);
+      if (!userId) {
+        client.emit(
+          ServerToClientEvent.ErrorMessage,
+          "Informations utilisateur manquantes"
+        );
+        return;
+      }
+
+      const roomBefore = await this.privateRoomService.getRoom(roomId);
+
+      const success = await this.privateRoomService.deleteRoom(roomId, userId);
+      if (success) {
+        await this.privateRoomService.notifyRoomMembers(
+          this.server,
+          roomId,
+          ServerToClientEvent.PrivateRoomDeleted,
+          {
+            roomId,
+            roomName: roomBefore?.name,
+            deletedBy: userId,
+          },
+          userId
+        );
+
+        const socketsInRoom = await this.server
+          .in(`private:${roomId}`)
+          .fetchSockets();
+        socketsInRoom.forEach((socket) => {
+          socket.leave(`private:${roomId}`);
+          if (socket.data.privateRooms) {
+            socket.data.privateRooms = socket.data.privateRooms.filter(
+              (id: string) => id !== roomId
+            );
+          }
+        });
+
+        this.logger.log(`Private room ${roomId} deleted by ${userId}`);
+      }
+    } catch (error) {
+      client.emit(
+        ServerToClientEvent.ErrorMessage,
+        `Erreur lors de la suppression: ${error.message}`
+      );
+    }
+  }
 
   @SubscribeMessage(ClientToServerEvent.GetRoom)
   handleGetRoom(client: Socket) {
@@ -543,8 +571,8 @@ export class SocketGateway
       const users = await this.userService.getEveryUser();
       client.emit(ServerToClientEvent.EveryUser, users);
     } catch (error) {
-      console.error('Error getting every user:', error);
-      client.emit(ServerToClientEvent.ErrorMessage, 'Failed to fetch users');
+      console.error("Error getting every user:", error);
+      client.emit(ServerToClientEvent.ErrorMessage, "Failed to fetch users");
     }
   }
 
@@ -629,11 +657,11 @@ export class SocketGateway
 
   @SubscribeMessage(ClientToServerEvent.GetAllUserStatistics)
   async handleGetAllUsersStatistics(client: Socket) {
-    const allStatistics = await this.userStatisticsService.getAllUsersStatistics();
+    const allStatistics =
+      await this.userStatisticsService.getAllUsersStatistics();
     this.logger.log("All users statistics fetched");
     client.emit(ServerToClientEvent.AllUserStatistics, allStatistics);
   }
-
 
   private getSocketByUid(uid: string): Socket | undefined {
     const sockets = this.server.sockets.sockets;
@@ -651,14 +679,21 @@ export class SocketGateway
   }
 
   @SubscribeMessage(ClientToServerEvent.UpdateUserBalance)
-  async handleUpdateUserBalance(client: Socket, payload: { amount: number; addToLifetimeEarnings: boolean }) {
+  async handleUpdateUserBalance(
+    client: Socket,
+    payload: { amount: number; addToLifetimeEarnings: boolean }
+  ) {
     try {
       const uid = this.getUserId(client);
       if (!uid) {
         return { success: false, error: "User not authenticated" };
       }
 
-      await this.userService.updateUserBalance(uid, payload.amount, payload.addToLifetimeEarnings);
+      await this.userService.updateUserBalance(
+        uid,
+        payload.amount,
+        payload.addToLifetimeEarnings
+      );
 
       client.emit(ServerToClientEvent.BalanceUpdated, {
         balance: payload.amount,
@@ -691,22 +726,34 @@ export class SocketGateway
     );
   }
 
-    handleDisconnect(client: Socket) {
-        const room = this.roomService.getRoom(client);
-        if (this.isAuthenticated(client)) {
-            this.userService.removeActiveUser(client.data.userId);
-        }
-        if (!room) {
-            this.logger.log(
-                `Client disconnected but was not in a room: ${client.id}`
-            );
-            return;
-        }
-        this.combatService.handleDisconnectedPlayer(client, room);
-        this.logger.log(`Client disconnected: ${client.id}`);
-            
-        this.roomService.emitWaitingRoomsUpdate();
+  @SubscribeMessage(ClientToServerEvent.ChangeDropInEnabled)
+  handleRoomDropIn(client: Socket, dropInEnabled: boolean) {
+    const roomId = this.roomService.getRoomId(client);
+    this.gameService.toggleDropInRoom(roomId, dropInEnabled);
+  }
+
+  @SubscribeMessage(ClientToServerEvent.IsDropInEnabled)
+  handleIsRoomDropInEnabled(client: Socket) {
+    const room = this.roomService.getRoom(client);
+    client.emit(ServerToClientEvent.IsRoomLocked, room.dropInEnabled);
+  }
+
+  handleDisconnect(client: Socket) {
+    const room = this.roomService.getRoom(client);
+    if (this.isAuthenticated(client)) {
+      this.userService.removeActiveUser(client.data.userId);
     }
+    if (!room) {
+      this.logger.log(
+        `Client disconnected but was not in a room: ${client.id}`
+      );
+      return;
+    }
+    this.combatService.handleDisconnectedPlayer(client, room);
+    this.logger.log(`Client disconnected: ${client.id}`);
+
+    this.roomService.emitWaitingRoomsUpdate();
+  }
 
   private async authenticateSocket(socket: Socket): Promise<boolean> {
     try {

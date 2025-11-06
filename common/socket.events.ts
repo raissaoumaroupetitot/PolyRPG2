@@ -56,9 +56,11 @@ export enum ClientToServerEvent {
   GetUserStatistics = "getUserStatistics",
   GetAllUserStatistics = "getAllUserStatistics",
   ModifyUserAccount = "ModifyUserAccount",
-  GetWaitingRooms = 'getWaitingRooms',
+  GetWaitingRooms = "getWaitingRooms",
 
   GetEveryUser = "getEveryUser",
+  ChangeDropInEnabled = "ChangeDropInEnabled",
+  IsDropInEnabled = "IsDropInEnabled",
 }
 
 export enum ServerToClientEvent {

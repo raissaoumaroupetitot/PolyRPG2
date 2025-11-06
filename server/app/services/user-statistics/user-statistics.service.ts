@@ -1,3 +1,5 @@
+import { GameMode } from "@common/constants";
+import { PlayerRecord } from "@common/interfaces/player";
 import { Injectable, Inject } from "@nestjs/common";
 import * as admin from "firebase-admin";
 @Injectable()
@@ -32,19 +34,44 @@ export class UserStatisticsService {
       .firestore()
       .collection("statistics")
       .get();
-    
+
     const allStatistics = [];
     snapshot.forEach((doc) => {
       allStatistics.push({
         uid: doc.id,
-        ...doc.data()
+        ...doc.data(),
       });
     });
-    
+
     return allStatistics;
   }
 
-  async incrementNumOfPartiesWon(uid: string) {
+  updatePlayersStatsAfterGame(
+    playersRecords: Map<string, PlayerRecord>,
+    winnerUserid: string,
+    mode: string
+  ) {
+    this.incrementNumOfPartiesWon(winnerUserid);
+    const userIds = Array.from(playersRecords.keys());
+    this.incrementNumOfPartiesPlayed(userIds, mode === GameMode.Classic);
+    playersRecords.forEach((playerRecord, uid) => {
+      const gameDuration = this.calculatePlayerGameDuration(playerRecord);
+      this.addGameDurationForPlayer(uid, gameDuration);
+    });
+
+  }
+
+  private calculatePlayerGameDuration(playerRecord: PlayerRecord):number {
+    const dropIns = playerRecord.dropIns;
+    const dropOuts = playerRecord.dropOuts;
+    const n = Math.min(dropIns.length, dropOuts.length);
+    return Array.from(
+      { length: n },
+      (_, i) => dropOuts[i] - dropIns[i]
+    ).reduce((acc, v) => acc + v, 0);
+  }
+
+  private async incrementNumOfPartiesWon(uid: string) {
     try {
       await this.firebaseAdmin
         .firestore()
@@ -59,14 +86,8 @@ export class UserStatisticsService {
       throw error;
     }
   }
-  async addGameDurationForPlayers(uids: string[], gameDuration: number) {
-    uids.map(
-      async (uid: string) =>
-        await this.addGameDurationForPlayer(uid, gameDuration)
-    );
-  }
 
-  async addGameDurationForPlayer(uid: string, gameDuration: number) {
+  private async addGameDurationForPlayer(uid: string, gameDuration: number) {
     try {
       await this.firebaseAdmin
         .firestore()
@@ -83,7 +104,10 @@ export class UserStatisticsService {
     }
   }
 
-  async incrementNumOfPartiesPlayed(uids: string[], isClassic: boolean) {
+  private async incrementNumOfPartiesPlayed(
+    uids: string[],
+    isClassic: boolean
+  ) {
     uids.map(
       async (uid: string) =>
         await this.incrementNumOfPartiesPlayedForPlayer(

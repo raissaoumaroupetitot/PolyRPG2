@@ -47,7 +47,7 @@ export class RoomService {
     return this.io;
   }
 
-  createRoom(socket: Socket, game: Game, gameAvailability: GameAvailability, entryFee: number): Room {
+  createRoom(socket: Socket, game: Game, gameAvailability: GameAvailability, entryFee: number, quickEliminationEnabled: boolean): Room {
     const roomCode: string = this.getNewRoomCode();
     const ALL_AVATARS = [...DEFAULT_AVATARS, ...PURCHASABLE_AVATARS]
     const room: Room = {
@@ -63,9 +63,11 @@ export class RoomService {
       gameStatus: GameStatus.Lobby,
       globalPostGameStats: defaultGlobalStats,
       gameAvailability: gameAvailability,
-      entryFee: entryFee
+      entryFee: entryFee,
+      quickEliminationEnabled: quickEliminationEnabled
     };
     this.logger.log("Entry Fee: " + entryFee);
+    this.logger.log("Quick Elimination Enabled: " + quickEliminationEnabled);
     this.rooms.set(roomCode, room);
     this.setRoomTimers(roomCode);
     this.adminList.push(socket.id);
