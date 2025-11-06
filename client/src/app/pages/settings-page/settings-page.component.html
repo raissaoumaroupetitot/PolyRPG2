@@ -226,60 +226,69 @@
         </div>
       </div>
       } @else if (activeTab === "statistics") {
-      <div class="section">
-        <h3 class="section-title">
-          {{ "SETTINGS_PAGE.SECTIONS.STATS.TITLE" | translate }}
-        </h3>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <span class="stat-value">
-              {{ userStats ? userStats.numOfClassicPartiesPlayed : "N/A" }}
-            </span>
-            <lucide-icon [name]="Sword" class="icon"></lucide-icon>
-            <div class="stat-label">
-              {{ "SETTINGS_PAGE.SECTIONS.STATS.GAMES_CLASSIC" | translate }}
+      <div class="content">
+        <div class="section">
+          <h3 class="section-title">
+            {{ "SETTINGS_PAGE.SECTIONS.STATS.TITLE" | translate }}
+          </h3>
+          @if(isLoadingStats) {
+          <div class="stats-loading">
+            <mat-spinner diameter="60"></mat-spinner>
+            <p>{{ "SETTINGS_PAGE.SECTIONS.STATS.LOADING" | translate }}</p>
+          </div>
+          } @else {
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-value">
+                {{ userStats ? userStats.numOfClassicPartiesPlayed : "N/A" }}
+              </span>
+              <lucide-icon [name]="Sword" class="icon"></lucide-icon>
+              <div class="stat-label">
+                {{ "SETTINGS_PAGE.SECTIONS.STATS.GAMES_CLASSIC" | translate }}
+              </div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value">
+                {{ userStats ? userStats.numOfCTFPartiesPlayed : "N/A" }}
+              </span>
+              <lucide-icon [name]="Flag" class="icon"></lucide-icon>
+              <div class="stat-label">
+                {{ "SETTINGS_PAGE.SECTIONS.STATS.GAMES_CTF" | translate }}
+              </div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value">
+                {{ userStats ? userStats.numOfPartiesWon : "N/A" }}
+              </span>
+              <lucide-icon [name]="Trophy" class="icon"></lucide-icon>
+              <div class="stat-label">
+                {{ "SETTINGS_PAGE.SECTIONS.STATS.GAMES_WON" | translate }}
+              </div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value">
+                {{
+                  userStats
+                    ? formatDuration(userStats.gameDurationsForPlayer)
+                    : "N/A"
+                }}</span
+              >
+              <lucide-icon [name]="Hourglass" class="icon"></lucide-icon>
+              <div class="stat-label">
+                {{ "SETTINGS_PAGE.SECTIONS.STATS.AVG_GAME_TIME" | translate }}
+              </div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value">
+                {{ userStats ? userStats.challengesCompleted : "N/A" }}
+              </span>
+              <lucide-icon [name]="Swords" class="icon"></lucide-icon>
+              <div class="stat-label">
+                Challenges Completed
+              </div>
             </div>
           </div>
-          <div class="stat-card">
-            <span class="stat-value">
-              {{ userStats ? userStats.numOfCTFPartiesPlayed : "N/A" }}
-            </span>
-            <lucide-icon [name]="Flag" class="icon"></lucide-icon>
-            <div class="stat-label">
-              {{ "SETTINGS_PAGE.SECTIONS.STATS.GAMES_CTF" | translate }}
-            </div>
-          </div>
-          <div class="stat-card">
-            <span class="stat-value">
-              {{ userStats ? userStats.numOfPartiesWon : "N/A" }}
-            </span>
-            <lucide-icon [name]="Trophy" class="icon"></lucide-icon>
-            <div class="stat-label">
-              {{ "SETTINGS_PAGE.SECTIONS.STATS.GAMES_WON" | translate }}
-            </div>
-          </div>
-          <div class="stat-card">
-            <span class="stat-value">
-              {{
-                userStats
-                  ? formatDuration(userStats.gameDurationsForPlayer)
-                  : "N/A"
-              }}</span
-            >
-            <lucide-icon [name]="Hourglass" class="icon"></lucide-icon>
-            <div class="stat-label">
-              {{ "SETTINGS_PAGE.SECTIONS.STATS.AVG_GAME_TIME" | translate }}
-            </div>
-          </div>
-          <div class="stat-card">
-            <span class="stat-value">
-              {{ userStats ? userStats.challengesCompleted : "N/A" }}
-            </span>
-            <lucide-icon [name]="Swords" class="icon"></lucide-icon>
-            <div class="stat-label">
-              Challenges Completed
-            </div>
-          </div>
+          }
         </div>
       </div>
       }

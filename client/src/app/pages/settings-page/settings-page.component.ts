@@ -68,11 +68,13 @@ import { HttpErrorResponse } from "@angular/common/http";
 export class SettingsPageComponent implements OnInit, OnDestroy {
   activeTab: "visual" | "account" | "statistics" = "visual";
   userStats: UserStatistics | null = null;
+  isLoadingStats = true;
   isEditing = false;
   isLoading = false;
   currentTheme: Theme = Theme.Gold;
   public Theme = Theme;
   avatars = AVATARS;
+  private retryInterval?: number;
 
   readonly UserPen = UserPen;
   readonly Flag = Flag;
@@ -114,7 +116,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     this.form.patchValue(this.userAccountService.accountDetails());
     await this.socketService.connect();
-    this.socketService.send(ClientToServerEvent.GetUserStatistics);
+    
     this.socketService.on<UserStatistics>(
       ServerToClientEvent.UserStatistics,
       (statistics: UserStatistics) => {
@@ -127,9 +129,46 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
           gameDurationsForPlayer: statistics.gameDurationsForPlayer,
           challengesCompleted: statistics.challengesCompleted
         };
+        this.isLoadingStats = false;
+        
+        // Clear retry interval once data is received
+        if (this.retryInterval) {
+          clearInterval(this.retryInterval);
+          this.retryInterval = undefined;
+        }
       }
     );
 
+    // Send initial request
+    this.socketService.send(ClientToServerEvent.GetUserStatistics);
+    
+    // Retry logic: if stats not received after 3 seconds, retry up to 2 times
+    let retryCount = 0;
+    const maxRetries = 2;
+    const retryDelay = 3000;
+    
+    this.retryInterval = window.setInterval(() => {
+      if (!this.userStats && retryCount < maxRetries) {
+        console.warn(`Statistics not received, retrying... (${retryCount + 1}/${maxRetries})`);
+        this.socketService.send(ClientToServerEvent.GetUserStatistics);
+        retryCount++;
+      } else {
+        if (this.retryInterval) {
+          clearInterval(this.retryInterval);
+          this.retryInterval = undefined;
+        }
+        
+        if (!this.userStats && retryCount >= maxRetries) {
+          console.error('Failed to receive statistics after maximum retries');
+          this.isLoadingStats = false;
+          this.showErrorMessage(
+            this.translate.instant("SETTINGS_PAGE.DIALOG.ERROR_TITLE"),
+            this.translate.instant("SETTINGS_PAGE.DIALOG.STATS_LOAD_FAILED")
+          );
+        }
+      }
+    }, retryDelay);
+    
     await this.loadBackgroundData();
     await this.loadThemeData();
 
@@ -169,6 +208,12 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.socketService.off(ServerToClientEvent.UserStatistics);
+    
+    // Clear retry interval if component is destroyed
+    if (this.retryInterval) {
+      clearInterval(this.retryInterval);
+      this.retryInterval = undefined;
+    }
   }
 
   get ownedThemeOptions() {
@@ -209,6 +254,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
       },
     });
   }
+  
   setActiveTab(tab: "visual" | "account" | "statistics") {
     this.activeTab = tab;
   }
@@ -331,6 +377,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   isBackgroundSelected(backgroundUrl: string): boolean {
     return this.backgroundService.selectedBackground() === backgroundUrl;
   }
+  
   private showErrorMessage(title: string, message: string) {
     this.dialog.open(SimpleDialogComponent, {
       data: {
