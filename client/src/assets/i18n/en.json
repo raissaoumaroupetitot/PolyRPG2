@@ -350,7 +350,8 @@
         "GAMES_CLASSIC": "Games Played (Classic)",
         "GAMES_CTF": "Games Played (CTF)",
         "GAMES_WON": "Games Won",
-        "AVG_GAME_TIME": "Average Game Time"
+        "AVG_GAME_TIME": "Average Game Time",
+        "CHALLENGES_COMPLETED": "Challenges Completed"
       },
       "DANGER_ZONE": {
         "TITLE": "Danger Zone",

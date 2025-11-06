@@ -350,7 +350,8 @@
         "GAMES_CLASSIC": "Parties jouées (Classique)",
         "GAMES_CTF": "Parties jouées (CTF)",
         "GAMES_WON": "Parties gagnées",
-        "AVG_GAME_TIME": "Temps moyen d'une partie"
+        "AVG_GAME_TIME": "Temps moyen d'une partie",
+        "CHALLENGES_COMPLETED": "Défis de partie complétés"
       },
       "DANGER_ZONE": {
         "TITLE": "Zone dangereuse",
