@@ -379,6 +379,12 @@
       "GLOBAL_TILES_VISITED": "% Global Tiles Visited",
       "PCT_DOORS_INTEREACTED": "% Doors Interacted",
       "NB_FLAG_BEARERS": "Nb of Flag Bearers"
+    },
+    "PRIZE": {
+      "BASE": "Base prize",
+      "POOL": "Pool prize",
+      "CHALLENGE": "Challenge prize",
+      "TOTAL": "Total reward"
     }
   },
   "THEME": {
@@ -562,5 +568,31 @@
     "TOTAL_GAME_DURATION": "Total Game Duration",
     "BLOCKED_USER": "Blocked User",
     "BLOCKED_ME": "This user has blocked me"
+  },
+  "CHALLENGES": {
+    "EXPLORER": {
+      "TITLE": "Explorer",
+      "DESCRIPTION": "Visit at least {{goal}} tiles"
+    },
+    "STRATEGIC_RETREAT": {
+      "TITLE": "Strategic Retreat",
+      "DESCRIPTION": "Successfully evade from at least {{goal}} combat duel"
+    },
+    "KLEPTOMANIAC": {
+      "TITLE": "Kleptomaniac",
+      "DESCRIPTION": "Pick up at least {{goal}} item"
+    },
+    "NO_MERCY": {
+      "TITLE": "No Mercy",
+      "DESCRIPTION": "Win at least {{goal}} combat duel"
+    },
+    "DOOR_MASTER": {
+      "TITLE": "Door Master",
+      "DESCRIPTION": "Interact with at least {{goal}} door"
+    },
+    "REWARD": "Reward",
+    "PROGRESS": "Progress",
+    "ALL": "All Challenges",
+    "GOAL": "Goal"
   }
 }

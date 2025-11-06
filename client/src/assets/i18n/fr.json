@@ -379,6 +379,12 @@
       "GLOBAL_TILES_VISITED": "% Tuiles visitées global",
       "PCT_DOORS_INTEREACTED": "% Portes interagies",
       "NB_FLAG_BEARERS": "détenteurs de drapeau"
+    },
+    "PRIZE": {
+      "BASE": "Prix de base",
+      "POOL": "Prix du lot",
+      "CHALLENGE": "Prix de défi de partie",
+      "TOTAL": "Prix total"
     }
   },
   "THEME": {
@@ -562,5 +568,31 @@
     "TOTAL_GAME_DURATION": "Durée totale de jeu",
     "BLOCKED_USER": "Utilisateur bloqué",
     "BLOCKED_ME": "Cet utilisateur m’a bloqué"
+  },
+  "CHALLENGES": {
+    "EXPLORER": {
+      "TITLE": "Explorateur",
+      "DESCRIPTION": "Visitez au moins {{goal}} tuiles"
+    },
+    "STRATEGIC_RETREAT": {
+      "TITLE": "Retraite stratégique",
+      "DESCRIPTION": "Évitez avec succès au moins {{goal}} duel de combat"
+    },
+    "KLEPTOMANIAC": {
+      "TITLE": "Kleptomane",
+      "DESCRIPTION": "Ramassez au moins {{goal}} objet"
+    },
+    "NO_MERCY": {
+      "TITLE": "Sans pitié",
+      "DESCRIPTION": "Remportez au moins {{goal}} duel de combat"
+    },
+    "DOOR_MASTER": {
+      "TITLE": "Maître des portes",
+      "DESCRIPTION": "Interagissez avec au moins {{goal}} porte"
+    },
+    "REWARD": "Récompense",
+    "PROGRESS": "Progression",
+    "ALL": "Tous les défis",
+    "GOAL": "Objectif"
   }
 }

@@ -18,19 +18,19 @@
                 } @else {
                     <div class="global-stats balance-breakdown">
                         <div class="global-attribute">
-                            <span class="label">Base prize:</span>
+                            <span class="label">{{ 'POST_GAME_LOBBY.PRIZE.BASE' | translate }}:</span>
                             <span class="value">{{ postGameService.isCurrentPlayerWinner() ? winnerPrize : loserPrize }}$</span>
                         </div>
                         <div class="global-attribute">
-                            <span class="label">Pool prize:</span>
+                            <span class="label">{{ 'POST_GAME_LOBBY.PRIZE.POOL' | translate }}:</span>
                             <span class="value">{{ calculatePoolShare(postGameService.isCurrentPlayerWinner()) }}$</span>
                         </div>
                         <div class="global-attribute">
-                            <span class="label">Challenge Reward:</span>
+                            <span class="label">{{ 'POST_GAME_LOBBY.PRIZE.CHALLENGE' | translate }}:</span>
                             <span class="value">{{ rewardChallenge() }}$</span>
                         </div>
                         <div class="global-attribute total-reward">
-                            <span class="label">Total reward:</span>
+                            <span class="label">{{ 'POST_GAME_LOBBY.PRIZE.TOTAL' | translate }}:</span>
                             <span class="value">{{ balanceUpdate }}$</span>
                         </div>
                     </div>

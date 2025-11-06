@@ -200,14 +200,14 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
     private getChallengeScaling(challengeIndex: number, dimension?: number): Partial<Challenge> | null {
         const scalingMap: Record<number, Record<number, Partial<Challenge>>> = {
             0: {
-                [SIZE_SMALL_MAP]: { goal: 5, reward: 50, description: "Visit at least 5 tiles" },
-                [SIZE_MEDIUM_MAP]: { goal: 10, reward: 100, description: "Visit at least 10 tiles" },
-                [SIZE_LARGE_MAP]: { goal: 15, reward: 150, description: "Visit at least 15 tiles" }
+                [SIZE_SMALL_MAP]: { goal: 5, reward: 50 },
+                [SIZE_MEDIUM_MAP]: { goal: 10, reward: 100 },
+                [SIZE_LARGE_MAP]: { goal: 15, reward: 150 }
             },
             2: {
-                [SIZE_SMALL_MAP]: { goal: 1, reward: 50, description: "Pick up at least 1 item" },
-                [SIZE_MEDIUM_MAP]: { goal: 2, reward: 100, description: "Pick up at least 2 items" },
-                [SIZE_LARGE_MAP]: { goal: 3, reward: 150, description: "Pick up at least 3 items" }
+                [SIZE_SMALL_MAP]: { goal: 1, reward: 50 },
+                [SIZE_MEDIUM_MAP]: { goal: 2, reward: 100 },
+                [SIZE_LARGE_MAP]: { goal: 2, reward: 100 }
             }
         };
         
