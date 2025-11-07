@@ -139,6 +139,15 @@ export class ChannelListComponent implements AfterViewChecked {
         this.channelSelected.emit(channel);
     }
 
+    selectChannelProgrammatically(roomId: string) {
+        this.selectedChannelId = roomId;
+
+        const channel = this.channels.find(c => c.roomId === roomId);
+        if (channel) {
+            this.channelSelected.emit(channel);
+        }
+    }
+
     startCreating() {
         this.creatingChannel = true;
         this.newChannelName = "";

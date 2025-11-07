@@ -62,6 +62,8 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     @ViewChild("dialogContainer", { static: false })
     dialogContainer!: ElementRef;
 
+    @ViewChild(ChannelListComponent) channelList!: ChannelListComponent;
+
     isSearchDialogOpen = false;
     isBlockedDialogOpen = false;
 
@@ -343,15 +345,9 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     }
 
     onChannelSelected(channel: PrivateRoom) {
-        if (!channel.type) {
-            if (channel.roomId === "general") {
-                channel.type = "global";
-            } else if (channel.ownerId !== "system" && channel.members.length <= 2) {
-                channel.type = "private";
-            } else {
-                channel.type = "room";
-            }
-        }
+        if (channel.roomId?.startsWith('private_')) channel.type = 'private';
+        else if (channel.roomId === 'general') channel.type = 'global';
+        else channel.type = 'room';
 
         this.selectedChannel = channel;
         this.updateContentMargin();
@@ -402,6 +398,17 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     closeChat(){
         this.selectedChannel = null;
         this.updateContentMargin();
+    }
+
+    forceSelectChannel(channel: PrivateRoom) {
+        this.selectedChannel = channel;
+        this.updateContentMargin();
+    }
+
+    forceHighlightGeneral() {
+        if (this.channelList) {
+            this.channelList.selectChannelProgrammatically("general");
+        }
     }
 
 

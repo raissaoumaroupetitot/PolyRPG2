@@ -24,18 +24,33 @@ export class ChatService {
         private http: HttpClient,
     ) {}
 
-    sendMessage(content: string, type: MessageType = MessageType.ROOM, roomId?: string) {
+    sendMessage(content: string, type: MessageType, roomId?: string) {
+
+        if (roomId?.startsWith("private_") && type === MessageType.ROOM) {
+            console.warn("[PATCH] Fixing message type from ROOM to PRIVATE (frontend)");
+            type = MessageType.PRIVATE;
+        }
+
+        console.log('ChatService.sendMessage called, raw type:', type, 'roomId:', roomId);
+        console.trace('sendMessage called from:');
+
         const message: IMessage = {
             message: content,
             type,
             ...(type !== MessageType.GLOBAL && roomId ? { roomId } : {})
         };
 
+        console.log('Sending message:', message);
+
         this.socketCommunication.send(ClientToServerEvent.SendMessage, message);
     }
 
     onMessageReceived(callback: (message: ChatMessage, type: MessageType) => void) {
         this.socketCommunication.on<IMessage>(ServerToClientEvent.MessageReceived, (backendMessage) => {
+            if (backendMessage.roomId?.startsWith("private_") && backendMessage.type === MessageType.ROOM) {
+                console.warn("[PATCH FRONT] Transforming ROOM → PRIVATE on received message");
+                backendMessage.type = MessageType.PRIVATE;
+            }
             const formattedMessage: ChatMessage = {
                 id: this.generateUniqueId(),
                 username: backendMessage.username || 'Inconnu',
@@ -73,12 +88,14 @@ export class ChatService {
         return this.http.get<ChatMessage[]>(this.chatsUrl, { params }).pipe(
             map((messages: ChatMessage[]) =>
                 messages.map((backendMessage) => ({
-                    id: this.generateUniqueId(),
-                    username: backendMessage.username,
-                    message: backendMessage.message,
-                    timestamp: backendMessage.timestamp,
-                    senderUid: backendMessage.senderUid || 'Inconnu',
-                })),
+                id: this.generateUniqueId(),
+                username: backendMessage.username,
+                message: backendMessage.message,
+                timestamp: backendMessage.timestamp,
+                senderUid: backendMessage.senderUid || 'Inconnu',
+                roomId: (backendMessage as any).roomId ?? undefined,
+                type: type                       
+            }))
             ),
         );
     }
