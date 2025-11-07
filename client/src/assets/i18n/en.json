@@ -578,12 +578,12 @@
       "TITLE": "Strategic Retreat",
       "DESCRIPTION": "Successfully evade from at least {{goal}} combat duel"
     },
-    "KLEPTOMANIAC": {
-      "TITLE": "Kleptomaniac",
+    "RELIC_HUNTER": {
+      "TITLE": "Relic Hunter",
       "DESCRIPTION": "Pick up at least {{goal}} item"
     },
-    "NO_MERCY": {
-      "TITLE": "No Mercy",
+    "SPILLED_BLOOD": {
+      "TITLE": "Spilled Blood",
       "DESCRIPTION": "Win at least {{goal}} combat duel"
     },
     "DOOR_MASTER": {

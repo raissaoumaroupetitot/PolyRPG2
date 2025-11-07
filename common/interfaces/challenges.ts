@@ -10,7 +10,7 @@ export interface Challenge {
 export enum ChallengeKey {
     VisitedTiles = 'explorer',
     Evasions = 'strategicRetreat',
-    Items = 'kleptomaniac',
-    Wins ='noMercy',
+    Items = 'relicHunter',
+    Wins ='spilledBlood',
     DoorsInteracted = 'doorMaster',
 }
