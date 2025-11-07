@@ -99,9 +99,14 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
       height: size.height * 0.9,
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF1a1a1a), Color(0xFF2d2d2d)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF121211),  // rgb(18, 18, 17)
+            Color(0xFF282424),  // rgb(40, 36, 36)
+            Color(0xFF514c3e),  // #514c3e
+          ],
+          stops: [0.0, 0.5, 1.0],
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
         ),
         borderRadius: BorderRadius.circular(32),
       ),
@@ -152,7 +157,15 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
           width: MediaQuery.of(context).size.width * 0.45,
           height: MediaQuery.of(context).size.height * 0.1,
           decoration: BoxDecoration(
-            color: Color(0xFF4a4a4a),
+            gradient: LinearGradient(
+              colors: [
+                Colors.transparent,
+                Color(0xE6FFF0A7),  // rgba(255, 240, 167, 0.9)
+                Color(0xE6FFF0A7),
+                Colors.transparent,
+              ],
+              stops: [0.0, 0.25, 0.75, 1.0],
+            ),
             borderRadius: BorderRadius.circular(64),
             boxShadow: [
               BoxShadow(
@@ -169,7 +182,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
                 fontFamily: 'Franklin Gothic',
                 fontWeight: FontWeight.bold,
                 fontSize: 36,
-                color: Colors.white,
+                color: Colors.black,  // inverted-text-color
               ),
               textAlign: TextAlign.center,
             ),
@@ -246,7 +259,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(48),
             border: Border.all(
-              color: isActive ? Color(0xFFffa500) : Colors.white,
+              color: isActive ? Color(0xFFf95e4d) : Colors.white,  // warning-color
               width: 4.8,
             ),
             image: DecorationImage(
@@ -263,7 +276,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
             height: 8,
             margin: EdgeInsets.symmetric(horizontal: 2),
             decoration: BoxDecoration(
-              color: Color(0xFF6200ea),
+              color: Color(0xFFFFF990),  // rgb(255, 249, 144) - primary color
               borderRadius: BorderRadius.circular(48),
             ),
           )).toList(),
@@ -293,7 +306,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
             height: 80,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22.4),
-              color: Colors.grey[800],
+              color: Color(0xFF3E3737),  // Darker, more muted background
             ),
             child: Center(
               child: Text(
@@ -327,7 +340,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
           width: MediaQuery.of(context).size.width * 0.25,
           height: MediaQuery.of(context).size.height * 0.12,
           decoration: BoxDecoration(
-            border: Border.all(color: Color(0xFF6200ea), width: 1.6),
+            border: Border.all(color: Color(0xFFFFF990), width: 1.6),  // primary color
             borderRadius: BorderRadius.circular(80),
           ),
           child: Center(
@@ -383,10 +396,10 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
                 border: Border.all(color: Colors.black, width: 1),
                 gradient: LinearGradient(
                   colors: [
-                    Color(0xFF272727),
-                    Color(0xFF585858),
-                    Color(0xFFa2a2a2),
-                    Color(0xFFdcdcdc),
+                    Color(0xFF272727),  // rgb(39, 39, 39)
+                    Color(0xFF585858),  // rgb(88, 88, 88)
+                    Color(0xFFa2a2a2),  // rgb(162, 162, 162)
+                    Color(0xFFdcdcdc),  // rgb(220, 220, 220)
                   ],
                   begin: Alignment.bottomLeft,
                   end: Alignment.topRight,
