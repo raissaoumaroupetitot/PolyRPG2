@@ -263,7 +263,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
               width: 4.8,
             ),
             image: DecorationImage(
-              image: NetworkImage(_getAvatarUrl(player.avatar)),
+              image: AssetImage(_getAvatarUrl(player.avatar)),
               fit: BoxFit.cover,
             ),
           ),
@@ -663,19 +663,13 @@ class _CombatStatsBarState extends State<CombatStatsBar> with SingleTickerProvid
         builder: (context, child) {
           return Transform.scale(
             scale: widget.isDamaged ? _pulseAnimation.value : 1.0,
-            child: Transform(
-              alignment: Alignment.center,
-              transform: widget.isOnRightSide 
-                  ? Matrix4.rotationY(3.14159) 
-                  : Matrix4.identity(),
-              child: Text('$current / $total'),
-            ),
+            child: Text('$current / $total'),
           );
         },
       ),
     );
   }
-
+  
   Widget _buildStatText(String text) {
     return Text(
       text,
