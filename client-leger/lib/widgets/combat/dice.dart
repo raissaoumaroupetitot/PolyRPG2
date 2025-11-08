@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
 class DiceWidget extends StatefulWidget {
   final int value;
@@ -25,13 +26,14 @@ class _DiceWidgetState extends State<DiceWidget> with SingleTickerProviderStateM
 
   void _initializeAnimations() {
     _rollController = AnimationController(
-      duration: Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 1000),
       vsync: this,
     );
     
-    _rotationX = Tween<double>(begin: 0, end: 6.28319).animate(_rollController);
-    _rotationY = Tween<double>(begin: 0, end: 6.28319).animate(_rollController);
-    _rotationZ = Tween<double>(begin: 0, end: 6.28319).animate(_rollController);
+    // Multiple rotations for rolling effect
+    _rotationX = Tween<double>(begin: 0, end: math.pi * 4).animate(_rollController);
+    _rotationY = Tween<double>(begin: 0, end: math.pi * 4).animate(_rollController);
+    _rotationZ = Tween<double>(begin: 0, end: math.pi * 4).animate(_rollController);
     
     _isInitialized = true;
   }
@@ -64,15 +66,15 @@ class _DiceWidgetState extends State<DiceWidget> with SingleTickerProviderStateM
       case 1:
         return {'x': 0, 'y': 0, 'z': 0};
       case 2:
-        return {'x': -1.5708, 'y': 0, 'z': 0}; // -90 degrees X
+        return {'x': -math.pi / 2, 'y': 0, 'z': 0}; // -90 degrees X
       case 3:
-        return {'x': 0, 'y': 1.5708, 'z': 0}; // 90 degrees Y
+        return {'x': 0, 'y': math.pi / 2, 'z': 0}; // 90 degrees Y
       case 4:
-        return {'x': 0, 'y': -1.5708, 'z': 0}; // -90 degrees Y
+        return {'x': 0, 'y': -math.pi / 2, 'z': 0}; // -90 degrees Y
       case 5:
-        return {'x': 1.5708, 'y': 0, 'z': 0}; // 90 degrees X
+        return {'x': math.pi / 2, 'y': 0, 'z': 0}; // 90 degrees X
       case 6:
-        return {'x': 3.14159, 'y': 0, 'z': 0}; // 180 degrees X
+        return {'x': math.pi, 'y': 0, 'z': 0}; // 180 degrees X
       default:
         return {'x': 0, 'y': 0, 'z': 0};
     }
@@ -81,80 +83,117 @@ class _DiceWidgetState extends State<DiceWidget> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
-      return SizedBox(
+      return const SizedBox(
         width: 100,
         height: 100,
-        child: _buildDiceFace(widget.value),
+        child: Center(child: CircularProgressIndicator()),
       );
     }
 
     return GestureDetector(
       onTap: rollDice,
       child: SizedBox(
-        width: 100,
-        height: 100,
+        width: 150,
+        height: 150,
         child: AnimatedBuilder(
           animation: _rollController,
           builder: (context, child) {
-            if (isRolling) {
-              return Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.identity()
-                  ..setEntry(3, 2, 0.001) // perspective
-                  ..rotateX(_rotationX.value)
-                  ..rotateY(_rotationY.value)
-                  ..rotateZ(_rotationZ.value),
-                child: _buildDiceFace(widget.value),
-              );
-            } else {
-              final rotation = _getRotationForValue(widget.value);
-              return Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.identity()
-                  ..setEntry(3, 2, 0.001) // perspective
-                  ..rotateX(rotation['x']!)
-                  ..rotateY(rotation['y']!)
-                  ..rotateZ(rotation['z']!),
-                child: _buildDiceFace(widget.value),
-              );
-            }
+            final rotation = isRolling 
+                ? {'x': _rotationX.value, 'y': _rotationY.value, 'z': _rotationZ.value}
+                : _getRotationForValue(widget.value);
+            
+            return Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, 0.001) // perspective
+                ..rotateX(rotation['x']!)
+                ..rotateY(rotation['y']!)
+                ..rotateZ(rotation['z']!),
+              child: _build3DDice(),
+            );
           },
         ),
       ),
     );
   }
 
-  Widget _buildDiceFace(int value) {
-    String imagePath;
-    switch (value) {
-      case 1:
-        imagePath = 'assets/images/dice/dice1.png';
-        break;
-      case 2:
-        imagePath = 'assets/images/dice/dice2.png';
-        break;
-      case 3:
-        imagePath = 'assets/images/dice/dice3.png';
-        break;
-      case 4:
-        imagePath = 'assets/images/dice/dice4.png';
-        break;
-      case 5:
-        imagePath = 'assets/images/dice/dice5.png';
-        break;
-      case 6:
-        imagePath = 'assets/images/dice/dice6.png';
-        break;
-      default:
-        imagePath = 'assets/images/icones/D4.png';
-    }
+  Widget _build3DDice() {
+    const double size = 100;
+    const double halfSize = size / 2;
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        children: [
+          // Face 1 (Front)
+          Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.001)
+              ..translate(0.0, 0.0, halfSize),
+            child: _buildFace(1, size),
+          ),
+          // Face 2 (Top)
+          Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.001)
+              ..rotateX(math.pi / 2)
+              ..translate(0.0, 0.0, halfSize),
+            child: _buildFace(2, size),
+          ),
+          // Face 3 (Right)
+          Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.001)
+              ..rotateY(-math.pi / 2)
+              ..translate(0.0, 0.0, halfSize),
+            child: _buildFace(3, size),
+          ),
+          // Face 4 (Left)
+          Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.001)
+              ..rotateY(math.pi / 2)
+              ..translate(0.0, 0.0, halfSize),
+            child: _buildFace(4, size),
+          ),
+          // Face 5 (Bottom)
+          Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.001)
+              ..rotateX(-math.pi / 2)
+              ..translate(0.0, 0.0, halfSize),
+            child: _buildFace(5, size),
+          ),
+          // Face 6 (Back)
+          Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.001)
+              ..rotateY(math.pi)
+              ..translate(0.0, 0.0, halfSize),
+            child: _buildFace(6, size),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFace(int faceValue, double size) {
+    String imagePath = 'assets/images/dice/dice$faceValue.png';
 
     return Container(
-      width: 100,
-      height: 100,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: Colors.black, width: 2),
+        color: Colors.white,
         image: DecorationImage(
           image: AssetImage(imagePath),
           fit: BoxFit.cover,
@@ -163,7 +202,7 @@ class _DiceWidgetState extends State<DiceWidget> with SingleTickerProviderStateM
           BoxShadow(
             color: Colors.black.withOpacity(0.3),
             blurRadius: 8,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
