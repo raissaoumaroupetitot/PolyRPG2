@@ -3,7 +3,7 @@ import { Player } from './player';
 export enum PlayerStatType {
     Combats = 'combats',
     Victories = 'victories',
-    Evasions = 'evasions',
+    Draws = 'draws',
     Defeats = 'defeats',
     DamageDealt = 'damageDealt',
     DamageTaken = 'damageTaken',

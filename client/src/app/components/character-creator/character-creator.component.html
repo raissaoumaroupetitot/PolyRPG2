@@ -13,6 +13,9 @@
                     <img [src]="avatar.src" (click)="getClickedImage(avatar)" />
                 </div>
                 }
+                <!-- @for(challenge of showPossibleChallenges(); track challenge.id) {
+                    <div>{{challenge.title}}</div>
+                } -->
             </div>
         </div>
         <div class="character-info">
@@ -64,21 +67,25 @@
                     </button>
                 </div>
             </div>
-            <div class="availability-container">
-                <div>{{ "GAME_CREATION.ENTRY_FEE" | translate }}</div>
-                <div class="availability-buttons-container">
-                    @for(fee of entryFeeOptions; track fee) {
-                    <button
-                        class="entry-fee-option"
-                        (click)="setEntryFee(fee)"
-                        [ngClass]="{
-                            'button-selected': isEntryFeeSelected(fee)
-                        }"
-                        [disabled]="isEntryFeeDisabled(fee)"
-                    >
-                        {{ fee }}$
-                    </button>
-                    }
+            <div class="availability-container entry-fee-slider-container">
+                <div class="entry-fee-header">
+                    <span>{{ "GAME_CREATION.ENTRY_FEE" | translate }}</span>
+                    <span class="entry-fee-value">{{ entryFee }}$</span>
+                </div>
+                <div class="slider-wrapper">
+                    <input
+                        type="range"
+                        class="entry-fee-slider"
+                        [min]="0"
+                        [max]="maxEntryFee"
+                        [step]="5"
+                        [(ngModel)]="entryFee"
+                        (input)="onEntryFeeChange($event)"
+                    />
+                </div>
+                
+                <div class="insufficient-funds-warning">
+                    {{ entryFee > userBalance ? ('GAME_CREATION.INSUFFICIENT_FUNDS' | translate) : '' }}
                 </div>
             </div>
             } @else if(roomEntryFee && roomEntryFee> 0){

@@ -20,11 +20,11 @@
 
         @if(!isChannelsBarOpen){
             <div class="chat">
-                <app-chat-box
+                <!-- <app-chat-box
                     [isToggleable]="true"
                     [areLogsVisible]="true"
                     (chatFocusChange)="onChatFocus($event)">
-                </app-chat-box>
+                </app-chat-box> -->
             </div>
         } @else {
             <div class="timer-container">
@@ -97,6 +97,14 @@
                 [timeRemaining]="timeRemainingStartTurn"
                 #turnTimer>
             </app-timer>
+        </div>
+        <div class="challenge-card">
+            @if (getCurrentPlayer(); as currentPlayer) {
+                <app-challenge-card
+                    [challenge]="currentPlayer.assignedChallenge"
+                    [currentValue]="getChallengeValue(currentPlayer)"
+                ></app-challenge-card>
+            }
         </div>
 
         <div class="players">

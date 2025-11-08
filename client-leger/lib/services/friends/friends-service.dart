@@ -48,4 +48,16 @@ class FriendService {
   void removeFriend(String friendUid) {
     socket.emit("removeFriend", {"friendUid": friendUid});
   }
+
+  void blockUser(String blockedUid) {
+    socket.emit("blockUser", {"blockedUid": blockedUid});
+  }
+
+  void unblockUser(String blockedUid) {
+    socket.emit("unblockUser", {"blockedUid": blockedUid});
+  }
+
+  void getBlockedUsers() {
+    socket.emit("getBlockedUsers");
+  }
 }

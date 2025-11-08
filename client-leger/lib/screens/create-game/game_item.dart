@@ -5,6 +5,7 @@ class GameItem {
   final String image;
   final int dimension;
   final String mode;
+  final String state;
   final String lastModification;
   final Map<String, dynamic> raw;
 
@@ -15,6 +16,7 @@ class GameItem {
     required this.image,
     required this.dimension,
     required this.mode,
+    required this.state,
     required this.lastModification,
     required this.raw,
   });
@@ -28,6 +30,7 @@ class GameItem {
         ? (json['dimension'] as int)
         : int.tryParse(json['dimension']?.toString() ?? '0') ?? 0,
     mode: (json['mode'] ?? '').toString(),
+    state: (json['state'] ?? '').toString(),
     lastModification: (json['lastModification'] ?? '').toString(),
     raw: json,
   );
