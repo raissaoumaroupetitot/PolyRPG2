@@ -81,6 +81,7 @@ flutter:
     - assets/images/icones/D6.png
     - assets/images/icones/door-button.jpg
     - assets/images/icones/action.png
+    - assets/images/icones/evade.png
     - assets/images/icones/next-turn.png
     - assets/images/logo/Age_Of_Mythology.png
     - assets/images/tiles/grass.jpg
@@ -98,6 +99,12 @@ flutter:
     - assets/images/objects/dice.jpg
     - assets/images/objects/tree.jpg
     - assets/images/objects/flag.jpg
+    - assets/images/dice/dice1.png
+    - assets/images/dice/dice2.png
+    - assets/images/dice/dice3.png
+    - assets/images/dice/dice4.png
+    - assets/images/dice/dice5.png
+    - assets/images/dice/dice6.png
     - .env
   uses-material-design: true
 
