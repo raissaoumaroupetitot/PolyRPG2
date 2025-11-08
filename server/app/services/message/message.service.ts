@@ -16,10 +16,6 @@ export class MessageService {
     ) {}
 
     async onMessageReceived(client: Socket, server: Server, message: IMessage) {
-        console.log("\n===== [BACK] MESSAGE RECEIVED =====");
-        console.log("Raw incoming message:", message);
-        console.log("From user:", client.data.userId, client.data.username);
-        console.log("====================================\n");
         if (!client.data?.isAuthenticated) {
             client.emit(ServerToClientEvent.ErrorMessage, 'Non authentifié - connexion requise');
             return;
@@ -48,16 +44,13 @@ export class MessageService {
                 break;
 
             case MessageType.PRIVATE: {
-                console.log(`[BACK] Processing PRIVATE message for room: ${message.roomId}`);
                 if (!message.roomId) {
-                    console.warn("[BACK] Private message missing roomId");
                     client.emit(ServerToClientEvent.ErrorMessage, 'roomId manquant pour un message privé');
                     return;
                 }
 
                 const hasAccess = await this.privateRoomService.hasAccess(message.roomId, authenticatedUserId);
                 if (!hasAccess) {
-                    console.warn("[BACK] User does NOT have access to this private room");
                     client.emit(ServerToClientEvent.ErrorMessage, 'Accès refusé à ce canal privé');
                     return;
                 }
@@ -69,7 +62,6 @@ export class MessageService {
                     senderUid: authenticatedUserId,
                     timestamp: serverTimestamp,
                 };
-                console.log("[BACK] Updating private room lastActivity");
                 await this.privateRoomService.updateLastActivity(message.roomId);
                 break;
             }
@@ -102,14 +94,9 @@ export class MessageService {
 
 
     async saveMessage(client: Socket, server: Server, message: IMessage) {
-        console.log("\n===== [BACK] SAVING MESSAGE =====");
-        console.log("Saving message:", message);
-        console.log("Type:", message.type, "Room:", message.roomId);
-        console.log("=================================\n");
 
         try {
             const savedMessage = await this.chatService.saveMessage(message);
-            console.log("[BACK] Saved message in DB:", savedMessage);
 
             const normalized = {
                 message: savedMessage.message,
@@ -135,7 +122,6 @@ export class MessageService {
                 }
 
                 case MessageType.PRIVATE: { 
-                    console.log("[BACK] Broadcasting PRIVATE message to room:", normalized.roomId);
                     const senderUid = normalized.senderUid!;
                     const members = await this.privateRoomService.getRoomMembers(normalized.roomId!);
 
@@ -178,7 +164,7 @@ export class MessageService {
                 }
 
                 default:
-                    console.warn(`Type de message non supporté: ${message.type}`);
+                    throw new Error(`Type de message non supporté: ${message.type}`);
             }
         } catch (error) {
             client.emit(

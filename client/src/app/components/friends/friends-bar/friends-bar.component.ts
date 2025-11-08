@@ -23,7 +23,7 @@ import { MatSnackBar } from "@angular/material/snack-bar";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { PrivateRoom } from "@app/services/sockets/private-room/private-room.service";
 import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
-import { PrivateChatBoxComponent } from "@app/private-chat-box/private-chat-box.component";
+import { PrivateChatBoxComponent } from "@app/components/private-chat-box/private-chat-box.component";
 
 export enum UserListType {
     Friends = "friends",
@@ -46,7 +46,7 @@ export enum UserListType {
         GlobalChatBoxComponent,
         TranslateModule,
         ChatBoxComponent, 
-        PrivateChatBoxComponent,
+        PrivateChatBoxComponent
     ],
     templateUrl: "./friends-bar.component.html",
     styleUrls: ["./friends-bar.component.scss"],

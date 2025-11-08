@@ -26,31 +26,17 @@ export class ChatService {
 
     sendMessage(content: string, type: MessageType, roomId?: string) {
 
-        if (roomId?.startsWith("private_") && type === MessageType.ROOM) {
-            console.warn("[PATCH] Fixing message type from ROOM to PRIVATE (frontend)");
-            type = MessageType.PRIVATE;
-        }
-
-        console.log('ChatService.sendMessage called, raw type:', type, 'roomId:', roomId);
-        console.trace('sendMessage called from:');
-
         const message: IMessage = {
             message: content,
             type,
             ...(type !== MessageType.GLOBAL && roomId ? { roomId } : {})
         };
 
-        console.log('Sending message:', message);
-
         this.socketCommunication.send(ClientToServerEvent.SendMessage, message);
     }
 
     onMessageReceived(callback: (message: ChatMessage, type: MessageType) => void) {
         this.socketCommunication.on<IMessage>(ServerToClientEvent.MessageReceived, (backendMessage) => {
-            if (backendMessage.roomId?.startsWith("private_") && backendMessage.type === MessageType.ROOM) {
-                console.warn("[PATCH FRONT] Transforming ROOM → PRIVATE on received message");
-                backendMessage.type = MessageType.PRIVATE;
-            }
             const formattedMessage: ChatMessage = {
                 id: this.generateUniqueId(),
                 username: backendMessage.username || 'Inconnu',

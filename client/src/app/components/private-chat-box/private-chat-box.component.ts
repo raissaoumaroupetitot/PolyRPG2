@@ -16,10 +16,10 @@ import { ChatMessageComponent } from "@app/components/chat-message/chat-message.
 import { ChatMessage } from "@app/interfaces/chat-message";
 import { ChatService } from "@app/services/sockets/chat/chat.service";
 import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
-import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 import { Subscription } from "rxjs";
 import { OnChanges, SimpleChanges } from "@angular/core";
 import { MessageType } from '@common/interfaces/message-type';
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 
 @Component({
     selector: "app-private-chat-box",
@@ -39,6 +39,7 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
     newMessage: string = "";
     chatType: string = "Messagerie";
     toggleIconImage: string = "./assets/images/icones/chat-message.png";
+    roomPartnerUid?: string;
     private routeSub: Subscription;
     private isAtBottom = true;
 
@@ -46,7 +47,7 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
         private chatService: ChatService,
         private route: ActivatedRoute,
         private socketCommunicationService: SocketCommunicationService,
-        private userAccountService: UserAccountService
+        private userAccountService: UserAccountService,
     ) {}
 
     get toggleIconClass() {
@@ -85,8 +86,11 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
     }
 
     async ngOnInit() {
-        console.log('PrivateChatBoxComponent ngOnInit — roomCode =', this.roomCode);
         await this.socketCommunicationService.connect();
+        const user = this.userAccountService.accountDetails();
+        const myUid = user?.uid; 
+        const participants = this.roomCode?.split('_') ?? []; 
+        this.roomPartnerUid = participants.find(uid => uid !== myUid);
         if (!this.roomCode) {
             this.routeSub = this.route.queryParams.subscribe((params) => {
             this.roomCode = params["roomCode"] ?? null;
@@ -97,21 +101,29 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
         }
 
         this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
-            const isPrivateType =
-                type === MessageType.PRIVATE ||
-                (type === MessageType.ROOM && message.roomId?.startsWith('private_'));
+            const isPrivateType = type === MessageType.PRIVATE && message.roomId === this.roomCode;
             const sameRoom = message.roomId === this.roomCode;
 
-            console.log('[PrivateChatBox] rx',
-                { type, msgRoom: message.roomId, thisRoom: this.roomCode, isPrivateType, sameRoom, message });
 
             if (isPrivateType && sameRoom) {
+
+            if (message.senderUid) {
+
+                const blocked = this.userAccountService.blockedUsers.some(
+                    u => u.uid === message.senderUid
+                );
+
+                const hasBlocked = this.userAccountService.isUserBlocked(message.senderUid);
+
+                if (blocked || hasBlocked) {
+                    return;
+                }
+            }
+
                 this.messages.push(message);
                 this.scrollToBottom();
-            } else {
-                console.log('[PrivateChatBox] ignored message');
             }
-            });
+        });
 
     this.chatType = "Messagerie";
     }
@@ -120,32 +132,29 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
         this.scrollToBottom();
     }
 
-    sendPrivateMessage(event?: any) {
-        event.preventDefault();
-        console.log('PrivateChatBoxComponent.sendMessage called');
-        if (this.newMessage.trim()) {
-            const user = this.userAccountService.accountDetails();
-            const username = user?.username || '';
-            const message: ChatMessage = {
-                id: Date.now(),
-                timestamp: new Date(),
-                username,
-                senderUid: user?.uid ?? '',
-                roomId: this.roomCode!,
-                message: this.newMessage,
-            };
-            
-            this.messages.push(message)
-            console.log('Sending from component, MessageType.PRIVATE =', MessageType.PRIVATE, 'MessageType =', MessageType);
-            this.chatService.sendMessage(
-                this.newMessage,
-                MessageType.PRIVATE,
-                this.roomCode ?? undefined
-            );
+    sendPrivateMessage() {
+        if (!this.newMessage.trim()) return;
+        const blocked = this.roomPartnerUid 
+            ? this.userAccountService.blockedUsers.some(u => u.uid === this.roomPartnerUid)
+            : false;
 
-            this.newMessage = '';
-            this.scrollToBottom();
+        const hasBlocked = this.roomPartnerUid 
+            ? this.userAccountService.isUserBlocked(this.roomPartnerUid)
+            : false;
+
+        if (blocked || hasBlocked) {
+            console.warn("Message non envoyé : blocage actif.");
+            return;
         }
+
+        this.chatService.sendMessage(
+            this.newMessage,
+            MessageType.PRIVATE,
+            this.roomCode ?? undefined
+        );
+
+        this.newMessage = '';
+        this.scrollToBottom();
     }
 
     ngOnDestroy() {
