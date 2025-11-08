@@ -7,6 +7,7 @@ import {
   PostGameStat,
 } from "@common/interfaces/post-game-stat";
 import { Theme, ThemeOption } from "@common/interfaces/theme";
+import { Challenge, ChallengeKey } from "@common/interfaces/challenges";
 
 export const MAX_INVENTORY_ITEMS = 2;
 
@@ -617,3 +618,46 @@ export const REVERSED_MODIFY_USER_ERRORS: Record<string, string> = (() => {
     {}
   );
 })();
+
+export const CHALLENGES: Challenge[] = [
+  {
+    id: 0,
+    key: ChallengeKey.VisitedTiles,
+    title: "CHALLENGES.EXPLORER.TITLE",
+    description: "CHALLENGES.EXPLORER.DESCRIPTION",
+    goal: 5,
+    reward: 50,
+  },
+  {
+    id: 1,
+    key: ChallengeKey.Evasions,
+    title: "CHALLENGES.STRATEGIC_RETREAT.TITLE",
+    description: "CHALLENGES.STRATEGIC_RETREAT.DESCRIPTION",
+    goal: 1,
+    reward: 50,
+  },
+  {
+    id: 2,
+    key: ChallengeKey.Items,
+    title: "CHALLENGES.RELIC_HUNTER.TITLE",
+    description: "CHALLENGES.RELIC_HUNTER.DESCRIPTION",
+    goal: 1,
+    reward: 50,
+  },
+  {
+    id: 3,
+    key: ChallengeKey.Wins,
+    title: "CHALLENGES.SPILLED_BLOOD.TITLE",
+    description: "CHALLENGES.SPILLED_BLOOD.DESCRIPTION",
+    goal: 1,
+    reward: 50,
+  },
+  {
+    id: 4,
+    key: ChallengeKey.DoorsInteracted,
+    title: "CHALLENGES.DOOR_MASTER.TITLE",
+    description: "CHALLENGES.DOOR_MASTER.DESCRIPTION",
+    goal: 1,
+    reward: 50,
+  },
+];

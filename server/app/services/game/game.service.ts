@@ -40,6 +40,7 @@ import { Socket, Server } from "socket.io";
 import { Logger } from "@nestjs/common/services/logger.service";
 import { UserService } from "@app/services/user/user.service";
 import { UserStatisticsService } from "@app/services/user-statistics/user-statistics.service";
+import { ChallengeKey } from "@common/interfaces/challenges";
 
 /* eslint-disable max-lines */
 @Injectable()
@@ -403,6 +404,7 @@ export class GameService {
       realPlayersUids,
       room.stopwatch.getElapsedTime()
     );
+    this.incrementChallengesCompletedForPlayers(room.listPlayers);
 
     this.emitEventToRoom(room.roomId, ServerToClientEvent.EndGame, {
       winner,
@@ -410,6 +412,38 @@ export class GameService {
     });
     this.resetGlobalStats(room);
     this.stopGameTimers(room);
+  }
+
+  getTilesVisited(player: Player): number {
+      return new Set(player.positionHistory.map(pos => `${pos.x},${pos.y}`)).size;
+  }
+
+  incrementChallengesCompletedForPlayers(players: Player[]) {
+      for (const player of players) {
+          if (this.isChallengeAchieved(player)) {
+              this.userStatisticsService.incrementChallengesCompleted(player.uid);
+          }
+      }
+  }
+
+  private isChallengeAchieved(player: Player): boolean {
+      const { key, goal } = player.assignedChallenge;
+      const stats = player.postGameStats;
+      
+      switch (key) {
+          case ChallengeKey.VisitedTiles:
+              return this.getTilesVisited(player) >= goal;
+          case ChallengeKey.Evasions:
+              return stats.evasions >= goal;
+          case ChallengeKey.Items:
+              return player.collectedItems.length >= goal;
+          case ChallengeKey.Wins:
+              return stats.victories >= goal;
+          case ChallengeKey.DoorsInteracted:
+              return stats.doorsInteracted >= goal;
+          default:
+              return false;
+      }
   }
 
   forceEndGame(client: Socket) {
@@ -571,6 +605,7 @@ export class GameService {
   }
 
   private addUniqueTileToHistory(positionList: Position[], tile: Position) {
+    if (tile.x < 0 || tile.y < 0) return;
     if (!positionList.some((pos) => pos.x === tile.x && pos.y === tile.y)) {
       positionList.push(tile);
     }
@@ -780,6 +815,7 @@ export class GameService {
       room.globalPostGameStats.doorsInteracted,
       clickedPosition
     );
+    activePlayer.postGameStats.doorsInteracted++;
     this.gameLogsService.sendDoorLog(
       room.gameMap.tiles[clickedPosition.x][clickedPosition.y],
       activePlayer,

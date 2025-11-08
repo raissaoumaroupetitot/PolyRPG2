@@ -188,7 +188,12 @@
                     {{ "FOOTER.QUIT" | translate }}
                 </button>
             </div>
-            <div class="gap">.</div>
+            <div class="challenge-card">
+            <app-challenge-card
+                [challenge]="getCurrentChallenge()"
+                [currentValue]="0"
+            ></app-challenge-card>
+            </div>
         </div>
         }
     </footer>

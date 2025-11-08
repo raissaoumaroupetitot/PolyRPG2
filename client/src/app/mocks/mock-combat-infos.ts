@@ -2,6 +2,7 @@ import { defaultPostGameStats } from '@app/default-attributes';
 import { CombatInfos, CombatPlayers, CombatResultDetails } from '@common/interfaces/combat-info';
 import { Behavior, Player, Status } from '@common/interfaces/player';
 import { mockRoom } from './mock-room';
+import { CHALLENGES } from '@app/constants';
 
 export const mockCombatResultDetails: CombatResultDetails = {
     attackValues: { diceValue: 0, total: 0 },
@@ -33,6 +34,7 @@ export const mockAttacker: Player = {
     position: { x: 0, y: 0 },
     behavior: Behavior.Sentient,
     spawnPosition: { x: 0, y: 0 },
+    assignedChallenge: CHALLENGES[0]
 };
 
 export const mockDefender: Player = {
@@ -60,6 +62,7 @@ export const mockDefender: Player = {
     position: { x: 5, y: 0 },
     behavior: Behavior.Sentient,
     spawnPosition: { x: 1, y: 0 },
+    assignedChallenge: CHALLENGES[0]
 };
 
 export const mockCombatPlayers: CombatPlayers = {

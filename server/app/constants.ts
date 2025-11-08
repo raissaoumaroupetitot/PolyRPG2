@@ -1,3 +1,4 @@
+import { Challenge, ChallengeKey } from "@common/interfaces/challenges";
 import { Theme, ThemeOption } from "@common/interfaces/theme";
 
 // Constants for waiting page access code generation
@@ -438,3 +439,46 @@ export const THEMES_CATALOG: ThemeOption[] = [
         owned: false,
     },
 ];
+
+export const CHALLENGES: Challenge[] = [
+  {
+    id: 0,
+    key: ChallengeKey.VisitedTiles,
+    title: "Explorer",
+    description: "Visit at least 5 tiles",
+    goal: 5,
+    reward: 50,
+  },
+  {
+    id: 1,
+    key: ChallengeKey.Evasions,
+    title: "Strategic Retreat",
+    description: "Successfully evade from at least 1 combat duel",
+    goal: 1,
+    reward: 50,
+  },
+  {
+    id: 2,
+    key: ChallengeKey.Items,
+    title: "Kleptomaniac",
+    description: "Pick up at least 1 item",
+    goal: 1,
+    reward: 50,
+  },
+  {
+    id: 3,
+    key: ChallengeKey.Wins,
+    title: "No Mercy",
+    description: "Win at least 1 combat duel",
+    goal: 1,
+    reward: 50,
+  },
+  {
+    id: 4,
+    key: ChallengeKey.DoorsInteracted,
+    title: "Door Master",
+    description: "Interact with at least 1 door",
+    goal: 1,
+    reward: 50,
+  },
+]
