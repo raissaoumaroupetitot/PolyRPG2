@@ -201,9 +201,9 @@ class _GameGridState extends State<GameGrid> {
       activePlayer!,
       tiles,
     )) {
-      return false;
-    } else {
       return true;
+    } else {
+      return false;
     }
   }
 
@@ -303,7 +303,7 @@ class _GameGridState extends State<GameGrid> {
         return GestureDetector(
           onTap: () {
             final bool shouldContinue = handleTileClick(row, col, tiles);
-            if (!shouldContinue) return;
+            if (shouldContinue) return;
             if (isReachableTile(reachableTiles, row, col) &&
                 timeRemaining == 0) {
               if (lastTappedTile != null &&
