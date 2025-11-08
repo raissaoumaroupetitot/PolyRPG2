@@ -579,12 +579,12 @@
       "TITLE": "Retraite stratégique",
       "DESCRIPTION": "Évitez avec succès au moins {{goal}} duel de combat"
     },
-    "KLEPTOMANIAC": {
-      "TITLE": "Kleptomane",
+    "RELIC_HUNTER": {
+      "TITLE": "Chasseur de reliques",
       "DESCRIPTION": "Ramassez au moins {{goal}} objet"
     },
-    "NO_MERCY": {
-      "TITLE": "Sans pitié",
+    "SPILLED_BLOOD": {
+      "TITLE": "Sang versé",
       "DESCRIPTION": "Remportez au moins {{goal}} duel de combat"
     },
     "DOOR_MASTER": {
