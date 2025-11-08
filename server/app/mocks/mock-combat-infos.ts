@@ -1,4 +1,4 @@
-import { TURN_TIME } from '@app/constants';
+import { CHALLENGES, TURN_TIME } from '@app/constants';
 import { CombatInfos, CombatPlayers, CombatResultDetails } from '@common/interfaces/combat-info';
 import { Behavior, Player, Status } from '@common/interfaces/player';
 import { defaultPostGameStats } from './mock-players';
@@ -34,6 +34,8 @@ export const mockAttacker: Player = {
     behavior: Behavior.Sentient,
     spawnPosition: { x: 0, y: 0 },
     positionHistory: [],
+    assignedChallenge: CHALLENGES[0]
+
 };
 
 export const mockDefender: Player = {
@@ -61,6 +63,7 @@ export const mockDefender: Player = {
     behavior: Behavior.Sentient,
     spawnPosition: { x: 1, y: 0 },
     positionHistory: [],
+    assignedChallenge: CHALLENGES[0]
 };
 
 export const mockCombatPlayers: CombatPlayers = {

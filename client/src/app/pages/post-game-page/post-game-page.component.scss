@@ -40,7 +40,7 @@
     width: 25vw;
     display: flex;
     flex-direction: column;
-    justify-content: space-around;
+    justify-content: space-between;
     flex: 1 1 50%;
 }
 
@@ -184,4 +184,12 @@
     width: 19.5rem;
     border-radius: 1rem;
     background-color: var(--secondary-dark);
+}
+
+.balance-variation:hover {
+    background-color: var(--secondary);
+}
+
+.total-reward {
+    border-top: 2px solid var(--primary);
 }

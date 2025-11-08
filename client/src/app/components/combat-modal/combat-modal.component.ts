@@ -74,7 +74,8 @@ export class CombatModalComponent implements OnInit, OnDestroy {
 
     triggerEvade() {
         if (this.combatService.canAttackOrEvade) {
-            this.socketCommunicationService.send(ClientToServerEvent.EvadeCombat);
+            const evaderId = this.socketCommunicationService.socket.id;
+            this.socketCommunicationService.send(ClientToServerEvent.EvadeCombat, evaderId);
         }
         this.combatService.canAttackOrEvade = false;
     }

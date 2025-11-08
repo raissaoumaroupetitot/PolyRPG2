@@ -27,11 +27,13 @@ import { UserService } from "@app/services/user/user.service";
 import { SocketGateway } from "@app/gateways/socket/socket.gateway";
 import { ServerToClientEvent } from "@common/socket.events";
 import { MapService } from "@app/services/map/map.service";
+import { UserStatisticsService } from "@app/services/user-statistics/user-statistics.service";
 
 @Controller("user")
 export class UserController {
   constructor(
     private userService: UserService,
+    private userStatisticsService: UserStatisticsService,
     private logger: Logger,
     private socketGateway: SocketGateway,
     private readonly mapService: MapService

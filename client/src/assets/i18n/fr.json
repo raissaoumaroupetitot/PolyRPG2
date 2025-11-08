@@ -350,7 +350,8 @@
         "GAMES_CLASSIC": "Parties jouées (Classique)",
         "GAMES_CTF": "Parties jouées (CTF)",
         "GAMES_WON": "Parties gagnées",
-        "AVG_GAME_TIME": "Temps moyen d'une partie"
+        "AVG_GAME_TIME": "Temps moyen d'une partie",
+        "CHALLENGES_COMPLETED": "Défis de partie complétés"
       },
       "DANGER_ZONE": {
         "TITLE": "Zone dangereuse",
@@ -369,7 +370,7 @@
     "REWARD": "Récompense",
     "STATS": {
       "COMBATS": "Combats",
-      "VICTORIES": "V/É/D",
+      "VICTORIES": "V/N/D",
       "DMG_DEALT": "Dégâts infligés",
       "DMG_TAKEN": "Dégâts subis",
       "OBJECTS_TAKEN": "Objets ramassés",
@@ -379,6 +380,12 @@
       "GLOBAL_TILES_VISITED": "% Tuiles visitées global",
       "PCT_DOORS_INTEREACTED": "% Portes interagies",
       "NB_FLAG_BEARERS": "détenteurs de drapeau"
+    },
+    "PRIZE": {
+      "BASE": "Prix de base",
+      "POOL": "Prix du lot",
+      "CHALLENGE": "Prix de défi de partie",
+      "TOTAL": "Prix total"
     }
   },
   "THEME": {
@@ -562,5 +569,31 @@
     "TOTAL_GAME_DURATION": "Durée totale de jeu",
     "BLOCKED_USER": "Utilisateur bloqué",
     "BLOCKED_ME": "Cet utilisateur m’a bloqué"
+  },
+  "CHALLENGES": {
+    "EXPLORER": {
+      "TITLE": "Explorateur",
+      "DESCRIPTION": "Visitez au moins {{goal}} tuiles"
+    },
+    "STRATEGIC_RETREAT": {
+      "TITLE": "Retraite stratégique",
+      "DESCRIPTION": "Évitez avec succès au moins {{goal}} duel de combat"
+    },
+    "RELIC_HUNTER": {
+      "TITLE": "Chasseur de reliques",
+      "DESCRIPTION": "Ramassez au moins {{goal}} objet"
+    },
+    "SPILLED_BLOOD": {
+      "TITLE": "Sang versé",
+      "DESCRIPTION": "Remportez au moins {{goal}} duel de combat"
+    },
+    "DOOR_MASTER": {
+      "TITLE": "Maître des portes",
+      "DESCRIPTION": "Interagissez avec au moins {{goal}} porte"
+    },
+    "REWARD": "Récompense",
+    "PROGRESS": "Progression",
+    "ALL": "Tous les défis",
+    "GOAL": "Objectif"
   }
 }

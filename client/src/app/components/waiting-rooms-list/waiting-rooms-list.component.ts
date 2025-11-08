@@ -12,6 +12,7 @@ import { Avatar, Player } from '@common/interfaces/player';
 import { TranslateModule } from '@ngx-translate/core';
 import { DoorClosed, DoorOpen, Globe, LucideAngularModule, Users, CircleDollarSign } from 'lucide-angular';
 import { AvatarsPurchaseService } from '@app/services/user-account/avatars-purchase/avatars-purchase.service';
+import { Game } from '@common/interfaces/game';
 
 @Component({
   selector: 'app-waiting-rooms-list',
@@ -27,6 +28,7 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
   availableAvatars: Avatar[] = [];
   userOwnedAvatars: Avatar[] = [];
   currentRoomId: string = '';
+  selectedGame: Game | null = null;
 
   public GameAvailability = GameAvailability;
   readonly DoorOpen = DoorOpen;
@@ -90,6 +92,7 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
     this.socketCommunicationService.on(ServerToClientEvent.JoinedRoom, (roomInfo: Room) => {
       this.isCharacterFormVisible = true;
       this.availableAvatars = this.joinGameService.mergeAvatars(roomInfo.availableAvatars, this.userOwnedAvatars);
+      this.selectedGame = roomInfo.gameMap;
     });
 
     this.socketCommunicationService.on(ServerToClientEvent.JoinError, (error) => {
