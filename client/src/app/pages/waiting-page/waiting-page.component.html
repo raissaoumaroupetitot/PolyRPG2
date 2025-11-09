@@ -88,7 +88,15 @@
         {{ "GAME_CREATION.ENTRY_FEE" | translate }}:
         {{ gameService.entryFee }} $
       </p>
-      }
+      @if(gameService.isRoomQuickEliminationEnabled){
+      <span class="dot-separator">•</span>
+      <p class="elem-title">
+        {{ "GAME_CREATION.QUICK_ELIMINATION" | translate }}
+      </p>
+      } @if(gameService.isRoomDropInEnabled){
+      <span class="dot-separator">•</span>
+      <p class="elem-title">DropIn/DropOut</p>
+      } }
     </div>
     <div class="top-right-container">
       <div class="qr-button" (click)="toggleQrPopup()">

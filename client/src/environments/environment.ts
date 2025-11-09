@@ -6,6 +6,9 @@ export const environment = {
   production: false,
   serverUrl: "http://localhost:3000/api",
   socketUrl: "http://localhost:3000/",
+  // serverUrl:
+    // "http://ec2-35-183-52-99.ca-central-1.compute.amazonaws.com:3000/api",
+  // socketUrl: "http:/ec2-35-183-52-99.ca-central-1.compute.amazonaws.com:3000/",
   firebaseConfig: {
     apiKey: "AIzaSyD87xmsl5sPIUY1TwYvLkcUXAC_olFfMFg",
     authDomain: "projet3-backup.firebaseapp.com",

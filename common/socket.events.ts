@@ -60,7 +60,7 @@ export enum ClientToServerEvent {
 
   GetEveryUser = "getEveryUser",
   ChangeDropInEnabled = "ChangeDropInEnabled",
-  IsDropInEnabled = "IsDropInEnabled",
+  RejoinGame = "RejoinGame",
 }
 
 export enum ServerToClientEvent {
@@ -165,4 +165,7 @@ export enum ServerToClientEvent {
   MapsListUpdated = "MapsListUpdated",
 
   EveryUser = "everyUser",
+  NewPlayerDroppedIn = "NewPlayerDroppedIn",
+  DropInEnableUpdated = "DropInEnableUpdated",
+  IsRoomDropInEnabled = "IsRoomDropInEnabled",
 }

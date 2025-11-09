@@ -1,37 +1,41 @@
-import { Injectable } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { Router } from '@angular/router';
-import { SimpleDialogComponent } from '@app/components/simple-dialog/simple-dialog.component';
-import { TemporaryDialogComponent } from '@app/components/temporary-dialog/temporary-dialog.component';
+import { Injectable } from "@angular/core";
+import { MatDialog } from "@angular/material/dialog";
+import { Router } from "@angular/router";
+import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
+import { TemporaryDialogComponent } from "@app/components/temporary-dialog/temporary-dialog.component";
 import {
-    DialogMessages,
-    DialogOptions,
-    DialogResult,
-    DialogTitle,
-    INFO_DIALOG_TIME,
-    MAX_PLAYER_LARGE_MAP,
-    MAX_PLAYER_MEDIUM_MAP,
-    MAX_PLAYER_SMALL_MAP,
-    SIZE_LARGE_MAP,
-    SIZE_MEDIUM_MAP,
-    SIZE_SMALL_MAP,
-} from '@app/constants';
-import { DialogData } from '@app/interfaces/dialog-data';
-import { TempDialogData } from '@app/interfaces/temp-dialog-data';
-import { NavigationService } from '@app/services/navigation/navigation.service';
-import { PostGameService } from '@app/services/post-game/post-game.service';
-import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
-import { ObjectType } from '@common/avatars-info';
-import { Game } from '@common/interfaces/game';
-import { GameObject } from '@common/interfaces/game-object';
-import { GridOperationsInfo } from '@common/interfaces/grid-operations-info';
-import { ItemSwap } from '@common/interfaces/item-swap';
-import { Player, Position, Status } from '@common/interfaces/player';
-import { GameAvailability, Room } from '@common/interfaces/room';
-import { PathRoute } from '@common/interfaces/route';
-import { gameObjects } from '@common/objects-info';
-import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
-import { TranslateService } from '@ngx-translate/core';
+  DialogMessages,
+  DialogOptions,
+  DialogResult,
+  DialogTitle,
+  INFO_DIALOG_TIME,
+  MAX_PLAYER_LARGE_MAP,
+  MAX_PLAYER_MEDIUM_MAP,
+  MAX_PLAYER_SMALL_MAP,
+  SIZE_LARGE_MAP,
+  SIZE_MEDIUM_MAP,
+  SIZE_SMALL_MAP,
+} from "@app/constants";
+import { DialogData } from "@app/interfaces/dialog-data";
+import { TempDialogData } from "@app/interfaces/temp-dialog-data";
+import { NavigationService } from "@app/services/navigation/navigation.service";
+import { PostGameService } from "@app/services/post-game/post-game.service";
+import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { ObjectType } from "@common/avatars-info";
+import { Game } from "@common/interfaces/game";
+import { GameObject } from "@common/interfaces/game-object";
+import { GridOperationsInfo } from "@common/interfaces/grid-operations-info";
+import { ItemSwap } from "@common/interfaces/item-swap";
+import { Player, Position, Status } from "@common/interfaces/player";
+import { GameAvailability, GameStatus, Room } from "@common/interfaces/room";
+import { PathRoute } from "@common/interfaces/route";
+import { gameObjects } from "@common/objects-info";
+import {
+  ClientToServerEvent,
+  ServerToClientEvent,
+} from "@common/socket.events";
+import { TranslateService } from "@ngx-translate/core";
 
 @Injectable({
   providedIn: "root",
@@ -48,7 +52,8 @@ export class GameService {
   gameAvailability: GameAvailability;
   entryFee: number;
   isRoomDropInEnabled: boolean;
-  isRoomQuickEliminationEnabled:boolean;
+  isRoomQuickEliminationEnabled: boolean;
+  gameStatus: GameStatus;
 
   constructor(
     private socketCommunicationService: SocketCommunicationService,
@@ -56,9 +61,13 @@ export class GameService {
     private router: Router,
     private postGameService: PostGameService,
     private navigationService: NavigationService,
-    private translateService: TranslateService
+    private translateService: TranslateService,
+    private userAccountService: UserAccountService
   ) {}
 
+  getUserId():string {
+    return this.userAccountService.accountDetails().uid;
+  }
   setRoomId(room: string) {
     this.roomId = room;
   }
@@ -82,7 +91,9 @@ export class GameService {
         this.gameAvailability =
           roomInfo.gameAvailability || GameAvailability.Public;
         this.isRoomDropInEnabled = roomInfo.dropInEnabled || false;
-        this.isRoomQuickEliminationEnabled = roomInfo.quickEliminationEnabled || false;
+        this.isRoomQuickEliminationEnabled =
+          roomInfo.quickEliminationEnabled || false;
+        this.gameStatus = roomInfo.gameStatus;
       }
     );
   }
@@ -135,7 +146,7 @@ export class GameService {
         player2 && player.attributes.speed < player2.attributes.speed
           ? [player2, player]
           : [player, player2];
-      const isActivePlayerAttacker = player.id === attacker.id;
+      const isActivePlayerAttacker = player.uid === attacker.uid;
       this.socketCommunicationService.send(ClientToServerEvent.StartFight, {
         player1: attacker,
         player2: defender,
@@ -377,20 +388,18 @@ export class GameService {
       : false;
   }
 
-  isActivePlayer(player: Player) {
-    return player.id === this.socketCommunicationService.socket.id;
+  isCurrentPlayer(player: Player) {
+    return player.uid === this.userAccountService.accountDetails().uid;
   }
 
   getCurrentPlayer(players: Player[]) {
-    return players.find(
-      (player) => player.id === this.socketCommunicationService.socket.id
-    );
+    return players.find((player) => this.isCurrentPlayer(player));
   }
 
   isCurrentPlayerAdmin(players: Player[]): boolean {
     const admin = players.find((player) => player.status === Status.Admin);
     const currentPlayer = this.getCurrentPlayer(players);
-    return !!(currentPlayer && admin && currentPlayer.id === admin.id);
+    return !!(currentPlayer && admin && currentPlayer.uid === admin.uid);
   }
 
   removeGamePageListeners() {

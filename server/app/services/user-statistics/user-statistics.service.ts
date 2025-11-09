@@ -1,15 +1,20 @@
+import { MILLISECONDS_IN_SECOND } from "@app/constants";
 import { GameMode } from "@common/constants";
 import { PlayerRecord } from "@common/interfaces/player";
-import { Injectable, Inject } from "@nestjs/common";
+import { Injectable, Inject, Logger } from "@nestjs/common";
 import * as admin from "firebase-admin";
+
 @Injectable()
 export class UserStatisticsService {
   activeUsers: Set<string> = new Set();
 
   constructor(
-    @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin
+    @Inject("FIREBASE_ADMIN") private readonly firebaseAdmin: typeof admin,
+    private logger: Logger
   ) {}
+
   async getUserStatistics(uid: string) {
+    if (uid.length === 0) return {};
     const docSnapshot = await this.firebaseAdmin
       .firestore()
       .collection("statistics")
@@ -46,99 +51,95 @@ export class UserStatisticsService {
     return allStatistics;
   }
 
-  updatePlayersStatsAfterGame(
+  async updatePlayersStatsAfterGame(
     playersRecords: Map<string, PlayerRecord>,
     winnerUserid: string,
     mode: string
   ) {
-    this.incrementNumOfPartiesWon(winnerUserid);
-    const userIds = Array.from(playersRecords.keys());
-    this.incrementNumOfPartiesPlayed(userIds, mode === GameMode.Classic);
-    playersRecords.forEach((playerRecord, uid) => {
-      const gameDuration = this.calculatePlayerGameDuration(playerRecord);
-      this.addGameDurationForPlayer(uid, gameDuration);
-    });
+    this.logger.debug("Update Players Stats After Game");
 
-  }
-
-  private calculatePlayerGameDuration(playerRecord: PlayerRecord):number {
-    const dropIns = playerRecord.dropIns;
-    const dropOuts = playerRecord.dropOuts;
-    const n = Math.min(dropIns.length, dropOuts.length);
-    return Array.from(
-      { length: n },
-      (_, i) => dropOuts[i] - dropIns[i]
-    ).reduce((acc, v) => acc + v, 0);
-  }
-
-  private async incrementNumOfPartiesWon(uid: string) {
     try {
-      await this.firebaseAdmin
-        .firestore()
-        .collection("statistics")
-        .doc(uid)
-        .update({
-          numOfPartiesWon: this.firebaseAdmin.firestore.FieldValue.increment(1),
-        });
-      console.log(`Incremented for UID: ${uid}`);
+      const userIds = Array.from(playersRecords.keys());
+      await this.ensureUserStatisticsExist(userIds);
+      await this.batchUpdatePlayerStatistics(
+        playersRecords,
+        winnerUserid,
+        mode
+      );
+      this.logger.debug(
+        `Successfully updated statistics for ${userIds.length} players`
+      );
     } catch (error) {
-      console.error(`Failed for UID ${uid}:`, error);
+      this.logger.error("Failed to update player statistics:", error);
       throw error;
     }
   }
 
-  private async addGameDurationForPlayer(uid: string, gameDuration: number) {
-    try {
-      await this.firebaseAdmin
-        .firestore()
-        .collection("statistics")
-        .doc(uid)
-        .update({
-          gameDurationsForPlayer:
-            this.firebaseAdmin.firestore.FieldValue.arrayUnion(gameDuration),
-        });
-      console.log(`Incremented for UID: ${uid}`);
-    } catch (error) {
-      console.error(`Failed for UID ${uid}:`, error);
-      throw error;
-    }
-  }
+  private async batchUpdatePlayerStatistics(
+    playersRecords: Map<string, PlayerRecord>,
+    winnerUserid: string,
+    mode: string
+  ): Promise<void> {
+    const batch = this.firebaseAdmin.firestore().batch();
+    const isClassic = mode === GameMode.Classic;
+    const fieldToUpdate = isClassic
+      ? "numOfClassicPartiesPlayed"
+      : "numOfCTFPartiesPlayed";
 
-  private async incrementNumOfPartiesPlayed(
-    uids: string[],
-    isClassic: boolean
-  ) {
-    uids.map(
-      async (uid: string) =>
-        await this.incrementNumOfPartiesPlayedForPlayer(
-          uid,
-          isClassic ? "numOfClassicPartiesPlayed" : "numOfCTFPartiesPlayed"
-        )
-    );
-  }
-
-  private async incrementNumOfPartiesPlayedForPlayer(
-    uid: string,
-    fieldToUpdate: string
-  ) {
-    try {
+    for (const [uid, playerRecord] of playersRecords.entries()) {
       const docRef = this.firebaseAdmin
         .firestore()
         .collection("statistics")
         .doc(uid);
 
-      const docSnapshot = await docRef.get();
+      const gameDuration = this.calculatePlayerGameDuration(playerRecord);
+      const isWinner = uid === winnerUserid;
 
-      if (!docSnapshot.exists) {
-        await this.createUserStatistics(uid);
-      }
-      await docRef.update({
+      const updates: any = {
         [fieldToUpdate]: this.firebaseAdmin.firestore.FieldValue.increment(1),
-      });
-      console.log(`Incremented for UID: ${uid}`);
-    } catch (error) {
-      console.error(`Failed for UID ${uid}:`, error);
-      throw error;
+        gameDurationsForPlayer:
+          this.firebaseAdmin.firestore.FieldValue.arrayUnion(gameDuration),
+      };
+
+      if (isWinner) {
+        updates.numOfPartiesWon =
+          this.firebaseAdmin.firestore.FieldValue.increment(1);
+      }
+
+      batch.update(docRef, updates);
+    }
+
+    await batch.commit();
+  }
+
+  private calculatePlayerGameDuration(playerRecord: PlayerRecord): number {
+    const dropIns = playerRecord.dropIns;
+    const dropOuts = playerRecord.dropOuts;
+    const n = Math.min(dropIns.length, dropOuts.length);
+    return (
+      Array.from({ length: n }, (_, i) => dropOuts[i] - dropIns[i]).reduce(
+        (acc, v) => acc + v,
+        0
+      ) / MILLISECONDS_IN_SECOND
+    );
+  }
+
+  private async ensureUserStatisticsExist(uids: string[]): Promise<void> {
+    const checks = await Promise.all(
+      uids.map((uid) =>
+        this.firebaseAdmin.firestore().collection("statistics").doc(uid).get()
+      )
+    );
+
+    const missingUids = uids.filter((_, index) => !checks[index].exists);
+
+    if (missingUids.length > 0) {
+      await Promise.all(
+        missingUids.map((uid) => this.createUserStatistics(uid))
+      );
+      this.logger.debug(
+        `Created statistics for ${missingUids.length} new users`
+      );
     }
   }
 
@@ -150,12 +151,17 @@ export class UserStatisticsService {
       gameDurationsForPlayer: [],
     };
 
-    await this.firebaseAdmin
-      .firestore()
-      .collection("statistics")
-      .doc(uid)
-      .set(initialStats);
+    try {
+      await this.firebaseAdmin
+        .firestore()
+        .collection("statistics")
+        .doc(uid)
+        .set(initialStats, { merge: true }); // Use merge to avoid overwriting if created concurrently
 
-    console.log(`Created statistics for UID: ${uid}`);
+      this.logger.debug(`Created statistics for UID: ${uid}`);
+    } catch (error) {
+      this.logger.error(`Failed to create statistics for UID ${uid}:`, error);
+      throw error;
+    }
   }
 }

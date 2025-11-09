@@ -27,7 +27,7 @@ export enum Behavior {
 
 export interface Player {
     id: string;
-    uid?:string;
+    uid:string;
     attributes: Attributes;
     avatar?: Avatar;
     isActive: boolean;
@@ -45,6 +45,7 @@ export interface PlayerRecord {
   uid: string;
   attributes: Attributes;
   postGameStats: PostGameStats;
+  name: string;
   dropIns: number[];
   dropOuts: number[];
 }

@@ -28,6 +28,7 @@ import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { TileService } from '@app/services/tile/tile.service';
 import { ToolService } from '@app/services/tool/tool.service';
+import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
 import { ObjectType } from '@common/constants';
 import { Player, Position } from '@common/interfaces/player';
 import { Room } from '@common/interfaces/room';
@@ -84,7 +85,8 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
     private gameObjectService: GameObjectService,
     private gameCreationService: GameCreationService,
     private gameTileInfoService: GameTileInfoService,
-    private dialog:MatDialog
+    private dialog:MatDialog,
+    private userAccountService:UserAccountService
   ) {}
 
   @HostListener("document:click", ["$event"])
@@ -171,7 +173,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
     this.socketCommunicationService.on(
       ServerToClientEvent.BotAttack,
       (actionData: ActionData) => {
-        if (this.activePlayer?.id === actionData.player.id) {
+        if (this.activePlayer?.uid === actionData.player.uid) {
           this.socketCommunicationService.send(
             ClientToServerEvent.CombatAction,
             actionData
@@ -214,6 +216,14 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
         this.sendBotPathToServer();
       }
     );
+
+    this.socketCommunicationService.on(
+      ServerToClientEvent.NewPlayerDroppedIn,
+      (room: Room) => {
+        this.navigationService.initialize(room, this.objectsArray);
+        this.displayPortraitOnSpawnPoints(room.listPlayers);
+      }
+    );
   }
 
   initObjectsListeners() {
@@ -248,7 +258,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
 
   handleTeleport(position: Position, playerId: string) {
     const playerToTeleport = this.navigationService.players.find(
-      (player) => player.id === playerId
+      (player) => player.uid === playerId
     );
     if (playerToTeleport) {
       this.navigateToTile(position);
@@ -256,7 +266,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   handleRespawnPlayer(oldPosition: Position, respawningPlayer: Player) {
-    if (this.activePlayer?.id === respawningPlayer.id) {
+    if (this.activePlayer?.uid === respawningPlayer.uid) {
       this.navigateToTile(respawningPlayer.position);
     } else {
       this.respawnPlayer(oldPosition, respawningPlayer);
@@ -274,7 +284,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
 
   handleActivePlayer(activePlayer: Player) {
     this.isActivePlayer =
-      activePlayer.id === this.socketCommunicationService.socket.id;
+      activePlayer.uid === this.userAccountService.accountDetails().uid;
     this.activePlayer = activePlayer;
   }
 

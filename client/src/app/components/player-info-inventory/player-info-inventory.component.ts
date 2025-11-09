@@ -32,7 +32,7 @@ export class PlayerInfoInventoryComponent implements OnInit {
 
     ngOnInit() {
         this.socketCommunicationService.on<Room>(ServerToClientEvent.MapInformation, (room: Room) => {
-            const foundPlayer = room.listPlayers.find((player) => player.id === this.playerId);
+            const foundPlayer = room.listPlayers.find((player) => player.uid === this.playerId);
             if (foundPlayer) {
                 this.player = foundPlayer;
                 this.actionPointsArray = Array(1);
@@ -49,7 +49,7 @@ export class PlayerInfoInventoryComponent implements OnInit {
         });
 
         this.socketCommunicationService.on<Player[]>(ServerToClientEvent.UpdateAllPlayers, (playerList: Player[]) => {
-            const foundPlayer = playerList.find((player) => player.id === this.player.id);
+            const foundPlayer = playerList.find((player) => player.uid === this.player.uid);
             this.movementPointsArray = Array(foundPlayer?.attributes.movementPointsLeft);
         });
     }
@@ -58,7 +58,7 @@ export class PlayerInfoInventoryComponent implements OnInit {
         if (this.activePlayer.attributes.actionPoints < 0) {
             this.activePlayer.attributes.actionPoints = 0;
         }
-        return this.activePlayer.id === this.player.id
+        return this.activePlayer.uid === this.player.uid
             ? Array(this.activePlayer.attributes.actionPoints)
             : Array(this.player.attributes.actionPoints);
     }

@@ -209,7 +209,7 @@
       "NO_WINNER_COMBAT": "Combat terminé sans gagnant entre {{playerName}} et {{defenderName}}.",
       "START_COMBAT": "{{playerName}} et {{defenderName}} sont entrés en combat.",
       "ATTACK_FAIL": "{{playerName}} a échoué son attaque.",
-      "ATTACK_SUCCESS": "{{playerName}} a réussi son attaque.",
+      "ATTACK_SUCCESS": "{{playerName}} a réussi son attaque avec {{damage}} de dommage.",
       "END_GAME": "Fin de partie : {{playerNames}}",
       "ITEM_PICKED_UP": "{{playerName}} a ramassé {{itemKey}}",
       "COMBAT_RESULT": "Résultat de l'attaque : {{attack}} + {{attackDice}} (dé) = {{attackTotal}}\nRésultat de la défense : {{defense}} + {{defenseDice}} (dé) = {{defenseTotal}}",

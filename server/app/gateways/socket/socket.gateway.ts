@@ -32,7 +32,7 @@ import {
 } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
 import * as admin from "firebase-admin";
-import { GameAvailability, Room } from "@common/interfaces/room";
+import { GameAvailability, GameStatus, Room } from "@common/interfaces/room";
 import { FriendService } from "@app/services/friend/friend.service";
 import { ConnectedSocket, MessageBody } from "@nestjs/websockets/decorators";
 import { UserStatisticsService } from "@app/services/user-statistics/user-statistics.service";
@@ -113,7 +113,11 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.IsLocked)
   handleIsRoomLocked(client: Socket) {
     const room = this.roomService.getRoom(client);
-    client.emit(ServerToClientEvent.IsRoomLocked, room.isLocked);
+    client.emit(
+      ServerToClientEvent.IsRoomLocked,
+      (room.isLocked && room.gameStatus === GameStatus.Lobby) ||
+        (!room.dropInEnabled && room.gameStatus === GameStatus.Started)
+    );
   }
 
   @SubscribeMessage(ClientToServerEvent.GetWaitingRooms)
@@ -666,7 +670,7 @@ export class SocketGateway
   private getSocketByUid(uid: string): Socket | undefined {
     const sockets = this.server.sockets.sockets;
     for (const [_, socket] of sockets) {
-      if (socket.data.uid === uid) {
+      if (socket.data.userId === uid) {
         return socket;
       }
     }
@@ -706,8 +710,8 @@ export class SocketGateway
   }
 
   @SubscribeMessage(ClientToServerEvent.ForceEndGame)
-  handleForceEndGame(client: Socket) {
-    this.gameService.forceEndGame(client);
+  async handleForceEndGame(client: Socket) {
+    await this.gameService.forceEndGame(client);
   }
 
   async handleConnection(client: Socket) {
@@ -730,12 +734,6 @@ export class SocketGateway
   handleRoomDropIn(client: Socket, dropInEnabled: boolean) {
     const roomId = this.roomService.getRoomId(client);
     this.gameService.toggleDropInRoom(roomId, dropInEnabled);
-  }
-
-  @SubscribeMessage(ClientToServerEvent.IsDropInEnabled)
-  handleIsRoomDropInEnabled(client: Socket) {
-    const room = this.roomService.getRoom(client);
-    client.emit(ServerToClientEvent.IsRoomLocked, room.dropInEnabled);
   }
 
   handleDisconnect(client: Socket) {

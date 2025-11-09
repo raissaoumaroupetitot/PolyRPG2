@@ -1,3 +1,5 @@
+import { GameStatus } from "./room";
+
 export interface WaitingRoom {
   roomId: string;
   gameName: string;
@@ -12,4 +14,5 @@ export interface WaitingRoom {
   dropInEnabled: boolean;
   quickEliminationEnabled: boolean;
   adminId: string;
+  gameStatus: GameStatus;
 }

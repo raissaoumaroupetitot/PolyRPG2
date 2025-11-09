@@ -64,7 +64,9 @@ export class RoomService {
       globalPostGameStats: defaultGlobalStats,
       gameAvailability: gameAvailability,
       entryFee: entryFee,
-      quickEliminationEnabled: quickEliminationEnabled
+      quickEliminationEnabled: quickEliminationEnabled,
+      dropInEnabled: false,
+      playersRecords: new Map(),
     };
     this.logger.log("Entry Fee: " + entryFee);
     this.logger.log("Quick Elimination Enabled: " + quickEliminationEnabled);
@@ -342,6 +344,7 @@ export class RoomService {
     adminId: string;
     entryFee: number;
     dropInEnabled: boolean;
+    gameStatus: GameStatus
   }>> {
     const waitingRooms: Array<{
       roomId: string;
@@ -356,6 +359,7 @@ export class RoomService {
       adminId: string;
       entryFee: number;
       dropInEnabled: boolean;
+      gameStatus: GameStatus;
     }> = [];
 
     let userFriends: string[] = [];
@@ -373,7 +377,7 @@ export class RoomService {
     }
 
     for (const [roomId, room] of this.rooms.entries()) {
-      if (room.gameStatus === GameStatus.Lobby && !room.isLocked) {
+      if ((room.gameStatus === GameStatus.Lobby && !room.isLocked) || (room.gameStatus === GameStatus.Started && room.dropInEnabled)) {
         
         if (requestingUserId) {
           const adminSocket = this.io.sockets.sockets.get(room.adminId);
@@ -413,7 +417,8 @@ export class RoomService {
           gameAvailability: room.gameAvailability,
           adminId: room.adminId,
           entryFee: room.entryFee,
-          dropInEnabled: false,
+          dropInEnabled: room.dropInEnabled,
+          gameStatus: room.gameStatus
         });
       }
     }

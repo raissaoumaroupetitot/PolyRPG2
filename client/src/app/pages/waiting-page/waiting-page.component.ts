@@ -1,24 +1,33 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
-import { HeaderComponent } from '@app/components/header/header.component';
-import { LobbyPlayerComponent } from '@app/components/waiting-page/lobby-player/lobby-player.component';
-import { DialogMessages, DialogOptions, DialogResult, DialogTitle, MIN_NUMBER_PLAYER } from '@app/constants';
-import { GameCreationService } from '@app/services/game-creation/game-creation.service';
-import { GameListService } from '@app/services/game-list/game-list.service';
-import { MapEditorService } from '@app/services/map-editor/map-editor.service';
-import { GameService } from '@app/services/sockets/game/game.service';
-import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
-import { Game } from '@common/interfaces/game';
-import { Behavior, Player, Status } from '@common/interfaces/player';
-import { GameAvailability, Room } from '@common/interfaces/room';
-import { PathRoute } from '@common/interfaces/route';
-import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { QRCodeModule } from 'angularx-qrcode';
-import { LucideAngularModule, QrCode } from 'lucide-angular';
+import { CommonModule } from "@angular/common";
+import { Component, inject, OnInit, ViewChild } from "@angular/core";
+import { FormsModule } from "@angular/forms";
+import { Router } from "@angular/router";
+import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
+import { HeaderComponent } from "@app/components/header/header.component";
+import { LobbyPlayerComponent } from "@app/components/waiting-page/lobby-player/lobby-player.component";
+import {
+  DialogMessages,
+  DialogOptions,
+  DialogResult,
+  DialogTitle,
+  MIN_NUMBER_PLAYER,
+} from "@app/constants";
+import { GameCreationService } from "@app/services/game-creation/game-creation.service";
+import { GameListService } from "@app/services/game-list/game-list.service";
+import { MapEditorService } from "@app/services/map-editor/map-editor.service";
+import { GameService } from "@app/services/sockets/game/game.service";
+import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
+import { Game } from "@common/interfaces/game";
+import { Behavior, Player, Status } from "@common/interfaces/player";
+import { GameAvailability, Room } from "@common/interfaces/room";
+import { PathRoute } from "@common/interfaces/route";
+import {
+  ClientToServerEvent,
+  ServerToClientEvent,
+} from "@common/socket.events";
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { QRCodeModule } from "angularx-qrcode";
+import { LucideAngularModule, QrCode } from "lucide-angular";
 
 @Component({
   selector: "app-waiting-page",
@@ -50,6 +59,7 @@ export class WaitingPageComponent implements OnInit {
   status: Status;
   behavior: Behavior;
   entryFee: number;
+  quickEliminationEnabled: boolean;
   readonly QrCode = QrCode;
 
   private router = inject(Router);
@@ -115,6 +125,13 @@ export class WaitingPageComponent implements OnInit {
         });
       }
     );
+    this.socketCommunicationService.on(
+      ServerToClientEvent.DropInEnableUpdated,
+      (dropInEnabled: boolean) => {
+        this.gameService.isRoomDropInEnabled = dropInEnabled;
+        this.isDropInEnabled = dropInEnabled;
+      }
+    );
   }
 
   isMaxPlayersReached() {
@@ -138,7 +155,6 @@ export class WaitingPageComponent implements OnInit {
   }
 
   onDropInChange() {
-    this.gameService.isRoomDropInEnabled = this.isDropInEnabled;
     this.socketCommunicationService.send(
       ClientToServerEvent.ChangeDropInEnabled,
       this.isDropInEnabled

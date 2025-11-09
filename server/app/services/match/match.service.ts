@@ -15,6 +15,7 @@ export class MatchService {
   ) {}
   assignPlayerToAvailableSpawnPoint(client: Socket): void {
     const players = this.roomService.getRoom(client).listPlayers;
+    this.game = this.roomService.getRoom(client).gameMap;
     const player = players.find((player) => player.uid === client.data.userId);
     if (!player) {
       this.logger.error(

@@ -205,6 +205,7 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
 
   createPlayer() {
     this.player = {
+      uid:"test",
       id: "test",
       attributes: this.attributes,
       avatar: this.clickedAvatar,

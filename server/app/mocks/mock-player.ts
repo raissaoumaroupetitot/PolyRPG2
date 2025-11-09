@@ -4,6 +4,7 @@ import { gameObjects } from '@common/objects-info';
 import { defaultPostGameStats } from './mock-players';
 
 export const playerNavigation: Player = {
+    uid: '123',
     id: '123',
     attributes: {
         totalHp: 100,
@@ -31,6 +32,7 @@ export const playerNavigation: Player = {
 };
 
 export const playerItemSwap: Player = {
+    uid: '123',
     id: '123',
     attributes: {
         totalHp: 4,

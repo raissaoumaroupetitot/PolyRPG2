@@ -208,7 +208,7 @@
       "NO_WINNER_COMBAT": "Combat ended with no winner between {{playerName}} and {{defenderName}}.",
       "START_COMBAT": "{{playerName}} and {{defenderName}} entered combat.",
       "ATTACK_FAIL": "{{playerName}} failed their attack.",
-      "ATTACK_SUCCESS": "{{playerName}} succeeded in their attack.",
+      "ATTACK_SUCCESS": "{{playerName}} succeeded in their attack with {{damage}} damage.",
       "END_GAME": "Game over: {{playerNames}}",
       "ITEM_PICKED_UP": "{{playerName}} picked up {{itemKey}}",
       "COMBAT_RESULT": "Attack result: {{attack}} + {{attackDice}} (dice) = {{attackTotal}}\nDefense result: {{defense}} + {{defenseDice}} (dice) = {{defenseTotal}}",
