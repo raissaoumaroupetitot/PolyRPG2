@@ -10,6 +10,7 @@ import 'package:client_leger/widgets/leaderboard/leaderboard_cell.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:client_leger/services/friends/friends-service.dart';
 
 class RankingsPage extends StatefulWidget {
   const RankingsPage({super.key});
@@ -23,6 +24,14 @@ class _RankingsPageState extends State<RankingsPage> {
   bool _loading = true;
   String? _error;
   String? _selfUid;
+  final FriendService _friendService = FriendService();
+  Set<String> _blockedByMe = <String>{};
+  Set<String> _blockedMe = <String>{};
+  void Function(dynamic)? _onBlockedUsers;
+  void Function(dynamic)? _onUsersWhoBlockedMe;
+  void Function(dynamic)? _onUserBlocked;
+  void Function(dynamic)? _onUserUnblocked;
+  void Function(dynamic)? _onBlockedByUser;
 
   void Function(dynamic)? _onUsers;
   void Function(dynamic)? _onStats;
@@ -54,14 +63,24 @@ class _RankingsPageState extends State<RankingsPage> {
     try {
       await SocketService.I.connect();
 
+      _initBlockTracking();
+
       _onUsers = (data) {
         try {
           final users = _parseUsers(data);
+          final blockedMe = _extractBlockedMeUids(data);
+          final iBlocked = _extractBlockedByMeUids(data);
           setState(() {
             _users = users;
             _originalOrder = {
               for (int i = 0; i < users.length; i++) users[i].uid: i,
             };
+            if (blockedMe.isNotEmpty) {
+              _blockedMe = blockedMe;
+            }
+            if (iBlocked.isNotEmpty) {
+              _blockedByMe = iBlocked;
+            }
           });
           if (!_requestedStats) {
             _requestedStats = true;
@@ -115,11 +134,14 @@ class _RankingsPageState extends State<RankingsPage> {
       SocketService.I.on('errorMessage', _onError!);
 
       _onConnect = (_) {
-        SocketService.I.emit('getEveryUser');
+        _friendService.getBlockedUsers();
+        Future.delayed(const Duration(milliseconds: 10), () {
+          SocketService.I.emit('getEveryUser');
+        });
       };
       SocketService.I.on('connect', _onConnect!);
 
-      Future.delayed(const Duration(milliseconds: 50), () {
+      Future.delayed(const Duration(milliseconds: 200), () {
         SocketService.I.emit('getEveryUser');
       });
     } catch (e) {
@@ -128,6 +150,92 @@ class _RankingsPageState extends State<RankingsPage> {
         _error = 'Erreur de connexion au serveur: $e';
       });
     }
+  }
+
+  void _initBlockTracking() {
+    _onBlockedUsers = (data) {
+      if (!mounted) return;
+      try {
+        final list = (data as List)
+            .map((e) => (e is Map ? Map<String, dynamic>.from(e) : const {}))
+            .where((m) => m.isNotEmpty)
+            .toList();
+        setState(() {
+          _blockedByMe = list
+              .map((m) => (m['uid'] ?? '').toString())
+              .where((id) => id.isNotEmpty)
+              .toSet();
+          _users = _users.toList();
+        });
+      } catch (_) {}
+    };
+    SocketService.I.on('blockedUsers', _onBlockedUsers!);
+    try {
+      _friendService.getBlockedUsers();
+    } catch (_) {}
+
+    _onUsersWhoBlockedMe = (data) {
+      if (!mounted) return;
+      try {
+        final list = (data as List)
+            .map((e) => (e is Map ? Map<String, dynamic>.from(e) : const {}))
+            .where((m) => m.isNotEmpty)
+            .toList();
+        setState(() {
+          _blockedMe = list
+              .map((m) => (m['uid'] ?? '').toString())
+              .where((id) => id.isNotEmpty)
+              .toSet();
+        });
+      } catch (_) {}
+    };
+    SocketService.I.on('usersWhoBlockedMe', _onUsersWhoBlockedMe!);
+
+    _onUserBlocked = (data) {
+      try {
+        final uid = (data is Map ? data['blockedUid'] : null)?.toString();
+        if (uid != null && uid.isNotEmpty) {
+          if (!mounted) return;
+          setState(() {
+            _blockedByMe = {..._blockedByMe, uid};
+            _users = _users.toList();
+          });
+        }
+      } catch (_) {}
+      _friendService.getBlockedUsers();
+    };
+    SocketService.I.on('userBlocked', _onUserBlocked!);
+    _onUserUnblocked = (data) {
+      try {
+        final uid = (data is Map ? data['blockedUid'] : null)?.toString();
+        if (uid != null && uid.isNotEmpty) {
+          if (!mounted) return;
+          setState(() {
+            _blockedByMe = {..._blockedByMe}..remove(uid);
+            _users = _users.toList();
+          });
+        }
+      } catch (_) {}
+      _friendService.getBlockedUsers();
+    };
+    SocketService.I.on('userUnblocked', _onUserUnblocked!);
+
+    _onBlockedByUser = (data) {
+      try {
+        final uid = (data is Map ? data['blockerUid'] : null)?.toString();
+        if (uid != null && uid.isNotEmpty) {
+          if (!mounted) return;
+          setState(() {
+            _blockedMe = {..._blockedMe, uid};
+          });
+        }
+      } catch (_) {}
+    };
+    SocketService.I.on('blockedByUser', _onBlockedByUser!);
+
+    try {
+      SocketService.I.emit('getUsersWhoBlockedMe');
+    } catch (_) {}
   }
 
   void _sortUsers([String? column]) {
@@ -293,6 +401,24 @@ class _RankingsPageState extends State<RankingsPage> {
     if (_onConnect != null) {
       SocketService.I.offWithHandler('connect', _onConnect!);
     }
+    if (_onBlockedUsers != null) {
+      SocketService.I.offWithHandler('blockedUsers', _onBlockedUsers!);
+    }
+    if (_onUsersWhoBlockedMe != null) {
+      SocketService.I.offWithHandler(
+        'usersWhoBlockedMe',
+        _onUsersWhoBlockedMe!,
+      );
+    }
+    if (_onUserBlocked != null) {
+      SocketService.I.offWithHandler('userBlocked', _onUserBlocked!);
+    }
+    if (_onUserUnblocked != null) {
+      SocketService.I.offWithHandler('userUnblocked', _onUserUnblocked!);
+    }
+    if (_onBlockedByUser != null) {
+      SocketService.I.offWithHandler('blockedByUser', _onBlockedByUser!);
+    }
     super.dispose();
   }
 
@@ -326,6 +452,63 @@ class _RankingsPageState extends State<RankingsPage> {
       }
     }
     return list.map(UserStats.fromJson).toList();
+  }
+
+  Set<String> _extractBlockedMeUids(dynamic data) {
+    final me = _selfUid;
+    if (me == null || me.isEmpty) return <String>{};
+    final list = <Map<String, dynamic>>[];
+    try {
+      if (data is List) {
+        for (final e in data) {
+          if (e is Map) list.add(Map<String, dynamic>.from(e));
+        }
+      } else if (data is Map) {
+        for (final v in data.values) {
+          if (v is Map) list.add(Map<String, dynamic>.from(v));
+        }
+      }
+    } catch (_) {
+      return <String>{};
+    }
+    final blockedMe = <String>{};
+    for (final u in list) {
+      final uid = (u['uid'] ?? '').toString();
+      if (uid.isEmpty) continue;
+      final arr = (u['blockedUsers'] as List?) ?? const [];
+      final hasMe = arr.any((x) => (x?.toString() ?? '') == me);
+      if (hasMe) blockedMe.add(uid);
+    }
+    return blockedMe;
+  }
+
+  Set<String> _extractBlockedByMeUids(dynamic data) {
+    final me = _selfUid;
+    if (me == null || me.isEmpty) return <String>{};
+    final list = <Map<String, dynamic>>[];
+    try {
+      if (data is List) {
+        for (final e in data) {
+          if (e is Map) list.add(Map<String, dynamic>.from(e));
+        }
+      } else if (data is Map) {
+        for (final v in data.values) {
+          if (v is Map) list.add(Map<String, dynamic>.from(v));
+        }
+      }
+    } catch (_) {
+      return <String>{};
+    }
+    final meRecord = list.firstWhere(
+      (u) => (u['uid'] ?? '').toString() == me,
+      orElse: () => const {},
+    );
+    if (meRecord.isEmpty) return <String>{};
+    final arr = (meRecord['blockedUsers'] as List?) ?? const [];
+    return arr
+        .map((e) => e?.toString() ?? '')
+        .where((s) => s.isNotEmpty)
+        .toSet();
   }
 
   @override
@@ -467,6 +650,14 @@ class _RankingsPageState extends State<RankingsPage> {
             itemBuilder: (context, index) {
               final u = _users[index];
               final isSelf = _selfUid != null && _selfUid == u.uid;
+              final iBlocked = _blockedByMe.contains(u.uid);
+              final theyBlockedMe = _blockedMe.contains(u.uid);
+              String displayName = u.displayName;
+              if (iBlocked) {
+                displayName = 'Utilisateur bloqué';
+              } else if (theyBlockedMe) {
+                displayName = "Cet utilisateur m'a bloqué";
+              }
               return Container(
                 decoration: isSelf
                     ? BoxDecoration(
@@ -497,9 +688,12 @@ class _RankingsPageState extends State<RankingsPage> {
                         leading: _buildRankBadge(u.rank ?? index + 1),
                       ),
                       LeaderboardCell(
-                        text: u.displayName,
+                        text: displayName,
                         flex: 4,
-                        leading: _buildAvatar(u),
+                        leading: _buildAvatar(
+                          u,
+                          blocked: iBlocked || theyBlockedMe,
+                        ),
                       ),
                       LeaderboardCell(
                         text: '\$${u.lifetimeEarnings ?? 0}',
@@ -537,12 +731,18 @@ class _RankingsPageState extends State<RankingsPage> {
     return '${two(h)}:${two(m)}:${two(s)}';
   }
 
-  Widget _buildAvatar(LeaderboardUser u) {
+  Widget _buildAvatar(LeaderboardUser u, {bool blocked = false}) {
     const double size = 48;
+    if (blocked) {
+      return const CircleAvatar(
+        radius: size / 2,
+        backgroundColor: Color(0xFF5A5A5A), // plain gray placeholder
+      );
+    }
     final path = (u.avatarURL ?? '').trim();
     if (path.isEmpty) {
       final ch = _initialsFrom(u.displayName);
-      return CircleAvatar(
+      Widget avatar = CircleAvatar(
         radius: size / 2,
         backgroundColor: Colors.white24,
         child: Text(
@@ -553,10 +753,11 @@ class _RankingsPageState extends State<RankingsPage> {
           ),
         ),
       );
+      return avatar;
     }
     final isNetwork = path.startsWith('http://') || path.startsWith('https://');
     if (isNetwork) {
-      return ClipOval(
+      Widget avatar = ClipOval(
         child: Image.network(
           path,
           width: size,
@@ -575,8 +776,9 @@ class _RankingsPageState extends State<RankingsPage> {
           ),
         ),
       );
+      return avatar;
     }
-    return ClipOval(
+    Widget avatar = ClipOval(
       child: Image.asset(
         path,
         width: size,
@@ -595,6 +797,7 @@ class _RankingsPageState extends State<RankingsPage> {
         ),
       ),
     );
+    return avatar;
   }
 
   String _initialsFrom(String name) {
