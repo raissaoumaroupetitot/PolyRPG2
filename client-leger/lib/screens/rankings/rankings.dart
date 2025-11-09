@@ -9,6 +9,7 @@ import 'package:client_leger/models/leaderboard_user.dart';
 import 'package:client_leger/widgets/leaderboard/leaderboard_cell.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class RankingsPage extends StatefulWidget {
   const RankingsPage({super.key});
@@ -21,6 +22,7 @@ class _RankingsPageState extends State<RankingsPage> {
   List<LeaderboardUser> _users = const [];
   bool _loading = true;
   String? _error;
+  String? _selfUid;
 
   void Function(dynamic)? _onUsers;
   void Function(dynamic)? _onStats;
@@ -38,6 +40,8 @@ class _RankingsPageState extends State<RankingsPage> {
   void initState() {
     super.initState();
     _init();
+    // Cache the current user's UID for row highlighting
+    _selfUid = FirebaseAuth.instance.currentUser?.uid;
   }
 
   Future<void> _init() async {
@@ -462,36 +466,55 @@ class _RankingsPageState extends State<RankingsPage> {
                 const Divider(color: Colors.white12, height: 1),
             itemBuilder: (context, index) {
               final u = _users[index];
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 10,
-                ),
-                child: Row(
-                  children: [
-                    LeaderboardCell(text: '${u.rank ?? index + 1}', flex: 1),
-                    LeaderboardCell(
-                      text: u.displayName,
-                      flex: 4,
-                      leading: _buildAvatar(u),
-                    ),
-                    LeaderboardCell(
-                      text: '\$${u.lifetimeEarnings ?? 0}',
-                      flex: 3,
-                      usePrimaryColor: true,
-                    ),
-                    LeaderboardCell(text: '${u.totalGamesPlayed}', flex: 2),
-                    LeaderboardCell(text: '${u.wins}', flex: 2),
-                    LeaderboardCell(
-                      text: '${u.winRate.toStringAsFixed(2)}%',
-                      flex: 3,
-                      below: _buildWinRateBar(u.winRate),
-                    ),
-                    LeaderboardCell(
-                      text: _formatDuration(u.totalGameDurationSeconds),
-                      flex: 3,
-                    ),
-                  ],
+              final isSelf = _selfUid != null && _selfUid == u.uid;
+              return Container(
+                decoration: isSelf
+                    ? BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [
+                            const Color(
+                              0xFFFFD700,
+                            ).withValues(alpha: 0.16), // subtle gold
+                            const Color(
+                              0xFFFFD700,
+                            ).withValues(alpha: 0.0), // fade to transparent
+                          ],
+                        ),
+                      )
+                    : null,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    children: [
+                      LeaderboardCell(text: '${u.rank ?? index + 1}', flex: 1),
+                      LeaderboardCell(
+                        text: u.displayName,
+                        flex: 4,
+                        leading: _buildAvatar(u),
+                      ),
+                      LeaderboardCell(
+                        text: '\$${u.lifetimeEarnings ?? 0}',
+                        flex: 3,
+                        usePrimaryColor: true,
+                      ),
+                      LeaderboardCell(text: '${u.totalGamesPlayed}', flex: 2),
+                      LeaderboardCell(text: '${u.wins}', flex: 2),
+                      LeaderboardCell(
+                        text: '${u.winRate.toStringAsFixed(2)}%',
+                        flex: 3,
+                        below: _buildWinRateBar(u.winRate),
+                      ),
+                      LeaderboardCell(
+                        text: _formatDuration(u.totalGameDurationSeconds),
+                        flex: 3,
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
