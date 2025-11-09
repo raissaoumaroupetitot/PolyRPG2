@@ -406,6 +406,7 @@ class _WaitingPageState extends State<WaitingPage> {
                           }
                           Navigator.of(context).maybePop();
                         },
+                        showRankings: false,
                         showShop: false,
                         showSettings: false,
                         showLogout: false,

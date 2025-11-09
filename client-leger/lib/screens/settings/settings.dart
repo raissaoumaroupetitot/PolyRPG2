@@ -5,6 +5,7 @@ import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/shop/shop.dart';
+import 'package:client_leger/screens/rankings/rankings.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -45,6 +46,12 @@ class _SettingsPageState extends State<SettingsPage> {
                 title: 'Paramètres',
                 showSettings: false,
                 onBack: () => Navigator.of(context).maybePop(),
+                onTapRankings: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const RankingsPage()),
+                  );
+                },
                 onTapShop: () {
                   Navigator.pushReplacement(
                     context,
