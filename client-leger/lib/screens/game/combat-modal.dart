@@ -1,0 +1,429 @@
+import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:client_leger/interfaces/player.dart';
+import 'package:client_leger/models/combat_result.dart';
+import 'package:client_leger/services/combat/combat.dart';
+import 'package:client_leger/widgets/combat/combat_stats_bar.dart';
+import 'package:client_leger/widgets/combat/circular_timer_turn.dart';
+import 'package:client_leger/widgets/combat/dice.dart';
+
+class CombatModalWidget extends StatefulWidget {
+  final Player activePlayer;
+  final Player opponent;
+  final VoidCallback onClose;
+  final Function() onAttack;
+  final Function() onEvade;
+  
+  const CombatModalWidget({
+    Key? key,
+    required this.activePlayer,
+    required this.opponent,
+    required this.onClose,
+    required this.onAttack,
+    required this.onEvade,
+  }) : super(key: key);
+
+  @override
+  State<CombatModalWidget> createState() => _CombatModalWidgetState();
+}
+
+class _CombatModalWidgetState extends State<CombatModalWidget> {
+  late CombatService _combatService;
+  late StreamSubscription _combatSubscription;
+  int combatTurnTime = 30;
+  
+  @override
+  void initState() {
+    super.initState();
+    _combatService = CombatService(
+      activePlayer: widget.activePlayer,
+      opponent: widget.opponent,
+    );
+    _combatService.initSocketListeners();
+    
+    _combatSubscription = _combatService.combatTurnTimeStream.listen((time) {
+      setState(() {
+        combatTurnTime = time;
+      });
+    });
+  }
+  
+  @override
+  void dispose() {
+    _combatService.removeListeners();
+    _combatSubscription.cancel();
+    super.dispose();
+  }
+  
+  bool canEvade() {
+    return _combatService.isCurrentTurn() && 
+           _combatService.evasionLeft() && 
+           _combatService.canAttackOrEvade;
+  }
+  
+  bool canAttack() {
+    return _combatService.isCurrentTurn() && _combatService.canAttackOrEvade;
+  }
+  
+  void triggerAttack() {
+    if (_combatService.canAttackOrEvade) {
+      widget.onAttack();
+    }
+    _combatService.canAttackOrEvade = false;
+  }
+  
+  void triggerEvade() {
+    if (_combatService.canAttackOrEvade) {
+      widget.onEvade();
+    }
+    _combatService.canAttackOrEvade = false;
+  }
+
+  String _getAvatarUrl(dynamic avatar) {
+    if (avatar == null) return 'assets/images/icones/D4.png';
+    if (avatar is String) return avatar;
+    if (avatar is Map && avatar['src'] != null) return avatar['src'];
+    return 'assets/images/icones/D4.png';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    
+    return Container(
+      width: size.width * 0.8,
+      height: size.height * 0.9,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Color(0xFF121211),
+            Color(0xFF282424),
+            Color(0xFF514c3e),
+          ],
+          stops: [0.0, 0.5, 1.0],
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+        ),
+        borderRadius: BorderRadius.circular(32),
+      ),
+      child: Stack(
+        children: [
+          Column(
+            children: [
+              // Top Section (20%)
+              Expanded(
+                flex: 20,
+                child: _buildTopSection(),
+              ),
+              // Middle Section (50%)
+              Expanded(
+                flex: 50,
+                child: _buildMiddleSection(),
+              ),
+              // Bottom Section (30%)
+              Expanded(
+                flex: 30,
+                child: _buildBottomSection(),
+              ),
+            ],
+          ),
+          // Turn Message Overlay
+          _buildTurnMessage(),
+          // Close Button
+          Positioned(
+            top: 10,
+            right: 10,
+            child: IconButton(
+              icon: Icon(Icons.close, color: Colors.white, size: 24),
+              onPressed: widget.onClose,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildTurnMessage() {
+    return Positioned(
+      top: MediaQuery.of(context).size.height * 0.225,
+      left: 0,
+      right: 0,
+      child: Center(
+        child: Container(
+          width: MediaQuery.of(context).size.width * 0.45,
+          height: MediaQuery.of(context).size.height * 0.1,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Colors.transparent,
+                Color(0xE6FFF0A7),
+                Color(0xE6FFF0A7),
+                Colors.transparent,
+              ],
+              stops: [0.0, 0.25, 0.75, 1.0],
+            ),
+            borderRadius: BorderRadius.circular(64),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                blurRadius: 8,
+                offset: Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Center(
+            child: Text(
+              _combatService.turnMessage,
+              style: TextStyle(
+                fontFamily: 'Franklin Gothic',
+                fontWeight: FontWeight.bold,
+                fontSize: 36,
+                color: Colors.black,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildTopSection() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Expanded(
+          flex: 35,
+          child: CombatStatsBar(
+            player: _combatService.activePlayer,
+            isOnRightSide: false,
+            isDamaged: !_combatService.isAttacker(_combatService.activePlayer),
+          ),
+        ),
+        Expanded(
+          flex: 20,
+          child: CircularTimerTurn(
+            timeRemaining: combatTurnTime,
+            isCurrentPlayer: true,
+            activePlayerName: _combatService.isAttacker(_combatService.activePlayer)
+                ? _combatService.activePlayer.name
+                : _combatService.opponent.name,
+          ),
+        ),
+        Expanded(
+          flex: 35,
+          child: CombatStatsBar(
+            player: _combatService.opponent,
+            isOnRightSide: true,
+            isDamaged: !_combatService.isAttacker(_combatService.opponent),
+          ),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildMiddleSection() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        _buildPlayerSection(
+          _combatService.activePlayer,
+          _combatService.evasionsActivePlayer,
+          isActive: _combatService.isAttacker(_combatService.activePlayer),
+          isLeft: true,
+        ),
+        _buildDiceSection(
+          _combatService.activePlayerResult,
+        ),
+        _buildDiceSection(
+          _combatService.opponentResult,
+        ),
+        _buildPlayerSection(
+          _combatService.opponent,
+          _combatService.evasionsOpponent,
+          isActive: _combatService.isAttacker(_combatService.opponent),
+          isLeft: false,
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildPlayerSection(Player player, List<bool> evasions, {required bool isActive, required bool isLeft}) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 240,
+          height: 240,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(48),
+            border: Border.all(
+              color: isActive ? Color(0xFFf95e4d) : Colors.white,
+              width: 4.8,
+            ),
+            image: DecorationImage(
+              image: AssetImage(_getAvatarUrl(player.avatar)),
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+        SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: evasions.map((e) => Container(
+            width: 100,
+            height: 8,
+            margin: EdgeInsets.symmetric(horizontal: 2),
+            decoration: BoxDecoration(
+              color: Color(0xFFFFF990),
+              borderRadius: BorderRadius.circular(48),
+            ),
+          )).toList(),
+        ),
+        SizedBox(height: 8),
+        Text(
+          'Evade Points: ${evasions.length}',
+          style: TextStyle(
+            fontFamily: 'Papyrus',
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+          ),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildDiceSection(CombatResult result) {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.325,
+      width: MediaQuery.of(context).size.width * 0.1,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 144,
+            height: 80,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22.4),
+              color: Color(0xFF3E3737),
+            ),
+            child: Center(
+              child: Text(
+                '${result.total}',
+                style: TextStyle(
+                  fontFamily: 'Papyrus',
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: 16),
+          DiceWidget(value: result.diceValue),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildBottomSection() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        _buildActionButton(
+          label: 'EVADE',
+          imagePath: 'assets/images/icones/evade.png',
+          onPressed: triggerEvade,
+          isEnabled: canEvade(),
+        ),
+        Container(
+          width: MediaQuery.of(context).size.width * 0.25,
+          height: MediaQuery.of(context).size.height * 0.12,
+          decoration: BoxDecoration(
+            border: Border.all(color: Color(0xFFFFF990), width: 1.6),
+            borderRadius: BorderRadius.circular(80),
+          ),
+          child: Center(
+            child: Text(
+              _combatService.combatStatus,
+              style: TextStyle(
+                fontFamily: 'Papyrus',
+                fontSize: 20,
+                color: Colors.white,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+        _buildActionButton(
+          label: 'ATTACK',
+          imagePath: 'assets/images/icones/action.png',
+          onPressed: triggerAttack,
+          isEnabled: canAttack(),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildActionButton({
+    required String label,
+    required String imagePath,
+    required VoidCallback onPressed,
+    required bool isEnabled,
+  }) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Papyrus',
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+          ),
+        ),
+        SizedBox(height: 8),
+        GestureDetector(
+          onTap: isEnabled ? onPressed : null,
+          child: Opacity(
+            opacity: isEnabled ? 1.0 : 0.35,
+            child: Container(
+              width: 144,
+              height: 144,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.black, width: 1),
+                gradient: LinearGradient(
+                  colors: [
+                    Color(0xFF272727),
+                    Color(0xFF585858),
+                    Color(0xFFa2a2a2),
+                    Color(0xFFdcdcdc),
+                  ],
+                  begin: Alignment.bottomLeft,
+                  end: Alignment.topRight,
+                ),
+              ),
+              child: Center(
+                child: Container(
+                  width: 112,
+                  height: 112,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.black, width: 1),
+                    image: DecorationImage(
+                      image: AssetImage(imagePath),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

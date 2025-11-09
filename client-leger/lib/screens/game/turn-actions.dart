@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:client_leger/interfaces/player.dart';
+import 'package:client_leger/screens/game/combat-modal.dart';
 import 'package:client_leger/screens/game/turn-action.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:flutter/material.dart';
@@ -67,6 +68,41 @@ class _TurnActionsState extends State<TurnActions> {
         });
       }
     });
+  }
+
+  void _showCombatModal() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black.withOpacity(0.7),
+      builder: (BuildContext context) {
+        return StreamBuilder<List<Player>?>(
+          stream: widget.gameRoomService.listPlayers$,
+          builder: (context, snapshot) {
+            if (snapshot.hasData &&
+                snapshot.data != null &&
+                snapshot.data!.length >= 2) {
+              return Center(
+                child: CombatModalWidget(
+                  activePlayer: snapshot.data![1],
+                  opponent: snapshot.data![0],
+                  onClose: () => Navigator.of(context).pop(),
+                  onAttack: () {
+                    print('Attack triggered');
+                  },
+                  onEvade: () {
+                    print('Evade triggered');
+                  },
+                ),
+              );
+            }
+            return Center(
+              child: CircularProgressIndicator(color: Colors.white),
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -136,6 +172,8 @@ class _TurnActionsState extends State<TurnActions> {
         TurnAction(
           actionText: 'Attaquer',
           imagePath: 'assets/images/icones/action.png',
+          enabled: isPlayerActive && !isDisabledBecauseOfPopup,
+          onTap: () => _showCombatModal(),
         ),
         const SizedBox(width: 10),
         TurnAction(
