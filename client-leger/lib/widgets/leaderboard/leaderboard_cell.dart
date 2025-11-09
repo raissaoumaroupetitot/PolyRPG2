@@ -12,6 +12,7 @@ class LeaderboardCell extends StatelessWidget {
   final bool usePrimaryColor;
   final Color? color;
   final Widget? below;
+  final Widget? leading;
 
   const LeaderboardCell({
     super.key,
@@ -25,6 +26,7 @@ class LeaderboardCell extends StatelessWidget {
     this.usePrimaryColor = false,
     this.color,
     this.below,
+    this.leading,
   });
 
   @override
@@ -46,11 +48,24 @@ class LeaderboardCell extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: baseStyle,
         );
-        if (below == null || header) return textWidget;
+        Widget composed = textWidget;
+        if (leading != null && !header) {
+          composed = Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              leading!,
+              const SizedBox(width: 16),
+              Expanded(child: textWidget),
+            ],
+          );
+        }
+        if (below == null || header) return composed;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
-          children: [textWidget, const SizedBox(height: 4), below!],
+          children: [composed, const SizedBox(height: 4), below!],
         );
       },
     );

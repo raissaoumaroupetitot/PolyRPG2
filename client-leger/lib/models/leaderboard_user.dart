@@ -2,6 +2,7 @@ class LeaderboardUser {
   final String uid;
   final String? username;
   final String? email;
+  final String? avatarURL;
   final int? lifetimeEarnings;
 
   final int? rank;
@@ -14,6 +15,7 @@ class LeaderboardUser {
     required this.uid,
     this.username,
     this.email,
+    this.avatarURL,
     this.lifetimeEarnings,
     this.rank,
     this.totalGamesPlayed = 0,
@@ -30,6 +32,7 @@ class LeaderboardUser {
     String? uid,
     String? username,
     String? email,
+    String? avatarURL,
     int? lifetimeEarnings,
     int? rank,
     int? totalGamesPlayed,
@@ -40,6 +43,7 @@ class LeaderboardUser {
     uid: uid ?? this.uid,
     username: username ?? this.username,
     email: email ?? this.email,
+    avatarURL: avatarURL ?? this.avatarURL,
     lifetimeEarnings: lifetimeEarnings ?? this.lifetimeEarnings,
     rank: rank ?? this.rank,
     totalGamesPlayed: totalGamesPlayed ?? this.totalGamesPlayed,
@@ -76,6 +80,7 @@ class LeaderboardUser {
     String id = (j['uid'] ?? '').toString();
     String? username = (j['username'] as String?);
     String? email = (j['email'] as String?);
+    String? avatarURL = (j['avatarURL'] as String?);
     int? earnings;
     final rawEarn = j['lifetimeEarnings'];
     if (rawEarn is num) earnings = rawEarn.toInt();
@@ -85,6 +90,7 @@ class LeaderboardUser {
       uid: id,
       username: username,
       email: email,
+      avatarURL: avatarURL,
       lifetimeEarnings: earnings,
     );
   }

@@ -470,7 +470,11 @@ class _RankingsPageState extends State<RankingsPage> {
                 child: Row(
                   children: [
                     LeaderboardCell(text: '${u.rank ?? index + 1}', flex: 1),
-                    LeaderboardCell(text: u.displayName, flex: 4),
+                    LeaderboardCell(
+                      text: u.displayName,
+                      flex: 4,
+                      leading: _buildAvatar(u),
+                    ),
                     LeaderboardCell(
                       text: '\$${u.lifetimeEarnings ?? 0}',
                       flex: 3,
@@ -504,6 +508,72 @@ class _RankingsPageState extends State<RankingsPage> {
     final s = seconds % 60;
     String two(int v) => v.toString().padLeft(2, '0');
     return '${two(h)}:${two(m)}:${two(s)}';
+  }
+
+  Widget _buildAvatar(LeaderboardUser u) {
+    const double size = 48;
+    final path = (u.avatarURL ?? '').trim();
+    if (path.isEmpty) {
+      final ch = _initialsFrom(u.displayName);
+      return CircleAvatar(
+        radius: size / 2,
+        backgroundColor: Colors.white24,
+        child: Text(
+          ch,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      );
+    }
+    final isNetwork = path.startsWith('http://') || path.startsWith('https://');
+    if (isNetwork) {
+      return ClipOval(
+        child: Image.network(
+          path,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => CircleAvatar(
+            radius: size / 2,
+            backgroundColor: Colors.white24,
+            child: Text(
+              _initialsFrom(u.displayName),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return ClipOval(
+      child: Image.asset(
+        path,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => CircleAvatar(
+          radius: size / 2,
+          backgroundColor: Colors.white24,
+          child: Text(
+            _initialsFrom(u.displayName),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _initialsFrom(String name) {
+    final n = name.trim();
+    if (n.isEmpty) return '?';
+    return n.characters.first.toUpperCase();
   }
 
   Widget _buildWinRateBar(double winRate) {
