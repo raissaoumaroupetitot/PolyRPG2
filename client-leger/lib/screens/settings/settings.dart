@@ -1357,6 +1357,51 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                     );
                   },
                 ),
+                const SizedBox(height: 32),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: Colors.redAccent.withOpacity(0.6),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Zone dangereuse',
+                        style: TextStyle(
+                          color: Colors.redAccent,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          fontFamily: FontFamily.PAPYRUS,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 48,
+                        child: ElevatedButton.icon(
+                          onPressed: _deleteAccount,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.redAccent.shade700,
+                            foregroundColor: Colors.white,
+                            shape: const StadiumBorder(),
+                            textStyle: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: FontFamily.PAPYRUS,
+                            ),
+                          ),
+                          icon: const Icon(Icons.delete_outline),
+                          label: const Text('Supprimer le compte'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -1418,52 +1463,6 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                                       width: double.infinity,
                                       onPressed: _saving ? () {} : _save,
                                     ),
-                            ),
-                            const SizedBox(height: 16),
-                            Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: Colors.red.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: Colors.redAccent.withOpacity(0.6),
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Text(
-                                    'Zone dangereuse',
-                                    style: TextStyle(
-                                      color: Colors.redAccent,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w800,
-                                      fontFamily: FontFamily.PAPYRUS,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  SizedBox(
-                                    height: 48,
-                                    child: ElevatedButton.icon(
-                                      onPressed: _deleteAccount,
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            Colors.redAccent.shade700,
-                                        foregroundColor: Colors.white,
-                                        shape: const StadiumBorder(),
-                                        textStyle: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                          fontFamily: FontFamily.PAPYRUS,
-                                        ),
-                                      ),
-                                      icon: const Icon(Icons.delete_outline),
-                                      label: const Text('Supprimer le compte'),
-                                    ),
-                                  ),
-                                ],
-                              ),
                             ),
                           ],
                         );
