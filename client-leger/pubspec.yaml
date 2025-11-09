@@ -105,6 +105,21 @@ flutter:
     - assets/images/dice/dice4.png
     - assets/images/dice/dice5.png
     - assets/images/dice/dice6.png
+    - assets/images/characters/Hestia.webp
+    - assets/images/characters/Zeus.webp
+    - assets/images/characters/Poseidon.webp
+    - assets/images/characters/Hephaestus.webp
+    - assets/images/characters/Hera.webp
+    - assets/images/characters/Athena.webp
+    - assets/images/characters/Apollo.webp
+    - assets/images/characters/Hermes.webp
+    - assets/images/characters/Artemis.webp
+    - assets/images/characters/Demeter.webp
+    - assets/images/characters/Persephone.webp
+    - assets/images/characters/Dionysus.webp
+    - assets/images/characters/Ares.webp
+    - assets/images/characters/Aphrodite.webp
+    - assets/images/characters/Hades.webp
     - .env
   uses-material-design: true
 

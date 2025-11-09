@@ -1,4 +1,5 @@
 // Imports intentionally minimized; ServiceLocator not required here anymore.
+import 'package:client_leger/screens/post-game-lobby/post-game-lobby.dart';
 import 'package:client_leger/widgets/buttons/build-action-button.dart';
 import 'package:client_leger/widgets/friends/friends-channel.dart';
 import 'package:client_leger/widgets/menu/menu_overlay_panel.dart';
@@ -158,7 +159,7 @@ class _MenuPageState extends State<MenuPage> {
                                       });
                                     },
                                   ),
-                                  const SizedBox(height: 32),
+                                  const SizedBox(height: 16),
                                   MenuActionButton(
                                     text: 'Joindre une partie',
                                     onPressed: () {
@@ -166,6 +167,21 @@ class _MenuPageState extends State<MenuPage> {
                                         context,
                                         MaterialPageRoute(
                                           builder: (context) => JoinSession(),
+                                        ),
+                                      ).then((_) {
+                                        if (mounted) _closeChat();
+                                      });
+                                    },
+                                  ),
+                                  // TODO: TEMPORARY
+                                  const SizedBox(height: 16),
+                                  MenuActionButton(
+                                    text: 'Fin de partie (TEST)',
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => PostGameLobbyExample(),
                                         ),
                                       ).then((_) {
                                         if (mounted) _closeChat();
