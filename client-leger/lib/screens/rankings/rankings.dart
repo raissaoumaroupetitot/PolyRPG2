@@ -11,6 +11,8 @@ import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/services/friends/friends-service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 class RankingsPage extends StatefulWidget {
   const RankingsPage({super.key});
@@ -44,6 +46,7 @@ class _RankingsPageState extends State<RankingsPage> {
   String _rankBaseColumn =
       'lifetimeEarnings'; // column used to assign rank values
   Map<String, int> _originalOrder = {};
+  bool _avatarsPrefetched = false;
 
   @override
   void initState() {
@@ -82,6 +85,12 @@ class _RankingsPageState extends State<RankingsPage> {
               _blockedByMe = iBlocked;
             }
           });
+          // Prefetch avatars once users have loaded
+          if (!_avatarsPrefetched) {
+            _avatarsPrefetched = true;
+            // Give the UI a tick, then prefetch in background
+            scheduleMicrotask(_prefetchAvatars);
+          }
           if (!_requestedStats) {
             _requestedStats = true;
             SocketService.I.emit('getAllUserStatistics');
@@ -644,6 +653,8 @@ class _RankingsPageState extends State<RankingsPage> {
         const Divider(color: Colors.white24, height: 1),
         Expanded(
           child: ListView.separated(
+            cacheExtent:
+                2000, // keep more items alive offscreen to reduce reloads
             itemCount: _users.length,
             separatorBuilder: (_, __) =>
                 const Divider(color: Colors.white12, height: 1),
@@ -758,12 +769,17 @@ class _RankingsPageState extends State<RankingsPage> {
     final isNetwork = path.startsWith('http://') || path.startsWith('https://');
     if (isNetwork) {
       Widget avatar = ClipOval(
-        child: Image.network(
-          path,
+        child: CachedNetworkImage(
+          imageUrl: path,
           width: size,
           height: size,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => CircleAvatar(
+          fadeInDuration: const Duration(milliseconds: 120),
+          memCacheHeight: 96, // hint to reduce memory pressure
+          memCacheWidth: 96,
+          placeholder: (_, __) =>
+              Container(width: size, height: size, color: Colors.white10),
+          errorWidget: (_, __, ___) => CircleAvatar(
             radius: size / 2,
             backgroundColor: Colors.white24,
             child: Text(
@@ -798,6 +814,22 @@ class _RankingsPageState extends State<RankingsPage> {
       ),
     );
     return avatar;
+  }
+
+  Future<void> _prefetchAvatars() async {
+    try {
+      final urls = _users
+          .map((u) => (u.avatarURL ?? '').trim())
+          .where((p) => p.startsWith('http://') || p.startsWith('https://'))
+          .toSet()
+          .toList();
+      if (urls.isEmpty) return;
+
+      final manager = DefaultCacheManager();
+      for (final url in urls) {
+        manager.getSingleFile(url).ignore();
+      }
+    } catch (_) {}
   }
 
   String _initialsFrom(String name) {
