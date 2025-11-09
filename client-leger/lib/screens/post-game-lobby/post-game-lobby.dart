@@ -94,6 +94,13 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   bool showBalanceBreakdown = false;
   String selectedAttribute = '';
   Map<String, SortOrder> sortOrders = {};
+  List<Player> sortedPlayers = [];
+
+  @override
+  void initState() {
+    super.initState();
+    sortedPlayers = List.from(widget.players);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -156,13 +163,13 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                         _buildAttributesHeader(),
                         Expanded(
                           child: ListView.builder(
-                            itemCount: widget.players.length,
+                            itemCount: sortedPlayers.length,
                             itemBuilder: (context, index) {
                               return PlayerStatistics(
-                                player: widget.players[index],
+                                player: sortedPlayers[index],
                                 selectedAttribute: selectedAttribute,
-                                isCurrentPlayer: widget.players[index].id == widget.currentPlayerId,
-                                isWinner: index == 0,
+                                isCurrentPlayer: sortedPlayers[index].id == widget.currentPlayerId,
+                                isWinner: index == 0 && sortOrders.isEmpty,
                                 postGameAttributes: widget.postGameAttributes,
                               );
                             },
@@ -200,7 +207,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
           style: TextStyle(
             color: Colors.white,
             fontSize: 24,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.bold,
+            fontFamily: 'Papyrus',
           ),
         ),
       ),
@@ -257,6 +265,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
               style: TextStyle(
                 color: Color(0xFF969696),
                 fontSize: isTotal ? 16 : 14,
+                fontFamily: 'Papyrus',
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),
@@ -268,7 +278,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
               style: TextStyle(
                 color: Colors.white,
                 fontSize: isTotal ? 20 : 18,
-                fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'Papyrus',
               ),
             ),
           ),
@@ -315,17 +326,56 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   void _handleSort(String attribute) {
     setState(() {
       final current = sortOrders[attribute] ?? SortOrder.unsorted;
+      
+      // Clear all other sort orders
+      sortOrders.clear();
+      
       switch (current) {
         case SortOrder.unsorted:
           sortOrders[attribute] = SortOrder.descending;
+          _sortPlayers(attribute, SortOrder.descending);
           break;
         case SortOrder.descending:
           sortOrders[attribute] = SortOrder.ascending;
+          _sortPlayers(attribute, SortOrder.ascending);
           break;
         case SortOrder.ascending:
           sortOrders[attribute] = SortOrder.unsorted;
+          sortedPlayers = List.from(widget.players);
           break;
       }
+    });
+  }
+
+  void _sortPlayers(String attribute, SortOrder order) {
+    sortedPlayers = List.from(widget.players);
+    
+    sortedPlayers.sort((a, b) {
+      var aValue = a.postGameStats[attribute];
+      var bValue = b.postGameStats[attribute];
+      
+      // Handle string comparisons (like combatRecord)
+      if (aValue is String && bValue is String) {
+        // For combat records (W/D/L), compare by wins first
+        if (attribute == 'combatRecord') {
+          var aWins = int.tryParse(aValue.split('/')[0]) ?? 0;
+          var bWins = int.tryParse(bValue.split('/')[0]) ?? 0;
+          return order == SortOrder.ascending 
+              ? aWins.compareTo(bWins) 
+              : bWins.compareTo(aWins);
+        }
+        return order == SortOrder.ascending 
+            ? aValue.compareTo(bValue) 
+            : bValue.compareTo(aValue);
+      }
+      
+      // Handle numeric comparisons
+      var aNum = (aValue is num) ? aValue : 0;
+      var bNum = (bValue is num) ? bValue : 0;
+      
+      return order == SortOrder.ascending 
+          ? aNum.compareTo(bNum) 
+          : bNum.compareTo(aNum);
     });
   }
 
@@ -341,19 +391,22 @@ class _PostGameLobbyState extends State<PostGameLobby> {
           );
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: Color(0xFF827b2e),
-          foregroundColor: Colors.black,
+          backgroundColor: Color(0xFFc9a93a),
+          foregroundColor: Color(0xFF1a1a1a),
           padding: EdgeInsets.symmetric(horizontal: 60, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(48),
-            side: BorderSide(color: Color(0xFF646464)),
+            side: BorderSide(color: Color(0xFFe6c24d), width: 2),
           ),
+          elevation: 4,
         ),
         child: Text(
           'QUIT',
           style: TextStyle(
             fontSize: 20,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.bold,
+            fontFamily: 'Papyrus',
+            letterSpacing: 1.2,
           ),
         ),
       ),
@@ -396,6 +449,8 @@ class _SingleGlobalStatState extends State<SingleGlobalStat> {
                 style: TextStyle(
                   color: Color(0xFF969696),
                   fontSize: 14,
+                  fontFamily: 'Papyrus',
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
@@ -407,6 +462,8 @@ class _SingleGlobalStatState extends State<SingleGlobalStat> {
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
+                  fontFamily: 'Papyrus',
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
@@ -461,6 +518,8 @@ class _PostGameAttributeHeaderState extends State<PostGameAttributeHeader> {
                 style: TextStyle(
                   color: isHovered ? Color(0xFFfff990) : Colors.white,
                   fontSize: isHovered ? 12.5 : 11.2,
+                  fontFamily: 'Papyrus',
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ],
@@ -604,6 +663,8 @@ class PlayerStatistics extends StatelessWidget {
                     style: TextStyle(
                       color: player.isDisconnected ? Color(0xFF969696) : Colors.white,
                       fontSize: 16,
+                      fontFamily: 'Papyrus',
+                      fontWeight: FontWeight.bold,
                       decoration: player.isDisconnected
                           ? TextDecoration.lineThrough
                           : TextDecoration.none,
@@ -635,6 +696,8 @@ class PlayerStatistics extends StatelessWidget {
                           ? Color(0xFFfff990)
                           : Colors.white,
                       fontSize: 18,
+                      fontFamily: 'Papyrus',
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -656,12 +719,12 @@ List<Player> getMockPlayers() {
       isBot: false,
       isAdmin: true,
       postGameStats: {
-        'combats': 5,
-        'combatRecord': '3/1/1',
-        'dmgDealt': 15,
-        'dmgRecieved': 8,
-        'objectsTaken': 2,
-        'tilesVisitedPct': 15,
+        'combats': 8,
+        'combatRecord': '6/1/1',
+        'dmgDealt': 24,
+        'dmgRecieved': 12,
+        'objectsTaken': 5,
+        'tilesVisitedPct': 32,
       },
     ),
     Player(
@@ -672,12 +735,12 @@ List<Player> getMockPlayers() {
       isBot: false,
       isAdmin: false,
       postGameStats: {
-        'combats': 5,
-        'combatRecord': '3/1/1',
-        'dmgDealt': 15,
-        'dmgRecieved': 8,
-        'objectsTaken': 2,
-        'tilesVisitedPct': 15,
+        'combats': 7,
+        'combatRecord': '5/0/2',
+        'dmgDealt': 28,
+        'dmgRecieved': 15,
+        'objectsTaken': 3,
+        'tilesVisitedPct': 28,
       },
     ),
     Player(
@@ -688,12 +751,12 @@ List<Player> getMockPlayers() {
       isBot: true,
       isAdmin: false,
       postGameStats: {
-        'combats': 5,
-        'combatRecord': '3/1/1',
-        'dmgDealt': 15,
+        'combats': 4,
+        'combatRecord': '2/1/1',
+        'dmgDealt': 11,
         'dmgRecieved': 8,
-        'objectsTaken': 2,
-        'tilesVisitedPct': 15,
+        'objectsTaken': 7,
+        'tilesVisitedPct': 25,
       },
     ),
     Player(
@@ -704,12 +767,12 @@ List<Player> getMockPlayers() {
       isBot: false,
       isAdmin: false,
       postGameStats: {
-        'combats': 5,
-        'combatRecord': '3/1/1',
-        'dmgDealt': 15,
-        'dmgRecieved': 8,
+        'combats': 3,
+        'combatRecord': '1/0/2',
+        'dmgDealt': 7,
+        'dmgRecieved': 18,
         'objectsTaken': 2,
-        'tilesVisitedPct': 15,
+        'tilesVisitedPct': 18,
       },
     ),
     Player(
@@ -720,12 +783,12 @@ List<Player> getMockPlayers() {
       isBot: false,
       isAdmin: false,
       postGameStats: {
-        'combats': 5,
-        'combatRecord': '3/1/1',
-        'dmgDealt': 15,
-        'dmgRecieved': 8,
-        'objectsTaken': 2,
-        'tilesVisitedPct': 15,
+        'combats': 6,
+        'combatRecord': '4/1/1',
+        'dmgDealt': 19,
+        'dmgRecieved': 10,
+        'objectsTaken': 4,
+        'tilesVisitedPct': 30,
       },
     ),
     Player(
@@ -737,11 +800,11 @@ List<Player> getMockPlayers() {
       isAdmin: false,
       postGameStats: {
         'combats': 5,
-        'combatRecord': '3/1/1',
-        'dmgDealt': 15,
-        'dmgRecieved': 8,
-        'objectsTaken': 2,
-        'tilesVisitedPct': 15,
+        'combatRecord': '3/0/2',
+        'dmgDealt': 13,
+        'dmgRecieved': 14,
+        'objectsTaken': 6,
+        'tilesVisitedPct': 22,
       },
     ),
   ];
