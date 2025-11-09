@@ -1076,6 +1076,16 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     return avatarChanged || usernameChanged || emailChanged;
   }
 
+  void _restoreOriginalState() {
+    setState(() {
+      _selectedAvatar = _initialAvatar;
+      _usernameCtrl.text = _initialUsername ?? '';
+      _emailCtrl.text = _initialEmail ?? '';
+      _validateEmail(_emailCtrl.text);
+      _validateUsername(_usernameCtrl.text);
+    });
+  }
+
   Future<void> _save() async {
     // Close the keyboard when the save button is pressed
     FocusScope.of(context).unfocus(disposition: UnfocusDisposition.scope);
@@ -1176,7 +1186,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     // Reserve enough space in the scroll view so content is never hidden by the
     // bottom action area. Include SafeArea bottom padding too.
     const double bottomActionHeight =
-        96.0; // 56 (button) + ~24 padding + margin
+        120.0; // Increased to allow room for reset icon row if needed.
     final double bottomSafePadding = MediaQuery.of(context).padding.bottom;
     final double bottomReserved = bottomActionHeight + bottomSafePadding + 8;
     return Focus(
@@ -1435,34 +1445,55 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            SizedBox(
-                              width: double.infinity,
-                              height: 56,
-                              child: (!canSave)
-                                  ? ElevatedButton(
-                                      onPressed: null,
-                                      style: ElevatedButton.styleFrom(
-                                        disabledBackgroundColor: palette
-                                            .secondaryDark
-                                            .withOpacity(0.7),
-                                        disabledForegroundColor: palette
-                                            .mainTextColor
-                                            .withOpacity(0.7),
-                                        shape: const StadiumBorder(),
-                                        textStyle: const TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w700,
-                                          fontFamily: FontFamily.PAPYRUS,
-                                        ),
-                                      ),
-                                      child: const Text('Sauvegarder'),
-                                    )
-                                  : AppPrimaryButton(
-                                      label: 'Sauvegarder',
-                                      height: 56,
-                                      width: double.infinity,
-                                      onPressed: _saving ? () {} : _save,
-                                    ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Tooltip(
+                                  message: 'Annuler les modifications',
+                                  child: IconButton(
+                                    onPressed: (_hasChanges && !_saving)
+                                        ? _restoreOriginalState
+                                        : null,
+                                    icon: const Icon(Icons.undo_rounded),
+                                    color: (_hasChanges && !_saving)
+                                        ? palette.primary
+                                        : palette.mainTextColor.withOpacity(
+                                            0.4,
+                                          ),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 56,
+                                    child: (!canSave)
+                                        ? ElevatedButton(
+                                            onPressed: null,
+                                            style: ElevatedButton.styleFrom(
+                                              disabledBackgroundColor: palette
+                                                  .secondaryDark
+                                                  .withOpacity(0.7),
+                                              disabledForegroundColor: palette
+                                                  .mainTextColor
+                                                  .withOpacity(0.7),
+                                              shape: const StadiumBorder(),
+                                              textStyle: const TextStyle(
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.w700,
+                                                fontFamily: FontFamily.PAPYRUS,
+                                              ),
+                                            ),
+                                            child: const Text('Sauvegarder'),
+                                          )
+                                        : AppPrimaryButton(
+                                            label: 'Sauvegarder',
+                                            height: 56,
+                                            width: double.infinity,
+                                            onPressed: _saving ? () {} : _save,
+                                          ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         );
