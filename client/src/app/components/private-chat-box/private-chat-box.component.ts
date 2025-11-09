@@ -166,7 +166,16 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
     private loadMessages() {
         if (this.roomCode) {
             this.chatService.getMessagesByType(MessageType.PRIVATE, this.roomCode).subscribe((messages: ChatMessage[]) => {
-                this.messages = messages;
+                const filtered = messages.filter(m => {
+                    if (!m.senderUid) return true;
+
+                    const blocked = this.userAccountService.blockedUsers.some(u => u.uid === m.senderUid);
+                    const hasBlocked = this.userAccountService.isUserBlocked(m.senderUid);
+
+                    return !blocked && !hasBlocked;
+                });
+
+                this.messages = filtered;
             });
         }
     }

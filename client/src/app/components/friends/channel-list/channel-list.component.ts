@@ -50,22 +50,27 @@ export class ChannelListComponent implements AfterViewChecked {
     private currentUsername: string | null = null;
     private newOwnerHandler = (data: any) => {
         console.log('[Socket] Reçu: NewOwnerAssigned', data);
-        if (!data) return;
+        if (!data || !data.roomId || !data.newOwnerId) return;
+
+        const room = this.channels.find(c => c.roomId === data.roomId);
+        if (room) {
+            room.ownerId = data.newOwnerId;
+        }
 
         if (data.newOwnerId === this.currentUserId) {
-        this.dialog.open(SimpleDialogComponent, {
-            disableClose: true,
-            data: {
-            title: 'Changement de propriétaire',
-            messages: [
-                `Vous êtes désormais le propriétaire du canal "${data.roomName ?? data.roomId}".`,
-            ],
-            options: ['OK'],
-            confirm: false,
-            },
-        });
+            this.dialog.open(SimpleDialogComponent, {
+                disableClose: true,
+                data: {
+                    title: 'Changement de propriétaire',
+                    messages: [
+                        `Vous êtes désormais le propriétaire du canal "${data.roomName ?? data.roomId}".`,
+                    ],
+                    options: ['OK'],
+                    confirm: false,
+                },
+            });
         }
-    }
+    };
 
     private roomDeletedHandler = (data: { roomId: string; roomName?: string; deletedBy?: string }) => {
         console.log('[Socket] Reçu: privateRoomDeleted', data);
@@ -120,12 +125,6 @@ export class ChannelListComponent implements AfterViewChecked {
                 ];
             },
             error: (err: unknown) => console.error('Erreur de chargement des salles', err),
-            });
-
-            this.privateRoomService.onNewOwnerAssigned((data: any) => {
-            console.log('[Socket] Reçu: NewOwnerAssigned', data);
-
-            if (!data) return;
             });
         }
         }

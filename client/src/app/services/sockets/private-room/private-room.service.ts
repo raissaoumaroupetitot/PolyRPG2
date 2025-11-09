@@ -90,6 +90,7 @@ export class PrivateRoomService {
   onNewOwnerAssigned(callback: (data: any) => void): void {
     const uid = this.getMyUid();
     if (!uid) return;
+    this.socketService.socket.off('NewOwnerAssigned', callback);
     this.socketService.socket.on('NewOwnerAssigned', callback);
   }
 
@@ -105,6 +106,7 @@ export class PrivateRoomService {
   }
 
   onRoomDeleted(callback: (data: { roomId: string; roomName?: string; deletedBy?: string }) => void): void {
+    this.socketService.socket.off('privateRoomDeleted', callback);
     this.socketService.socket.on('privateRoomDeleted', callback);
   }
 

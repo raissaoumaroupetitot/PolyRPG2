@@ -11,6 +11,7 @@ import { MessageType } from '@common/interfaces/message-type';
 import { map, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { Subject } from 'rxjs';
+import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
 
 @Injectable({
     providedIn: 'root',
@@ -22,6 +23,7 @@ export class ChatService {
     constructor(
         private socketCommunication: SocketCommunicationService,
         private http: HttpClient,
+        private userAccountService: UserAccountService
     ) {}
 
     sendMessage(content: string, type: MessageType, roomId?: string) {
@@ -70,19 +72,37 @@ export class ChatService {
         if (roomCode && (type === MessageType.ROOM || type === MessageType.PRIVATE)) {
             params = params.set('roomCode', roomCode);
         }
-        
+
         return this.http.get<ChatMessage[]>(this.chatsUrl, { params }).pipe(
-            map((messages: ChatMessage[]) =>
-                messages.map((backendMessage) => ({
-                id: this.generateUniqueId(),
-                username: backendMessage.username,
-                message: backendMessage.message,
-                timestamp: backendMessage.timestamp,
-                senderUid: backendMessage.senderUid || 'Inconnu',
-                roomId: (backendMessage as any).roomId ?? undefined,
-                type: type                       
-            }))
-            ),
+            map((messages: ChatMessage[]) => {
+                const currentUser = this.userAccountService.accountDetails();
+                const myUid = currentUser?.uid;
+
+
+                const blockedUsers = this.userAccountService.blockedUsers.map(u => u.uid);    
+                const blockedByUsers = this.userAccountService.blockedByUsers.map(u => u.uid); 
+
+                return messages
+                    .filter((m) => {
+                        if (!m.senderUid || !myUid) return true;
+
+                        const iBlockedHim = blockedUsers.includes(m.senderUid);
+                        const heBlockedMe = blockedByUsers.includes(m.senderUid);
+
+                        const visible = !(iBlockedHim || heBlockedMe);
+
+                        return visible;
+                    })
+                    .map((backendMessage) => ({
+                        id: this.generateUniqueId(),
+                        username: backendMessage.username,
+                        message: backendMessage.message,
+                        timestamp: backendMessage.timestamp,
+                        senderUid: backendMessage.senderUid || 'Inconnu',
+                        roomId: (backendMessage as any).roomId ?? undefined,
+                        type,
+                    }));
+            })
         );
     }
 

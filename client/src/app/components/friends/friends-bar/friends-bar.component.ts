@@ -293,9 +293,9 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         this.tabChanged.emit(tab);
 
         if (tab === "friends") {
-            this.selectedChannel = null;
+        this.selectedChannel = null;
         } else if (tab === "chatRooms") {
-            this.selectedChannel = {
+            const generalChannel: PrivateRoom = {
                 roomId: "general",
                 name: "General",
                 ownerId: "system",
@@ -303,6 +303,10 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
                 isActive: true,
                 lastActivity: new Date(),
             };
+
+            this.forceSelectChannel(generalChannel);
+
+            this.forceHighlightGeneral();
         }
         this.updateContentMargin();
     }
