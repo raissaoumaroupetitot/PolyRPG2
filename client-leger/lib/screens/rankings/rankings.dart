@@ -30,6 +30,9 @@ class _RankingsPageState extends State<RankingsPage> {
   bool _requestedStats = false;
   String _sortColumn = 'lifetimeEarnings';
   bool _sortAsc = false; // default desc
+  String _rankBaseColumn =
+      'lifetimeEarnings'; // column used to assign rank values
+  Map<String, int> _originalOrder = {};
 
   @override
   void initState() {
@@ -52,6 +55,9 @@ class _RankingsPageState extends State<RankingsPage> {
           final users = _parseUsers(data);
           setState(() {
             _users = users;
+            _originalOrder = {
+              for (int i = 0; i < users.length; i++) users[i].uid: i,
+            };
           });
           if (!_requestedStats) {
             _requestedStats = true;
@@ -76,7 +82,7 @@ class _RankingsPageState extends State<RankingsPage> {
               if (s == null) return u.copyWithComputed(null);
               return u.copyWithComputed(s);
             }).toList();
-
+            _recomputeRanksForColumn(_rankBaseColumn);
             _sortUsers();
             _loading = false;
             _error = null;
@@ -124,9 +130,13 @@ class _RankingsPageState extends State<RankingsPage> {
     if (column != null) {
       if (_sortColumn == column) {
         _sortAsc = !_sortAsc;
+        _users = _users.reversed.toList();
+        return;
       } else {
         _sortColumn = column;
         _sortAsc = false;
+        _rankBaseColumn = column;
+        _recomputeRanksForColumn(column);
       }
     }
 
@@ -158,18 +168,111 @@ class _RankingsPageState extends State<RankingsPage> {
         case 'username':
           final an = a.displayName.toLowerCase();
           final bn = b.displayName.toLowerCase();
-          return dir * an.compareTo(bn);
+          final cmp = dir * an.compareTo(bn);
+          if (cmp != 0) return cmp;
+          final ar = a.rank ?? 1 << 30;
+          final br = b.rank ?? 1 << 30;
+          final rc = ar.compareTo(br);
+          if (rc != 0) return rc;
+          return a.uid.compareTo(b.uid);
         default:
           av = 0;
           bv = 0;
       }
-      if (av == bv) return 0;
+      if (av == bv) {
+        if (av == 0) {
+          final ai = _originalOrder[a.uid] ?? (1 << 30);
+          final bi = _originalOrder[b.uid] ?? (1 << 30);
+          final oc = ai.compareTo(bi);
+          if (oc != 0) return oc;
+        }
+        final ar = a.rank ?? 1 << 30;
+        final br = b.rank ?? 1 << 30;
+        final rc = ar.compareTo(br);
+        if (rc != 0) return rc;
+        return a.displayName.toLowerCase().compareTo(
+          b.displayName.toLowerCase(),
+        );
+      }
       return dir * (av.compareTo(bv));
     });
+  }
 
-    for (int i = 0; i < _users.length; i++) {
-      _users[i] = _users[i].copyWith(rank: i + 1);
+  void _recomputeRanksForColumn(String column) {
+    final snapshot = [..._users];
+    snapshot.sort((a, b) {
+      int cmp;
+      switch (column) {
+        case 'lifetimeEarnings':
+          cmp = (b.lifetimeEarnings ?? 0).compareTo(a.lifetimeEarnings ?? 0);
+          break;
+        case 'gamesPlayed':
+          cmp = b.totalGamesPlayed.compareTo(a.totalGamesPlayed);
+          break;
+        case 'wins':
+          cmp = b.wins.compareTo(a.wins);
+          break;
+        case 'winRate':
+          cmp = b.winRate.compareTo(a.winRate);
+          break;
+        case 'duration':
+          cmp = b.totalGameDurationSeconds.compareTo(
+            a.totalGameDurationSeconds,
+          );
+          break;
+        case 'username':
+          cmp = a.displayName.toLowerCase().compareTo(
+            b.displayName.toLowerCase(),
+          );
+          break;
+        default:
+          cmp = 0;
+      }
+      if (cmp != 0) return cmp;
+      if (column != 'username') {
+        num av;
+        num bv;
+        switch (column) {
+          case 'lifetimeEarnings':
+            av = (a.lifetimeEarnings ?? 0);
+            bv = (b.lifetimeEarnings ?? 0);
+            break;
+          case 'gamesPlayed':
+            av = a.totalGamesPlayed;
+            bv = b.totalGamesPlayed;
+            break;
+          case 'wins':
+            av = a.wins;
+            bv = b.wins;
+            break;
+          case 'winRate':
+            av = a.winRate;
+            bv = b.winRate;
+            break;
+          case 'duration':
+            av = a.totalGameDurationSeconds;
+            bv = b.totalGameDurationSeconds;
+            break;
+          default:
+            av = 0;
+            bv = 0;
+        }
+        if (av == 0 && bv == 0) {
+          final ai = _originalOrder[a.uid] ?? (1 << 30);
+          final bi = _originalOrder[b.uid] ?? (1 << 30);
+          final oc = ai.compareTo(bi);
+          if (oc != 0) return oc;
+        }
+      }
+      return a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase());
+    });
+    final rankByUid = <String, int>{};
+    for (int i = 0; i < snapshot.length; i++) {
+      rankByUid[snapshot[i].uid] = i + 1;
     }
+    _users = _users
+        .map((u) => u.copyWith(rank: rankByUid[u.uid] ?? u.rank))
+        .toList();
   }
 
   @override
@@ -302,9 +405,6 @@ class _RankingsPageState extends State<RankingsPage> {
                 flex: 4,
                 bold: true,
                 header: true,
-                sorted: _sortColumn == 'username',
-                ascending: _sortAsc,
-                onTap: () => setState(() => _sortUsers('username')),
               ),
               LeaderboardCell(
                 text: 'Gains à vie',
@@ -410,26 +510,33 @@ class _RankingsPageState extends State<RankingsPage> {
     final pct = (winRate.clamp(0, 100)) / 100.0;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final filled = width * pct;
+        final maxBarWidth =
+            constraints.maxWidth * 0.85; // avoid full width of column
+        final filled = maxBarWidth * pct;
         return ValueListenableBuilder<ThemePalette>(
           valueListenable: ThemeConfig.palette,
           builder: (context, palette, _) {
-            return Container(
-              height: 6,
-              decoration: BoxDecoration(
-                color: palette.secondaryDark.withOpacity(0.4),
-                borderRadius: BorderRadius.circular(3),
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
+            return Align(
+              alignment: Alignment.centerLeft,
+              child: SizedBox(
+                width: maxBarWidth,
                 child: Container(
-                  width: filled,
+                  height: 6,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [palette.primaryLight, palette.primary],
-                    ),
+                    color: palette.secondaryDark.withValues(alpha: 0.4),
                     borderRadius: BorderRadius.circular(3),
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      width: filled,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [palette.primaryLight, palette.primary],
+                        ),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
                   ),
                 ),
               ),
