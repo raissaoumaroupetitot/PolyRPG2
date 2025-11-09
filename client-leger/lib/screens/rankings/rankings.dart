@@ -491,7 +491,11 @@ class _RankingsPageState extends State<RankingsPage> {
                   ),
                   child: Row(
                     children: [
-                      LeaderboardCell(text: '${u.rank ?? index + 1}', flex: 1),
+                      LeaderboardCell(
+                        text: '',
+                        flex: 1,
+                        leading: _buildRankBadge(u.rank ?? index + 1),
+                      ),
                       LeaderboardCell(
                         text: u.displayName,
                         flex: 4,
@@ -597,6 +601,67 @@ class _RankingsPageState extends State<RankingsPage> {
     final n = name.trim();
     if (n.isEmpty) return '?';
     return n.characters.first.toUpperCase();
+  }
+
+  Widget _buildRankBadge(int rank) {
+    const double size = 28;
+    BoxDecoration decoration;
+    switch (rank) {
+      case 1:
+        decoration = const BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFFF59D), Color(0xFFFFC107)],
+          ),
+          boxShadow: [
+            BoxShadow(color: Color(0x33FFC107), blurRadius: 6, spreadRadius: 1),
+          ],
+        );
+        break;
+      case 2:
+        decoration = const BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFE0E0E0), Color(0xFFBDBDBD)],
+          ),
+        );
+        break;
+      case 3:
+        decoration = const BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFD7A86E), Color(0xFFB87333)],
+          ),
+        );
+        break;
+      default:
+        decoration = BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: 0.10),
+        );
+    }
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: decoration,
+      alignment: Alignment.center,
+      child: Text(
+        '$rank',
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          color: rank <= 3
+              ? Colors.black.withValues(alpha: 0.9)
+              : Colors.white.withValues(alpha: 0.85),
+        ),
+      ),
+    );
   }
 
   Widget _buildWinRateBar(double winRate) {
