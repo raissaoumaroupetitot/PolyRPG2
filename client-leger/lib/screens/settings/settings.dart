@@ -17,6 +17,7 @@ import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:client_leger/screens/authenticate/authenticate.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -1122,6 +1123,39 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     await AppDialogs.showInfo(context: context, title: title, message: message);
   }
 
+  Future<void> _deleteAccount() async {
+    // Confirm deletion
+    final confirmed = await AppDialogs.showConfirm(
+      context: context,
+      title: 'Supprimer le compte',
+      message:
+          'Voulez-vous vraiment supprimer ce compte? Cette action est irréversible.',
+      okLabel: 'Supprimer',
+      cancelLabel: 'Annuler',
+    );
+    if (!confirmed) return;
+
+    try {
+      await ServiceLocator.userAccount.deleteUserAccount();
+      if (!mounted) return;
+      await _showInfoDialog(
+        title: 'Compte supprimé',
+        message: 'Votre compte a été supprimé avec succès.',
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => Authenticate()),
+        (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      await _showInfoDialog(
+        title: 'Erreur',
+        message: 'Échec de la suppression du compte: $e',
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
@@ -1349,38 +1383,91 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 56,
-                      child: ValueListenableBuilder<ThemePalette>(
-                        valueListenable: ThemeConfig.palette,
-                        builder: (context, palette, _) {
-                          if (!canSave) {
-                            return ElevatedButton(
-                              onPressed: null,
-                              style: ElevatedButton.styleFrom(
-                                disabledBackgroundColor: palette.secondaryDark
-                                    .withOpacity(0.7),
-                                disabledForegroundColor: palette.mainTextColor
-                                    .withOpacity(0.7),
-                                shape: const StadiumBorder(),
-                                textStyle: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  fontFamily: FontFamily.PAPYRUS,
+                    child: ValueListenableBuilder<ThemePalette>(
+                      valueListenable: ThemeConfig.palette,
+                      builder: (context, palette, _) {
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(
+                              width: double.infinity,
+                              height: 56,
+                              child: (!canSave)
+                                  ? ElevatedButton(
+                                      onPressed: null,
+                                      style: ElevatedButton.styleFrom(
+                                        disabledBackgroundColor: palette
+                                            .secondaryDark
+                                            .withOpacity(0.7),
+                                        disabledForegroundColor: palette
+                                            .mainTextColor
+                                            .withOpacity(0.7),
+                                        shape: const StadiumBorder(),
+                                        textStyle: const TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w700,
+                                          fontFamily: FontFamily.PAPYRUS,
+                                        ),
+                                      ),
+                                      child: const Text('Sauvegarder'),
+                                    )
+                                  : AppPrimaryButton(
+                                      label: 'Sauvegarder',
+                                      height: 56,
+                                      width: double.infinity,
+                                      onPressed: _saving ? () {} : _save,
+                                    ),
+                            ),
+                            const SizedBox(height: 16),
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.red.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Colors.redAccent.withOpacity(0.6),
+                                  width: 1.5,
                                 ),
                               ),
-                              child: const Text('Sauvegarder'),
-                            );
-                          }
-                          return AppPrimaryButton(
-                            label: 'Sauvegarder',
-                            height: 56,
-                            width: double.infinity,
-                            onPressed: _saving ? () {} : _save,
-                          );
-                        },
-                      ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    'Zone dangereuse',
+                                    style: TextStyle(
+                                      color: Colors.redAccent,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      fontFamily: FontFamily.PAPYRUS,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  SizedBox(
+                                    height: 48,
+                                    child: ElevatedButton.icon(
+                                      onPressed: _deleteAccount,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            Colors.redAccent.shade700,
+                                        foregroundColor: Colors.white,
+                                        shape: const StadiumBorder(),
+                                        textStyle: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                          fontFamily: FontFamily.PAPYRUS,
+                                        ),
+                                      ),
+                                      icon: const Icon(Icons.delete_outline),
+                                      label: const Text('Supprimer le compte'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ),

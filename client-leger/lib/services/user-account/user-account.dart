@@ -244,6 +244,38 @@ class UserAccountService {
     accountDetails.value = {...curr, ...updatedUser};
   }
 
+  Future<void> deleteUserAccount() async {
+    try {
+      final token = await authService.getToken(forceRefresh: false);
+
+      final resp = await httpClient.delete(
+        Uri.parse('$serverBaseUrl/api/user/'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (resp.statusCode != 200 &&
+          resp.statusCode != 201 &&
+          resp.statusCode != 204) {
+        try {
+          final err = jsonDecode(resp.body);
+          final msg = err is Map<String, dynamic>
+              ? (err['message'] ?? resp.body).toString()
+              : resp.body.toString();
+          throw Exception(msg);
+        } catch (_) {
+          throw Exception('${resp.statusCode}');
+        }
+      }
+
+      // Local cleanup
+      await authService.signOut();
+      SocketService.I.disconnect();
+      accountDetails.value = null;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   // Fetches the user's currently selected theme from the backend and applies it
   // locally via ThemeConfig. Non-fatal: failures are ignored.
   Future<void> _applySelectedThemeFromServer() async {
