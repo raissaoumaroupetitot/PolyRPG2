@@ -4,27 +4,8 @@ import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:flutter/material.dart';
-
-// Models
-class Player {
-  final String id;
-  final String name;
-  final String avatarSrc;
-  final bool isDisconnected;
-  final bool isBot;
-  final bool isAdmin;
-  final Map<String, dynamic> postGameStats;
-  
-  Player({
-    required this.id,
-    required this.name,
-    required this.avatarSrc,
-    this.isDisconnected = false,
-    this.isBot = false,
-    this.isAdmin = false,
-    required this.postGameStats,
-  });
-}
+import 'package:client_leger/interfaces/player.dart';
+import 'package:client_leger/interfaces/position.dart';
 
 class GlobalStat {
   final String id;
@@ -44,8 +25,8 @@ class PostGameAttribute {
   final String id;
   final String key;
   final String displayText;
-  final bool isGrouped; // New field to identify grouped attributes
-  final List<String>? groupKeys; // Keys for sub-sorting (e.g., ['victories', 'draws', 'defeats'])
+  final bool isGrouped;
+  final List<String>? groupKeys;
   
   PostGameAttribute({
     required this.id,
@@ -352,6 +333,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
     sortedPlayers = List.from(widget.players);
     
     sortedPlayers.sort((a, b) {
+      if (a.postGameStats == null || b.postGameStats == null) return 0;
+      
       var aValue = a.postGameStats[attribute];
       var bValue = b.postGameStats[attribute];
       
@@ -472,7 +455,7 @@ class _SingleGlobalStatState extends State<SingleGlobalStat> {
   }
 }
 
-// Grouped Post Game Attribute Header (for W/D/L)
+// Grouped Post Game Attribute Header
 class GroupedPostGameAttributeHeader extends StatefulWidget {
   final PostGameAttribute attribute;
   final Map<String, SortOrder> sortOrders;
@@ -506,7 +489,6 @@ class _GroupedPostGameAttributeHeaderState extends State<GroupedPostGameAttribut
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Sort buttons row
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: groupKeys.map((key) {
@@ -521,7 +503,6 @@ class _GroupedPostGameAttributeHeaderState extends State<GroupedPostGameAttribut
               }).toList(),
             ),
             SizedBox(height: 4),
-            // Label
             Text(
               widget.attribute.displayText,
               textAlign: TextAlign.center,
@@ -629,6 +610,19 @@ class _PostGameAttributeHeaderState extends State<PostGameAttributeHeader> {
   }
 }
 
+// Helper functions
+bool _isPlayerDisconnected(Player player) {
+  return player.status != null && 
+         (player.status == 'disconnected' || player.status == 'pendingDisconnection');
+}
+
+String _getAvatarSrc(Player player) {
+  if (player.avatar != null && player.avatar is Map) {
+    return player.avatar['src'] ?? 'assets/images/characters/default.webp';
+  }
+  return 'assets/images/characters/default.webp';
+}
+
 // Player Statistics Component
 class PlayerStatistics extends StatelessWidget {
   final Player player;
@@ -655,6 +649,7 @@ class PlayerStatistics extends StatelessWidget {
     final nameWidth = screenWidth * 0.25;
     final totalStatWidth = screenWidth - decorationBarWidth - avatarWidth - avatarMargin - nameWidth;
     final statWidth = totalStatWidth / postGameAttributes.length;
+    final isDisconnected = _isPlayerDisconnected(player);
 
     return Container(
       width: screenWidth,
@@ -666,22 +661,10 @@ class PlayerStatistics extends StatelessWidget {
           begin: Alignment.centerRight,
           end: Alignment.centerLeft,
           colors: isCurrentPlayer
-              ? [
-                  Colors.transparent,
-                  Color(0x26FFF098),
-                  Color(0x40FFF098),
-                ]
-              : player.isDisconnected
-                  ? [
-                      Colors.transparent,
-                      Color(0x33B50505),
-                      Color(0x40B50505),
-                    ]
-                  : [
-                      Colors.transparent,
-                      Color(0x33848484),
-                      Color(0x40A3A3A3),
-                    ],
+              ? [Colors.transparent, Color(0x26FFF098), Color(0x40FFF098)]
+              : isDisconnected
+                  ? [Colors.transparent, Color(0x33B50505), Color(0x40B50505)]
+                  : [Colors.transparent, Color(0x33848484), Color(0x40A3A3A3)],
         ),
       ),
       child: Row(
@@ -690,7 +673,7 @@ class PlayerStatistics extends StatelessWidget {
             width: decorationBarWidth,
             height: 80,
             decoration: BoxDecoration(
-              color: player.isDisconnected
+              color: isDisconnected
                   ? Color(0xFFC82020)
                   : isCurrentPlayer
                       ? Color(0xFFfff990)
@@ -704,11 +687,11 @@ class PlayerStatistics extends StatelessWidget {
             margin: EdgeInsets.only(right: avatarMargin),
             child: ClipRRect(
               child: ColorFiltered(
-                colorFilter: player.isDisconnected
+                colorFilter: isDisconnected
                     ? ColorFilter.mode(Colors.grey, BlendMode.saturation)
                     : ColorFilter.mode(Colors.transparent, BlendMode.multiply),
                 child: Image.asset(
-                  player.avatarSrc,
+                  _getAvatarSrc(player),
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
@@ -729,9 +712,7 @@ class PlayerStatistics extends StatelessWidget {
                     'assets/images/leaves/leafL_light.webp',
                     width: 40,
                     height: 60,
-                    errorBuilder: (context, error, stackTrace) {
-                      return SizedBox(width: 40, height: 60);
-                    },
+                    errorBuilder: (context, error, stackTrace) => SizedBox(width: 40, height: 60),
                   ),
                   SizedBox(width: 8),
                 ],
@@ -739,13 +720,11 @@ class PlayerStatistics extends StatelessWidget {
                   child: Text(
                     player.name,
                     style: TextStyle(
-                      color: player.isDisconnected ? Color(0xFF969696) : Colors.white,
+                      color: isDisconnected ? Color(0xFF969696) : Colors.white,
                       fontSize: 16,
                       fontFamily: 'Papyrus',
                       fontWeight: FontWeight.bold,
-                      decoration: player.isDisconnected
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
+                      decoration: isDisconnected ? TextDecoration.lineThrough : TextDecoration.none,
                     ),
                   ),
                 ),
@@ -755,9 +734,7 @@ class PlayerStatistics extends StatelessWidget {
                     'assets/images/leaves/leafR_light.webp',
                     width: 40,
                     height: 60,
-                    errorBuilder: (context, error, stackTrace) {
-                      return SizedBox(width: 40, height: 60);
-                    },
+                    errorBuilder: (context, error, stackTrace) => SizedBox(width: 40, height: 60),
                   ),
                 ],
               ],
@@ -765,10 +742,12 @@ class PlayerStatistics extends StatelessWidget {
           ),
           ...postGameAttributes.map((attr) {
             if (attr.isGrouped && attr.groupKeys != null) {
-              // Display grouped stats as "W/D/L"
-              final values = attr.groupKeys!.map((key) => 
-                '${player.postGameStats[key] ?? 0}'
-              ).join('/');
+              final values = attr.groupKeys!.map((key) {
+                if (player.postGameStats != null && player.postGameStats is Map) {
+                  return '${player.postGameStats[key] ?? 0}';
+                }
+                return '0';
+              }).join('/');
               
               return SizedBox(
                 width: statWidth,
@@ -776,9 +755,7 @@ class PlayerStatistics extends StatelessWidget {
                   child: Text(
                     values,
                     style: TextStyle(
-                      color: selectedAttribute == attr.key
-                          ? Color(0xFFfff990)
-                          : Colors.white,
+                      color: selectedAttribute == attr.key ? Color(0xFFfff990) : Colors.white,
                       fontSize: 18,
                       fontFamily: 'Papyrus',
                       fontWeight: FontWeight.bold,
@@ -787,16 +764,17 @@ class PlayerStatistics extends StatelessWidget {
                 ),
               );
             } else {
-              // Display regular stat
+              final statValue = (player.postGameStats != null && player.postGameStats is Map)
+                  ? player.postGameStats[attr.key] ?? 0
+                  : 0;
+              
               return SizedBox(
                 width: statWidth,
                 child: Center(
                   child: Text(
-                    '${player.postGameStats[attr.key] ?? 0}',
+                    '$statValue',
                     style: TextStyle(
-                      color: selectedAttribute == attr.key
-                          ? Color(0xFFfff990)
-                          : Colors.white,
+                      color: selectedAttribute == attr.key ? Color(0xFFfff990) : Colors.white,
                       fontSize: 18,
                       fontFamily: 'Papyrus',
                       fontWeight: FontWeight.bold,
@@ -812,116 +790,86 @@ class PlayerStatistics extends StatelessWidget {
   }
 }
 
-// MOCK DATA FOR TESTING
+// MOCK DATA
 List<Player> getMockPlayers() {
   return [
     Player(
       id: 'player1',
       name: 'Monkey D. Luffy',
-      avatarSrc: 'assets/images/characters/Zeus.webp',
-      isDisconnected: false,
-      isBot: false,
-      isAdmin: true,
-      postGameStats: {
-        'combats': 8,
-        'victories': 6,
-        'draws': 1,
-        'defeats': 1,
-        'damageDealt': 24,
-        'damageTaken': 12,
-        'itemsObtained': 5,
-        'tilesVisited': 32,
-      },
+      avatar: {'id': 1, 'name': 'Zeus', 'src': 'assets/images/characters/Zeus.webp', 'price': 0},
+      isActive: true,
+      status: 'admin',
+      postGameStats: {'combats': 8, 'victories': 6, 'draws': 1, 'defeats': 1, 'damageDealt': 24, 'damageTaken': 12, 'itemsObtained': 5, 'tilesVisited': 32},
+      inventory: [],
+      position: Position(x: 0, y: 0),
+      positionHistory: [],
+      collectedItems: [],
+      spawnPosition: Position(x: 0, y: 0),
     ),
     Player(
       id: 'player2',
       name: 'Roronoa Zoro',
-      avatarSrc: 'assets/images/characters/Poseidon.webp',
-      isDisconnected: false,
-      isBot: false,
-      isAdmin: false,
-      postGameStats: {
-        'combats': 7,
-        'victories': 5,
-        'draws': 0,
-        'defeats': 2,
-        'damageDealt': 28,
-        'damageTaken': 15,
-        'itemsObtained': 3,
-        'tilesVisited': 28,
-      },
+      avatar: {'id': 2, 'name': 'Poseidon', 'src': 'assets/images/characters/Poseidon.webp', 'price': 0},
+      isActive: true,
+      status: 'regular-player',
+      postGameStats: {'combats': 7, 'victories': 5, 'draws': 0, 'defeats': 2, 'damageDealt': 28, 'damageTaken': 15, 'itemsObtained': 3, 'tilesVisited': 28},
+      inventory: [],
+      position: Position(x: 0, y: 0),
+      positionHistory: [],
+      collectedItems: [],
+      spawnPosition: Position(x: 0, y: 0),
     ),
     Player(
       id: 'player3',
       name: 'Nami',
-      avatarSrc: 'assets/images/characters/Aphrodite.webp',
-      isDisconnected: false,
-      isBot: true,
-      isAdmin: false,
-      postGameStats: {
-        'combats': 4,
-        'victories': 2,
-        'draws': 1,
-        'defeats': 1,
-        'damageDealt': 11,
-        'damageTaken': 8,
-        'itemsObtained': 7,
-        'tilesVisited': 25,
-      },
+      avatar: {'id': 3, 'name': 'Aphrodite', 'src': 'assets/images/characters/Aphrodite.webp', 'price': 0},
+      isActive: true,
+      status: 'bot',
+      postGameStats: {'combats': 4, 'victories': 2, 'draws': 1, 'defeats': 1, 'damageDealt': 11, 'damageTaken': 8, 'itemsObtained': 7, 'tilesVisited': 25},
+      inventory: [],
+      position: Position(x: 0, y: 0),
+      positionHistory: [],
+      collectedItems: [],
+      spawnPosition: Position(x: 0, y: 0),
     ),
     Player(
       id: 'player4',
       name: 'Usopp',
-      avatarSrc: 'assets/images/characters/Artemis.webp',
-      isDisconnected: true,
-      isBot: false,
-      isAdmin: false,
-      postGameStats: {
-        'combats': 3,
-        'victories': 1,
-        'draws': 0,
-        'defeats': 2,
-        'damageDealt': 7,
-        'damageTaken': 18,
-        'itemsObtained': 2,
-        'tilesVisited': 18,
-      },
+      avatar: {'id': 4, 'name': 'Artemis', 'src': 'assets/images/characters/Artemis.webp', 'price': 0},
+      isActive: false,
+      status: 'disconnected',
+      postGameStats: {'combats': 3, 'victories': 1, 'draws': 0, 'defeats': 2, 'damageDealt': 7, 'damageTaken': 18, 'itemsObtained': 2, 'tilesVisited': 18},
+      inventory: [],
+      position: Position(x: 0, y: 0),
+      positionHistory: [],
+      collectedItems: [],
+      spawnPosition: Position(x: 0, y: 0),
     ),
     Player(
       id: 'player5',
       name: 'Sanji',
-      avatarSrc: 'assets/images/characters/Dionysus.webp',
-      isDisconnected: false,
-      isBot: false,
-      isAdmin: false,
-      postGameStats: {
-        'combats': 6,
-        'victories': 4,
-        'draws': 1,
-        'defeats': 1,
-        'damageDealt': 19,
-        'damageTaken': 10,
-        'itemsObtained': 4,
-        'tilesVisited': 30,
-      },
+      avatar: {'id': 5, 'name': 'Dionysus', 'src': 'assets/images/characters/Dionysus.webp', 'price': 0},
+      isActive: true,
+      status: 'regular-player',
+      postGameStats: {'combats': 6, 'victories': 4, 'draws': 1, 'defeats': 1, 'damageDealt': 19, 'damageTaken': 10, 'itemsObtained': 4, 'tilesVisited': 30},
+      inventory: [],
+      position: Position(x: 0, y: 0),
+      positionHistory: [],
+      collectedItems: [],
+      spawnPosition: Position(x: 0, y: 0),
     ),
     Player(
       id: 'player6',
       name: 'Tony Tony Chopper',
-      avatarSrc: 'assets/images/characters/Demeter.webp',
-      isDisconnected: false,
-      isBot: false,
-      isAdmin: false,
-      postGameStats: {
-        'combats': 5,
-        'victories': 3,
-        'draws': 0,
-        'defeats': 2,
-        'damageDealt': 13,
-        'damageTaken': 14,
-        'itemsObtained': 6,
-        'tilesVisited': 22,
-      },
+      avatar: {'id': 6, 'name': 'Demeter', 'src': 'assets/images/characters/Demeter.webp', 'price': 0},
+      isActive: true,
+      status: 'regular-player',
+      postGameStats: {'combats': 5, 'victories': 3, 'draws': 0, 'defeats': 2, 'damageDealt': 13, 'damageTaken': 10, 'itemsObtained': 4, 'tilesVisited': 30},
+      inventory: [],
+      position: Position(x: 0, y: 0),
+      positionHistory: [],
+      collectedItems: [],
+      spawnPosition: Position(x: 0, y: 0),
     ),
   ];
 }
@@ -953,7 +901,6 @@ List<GlobalStat> getMockGlobalStats() {
   ];
 }
 
-// Example usage in your app:
 class PostGameLobbyExample extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
