@@ -44,11 +44,15 @@ class PostGameAttribute {
   final String id;
   final String key;
   final String displayText;
+  final bool isGrouped; // New field to identify grouped attributes
+  final List<String>? groupKeys; // Keys for sub-sorting (e.g., ['victories', 'draws', 'defeats'])
   
   PostGameAttribute({
     required this.id,
     required this.key,
     required this.displayText,
+    this.isGrouped = false,
+    this.groupKeys,
   });
 }
 
@@ -111,16 +115,15 @@ class _PostGameLobbyState extends State<PostGameLobby> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
            colors: [
-              Color(0xFF131312), // rgb(19, 19, 18)
-              Color(0xFF363030), // rgb(54, 48, 48) at 60%
-              Color(0xFF514c3e), // #514c3e
+              Color(0xFF131312),
+              Color(0xFF363030),
+              Color(0xFF514c3e),
             ],
             stops: [0.0, 0.6, 1.0],
           ),
         ),
         child: Column(
           children: [
-            // AppHeader at the top
             AppHeader(
               title: 'Fin de partie',
               showRankings: false,
@@ -139,11 +142,9 @@ class _PostGameLobbyState extends State<PostGameLobby> {
               },
               onTapLogout: () => performLogoutFlow(context),
             ),
-            // Middle Container
             Expanded(
               child: Row(
                 children: [
-                  // Left Container
                   SizedBox(
                     width: MediaQuery.of(context).size.width * 0.25,
                     child: Column(
@@ -156,7 +157,6 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                       ],
                     ),
                   ),
-                  // Right Container
                   Expanded(
                     child: Column(
                       children: [
@@ -181,7 +181,6 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                 ],
               ),
             ),
-            // Bottom Container
             _buildBottomContainer(),
           ],
         ),
@@ -302,21 +301,24 @@ class _PostGameLobbyState extends State<PostGameLobby> {
       height: 80,
       child: Row(
         children: [
-          // Empty space for decoration bar
           SizedBox(width: decorationBarWidth),
-          // Empty space for avatar
           SizedBox(width: avatarWidth + avatarMargin),
-          // Empty space for name
           SizedBox(width: nameWidth),
-          // Stat headers
           ...widget.postGameAttributes.map((attr) => SizedBox(
                 width: statWidth,
-                child: PostGameAttributeHeader(
-                  attribute: attr,
-                  sortOrder: sortOrders[attr.key] ?? SortOrder.unsorted,
-                  onSort: () => _handleSort(attr.key),
-                  onSelect: () => setState(() => selectedAttribute = attr.key),
-                ),
+                child: attr.isGrouped
+                    ? GroupedPostGameAttributeHeader(
+                        attribute: attr,
+                        sortOrders: sortOrders,
+                        onSort: _handleSort,
+                        onSelect: () => setState(() => selectedAttribute = attr.key),
+                      )
+                    : PostGameAttributeHeader(
+                        attribute: attr,
+                        sortOrder: sortOrders[attr.key] ?? SortOrder.unsorted,
+                        onSort: () => _handleSort(attr.key),
+                        onSelect: () => setState(() => selectedAttribute = attr.key),
+                      ),
               )),
         ],
       ),
@@ -327,7 +329,6 @@ class _PostGameLobbyState extends State<PostGameLobby> {
     setState(() {
       final current = sortOrders[attribute] ?? SortOrder.unsorted;
       
-      // Clear all other sort orders
       sortOrders.clear();
       
       switch (current) {
@@ -354,9 +355,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
       var aValue = a.postGameStats[attribute];
       var bValue = b.postGameStats[attribute];
       
-      // Handle string comparisons (like combatRecord)
       if (aValue is String && bValue is String) {
-        // For combat records (W/D/L), compare by wins first
         if (attribute == 'combatRecord') {
           var aWins = int.tryParse(aValue.split('/')[0]) ?? 0;
           var bWins = int.tryParse(bValue.split('/')[0]) ?? 0;
@@ -369,7 +368,6 @@ class _PostGameLobbyState extends State<PostGameLobby> {
             : bValue.compareTo(aValue);
       }
       
-      // Handle numeric comparisons
       var aNum = (aValue is num) ? aValue : 0;
       var bNum = (bValue is num) ? bValue : 0;
       
@@ -391,12 +389,12 @@ class _PostGameLobbyState extends State<PostGameLobby> {
           );
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: Color(0xFFc9a93a),
+          backgroundColor: Color(0xFFFFF990),
           foregroundColor: Color(0xFF1a1a1a),
           padding: EdgeInsets.symmetric(horizontal: 60, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(48),
-            side: BorderSide(color: Color(0xFFe6c24d), width: 2),
+            side: BorderSide(color: Color(0xFFFFF990), width: 2),
           ),
           elevation: 4,
         ),
@@ -471,6 +469,90 @@ class _SingleGlobalStatState extends State<SingleGlobalStat> {
         ),
       ),
     );
+  }
+}
+
+// Grouped Post Game Attribute Header (for W/D/L)
+class GroupedPostGameAttributeHeader extends StatefulWidget {
+  final PostGameAttribute attribute;
+  final Map<String, SortOrder> sortOrders;
+  final Function(String) onSort;
+  final VoidCallback onSelect;
+
+  const GroupedPostGameAttributeHeader({
+    Key? key,
+    required this.attribute,
+    required this.sortOrders,
+    required this.onSort,
+    required this.onSelect,
+  }) : super(key: key);
+
+  @override
+  State<GroupedPostGameAttributeHeader> createState() => _GroupedPostGameAttributeHeaderState();
+}
+
+class _GroupedPostGameAttributeHeaderState extends State<GroupedPostGameAttributeHeader> {
+  bool isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final groupKeys = widget.attribute.groupKeys ?? [];
+    
+    return MouseRegion(
+      onEnter: (_) => setState(() => isHovered = true),
+      onExit: (_) => setState(() => isHovered = false),
+      child: Container(
+        height: 80,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Sort buttons row
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: groupKeys.map((key) {
+                final sortOrder = widget.sortOrders[key] ?? SortOrder.unsorted;
+                return Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 2),
+                  child: GestureDetector(
+                    onTap: () => widget.onSort(key),
+                    child: _buildMiniSortIcon(sortOrder),
+                  ),
+                );
+              }).toList(),
+            ),
+            SizedBox(height: 4),
+            // Label
+            Text(
+              widget.attribute.displayText,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: isHovered ? Color(0xFFfff990) : Colors.white,
+                fontSize: isHovered ? 12.5 : 11.2,
+                fontFamily: 'Papyrus',
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMiniSortIcon(SortOrder sortOrder) {
+    IconData icon;
+    switch (sortOrder) {
+      case SortOrder.ascending:
+        icon = Icons.arrow_upward;
+        break;
+      case SortOrder.descending:
+        icon = Icons.arrow_downward;
+        break;
+      case SortOrder.unsorted:
+      default:
+        icon = Icons.unfold_more;
+        break;
+    }
+    return Icon(icon, color: Colors.white70, size: 16);
   }
 }
 
@@ -604,7 +686,6 @@ class PlayerStatistics extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Decoration bar
           Container(
             width: decorationBarWidth,
             height: 80,
@@ -617,13 +698,11 @@ class PlayerStatistics extends StatelessWidget {
               border: Border.all(color: Colors.white.withOpacity(0.05), width: 0.5),
             ),
           ),
-          // Avatar
           Container(
             width: avatarWidth,
             height: 81.6,
             margin: EdgeInsets.only(right: avatarMargin),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
               child: ColorFiltered(
                 colorFilter: player.isDisconnected
                     ? ColorFilter.mode(Colors.grey, BlendMode.saturation)
@@ -641,7 +720,6 @@ class PlayerStatistics extends StatelessWidget {
               ),
             ),
           ),
-          // Name section with winner decorations
           SizedBox(
             width: nameWidth,
             child: Row(
@@ -685,8 +763,32 @@ class PlayerStatistics extends StatelessWidget {
               ],
             ),
           ),
-          // Stats
-          ...postGameAttributes.map((attr) => SizedBox(
+          ...postGameAttributes.map((attr) {
+            if (attr.isGrouped && attr.groupKeys != null) {
+              // Display grouped stats as "W/D/L"
+              final values = attr.groupKeys!.map((key) => 
+                '${player.postGameStats[key] ?? 0}'
+              ).join('/');
+              
+              return SizedBox(
+                width: statWidth,
+                child: Center(
+                  child: Text(
+                    values,
+                    style: TextStyle(
+                      color: selectedAttribute == attr.key
+                          ? Color(0xFFfff990)
+                          : Colors.white,
+                      fontSize: 18,
+                      fontFamily: 'Papyrus',
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              );
+            } else {
+              // Display regular stat
+              return SizedBox(
                 width: statWidth,
                 child: Center(
                   child: Text(
@@ -701,7 +803,9 @@ class PlayerStatistics extends StatelessWidget {
                     ),
                   ),
                 ),
-              )),
+              );
+            }
+          }),
         ],
       ),
     );
@@ -720,11 +824,13 @@ List<Player> getMockPlayers() {
       isAdmin: true,
       postGameStats: {
         'combats': 8,
-        'combatRecord': '6/1/1',
-        'dmgDealt': 24,
-        'dmgRecieved': 12,
-        'objectsTaken': 5,
-        'tilesVisitedPct': 32,
+        'victories': 6,
+        'draws': 1,
+        'defeats': 1,
+        'damageDealt': 24,
+        'damageTaken': 12,
+        'itemsObtained': 5,
+        'tilesVisited': 32,
       },
     ),
     Player(
@@ -736,11 +842,13 @@ List<Player> getMockPlayers() {
       isAdmin: false,
       postGameStats: {
         'combats': 7,
-        'combatRecord': '5/0/2',
-        'dmgDealt': 28,
-        'dmgRecieved': 15,
-        'objectsTaken': 3,
-        'tilesVisitedPct': 28,
+        'victories': 5,
+        'draws': 0,
+        'defeats': 2,
+        'damageDealt': 28,
+        'damageTaken': 15,
+        'itemsObtained': 3,
+        'tilesVisited': 28,
       },
     ),
     Player(
@@ -752,11 +860,13 @@ List<Player> getMockPlayers() {
       isAdmin: false,
       postGameStats: {
         'combats': 4,
-        'combatRecord': '2/1/1',
-        'dmgDealt': 11,
-        'dmgRecieved': 8,
-        'objectsTaken': 7,
-        'tilesVisitedPct': 25,
+        'victories': 2,
+        'draws': 1,
+        'defeats': 1,
+        'damageDealt': 11,
+        'damageTaken': 8,
+        'itemsObtained': 7,
+        'tilesVisited': 25,
       },
     ),
     Player(
@@ -768,11 +878,13 @@ List<Player> getMockPlayers() {
       isAdmin: false,
       postGameStats: {
         'combats': 3,
-        'combatRecord': '1/0/2',
-        'dmgDealt': 7,
-        'dmgRecieved': 18,
-        'objectsTaken': 2,
-        'tilesVisitedPct': 18,
+        'victories': 1,
+        'draws': 0,
+        'defeats': 2,
+        'damageDealt': 7,
+        'damageTaken': 18,
+        'itemsObtained': 2,
+        'tilesVisited': 18,
       },
     ),
     Player(
@@ -784,11 +896,13 @@ List<Player> getMockPlayers() {
       isAdmin: false,
       postGameStats: {
         'combats': 6,
-        'combatRecord': '4/1/1',
-        'dmgDealt': 19,
-        'dmgRecieved': 10,
-        'objectsTaken': 4,
-        'tilesVisitedPct': 30,
+        'victories': 4,
+        'draws': 1,
+        'defeats': 1,
+        'damageDealt': 19,
+        'damageTaken': 10,
+        'itemsObtained': 4,
+        'tilesVisited': 30,
       },
     ),
     Player(
@@ -800,11 +914,13 @@ List<Player> getMockPlayers() {
       isAdmin: false,
       postGameStats: {
         'combats': 5,
-        'combatRecord': '3/0/2',
-        'dmgDealt': 13,
-        'dmgRecieved': 14,
-        'objectsTaken': 6,
-        'tilesVisitedPct': 22,
+        'victories': 3,
+        'draws': 0,
+        'defeats': 2,
+        'damageDealt': 13,
+        'damageTaken': 14,
+        'itemsObtained': 6,
+        'tilesVisited': 22,
       },
     ),
   ];
@@ -813,11 +929,17 @@ List<Player> getMockPlayers() {
 List<PostGameAttribute> getMockAttributes() {
   return [
     PostGameAttribute(id: '1', key: 'combats', displayText: 'Combats'),
-    PostGameAttribute(id: '2', key: 'combatRecord', displayText: 'W/D/L'),
-    PostGameAttribute(id: '3', key: 'dmgDealt', displayText: 'Damage Dealt'),
-    PostGameAttribute(id: '4', key: 'dmgRecieved', displayText: 'Damage Recieved'),
-    PostGameAttribute(id: '5', key: 'objectsTaken', displayText: 'Objects Taken'),
-    PostGameAttribute(id: '6', key: 'tilesVisitedPct', displayText: '% Tiles Visited'),
+    PostGameAttribute(
+      id: '2', 
+      key: 'wdl', 
+      displayText: 'W/D/L',
+      isGrouped: true,
+      groupKeys: ['victories', 'draws', 'defeats'],
+    ),
+    PostGameAttribute(id: '5', key: 'damageDealt', displayText: 'Damage Dealt'),
+    PostGameAttribute(id: '6', key: 'damageTaken', displayText: 'Damage Taken'),
+    PostGameAttribute(id: '7', key: 'itemsObtained', displayText: 'Items Obtained'),
+    PostGameAttribute(id: '8', key: 'tilesVisited', displayText: 'Tiles Visited'),
   ];
 }
 
