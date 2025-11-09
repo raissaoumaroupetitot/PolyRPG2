@@ -5,6 +5,8 @@ import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/models/leaderboard_user.dart';
+import 'package:client_leger/widgets/leaderboard/leaderboard_cell.dart';
 import 'package:flutter/material.dart';
 
 class RankingsPage extends StatefulWidget {
@@ -15,7 +17,7 @@ class RankingsPage extends StatefulWidget {
 }
 
 class _RankingsPageState extends State<RankingsPage> {
-  List<_LeaderboardUser> _users = const [];
+  List<LeaderboardUser> _users = const [];
   bool _loading = true;
   String? _error;
 
@@ -140,7 +142,7 @@ class _RankingsPageState extends State<RankingsPage> {
     super.dispose();
   }
 
-  List<_LeaderboardUser> _parseUsers(dynamic data) {
+  List<LeaderboardUser> _parseUsers(dynamic data) {
     final list = <Map<String, dynamic>>[];
     if (data is List) {
       for (final e in data) {
@@ -151,10 +153,10 @@ class _RankingsPageState extends State<RankingsPage> {
         if (v is Map) list.add(Map<String, dynamic>.from(v));
       }
     }
-    return list.map(_LeaderboardUser.fromJson).toList();
+    return list.map(LeaderboardUser.fromJson).toList();
   }
 
-  List<_UserStats> _parseStats(dynamic data) {
+  List<UserStats> _parseStats(dynamic data) {
     final list = <Map<String, dynamic>>[];
     if (data is List) {
       for (final e in data) {
@@ -169,7 +171,7 @@ class _RankingsPageState extends State<RankingsPage> {
         }
       }
     }
-    return list.map(_UserStats.fromJson).toList();
+    return list.map(UserStats.fromJson).toList();
   }
 
   @override
@@ -242,13 +244,13 @@ class _RankingsPageState extends State<RankingsPage> {
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
           child: Row(
             children: const [
-              _Cell(text: 'Rang', flex: 1, bold: true),
-              _Cell(text: 'Nom d\'utilisateur', flex: 4, bold: true),
-              _Cell(text: 'Gains à vie', flex: 3, bold: true),
-              _Cell(text: 'Parties jouées', flex: 2, bold: true),
-              _Cell(text: 'Victoires', flex: 2, bold: true),
-              _Cell(text: 'Taux de victoire', flex: 3, bold: true),
-              _Cell(text: 'Durée totale de jeu', flex: 3, bold: true),
+              LeaderboardCell(text: 'Rang', flex: 1, bold: true),
+              LeaderboardCell(text: 'Nom d\'utilisateur', flex: 4, bold: true),
+              LeaderboardCell(text: 'Gains à vie', flex: 3, bold: true),
+              LeaderboardCell(text: 'Parties jouées', flex: 2, bold: true),
+              LeaderboardCell(text: 'Victoires', flex: 2, bold: true),
+              LeaderboardCell(text: 'Taux de victoire', flex: 3, bold: true),
+              LeaderboardCell(text: 'Durée totale de jeu', flex: 3, bold: true),
             ],
           ),
         ),
@@ -267,13 +269,19 @@ class _RankingsPageState extends State<RankingsPage> {
                 ),
                 child: Row(
                   children: [
-                    _Cell(text: '${u.rank ?? index + 1}', flex: 1),
-                    _Cell(text: u.displayName, flex: 4),
-                    _Cell(text: (u.lifetimeEarnings ?? 0).toString(), flex: 3),
-                    _Cell(text: '${u.totalGamesPlayed}', flex: 2),
-                    _Cell(text: '${u.wins}', flex: 2),
-                    _Cell(text: '${u.winRate.toStringAsFixed(2)}%', flex: 3),
-                    _Cell(
+                    LeaderboardCell(text: '${u.rank ?? index + 1}', flex: 1),
+                    LeaderboardCell(text: u.displayName, flex: 4),
+                    LeaderboardCell(
+                      text: (u.lifetimeEarnings ?? 0).toString(),
+                      flex: 3,
+                    ),
+                    LeaderboardCell(text: '${u.totalGamesPlayed}', flex: 2),
+                    LeaderboardCell(text: '${u.wins}', flex: 2),
+                    LeaderboardCell(
+                      text: '${u.winRate.toStringAsFixed(2)}%',
+                      flex: 3,
+                    ),
+                    LeaderboardCell(
                       text: _formatDuration(u.totalGameDurationSeconds),
                       flex: 3,
                     ),
@@ -294,152 +302,5 @@ class _RankingsPageState extends State<RankingsPage> {
     final s = seconds % 60;
     String two(int v) => v.toString().padLeft(2, '0');
     return '${two(h)}:${two(m)}:${two(s)}';
-  }
-}
-
-class _LeaderboardUser {
-  final String uid;
-  final String? username;
-  final String? email;
-  final int? lifetimeEarnings;
-
-  final int? rank;
-  final int totalGamesPlayed;
-  final int wins;
-  final double winRate; // 0..100
-  final int totalGameDurationSeconds;
-
-  const _LeaderboardUser({
-    required this.uid,
-    this.username,
-    this.email,
-    this.lifetimeEarnings,
-    this.rank,
-    this.totalGamesPlayed = 0,
-    this.wins = 0,
-    this.winRate = 0.0,
-    this.totalGameDurationSeconds = 0,
-  });
-
-  String get displayName => (username?.trim().isNotEmpty == true)
-      ? username!.trim()
-      : (email?.trim().isNotEmpty == true ? email!.trim() : uid);
-
-  _LeaderboardUser copyWith({
-    String? uid,
-    String? username,
-    String? email,
-    int? lifetimeEarnings,
-    int? rank,
-    int? totalGamesPlayed,
-    int? wins,
-    double? winRate,
-    int? totalGameDurationSeconds,
-  }) => _LeaderboardUser(
-    uid: uid ?? this.uid,
-    username: username ?? this.username,
-    email: email ?? this.email,
-    lifetimeEarnings: lifetimeEarnings ?? this.lifetimeEarnings,
-    rank: rank ?? this.rank,
-    totalGamesPlayed: totalGamesPlayed ?? this.totalGamesPlayed,
-    wins: wins ?? this.wins,
-    winRate: winRate ?? this.winRate,
-    totalGameDurationSeconds:
-        totalGameDurationSeconds ?? this.totalGameDurationSeconds,
-  );
-
-  _LeaderboardUser copyWithComputed(_UserStats? s) {
-    if (s == null) {
-      return copyWith(
-        totalGamesPlayed: 0,
-        wins: 0,
-        winRate: 0,
-        totalGameDurationSeconds: 0,
-      );
-    }
-    final totalGames = (s.numOfClassicPartiesPlayed + s.numOfCTFPartiesPlayed);
-    final wins = s.numOfPartiesWon;
-    final winRate = totalGames > 0 ? (wins / totalGames) * 100.0 : 0.0;
-    final totalSeconds = s.gameDurationsForPlayer
-        .fold<double>(0.0, (a, b) => a + b)
-        .round();
-    return copyWith(
-      totalGamesPlayed: totalGames,
-      wins: wins,
-      winRate: double.parse(winRate.toStringAsFixed(2)),
-      totalGameDurationSeconds: totalSeconds,
-    );
-  }
-
-  factory _LeaderboardUser.fromJson(Map<String, dynamic> j) {
-    String id = (j['uid'] ?? '').toString();
-    String? username = (j['username'] as String?);
-    String? email = (j['email'] as String?);
-    int? earnings;
-    final rawEarn = j['lifetimeEarnings'];
-    if (rawEarn is num) earnings = rawEarn.toInt();
-    if (rawEarn is String) earnings = int.tryParse(rawEarn);
-
-    return _LeaderboardUser(
-      uid: id,
-      username: username,
-      email: email,
-      lifetimeEarnings: earnings,
-    );
-  }
-}
-
-class _UserStats {
-  final String uid;
-  final int numOfClassicPartiesPlayed;
-  final int numOfCTFPartiesPlayed;
-  final int numOfPartiesWon;
-  final List<double> gameDurationsForPlayer;
-
-  const _UserStats({
-    required this.uid,
-    required this.numOfClassicPartiesPlayed,
-    required this.numOfCTFPartiesPlayed,
-    required this.numOfPartiesWon,
-    required this.gameDurationsForPlayer,
-  });
-
-  factory _UserStats.fromJson(Map<String, dynamic> j) => _UserStats(
-    uid: (j['uid'] ?? '').toString(),
-    numOfClassicPartiesPlayed: ((j['numOfClassicPartiesPlayed'] as num?) ?? 0)
-        .toInt(),
-    numOfCTFPartiesPlayed: ((j['numOfCTFPartiesPlayed'] as num?) ?? 0).toInt(),
-    numOfPartiesWon: ((j['numOfPartiesWon'] as num?) ?? 0).toInt(),
-    gameDurationsForPlayer: ((j['gameDurationsForPlayer'] as List?) ?? const [])
-        .map<double>((e) {
-          if (e is num) return e.toDouble();
-          if (e is String) return double.tryParse(e) ?? 0.0;
-          return 0.0;
-        })
-        .toList(),
-  );
-}
-
-class _Cell extends StatelessWidget {
-  final String text;
-  final int flex;
-  final bool bold;
-
-  const _Cell({required this.text, this.flex = 1, this.bold = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      flex: flex,
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: Colors.white,
-          fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-        ),
-      ),
-    );
   }
 }
