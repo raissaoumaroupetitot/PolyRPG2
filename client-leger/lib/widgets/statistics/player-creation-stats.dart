@@ -73,7 +73,7 @@ class PlayerCreationStatisticState extends State<PlayerCreationStatistic> {
   @override
   Widget build(BuildContext context) {
     const double labelWidth = 100;
-    const double valueWidth = 70;
+    const double valueWidth = 100;
     const double buttonWidth = 80;
     const double gap = 12;
 
