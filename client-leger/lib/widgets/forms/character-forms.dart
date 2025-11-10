@@ -286,7 +286,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                       color: Colors.white,
-                                      fontSize: 22,
+                                      fontSize: 25,
                                       fontFamily: 'Papyrus',
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -331,7 +331,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                 ),
                                 // Prix d'entrée (si applicable)
                                 if ((widget.entryFee ?? 0) > 0) ...[
-                                  const SizedBox(height: 32),
+                                  const SizedBox(height: 8),
                                   Text(
                                     "Prix d'entrée : ${widget.entryFee}\$",
                                     style: const TextStyle(
@@ -344,7 +344,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                 ],
 
                                 if (widget.showAvailability) ...[
-                                  const SizedBox(height: 24),
+                                  const SizedBox(height: 8),
                                   const Center(
                                     child: Text(
                                       'Disponibilité',
@@ -357,7 +357,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 16),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
@@ -480,8 +480,9 @@ class _CharacterFormsState extends State<CharacterForms> {
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
                                               color: Colors.red,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.bold,
+                                              fontSize: 15,
+                                              fontFamily: 'Papyrus',
+                                              fontWeight: FontWeight.w900,
                                             ),
                                           ),
                                         ),
