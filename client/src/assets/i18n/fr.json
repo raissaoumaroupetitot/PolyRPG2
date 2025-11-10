@@ -195,7 +195,7 @@
       "OPPONENT_TURN_START": "C'est le tour de votre adversaire"
     },
     "VICTORIES": "Victoire(s)",
-    "DISCONNECTED": "Déconnecté",
+    "DISCONNECTED": "Éliminé",
     "LOGS": {
       "DEBUG_START": "Début du mode débogage.",
       "DEBUG_END": "Fin du mode débogage.",

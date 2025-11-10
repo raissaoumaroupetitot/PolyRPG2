@@ -194,7 +194,7 @@
       "OPPONENT_TURN_START": "It's your opponent's turn"
     },
     "VICTORIES": "Win(s)",
-    "DISCONNECTED": "Disconnected",
+    "DISCONNECTED": "Eliminated",
     "LOGS": {
       "DEBUG_START": "Debug mode started.",
       "DEBUG_END": "Debug mode ended.",
