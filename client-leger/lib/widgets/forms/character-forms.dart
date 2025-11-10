@@ -289,64 +289,58 @@ class _CharacterFormsState extends State<CharacterForms> {
                                     ),
                                   ),
                                 ],
-                                const SizedBox(height: 50),
-                                PlayerCreationStatistic(key: playerStatsKey),
-                                const SizedBox(height: 10),
 
                                 if (widget.showAvailability) ...[
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8.0,
-                                      ),
-                                      child: Text(
-                                        'Disponibilité',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                                  const SizedBox(height: 24),
+                                  const Center(
+                                    child: Text(
+                                      'Disponibilité',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                   ),
                                   const SizedBox(height: 8),
                                   Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Expanded(
-                                        child: SizedBox(
-                                          height: 36,
-                                          child: StatActionButton(
-                                            buttonText: 'Tout le monde',
-                                            minHeight: 36,
-                                            selected: _availability == 'public',
-                                            onPressed: () => setState(
-                                              () => _availability = 'public',
-                                            ),
-                                            fontSize: 14,
+                                      SizedBox(
+                                        width: 200,
+                                        height: 32,
+                                        child: StatActionButton(
+                                          buttonText: 'Tout le monde',
+                                          minHeight: 32,
+                                          selected: _availability == 'public',
+                                          onPressed: () => setState(
+                                            () => _availability = 'public',
                                           ),
+                                          fontSize: 14,
                                         ),
                                       ),
                                       const SizedBox(width: 8),
-                                      Expanded(
-                                        child: SizedBox(
-                                          height: 36,
-                                          child: StatActionButton(
-                                            buttonText: 'Amis seulement',
-                                            minHeight: 36,
-                                            selected:
-                                                _availability == 'friends',
-                                            onPressed: () => setState(
-                                              () => _availability = 'friends',
-                                            ),
-                                            fontSize: 14,
+                                      SizedBox(
+                                        width: 200,
+                                        height: 32,
+                                        child: StatActionButton(
+                                          buttonText: 'Amis seulement',
+                                          minHeight: 32,
+                                          selected: _availability == 'friends',
+                                          onPressed: () => setState(
+                                            () => _availability = 'friends',
                                           ),
+                                          fontSize: 14,
                                         ),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 10),
                                 ],
+
+                                const SizedBox(height: 24),
+                                PlayerCreationStatistic(key: playerStatsKey),
+                                const SizedBox(height: 10),
 
                                 Padding(
                                   padding: const EdgeInsets.only(right: 25),
