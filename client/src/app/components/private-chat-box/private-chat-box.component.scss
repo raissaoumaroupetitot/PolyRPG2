@@ -1,14 +1,14 @@
 #chat-input {
   background: none;
-  color: white;
-  border: 0.075rem solid rgb(135, 125, 79);
-  border-radius: 3rem;
-  padding: 0.5rem 1rem;
-  margin: 0.6rem;
-  font-family: Papyrus;
-  font-weight: bold;
-  font-size: 1rem;
-  width: 100%;
+    color: var(--main-text-color);
+    border: 0.075rem solid var(--primary);
+    border-radius: 3rem;
+    padding: 0.5rem 1rem;
+    margin: 0.6rem;
+    font-family: Papyrus;
+    font-weight: bold;
+    font-size: 1rem;
+    width: 100%;
 }
 
 .past-messages {
@@ -46,11 +46,7 @@
 }
 
 #chat-input:hover {
-  background: linear-gradient(
-    to right,
-    rgba(111, 109, 56, 0.4),
-    rgba(177, 168, 131, 0.1)
-  );
+  background-color: var(--secondary-dark);
 }
 
 .input-container.logs-active {
@@ -108,7 +104,7 @@
 }
 
 input::placeholder {
-  color: rgb(175, 158, 83);
-  opacity: 1;
+  color: var(--primary-text);
+    opacity: 1;
 }
 

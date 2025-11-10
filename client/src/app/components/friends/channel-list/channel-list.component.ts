@@ -195,7 +195,7 @@ export class ChannelListComponent implements AfterViewChecked {
                     if (err instanceof Error && err.message.includes("existe deja")) {
                         this.openErrorDialog(`Le canal "${this.newChannelName}" existe déjà.`);
                     } else {
-                        this.openErrorDialog(`Une erreur est survenue lors de la création du canal.`);
+                        this.openErrorDialog(`Le canal "${this.newChannelName}" existe déjà.`);
                     }
                 },
             });
@@ -214,24 +214,30 @@ export class ChannelListComponent implements AfterViewChecked {
             disableClose: true,
             data: {
                 title: "Supprimer un canal",
-                messages: [
-                    "Voulez-vous supprimer le canal " + channelName + "?",
-                ],
+                messages: ["Voulez-vous supprimer le canal " + channelName + "?"],
                 options: ["Annuler", "Supprimer le canal"],
                 confirm: true,
             },
         });
+
         dialogRef.afterClosed().subscribe((result: { action: "left" | "right" | "close" }) => {
             if (result?.action === "right") {
                 const channel = this.channels.find((c) => c.name === channelName);
                 if (!channel || !this.currentUserId) return;
 
                 this.privateRoomService.deleteRoom(channel.roomId, this.currentUserId).subscribe({
-                next: () => {
-                    this.channels = this.channels.filter((c) => c.roomId !== channel.roomId);
-                    if (this.selectedChannelId === channel.roomId) this.selectedChannelId = null;
-                },
-                error: (err: unknown) => console.error("Erreur suppression canal", err),
+                    next: () => {
+                        this.channels = this.channels.filter((c) => c.roomId !== channel.roomId);
+
+                        if (this.selectedChannelId === channel.roomId) {
+                            this.selectedChannelId = "general";
+                            const generalChannel = this.channels.find(c => c.roomId === "general");
+                            if (generalChannel) {
+                                this.channelSelected.emit(generalChannel);
+                            }
+                        }
+                    },
+                    error: (err: unknown) => console.error("Erreur suppression canal", err),
                 });
             }
         });
@@ -248,17 +254,25 @@ export class ChannelListComponent implements AfterViewChecked {
                 confirm: true,
             },
         });
+
         dialogRef.afterClosed().subscribe((result: { action: "left" | "right" | "close" }) => {
             if (result?.action === "right") {
                 const channel = this.channels.find((c) => c.name === channelName);
                 if (!channel || !this.currentUserId) return;
 
                 this.privateRoomService.leaveRoom(channel.roomId, this.currentUserId).subscribe({
-                next: () => {
-                    this.channels = this.channels.filter((c) => c.roomId !== channel.roomId);
-                    if (this.selectedChannelId === channel.roomId) this.selectedChannelId = null;
-                },
-                error: (err: unknown) => console.error("Erreur quitter canal", err),
+                    next: () => {
+                        this.channels = this.channels.filter((c) => c.roomId !== channel.roomId);
+
+                        if (this.selectedChannelId === channel.roomId) {
+                            this.selectedChannelId = "general";
+                            const generalChannel = this.channels.find(c => c.roomId === "general");
+                            if (generalChannel) {
+                                this.channelSelected.emit(generalChannel);
+                            }
+                        }
+                    },
+                    error: (err: unknown) => console.error("Erreur quitter canal", err),
                 });
             }
         });

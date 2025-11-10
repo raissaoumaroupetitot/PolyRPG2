@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnDestroy, OnInit, ViewChild } from "@angular/core";
-//import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
+import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 import { PlayerStatisticsComponent } from "@app/components/player-statistics/player-statistics.component";
 import { PostGameAttributeComponent } from "@app/components/post-game-attribute/post-game-attribute.component";
 import { SingleGlobalStatComponent } from "@app/components/single-global-stat/single-global-stat.component";
@@ -21,7 +21,7 @@ import { ChallengeKey } from "@common/interfaces/challenges";
     standalone: true,
     imports: [
         PlayerStatisticsComponent,
-        //ChatBoxComponent,
+        ChatBoxComponent,
         CommonModule,
         PostGameAttributeComponent,
         SingleGlobalStatComponent,
