@@ -11,6 +11,7 @@ import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/authentification/auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 
 class CharacterForms extends StatefulWidget {
   const CharacterForms({
@@ -172,6 +173,17 @@ class _CharacterFormsState extends State<CharacterForms> {
       FeedbackService.show(context, error);
       return;
     }
+
+    if (widget.showAvailability && _entryFee > _balance) {
+      AppDialogs.showInfo(
+        context: context,
+        title: 'Fonds insuffisants',
+        message:
+            "Vous n'avez pas assez de fonds pour créer une partie avec ce prix d'entrée.",
+        barrierDismissible: false,
+      );
+      return;
+    }
     final stats = _currentStats(playerStatsKey.currentState!);
     final name = _nameController.text.trim();
     final avatarPath = _characters[selectedIndex];
@@ -325,8 +337,8 @@ class _CharacterFormsState extends State<CharacterForms> {
                                     style: const TextStyle(
                                       color: Colors.red,
                                       fontSize: 38,
-                                      fontWeight: FontWeight.bold,
                                       fontFamily: 'Papyrus',
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                 ],
@@ -398,7 +410,8 @@ class _CharacterFormsState extends State<CharacterForms> {
                                                 "Prix d'entrée",
                                                 style: TextStyle(
                                                   color: Colors.white,
-                                                  fontSize: 16,
+                                                  fontSize: 20,
+                                                  fontFamily: 'Papyrus',
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                               ),
@@ -406,7 +419,8 @@ class _CharacterFormsState extends State<CharacterForms> {
                                                 '${_entryFee}\$',
                                                 style: const TextStyle(
                                                   color: Colors.white,
-                                                  fontSize: 16,
+                                                  fontSize: 20,
+                                                  fontFamily: 'Papyrus',
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                               ),
