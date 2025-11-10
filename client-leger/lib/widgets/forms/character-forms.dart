@@ -8,6 +8,8 @@ import 'package:client_leger/widgets/forms/character-grid.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
+import 'package:client_leger/services/authentification/auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class CharacterForms extends StatefulWidget {
   const CharacterForms({
@@ -45,12 +47,25 @@ class _CharacterFormsState extends State<CharacterForms> {
   int leftLeafIndex = 0;
   int rightLeafIndex = 1;
   String _availability = 'public';
+  String _userName = 'Player';
 
   @override
   void initState() {
     super.initState();
     _availability = widget.initialAvailability;
     _loadOwnedAvatarsAndMerge();
+    _loadUserName();
+  }
+
+  Future<void> _loadUserName() async {
+    try {
+      final profile = await AuthService().getCurrentUserProfile();
+      final firebaseUser = FirebaseAuth.instance.currentUser;
+      final username = profile?.username ?? firebaseUser?.email ?? 'Player';
+      if (mounted) {
+        setState(() => _userName = username);
+      }
+    } catch (_) {}
   }
 
   String _assetForAvatarUrl(String url) {
@@ -240,7 +255,20 @@ class _CharacterFormsState extends State<CharacterForms> {
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 47),
+                                  padding: const EdgeInsets.only(top: 20),
+                                  child: Text(
+                                    _userName,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 22,
+                                      fontFamily: 'Papyrus',
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 16),
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
@@ -299,6 +327,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontSize: 18,
+                                        fontFamily: 'Papyrus',
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
