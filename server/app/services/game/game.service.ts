@@ -127,9 +127,7 @@ export class GameService {
       room.gameStatus === GameStatus.Started &&
       room.dropInEnabled
     ) {
-      setTimeout(() => {
-        this.handlePlayerDropIn(room, player, socket);
-      }, 2000);
+      this.handlePlayerDropIn(room, player, socket);
     } else {
       this.handleRegularPlayerJoin(room, socket, isAdmin);
     }
@@ -158,22 +156,7 @@ export class GameService {
       room.gameMap.itemPlacement,
       room.listPlayers
     );
-    this.emitPlayerDroppedInEvents(room, socket);
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.NewPlayerDroppedIn,
-      room
-    );
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.UpdatePlayerList,
-      room.listPlayers
-    );
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.UpdateVisual,
-      room.listPlayers
-    );
+    this.emitPlayerDroppedInEventsToRoom(room);
     this.roomService.emitWaitingRoomsUpdate();
     this.logger.log("Player dropped in successfully");
   }
@@ -382,28 +365,6 @@ export class GameService {
     this.roomService.emitWaitingRoomsUpdate();
   }
 
-  // onStartGame(socket: Socket) {
-  //   const room = this.roomService.getRoom(socket);
-  //   this.initTileHistory(room);
-  //   room.stopwatch = new Stopwatch();
-  //   room.stopwatch.start();
-  //   room.navigation = new Navigation(
-  //     room.gameMap,
-  //     room.gameMap.itemPlacement,
-  //     room.listPlayers
-  //   );
-  //   this.matchService.processMapObjects(socket);
-  //   room.gameStatus = GameStatus.Started;
-  //   this.sortPlayersBySpeed(room);
-  //   if (!room.dropInEnabled) {
-  //     room.navigation.removeUnusedSpawnPoints();
-  //   }
-  //   room.listPlayers[0].isActive = true;
-  //   this.updatePlayersRecordsAfterDropIn(room, room.listPlayers, Date.now());
-  //   this.emitStartGameEvents(room);
-  //   this.roomService.emitWaitingRoomsUpdate();
-  // }
-
   onStartGame(socket: Socket) {
     const room = this.roomService.getRoom(socket);
 
@@ -604,26 +565,26 @@ export class GameService {
       )}`
     );
     // FIN DEBUG
-   if (room.playersRecords && room.playersRecords?.size > 0) {
-     await this.userStatisticsService.updatePlayersStatsAfterGame(
-       room.playersRecords,
-       winner.uid,
-       room.gameMap.mode
-     );
-   } else {
-     this.logger.warn(
-       `[onEndGame] No players records to update for room ${room.roomId}`
-     );
-   }
-    // await this.userStatisticsService.updatePlayersStatsAfterGame(
-    //   room.playersRecords,
-    //   winner.uid,
-    //   room.gameMap.mode
-    // );
-
+    if (room.playersRecords && room.playersRecords?.size > 0) {
+      await this.userStatisticsService.updatePlayersStatsAfterGame(
+        room.playersRecords,
+        winner.uid,
+        room.gameMap.mode
+      );
+    } else {
+      this.logger.warn(
+        `[onEndGame] No players records to update for room ${room.roomId}`
+      );
+    }
+  const roomToSend = {
+   ...room,
+   playersRecords: room.playersRecords
+     ? Object.fromEntries(room.playersRecords)
+     : undefined,
+ };
     this.emitEventToRoom(room.roomId, ServerToClientEvent.EndGame, {
       winner,
-      room,
+      room:roomToSend,
     });
     this.resetGlobalStats(room);
     this.stopGameTimers(room);
@@ -980,7 +941,7 @@ export class GameService {
     this.checkActions(room);
   }
 
-  private emitPlayerDroppedInEvents(room: Room, client: Socket) {
+  private emitPlayerDroppedInEventsToRoom(room: Room) {
     const activePlayer = this.getActivePlayer(room);
     this.emitEventToRoom(room.roomId, ServerToClientEvent.MapInformation, room);
     this.emitEventToRoom(
@@ -1000,6 +961,26 @@ export class GameService {
       reachability
     );
     this.checkActions(room);
+    this.emitEventToRoom(
+      room.roomId,
+      ServerToClientEvent.UpdateObjects,
+      room.gameMap.itemPlacement
+    );
+    this.emitEventToRoom(
+      room.roomId,
+      ServerToClientEvent.NewPlayerDroppedIn,
+      room
+    );
+    this.emitEventToRoom(
+      room.roomId,
+      ServerToClientEvent.UpdatePlayerList,
+      room.listPlayers
+    );
+    this.emitEventToRoom(
+      room.roomId,
+      ServerToClientEvent.UpdateVisual,
+      room.listPlayers
+    );
   }
 
   private connectPlayerToGame(roomId: string) {
@@ -1384,6 +1365,7 @@ export class GameService {
     this.handlePlayerDisconnection(room, socket);
     room.availableAvatars.push(player.avatar);
     room.listPlayers = room.listPlayers.filter((p) => p.uid !== player.uid);
+    this.sortPlayersBySpeed(room);
     this.emitEventToRoom(
       room.roomId,
       ServerToClientEvent.UpdatePlayerList,
@@ -1424,7 +1406,6 @@ export class GameService {
       ServerToClientEvent.PlayerDisconnected,
       disconnectedPlayer
     );
-    this.sortPlayersBySpeed(room);
   }
 
   private handleTurnAfterDisconnection(

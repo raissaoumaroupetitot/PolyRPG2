@@ -172,13 +172,23 @@ export class PostGameService {
 
     this.tilesGrid = room.gameMap.tiles;
     this.players = [];
-    if (room.playersRecords) {
+
+    if (room.playersRecords && room.playersRecords.size > 0) {
+      // Traiter les joueurs depuis playersRecords
       room.playersRecords.forEach((playerRecord, playerId) => {
         const player = room.listPlayers.find((p) => p.uid === playerId);
 
         if (player) {
-          this.players.push({ ...player, ...playerRecord });
+          // Fusionner les données du joueur avec son record
+          this.players.push({
+            ...player,
+            ...playerRecord,
+            // Garder les données importantes du player
+            positionHistory: player.positionHistory || [],
+            collectedItems: player.collectedItems || [],
+          });
         } else {
+          // Joueur déconnecté - créer avec valeurs par défaut
           this.players.push({
             ...playerRecord,
             status: Status.Disconnected,
@@ -194,26 +204,27 @@ export class PostGameService {
             spawnPosition: { x: 0, y: 0 },
             behavior: Behavior.Sentient,
             positionHistory: [],
+            collectedItems: [],
           });
         }
       });
-      this.players = [
-        ...this.players,
-        ...room.listPlayers.filter((player) => player.status === Status.Bot),
-      ];
+
+      // Ajouter les bots
+      const bots = room.listPlayers.filter(
+        (player) => player.status === Status.Bot
+      );
+      this.players.push(...bots);
     } else {
-      this.players = room.listPlayers;
+      // Pas de playersRecords, utiliser directement listPlayers
+      this.players = room.listPlayers || [];
     }
+
+    console.log("Post stats - Players count:", this.players.length);
+    console.log(this.players);
+    console.log(room.playersRecords?.size);
+
     this.globalStats = room.globalPostGameStats;
     this.isFlagMode = room.gameMap.mode === GameMode.CaptureTheFlag;
-
-    for (const player of this.players) {
-      const matchingPlayer = this.players.find((p) => p.uid === player.uid);
-      if (matchingPlayer) {
-        player.positionHistory = matchingPlayer.positionHistory;
-        player.collectedItems = matchingPlayer.collectedItems;
-      }
-    }
   }
 
   computeStats() {
