@@ -66,7 +66,10 @@ export class NavigationService {
   }
 
   removePlayer(player: Player): void {
-    this.positions[player.position.x][player.position.y] = 0;
+    let object =
+      this.gameMap.itemPlacement[player.position.x][player.position.y];
+    object = object === ObjectType.Spawn ? object : 0;
+    this.positions[player.position.x][player.position.y] = object;
   }
 
   isInInitialPosition(position: Position): boolean {
