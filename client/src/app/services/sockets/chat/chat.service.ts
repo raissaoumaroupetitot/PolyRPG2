@@ -33,11 +33,16 @@ export class ChatService {
     ) {}
 
     sendMessage(content: string, type: MessageType, roomId?: string) {
+        if (!content) return;
+
+        const cleanedContent = content.trim();
+
+        if (!cleanedContent) return;
 
         const message: IMessage = {
-            message: content,
+            message: cleanedContent,
             type,
-            ...(type !== MessageType.GLOBAL && roomId ? { roomId } : {})
+            ...(type !== MessageType.GLOBAL && roomId ? { roomId } : {}),
         };
 
         this.socketCommunication.send(ClientToServerEvent.SendMessage, message);
