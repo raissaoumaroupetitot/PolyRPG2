@@ -1,12 +1,16 @@
-import { TURN_TIME } from '@app/constants';
-import { CombatInfos, CombatPlayers, CombatResultDetails } from '@common/interfaces/combat-info';
-import { Behavior, Player, Status } from '@common/interfaces/player';
-import { defaultPostGameStats } from './mock-players';
-import { mockRooms } from './mock-room';
+import { CHALLENGES, TURN_TIME } from "@app/constants";
+import {
+  CombatInfos,
+  CombatPlayers,
+  CombatResultDetails,
+} from "@common/interfaces/combat-info";
+import { Behavior, Player, Status } from "@common/interfaces/player";
+import { defaultPostGameStats } from "./mock-players";
+import { mockRooms } from "./mock-room";
 
 export const mockCombatResultDetails: CombatResultDetails = {
-    attackValues: { diceValue: 0, total: 0 },
-    defenseValues: { diceValue: 0, total: 0 },
+  attackValues: { diceValue: 0, total: 0 },
+  defenseValues: { diceValue: 0, total: 0 },
 };
 
 export const mockAttacker: Player = {
@@ -35,6 +39,7 @@ export const mockAttacker: Player = {
   behavior: Behavior.Sentient,
   spawnPosition: { x: 0, y: 0 },
   positionHistory: [],
+  assignedChallenge: CHALLENGES[0],
 };
 
 export const mockDefender: Player = {
@@ -63,18 +68,19 @@ export const mockDefender: Player = {
   behavior: Behavior.Sentient,
   spawnPosition: { x: 1, y: 0 },
   positionHistory: [],
+  assignedChallenge: CHALLENGES[0],
 };
 
 export const mockCombatPlayers: CombatPlayers = {
-    attacker: mockAttacker,
-    defender: mockDefender,
-    combatResultDetails: mockCombatResultDetails,
+  attacker: mockAttacker,
+  defender: mockDefender,
+  combatResultDetails: mockCombatResultDetails,
 };
 
 export const mockCombatInfos: CombatInfos = {
-    combatPlayers: mockCombatPlayers,
-    gameTime: TURN_TIME,
-    room: mockRooms[0],
-    failEvasion: false,
-    checkedXiphos: false,
+  combatPlayers: mockCombatPlayers,
+  gameTime: TURN_TIME,
+  room: mockRooms[0],
+  failEvasion: false,
+  checkedXiphos: false,
 };

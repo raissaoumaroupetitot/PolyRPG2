@@ -86,12 +86,12 @@ export class CombatService {
     this.checkCombatOutcome(room, combatPlayers);
   }
 
-  evadingPlayer(room: Room) {
+  evadingPlayer(room: Room, evaderId?: string) {
     const combatInfos = this.combatInfos.get(room.roomId);
     const combatPlayers = combatInfos.combatPlayers;
     combatPlayers.attacker.attributes.evasion--;
     if (this.isEvasionSuccessful()) {
-      this.handleEvasionSuccess(room);
+      this.handleEvasionSuccess(room, evaderId);
     } else {
       this.logService.sendCombatActionLog(
         room.roomId,
@@ -229,7 +229,7 @@ export class CombatService {
     return { attackValues, defenseValues };
   }
 
-  private handleEvasionSuccess(room: Room) {
+  private handleEvasionSuccess(room: Room, evaderId: string) {
     const combatInfos = this.combatInfos.get(room.roomId);
     const combatPlayers = combatInfos.combatPlayers;
     this.logService.sendCombatActionLog(
@@ -252,11 +252,12 @@ export class CombatService {
         player: combatPlayers.attacker,
       }
     );
+    this.addEvadeToPostGameStats(evaderId, room);
     this.addToPostGameStats(
       room,
       combatPlayers,
-      PlayerStatType.Evasions,
-      PlayerStatType.Evasions
+      PlayerStatType.Draws,
+      PlayerStatType.Draws
     );
     this.addToPostGameStats(
       room,
@@ -435,14 +436,21 @@ export class CombatService {
     attr1: string,
     attr2: string
   ): Player | null {
-    const attacker = room.listPlayers.find((p) => p.uid === players.attacker.uid);
-    const defender = room.listPlayers.find((p) => p.uid === players.defender.uid);
+    const attacker = room.listPlayers.find((p) => p.id === players.attacker.id);
+    const defender = room.listPlayers.find((p) => p.id === players.defender.id);
     if (attacker && defender) {
       attacker.postGameStats[attr1 as keyof Player["postGameStats"]]++;
       defender.postGameStats[attr2 as keyof Player["postGameStats"]]++;
       return attacker;
     }
     return null;
+  }
+
+  private addEvadeToPostGameStats(evaderId: string, room: Room) {
+    const evader = room.listPlayers.find((p) => p.id === evaderId);
+    if (evader) {
+      evader.postGameStats.evasions++;
+    }
   }
 
   private isBothPlayersBot(combatPlayers: CombatPlayers): boolean {
@@ -653,10 +661,10 @@ export class CombatService {
     attackerWon: boolean
   ) {
     const attacker = room.listPlayers.find(
-      (players) => players.uid === combatPlayers.attacker.uid
+      (players) => players.id === combatPlayers.attacker.id
     );
     const defender = room.listPlayers.find(
-      (players) => players.uid === combatPlayers.defender.uid
+      (players) => players.id === combatPlayers.defender.id
     );
     if (attacker && defender) {
       if (attackerWon) {
@@ -692,7 +700,7 @@ export class CombatService {
 
   private replacePlayerOnSpawnPoint(player: Player, room: Room) {
     const players = room.listPlayers;
-    const playerToReplace = room.listPlayers.find((p) => p.uid === player.uid);
+    const playerToReplace = room.listPlayers.find((p) => p.id === player.id);
     if (!playerToReplace) return;
     room.gameMap.itemPlacement[playerToReplace.position.x][
       playerToReplace.position.y
@@ -719,7 +727,7 @@ export class CombatService {
     players: Player[]
   ): boolean {
     for (const p of players) {
-      if (p.uid === player.uid) continue;
+      if (p.id === player.id) continue;
       if (
         p.position.x === player.spawnPosition.x &&
         p.position.y === player.spawnPosition.y
@@ -771,7 +779,7 @@ export class CombatService {
     const combatPlayers = this.combatInfos.get(client.data?.roomCode)
       ?.combatPlayers;
     if (!combatPlayers) return;
-    return client.data.userId === combatPlayers.attacker.uid
+    return client.id === combatPlayers.attacker.id
       ? combatPlayers.defender
       : combatPlayers.attacker;
   }
@@ -781,7 +789,7 @@ export class CombatService {
     tiles: number[][],
     listPlayers: Player[]
   ) {
-    const playerInRoom = listPlayers.find((p) => p.uid === player.uid);
+    const playerInRoom = listPlayers.find((p) => p.id === player.id);
     const { x, y } = playerInRoom.position;
     if (tiles[x][y] === TileType.Ice) {
       player.attributes.attack -= ICE_TILE_PENALTY_VALUE;

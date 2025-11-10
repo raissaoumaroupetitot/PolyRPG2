@@ -1,34 +1,43 @@
-import { DEFAULT_AVATARS } from '@common/avatars-info';
-import { Attributes, Behavior, Player, PostGameStats, Status } from '@common/interfaces/player';
-import { gameObjects } from '@common/objects-info';
+import { CHALLENGES } from "@app/constants";
+import { DEFAULT_AVATARS } from "@common/avatars-info";
+import {
+  Attributes,
+  Behavior,
+  Player,
+  PostGameStats,
+  Status,
+} from "@common/interfaces/player";
+import { gameObjects } from "@common/objects-info";
 
 export const mockAttributes: Attributes = {
-    initialHp: 4,
-    initialSpeed: 4,
-    initialAttack: 4,
-    initialDefense: 4,
-    totalHp: 4,
-    currentHp: 4,
-    speed: 4,
-    movementPointsLeft: 4,
-    maxActionPoints: 1,
-    actionPoints: 1,
-    attack: 4,
-    atkDiceMax: 4,
-    defense: 4,
-    defDiceMax: 4,
-    evasion: 2,
+  initialHp: 4,
+  initialSpeed: 4,
+  initialAttack: 4,
+  initialDefense: 4,
+  totalHp: 4,
+  currentHp: 4,
+  speed: 4,
+  movementPointsLeft: 4,
+  maxActionPoints: 1,
+  actionPoints: 1,
+  attack: 4,
+  atkDiceMax: 4,
+  defense: 4,
+  defDiceMax: 4,
+  evasion: 2,
 };
 
 export const defaultPostGameStats: PostGameStats = {
-    combats: 0,
-    victories: 0,
-    evasions: 0,
-    defeats: 0,
-    damageDealt: 0,
-    damageTaken: 0,
-    itemsObtained: 0,
-    tilesVisited: 0,
+  combats: 0,
+  victories: 0,
+  draws: 0,
+  evasions: 0,
+  defeats: 0,
+  damageDealt: 0,
+  damageTaken: 0,
+  itemsObtained: 0,
+  tilesVisited: 0,
+  doorsInteracted: 0,
 };
 
 export const mockPlayers: Player[] = [
@@ -46,6 +55,7 @@ export const mockPlayers: Player[] = [
     behavior: Behavior.Sentient,
     spawnPosition: { x: 0, y: 0 },
     positionHistory: [],
+    assignedChallenge: CHALLENGES[0],
   },
   {
     uid: "id",
@@ -61,6 +71,7 @@ export const mockPlayers: Player[] = [
     spawnPosition: { x: 0, y: 0 },
     behavior: Behavior.Sentient,
     positionHistory: [],
+    assignedChallenge: CHALLENGES[0],
   },
   {
     uid: "bot",
@@ -76,6 +87,7 @@ export const mockPlayers: Player[] = [
     spawnPosition: { x: 0, y: 0 },
     behavior: Behavior.Aggressive,
     positionHistory: [],
+    assignedChallenge: CHALLENGES[0],
   },
 ];
 
@@ -113,6 +125,7 @@ export const mockNavigationPlayers: Player[] = [
     spawnPosition: { x: 0, y: 0 },
     behavior: Behavior.Sentient,
     positionHistory: [],
+    assignedChallenge: CHALLENGES[0],
   },
   {
     uid: "456",
@@ -147,6 +160,7 @@ export const mockNavigationPlayers: Player[] = [
     spawnPosition: { x: 0, y: 0 },
     behavior: Behavior.Sentient,
     positionHistory: [],
+    assignedChallenge: CHALLENGES[0],
   },
 ];
 
@@ -164,6 +178,7 @@ export const baseBot: Player = {
   spawnPosition: { x: 0, y: 0 },
   behavior: Behavior.Sentient,
   positionHistory: [],
+  assignedChallenge: CHALLENGES[0],
 };
 
 export const playerDisconnected: Player = {
@@ -180,9 +195,13 @@ export const playerDisconnected: Player = {
   spawnPosition: { x: 0, y: 0 },
   behavior: Behavior.Sentient,
   positionHistory: [],
+  assignedChallenge: CHALLENGES[0],
 };
 
-export const mockCombatValues = { attackValues: { total: 5, diceValue: 2 }, defenseValues: { total: 4, diceValue: 2 } };
+export const mockCombatValues = {
+  attackValues: { total: 5, diceValue: 2 },
+  defenseValues: { total: 4, diceValue: 2 },
+};
 
 export const mockPlayerInventory: Player[] = [
   {
@@ -199,5 +218,6 @@ export const mockPlayerInventory: Player[] = [
     spawnPosition: { x: 0, y: 0 },
     behavior: Behavior.Aggressive,
     positionHistory: [],
+    assignedChallenge: CHALLENGES[0],
   },
 ];

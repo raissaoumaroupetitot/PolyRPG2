@@ -10,8 +10,12 @@ import {
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import {
+  CHALLENGES,
   ErrorMessages,
   MESSAGE_DURATION_VALIDATION_ERROR,
+  SIZE_LARGE_MAP,
+  SIZE_MEDIUM_MAP,
+  SIZE_SMALL_MAP,
 } from "@app/constants";
 import { defaultPostGameStats } from "@app/default-attributes";
 import { AttributesService } from "@app/services/attributes/attributes.service";
@@ -29,6 +33,9 @@ import { GameAvailability } from "@common/interfaces/room";
 import { A11yModule } from "@angular/cdk/a11y";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { MatSlideToggleModule } from "@angular/material/slide-toggle";
+import { Challenge } from "@common/interfaces/challenges";
+import { Game } from "@common/interfaces/game";
+import { TileService } from "@app/services/tile/tile.service";
 
 @Component({
   selector: "app-character-creator",
@@ -48,6 +55,7 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
   @Input() availableAvatars: Avatar[] = [];
   @Input() showAvailabilityOptions: boolean = false;
   @Input() roomEntryFee?: number = 0;
+  @Input() selectedGame?: Game | null = null;
   @Output() closeCharacterCreator = new EventEmitter<void>();
   @Output() confirmCharacterSelection = new EventEmitter<{
     player: Player;
@@ -76,7 +84,8 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     private userAccountService: UserAccountService,
     private backgroundService: BackgroundService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private tileService: TileService
   ) {
     this.attributesService.resetAttributes();
   }
@@ -131,7 +140,6 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
     const value = parseInt(target.value, 10);
     this.entryFee = value;
 
-    // Update CSS variable for slider progress
     const progress = (value / this.maxEntryFee) * 100;
     target.style.setProperty("--slider-progress", `${progress}%`);
   }
@@ -203,9 +211,60 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
     this.attributes = this.attributesService.getAttributes();
   }
 
+  // TODO: temporary
+  showPossibleChallenges(): Challenge[] {
+    if (!this.selectedGame) {
+      return [];
+    }
+    const doors = this.tileService.findTotalDoors(this.selectedGame.tiles);
+    const challenges = doors > 0 ? CHALLENGES : CHALLENGES.slice(0, -1);
+    return challenges;
+  }
+
+  assignRandomChallenge(): Challenge {
+    const doors = this.tileService.findTotalDoors(
+      this.selectedGame?.tiles || [[]]
+    );
+    const maxIndex = doors > 0 ? CHALLENGES.length : CHALLENGES.length - 1;
+    const randomIndex = Math.floor(Math.random() * maxIndex);
+
+    const challenge = { ...CHALLENGES[randomIndex] };
+    const dimension = this.selectedGame?.dimension;
+
+    const scalingConfig = this.getChallengeScaling(randomIndex, dimension);
+    if (scalingConfig) {
+      Object.assign(challenge, scalingConfig);
+    }
+
+    return challenge;
+  }
+
+  private getChallengeScaling(
+    challengeIndex: number,
+    dimension?: number
+  ): Partial<Challenge> | null {
+    const scalingMap: Record<number, Record<number, Partial<Challenge>>> = {
+      0: {
+        [SIZE_SMALL_MAP]: { goal: 5, reward: 50 },
+        [SIZE_MEDIUM_MAP]: { goal: 10, reward: 100 },
+        [SIZE_LARGE_MAP]: { goal: 15, reward: 150 },
+      },
+      2: {
+        [SIZE_SMALL_MAP]: { goal: 1, reward: 50 },
+        [SIZE_MEDIUM_MAP]: { goal: 2, reward: 100 },
+        [SIZE_LARGE_MAP]: { goal: 2, reward: 100 },
+      },
+    };
+
+    return (
+      (dimension !== undefined && scalingMap[challengeIndex]?.[dimension]) ||
+      null
+    );
+  }
+
   createPlayer() {
     this.player = {
-      uid:"test",
+      uid: "test",
       id: "test",
       attributes: this.attributes,
       avatar: this.clickedAvatar,
@@ -219,6 +278,7 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
       spawnPosition: { x: -1, y: -1 },
       positionHistory: [],
       collectedItems: [],
+      assignedChallenge: this.assignRandomChallenge(),
     };
   }
 

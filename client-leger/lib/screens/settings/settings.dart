@@ -5,6 +5,7 @@ import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/shop/shop.dart';
+import 'package:client_leger/screens/rankings/rankings.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,7 @@ import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:client_leger/screens/authenticate/authenticate.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -45,6 +47,12 @@ class _SettingsPageState extends State<SettingsPage> {
                 title: 'Paramètres',
                 showSettings: false,
                 onBack: () => Navigator.of(context).maybePop(),
+                onTapRankings: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const RankingsPage()),
+                  );
+                },
                 onTapShop: () {
                   Navigator.pushReplacement(
                     context,
@@ -1068,6 +1076,16 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     return avatarChanged || usernameChanged || emailChanged;
   }
 
+  void _restoreOriginalState() {
+    setState(() {
+      _selectedAvatar = _initialAvatar;
+      _usernameCtrl.text = _initialUsername ?? '';
+      _emailCtrl.text = _initialEmail ?? '';
+      _validateEmail(_emailCtrl.text);
+      _validateUsername(_usernameCtrl.text);
+    });
+  }
+
   Future<void> _save() async {
     // Close the keyboard when the save button is pressed
     FocusScope.of(context).unfocus(disposition: UnfocusDisposition.scope);
@@ -1115,6 +1133,39 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     await AppDialogs.showInfo(context: context, title: title, message: message);
   }
 
+  Future<void> _deleteAccount() async {
+    // Confirm deletion
+    final confirmed = await AppDialogs.showConfirm(
+      context: context,
+      title: 'Supprimer le compte',
+      message:
+          'Voulez-vous vraiment supprimer ce compte? Cette action est irréversible.',
+      okLabel: 'Supprimer',
+      cancelLabel: 'Annuler',
+    );
+    if (!confirmed) return;
+
+    try {
+      await ServiceLocator.userAccount.deleteUserAccount();
+      if (!mounted) return;
+      await _showInfoDialog(
+        title: 'Compte supprimé',
+        message: 'Votre compte a été supprimé avec succès.',
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => Authenticate()),
+        (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      await _showInfoDialog(
+        title: 'Erreur',
+        message: 'Échec de la suppression du compte: $e',
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
@@ -1135,7 +1186,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     // Reserve enough space in the scroll view so content is never hidden by the
     // bottom action area. Include SafeArea bottom padding too.
     const double bottomActionHeight =
-        96.0; // 56 (button) + ~24 padding + margin
+        120.0; // Increased to allow room for reset icon row if needed.
     final double bottomSafePadding = MediaQuery.of(context).padding.bottom;
     final double bottomReserved = bottomActionHeight + bottomSafePadding + 8;
     return Focus(
@@ -1316,6 +1367,51 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                     );
                   },
                 ),
+                const SizedBox(height: 32),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: Colors.redAccent.withOpacity(0.6),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Zone dangereuse',
+                        style: TextStyle(
+                          color: Colors.redAccent,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          fontFamily: FontFamily.PAPYRUS,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 48,
+                        child: ElevatedButton.icon(
+                          onPressed: _deleteAccount,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.redAccent.shade700,
+                            foregroundColor: Colors.white,
+                            shape: const StadiumBorder(),
+                            textStyle: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: FontFamily.PAPYRUS,
+                            ),
+                          ),
+                          icon: const Icon(Icons.delete_outline),
+                          label: const Text('Supprimer le compte'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -1342,38 +1438,66 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 56,
-                      child: ValueListenableBuilder<ThemePalette>(
-                        valueListenable: ThemeConfig.palette,
-                        builder: (context, palette, _) {
-                          if (!canSave) {
-                            return ElevatedButton(
-                              onPressed: null,
-                              style: ElevatedButton.styleFrom(
-                                disabledBackgroundColor: palette.secondaryDark
-                                    .withOpacity(0.7),
-                                disabledForegroundColor: palette.mainTextColor
-                                    .withOpacity(0.7),
-                                shape: const StadiumBorder(),
-                                textStyle: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  fontFamily: FontFamily.PAPYRUS,
+                    child: ValueListenableBuilder<ThemePalette>(
+                      valueListenable: ThemeConfig.palette,
+                      builder: (context, palette, _) {
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Tooltip(
+                                  message: 'Annuler les modifications',
+                                  child: IconButton(
+                                    onPressed: (_hasChanges && !_saving)
+                                        ? _restoreOriginalState
+                                        : null,
+                                    icon: const Icon(Icons.undo_rounded),
+                                    color: (_hasChanges && !_saving)
+                                        ? palette.primary
+                                        : palette.mainTextColor.withOpacity(
+                                            0.4,
+                                          ),
+                                  ),
                                 ),
-                              ),
-                              child: const Text('Sauvegarder'),
-                            );
-                          }
-                          return AppPrimaryButton(
-                            label: 'Sauvegarder',
-                            height: 56,
-                            width: double.infinity,
-                            onPressed: _saving ? () {} : _save,
-                          );
-                        },
-                      ),
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 56,
+                                    child: (!canSave)
+                                        ? ElevatedButton(
+                                            onPressed: null,
+                                            style: ElevatedButton.styleFrom(
+                                              disabledBackgroundColor: palette
+                                                  .secondaryDark
+                                                  .withOpacity(0.7),
+                                              disabledForegroundColor: palette
+                                                  .mainTextColor
+                                                  .withOpacity(0.7),
+                                              shape: const StadiumBorder(),
+                                              textStyle: const TextStyle(
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.w700,
+                                                fontFamily: FontFamily.PAPYRUS,
+                                              ),
+                                            ),
+                                            child: const Text('Sauvegarder'),
+                                          )
+                                        : AppPrimaryButton(
+                                            label: 'Sauvegarder',
+                                            height: 56,
+                                            width: double.infinity,
+                                            onPressed: _saving ? () {} : _save,
+                                          ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ),

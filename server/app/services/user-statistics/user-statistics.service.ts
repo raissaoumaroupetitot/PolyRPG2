@@ -40,15 +40,10 @@ export class UserStatisticsService {
       .collection("statistics")
       .get();
 
-    const allStatistics = [];
-    snapshot.forEach((doc) => {
-      allStatistics.push({
-        uid: doc.id,
-        ...doc.data(),
-      });
-    });
-
-    return allStatistics;
+    return snapshot.docs.map((doc) => ({
+      uid: doc.id,
+      ...doc.data(),
+    }));
   }
 
   async updatePlayersStatsAfterGame(
@@ -57,9 +52,8 @@ export class UserStatisticsService {
     mode: string
   ) {
     this.logger.debug("Update Players Stats After Game");
-
+    const userIds = Array.from(playersRecords.keys());
     try {
-      const userIds = Array.from(playersRecords.keys());
       await this.ensureUserStatisticsExist(userIds);
       await this.batchUpdatePlayerStatistics(
         playersRecords,
@@ -70,7 +64,30 @@ export class UserStatisticsService {
         `Successfully updated statistics for ${userIds.length} players`
       );
     } catch (error) {
-      this.logger.error("Failed to update player statistics:", error);
+      console.error(`Failed for UIDs ${userIds}:`, error);
+      throw error;
+    }
+  }
+  private async incrementStat(uid: string, fieldToUpdate: string) {
+    try {
+      const docRef = this.firebaseAdmin
+        .firestore()
+        .collection("statistics")
+        .doc(uid);
+
+      await docRef.set(
+        {
+          [fieldToUpdate]: this.firebaseAdmin.firestore.FieldValue.increment(1),
+        },
+        { merge: true }
+      );
+
+      console.log(`Incremented ${fieldToUpdate} for UID: ${uid}`);
+    } catch (error) {
+      console.error(
+        `Failed to increment ${fieldToUpdate} for UID ${uid}:`,
+        error
+      );
       throw error;
     }
   }
@@ -143,12 +160,17 @@ export class UserStatisticsService {
     }
   }
 
+  async incrementChallengesCompleted(uid: string) {
+    await this.incrementStat(uid, "challengesCompleted");
+  }
+
   private async createUserStatistics(uid: string) {
     const initialStats = {
       numOfPartiesWon: 0,
       numOfClassicPartiesPlayed: 0,
       numOfCTFPartiesPlayed: 0,
       gameDurationsForPlayer: [],
+      challengesCompleted: 0,
     };
 
     try {

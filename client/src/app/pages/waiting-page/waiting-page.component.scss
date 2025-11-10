@@ -455,6 +455,13 @@ app-lobby-player {
     margin: 0;
 }
 
+.elem-title-small {
+    font-size: 0.9rem;
+    font-family: Papyrus;
+    text-align: center;
+    margin: 0;
+}
+
 .condensed-txt {
     font-size: 2rem;
     letter-spacing: 0rem;
@@ -628,4 +635,11 @@ app-lobby-player {
     margin-top: 1rem;
     text-align: center;
     letter-spacing: 0.2rem;
+}
+
+.challenge-card {
+  position: absolute;
+  bottom: 1rem;
+  right: 10rem;
+  z-index: 100;
 }

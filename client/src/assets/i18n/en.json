@@ -352,7 +352,8 @@
         "GAMES_CLASSIC": "Games Played (Classic)",
         "GAMES_CTF": "Games Played (CTF)",
         "GAMES_WON": "Games Won",
-        "AVG_GAME_TIME": "Average Game Time"
+        "AVG_GAME_TIME": "Average Game Time",
+        "CHALLENGES_COMPLETED": "Challenges Completed"
       },
       "DANGER_ZONE": {
         "TITLE": "Danger Zone",
@@ -381,6 +382,12 @@
       "GLOBAL_TILES_VISITED": "% Global Tiles Visited",
       "PCT_DOORS_INTEREACTED": "% Doors Interacted",
       "NB_FLAG_BEARERS": "Nb of Flag Bearers"
+    },
+    "PRIZE": {
+      "BASE": "Base prize",
+      "POOL": "Pool prize",
+      "CHALLENGE": "Challenge prize",
+      "TOTAL": "Total reward"
     }
   },
   "THEME": {
@@ -564,5 +571,31 @@
     "TOTAL_GAME_DURATION": "Total Game Duration",
     "BLOCKED_USER": "Blocked User",
     "BLOCKED_ME": "This user has blocked me"
+  },
+  "CHALLENGES": {
+    "EXPLORER": {
+      "TITLE": "Explorer",
+      "DESCRIPTION": "Visit at least {{goal}} tiles"
+    },
+    "STRATEGIC_RETREAT": {
+      "TITLE": "Strategic Retreat",
+      "DESCRIPTION": "Successfully evade from at least {{goal}} combat duel"
+    },
+    "RELIC_HUNTER": {
+      "TITLE": "Relic Hunter",
+      "DESCRIPTION": "Pick up at least {{goal}} item"
+    },
+    "SPILLED_BLOOD": {
+      "TITLE": "Spilled Blood",
+      "DESCRIPTION": "Win at least {{goal}} combat duel"
+    },
+    "DOOR_MASTER": {
+      "TITLE": "Door Master",
+      "DESCRIPTION": "Interact with at least {{goal}} door"
+    },
+    "REWARD": "Reward",
+    "PROGRESS": "Progress",
+    "ALL": "All Challenges",
+    "GOAL": "Goal"
   }
 }

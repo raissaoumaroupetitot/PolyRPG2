@@ -200,9 +200,9 @@ export class SocketGateway
   }
 
   @SubscribeMessage(ClientToServerEvent.EvadeCombat)
-  handleEvadeCombat(client: Socket) {
+  handleEvadeCombat(client: Socket, evaderId: string) {
     const room = this.roomService.getRoom(client);
-    this.combatService.evadingPlayer(room);
+    this.combatService.evadingPlayer(room, evaderId);
   }
 
   @SubscribeMessage(ClientToServerEvent.EndTurn)

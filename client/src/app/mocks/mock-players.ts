@@ -1,3 +1,4 @@
+import { CHALLENGES } from '@app/constants';
 import { defaultAttributes, defaultPostGameStats } from '@app/default-attributes';
 import { Attributes, Behavior, Player, Status } from '@common/interfaces/player';
 import { gameObjects } from '@common/objects-info';
@@ -30,6 +31,7 @@ export const mockPlayers: Player[] = [
         behavior: Behavior.Sentient,
         spawnPosition: { x: 0, y: 0 },
         positionHistory: [],
+        assignedChallenge: CHALLENGES[0]
     },
     {
         id: '123',
@@ -44,6 +46,7 @@ export const mockPlayers: Player[] = [
         behavior: Behavior.Sentient,
         spawnPosition: { x: 1, y: 1 },
         positionHistory: [],
+        assignedChallenge: CHALLENGES[0]
     },
     {
         id: 'id',
@@ -58,6 +61,7 @@ export const mockPlayers: Player[] = [
         behavior: Behavior.Sentient,
         spawnPosition: { x: 0, y: 0 },
         positionHistory: [],
+        assignedChallenge: CHALLENGES[0]
     },
 ];
 
@@ -74,6 +78,7 @@ export const mockInventoryPlayer: Player = {
     spawnPosition: { x: 0, y: 0 },
     postGameStats: defaultPostGameStats,
     positionHistory: [],
+    assignedChallenge: CHALLENGES[0]
 };
 
 export const mockInventoryPlayerWithXiphos: Player = {
@@ -89,6 +94,7 @@ export const mockInventoryPlayerWithXiphos: Player = {
     spawnPosition: { x: 0, y: 0 },
     postGameStats: defaultPostGameStats,
     positionHistory: [],
+    assignedChallenge: CHALLENGES[0]
 };
 
 export const baseBot: Player = {
@@ -104,4 +110,5 @@ export const baseBot: Player = {
     spawnPosition: { x: 0, y: 0 },
     behavior: Behavior.Sentient,
     positionHistory: [],
+    assignedChallenge: CHALLENGES[0]
 };

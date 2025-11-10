@@ -12,6 +12,7 @@ import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/forms/character-grid.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 
 class Register extends StatefulWidget {
@@ -43,6 +44,7 @@ class _RegisterState extends State<Register> {
   void initState() {
     super.initState();
     _userAccountService = ServiceLocator.userAccount;
+    ThemeConfig.setPaletteByName('gold');
   }
 
   @override

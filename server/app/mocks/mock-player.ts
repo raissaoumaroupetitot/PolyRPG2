@@ -2,6 +2,7 @@ import { DEFAULT_AVATARS } from '@common/avatars-info';
 import { Behavior, Player, Status } from '@common/interfaces/player';
 import { gameObjects } from '@common/objects-info';
 import { defaultPostGameStats } from './mock-players';
+import { CHALLENGES } from '@app/constants';
 
 export const playerNavigation: Player = {
     uid: '123',
@@ -29,6 +30,7 @@ export const playerNavigation: Player = {
     spawnPosition: { x: 0, y: 0 },
     behavior: Behavior.Sentient,
     positionHistory: [],
+    assignedChallenge: CHALLENGES[0]
 };
 
 export const playerItemSwap: Player = {
@@ -57,4 +59,5 @@ export const playerItemSwap: Player = {
     spawnPosition: { x: 0, y: 0 },
     behavior: Behavior.Sentient,
     positionHistory: [],
+    assignedChallenge: CHALLENGES[0]
 };

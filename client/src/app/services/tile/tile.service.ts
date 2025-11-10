@@ -41,4 +41,24 @@ export class TileService {
         }
         return tiles;
     }
+
+    countTiles(condition: (tile: number) => boolean, grid: number[][]): number {
+        let count = 0;
+        for (const row of grid) {
+            for (const tile of row) {
+                if (condition(tile)) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    findTotalTerrainTiles(grid: number[][]): number {
+        return this.countTiles((tile) => tile < TileType.Wall, grid);
+    }
+
+    findTotalDoors(grid: number[][]): number {
+        return this.countTiles((tile) => tile > TileType.Wall, grid);
+    }
 }

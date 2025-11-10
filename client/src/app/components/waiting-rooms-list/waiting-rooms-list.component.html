@@ -65,6 +65,7 @@
 <div class="overlay"></div>
 <div class="character-creator">
     <app-character-creator
+        [selectedGame]="selectedGame"
         [availableAvatars]="availableAvatars"
         [showAvailabilityOptions]="false"
         (confirmCharacterSelection)="joinGame($event)"

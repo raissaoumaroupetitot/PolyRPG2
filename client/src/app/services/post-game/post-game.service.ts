@@ -17,6 +17,7 @@ import {
 } from "@common/interfaces/post-game-stat";
 import { Room } from "@common/interfaces/room";
 import { SocketCommunicationService } from "../sockets/socket-communication/socket-communication.service";
+import { TileService } from "../tile/tile.service";
 import { UserAccountService } from "../user-account/user-account/user-account.service";
 
 @Injectable({
@@ -25,6 +26,7 @@ import { UserAccountService } from "../user-account/user-account/user-account.se
 export class PostGameService {
   constructor(
     private socketService: SocketCommunicationService,
+    private tileService: TileService,
     private userAccountService: UserAccountService
   ) {}
 
@@ -39,7 +41,7 @@ export class PostGameService {
   sortOrder: { [key: string]: SortOrder } = {
     combats: SortOrder.Unsorted,
     victories: SortOrder.Unsorted,
-    evasions: SortOrder.Unsorted,
+    draws: SortOrder.Unsorted,
     defeats: SortOrder.Unsorted,
     damageDealt: SortOrder.Unsorted,
     damageTaken: SortOrder.Unsorted,
@@ -151,7 +153,7 @@ export class PostGameService {
   calculateDoorsInteracted(): number {
     return this.calculateInteractionPercentage(
       this.globalStats.doorsInteracted,
-      this.findTotalDoors()
+      this.tileService.findTotalDoors(this.tilesGrid)
     );
   }
 
@@ -159,7 +161,7 @@ export class PostGameService {
     for (const player of this.players) {
       player.postGameStats.tilesVisited = this.calculateInteractionPercentage(
         player.positionHistory,
-        this.findTotalTerrainTiles()
+        this.tileService.findTotalTerrainTiles(this.tilesGrid)
       );
     }
   }
@@ -239,7 +241,9 @@ export class PostGameService {
   }
 
   computeGlobalTilesVisitedPercentage() {
-    this.totalTerrainTiles = this.findTotalTerrainTiles();
+    this.totalTerrainTiles = this.tileService.findTotalTerrainTiles(
+      this.tilesGrid
+    );
     this.globalTilesVisitedPercentage = this.calculateInteractionPercentage(
       this.globalStats.globalTilesVisited,
       this.totalTerrainTiles
@@ -247,7 +251,7 @@ export class PostGameService {
   }
 
   computeDoorsInteractedPercentage() {
-    this.totalDoors = this.findTotalDoors();
+    this.totalDoors = this.tileService.findTotalDoors(this.tilesGrid);
     this.doorsInteractedPercentage = this.calculateInteractionPercentage(
       this.globalStats.doorsInteracted,
       this.totalDoors
@@ -282,15 +286,15 @@ export class PostGameService {
   }
 
   isCurrentPlayerWinner(): boolean {
-    const currentPlayerId = this.getUserId();
-    const currentPlayer = this.players.find((p) => p.uid === currentPlayerId);
+    const currentPlayerId = this.getSocketId();
+    const currentPlayer = this.players.find((p) => p.id === currentPlayerId);
 
     if (!currentPlayer) {
       return false;
     }
 
     const allOthersDisconnected = this.players
-      .filter((p) => p.uid !== currentPlayerId)
+      .filter((p) => p.id !== currentPlayerId)
       .every((p) => p.status === Status.Disconnected);
 
     if (allOthersDisconnected) {

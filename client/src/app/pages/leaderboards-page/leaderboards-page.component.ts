@@ -55,32 +55,25 @@ export class LeaderboardsPageComponent {
     async ngOnInit() {
         this.isLoading = true;
         await this.socketService.connect();
-
-        // Set up the statistics listener FIRST
         this.socketService.on<UserStatistics[] | UserStatistics>(
             ServerToClientEvent.AllUserStatistics,
             (response: UserStatistics[] | UserStatistics) => {
                 console.log("Received statistics response:", response);
 
-                // Convert response to array if it's not already
                 let allStatistics: UserStatistics[] = [];
 
                 if (Array.isArray(response)) {
                     allStatistics = response;
                 } else if (response && typeof response === "object") {
-                    // If it's a single object or object with uid keys, convert to array
                     if ("uid" in response) {
-                        // Single statistics object
                         allStatistics = [response];
                     } else {
-                        // Object with uid as keys
                         allStatistics = Object.values(response);
                     }
                 }
 
                 console.log("Processed statistics array:", allStatistics);
 
-                // Match statistics to users
                 this.users = this.users.map((user) => {
                     const stats = allStatistics.find(
                         (stat) => stat && stat.uid === user.uid
@@ -104,8 +97,8 @@ export class LeaderboardsPageComponent {
                             stats.gameDurationsForPlayer &&
                             stats.gameDurationsForPlayer.length > 0
                                 ? stats.gameDurationsForPlayer.reduce(
-                                      (a, b) => a + b,
-                                      0
+                                    (sum, duration) => sum + (Number(duration) || 0),
+                                    0
                                   )
                                 : 0;
 
@@ -143,7 +136,6 @@ export class LeaderboardsPageComponent {
             }
         });
 
-        // Request the users data
         this.userService.getEveryUser();
     }
 
@@ -180,8 +172,8 @@ export class LeaderboardsPageComponent {
                     bValue = b.winRate || 0;
                     break;
                 case "duration":
-                    aValue = a.totalGameDuration || 0;
-                    bValue = b.totalGameDuration || 0;
+                    aValue = Number(a.totalGameDuration) || 0;
+                    bValue = Number(b.totalGameDuration) || 0;
                     break;
                 default:
                     return 0;
@@ -212,7 +204,6 @@ export class LeaderboardsPageComponent {
     }
 
     ngOnDestroy() {
-        // Clean up socket listener
         this.socketService.off(ServerToClientEvent.UserStatistics);
     }
 }
