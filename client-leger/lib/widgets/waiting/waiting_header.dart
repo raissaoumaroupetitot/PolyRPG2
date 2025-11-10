@@ -45,7 +45,7 @@ class WaitingHeader extends StatelessWidget {
                   if (mode.isNotEmpty) _pill(text: mode),
                   if (availability.isNotEmpty)
                     _pill(text: _availabilityLabel(availability)),
-                  if (entryFee > 0) _pill(text: _entryFeeLabel(entryFee)),
+                  if (!entryFee.isNaN) _pill(text: _entryFeeLabel(entryFee)),
                 ],
               ),
             ),
