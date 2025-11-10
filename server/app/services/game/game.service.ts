@@ -341,6 +341,9 @@ export class GameService {
     player.postGameStats = record.postGameStats;
     player.status = record.status;
     player.assignedChallenge = record.assignedChallenge;
+    if (record.status === Status.Disconnected) {
+      player.position = DISCONNECTED_POSITION;
+    }
   }
 
   selectedAvatar(room: Room, avatar: Avatar, socket: Socket) {
