@@ -112,6 +112,11 @@ export class UserAccountService {
     return this.blockedUsersSource.value;
   }
 
+  private blockedByUsersSource = new BehaviorSubject<UserAccount[]>([]);
+  get blockedByUsers(): UserAccount[] {
+    return this.blockedByUsersSource.value;
+  }
+
   constructor(
     private authService: FireAuthService,
     private http: HttpClient,
@@ -692,7 +697,13 @@ export class UserAccountService {
   }
 
   isUserBlocked(userId: string): boolean {
+    // ✅ ai-je bloqué cette personne ?
     return this.blockedUsers.some((user) => user.uid === userId);
+  }
+
+  hasBlockedMe(userId: string): boolean {
+    // ✅ cette personne m’a-t-elle bloqué ?
+    return this.blockedByUsers.some((user) => user.uid === userId);
   }
 
   async updateAccountDetails(

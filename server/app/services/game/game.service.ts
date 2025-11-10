@@ -465,8 +465,10 @@ export class GameService {
 
   createBot(behavior: Behavior, client: Socket) {
     const room = this.roomService.getRoom(client);
-    baseBot.id = "bot-"+(parseInt(baseBot.id.replace("bot-", ""), 10) + 1).toString();
-    baseBot.uid = "bot-"+(parseInt(baseBot.uid.replace("bot-",""), 10) + 1).toString();
+    baseBot.id =
+      "bot-" + (parseInt(baseBot.id.replace("bot-", ""), 10) + 1).toString();
+    baseBot.uid =
+      "bot-" + (parseInt(baseBot.uid.replace("bot-", ""), 10) + 1).toString();
     let newBot = this.assignAvatarToBot(room, behavior);
     newBot = this.assignStatsToBot(newBot);
     newBot.collectedItems = [];
@@ -1042,10 +1044,7 @@ export class GameService {
     ) {
       return { event: "joinError", errorType: "roomLocked" };
     }
-    if (
-      game.gameStatus === GameStatus.Started &&
-      game.gameMap.nbPlayers === game.listPlayers.length
-    ) {
+    if (game.gameMap.nbPlayers === game.listPlayers.length) {
       return { event: "joinError", errorType: "roomFull" };
     }
     return { event: "joinedRoom" };
