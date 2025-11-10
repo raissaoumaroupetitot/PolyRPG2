@@ -49,7 +49,6 @@ export class ChannelListComponent implements AfterViewChecked {
     private currentUserId: string | null = null;
     private currentUsername: string | null = null;
     private newOwnerHandler = (data: any) => {
-        console.log('[Socket] Reçu: NewOwnerAssigned', data);
         if (!data || !data.roomId || !data.newOwnerId) return;
 
         const room = this.channels.find(c => c.roomId === data.roomId);
@@ -73,7 +72,6 @@ export class ChannelListComponent implements AfterViewChecked {
     };
 
     private roomDeletedHandler = (data: { roomId: string; roomName?: string; deletedBy?: string }) => {
-        console.log('[Socket] Reçu: privateRoomDeleted', data);
         if (!data?.roomId) return;
 
         if (data.deletedBy && this.currentUserId === data.deletedBy) {

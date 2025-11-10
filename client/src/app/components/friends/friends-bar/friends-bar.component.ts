@@ -182,27 +182,23 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         this.subscriptions.push(
             this.userAccountService.allUsers$.subscribe((users) => {
                 this.cachedUsers = [...users];
-                console.log('All users updated:', users.length);
             })
         );
 
         this.subscriptions.push(
             this.userAccountService.friends$.subscribe(() => {
-                console.log('Friends list updated, refreshing users');
             })
         );
 
         this.subscriptions.push(
             this.userAccountService.friendRequests$.subscribe(() => {
-                console.log('Friend requests updated, refreshing users');
-                console.log('Friend requests updated, refreshing users');
+
             })
         );
 
         this.subscriptions.push(
             this.userAccountService.friendRequestSent$.subscribe((data: { receiverUid: string }) => {
                 this.sentFriendRequests.add(data.receiverUid);
-                console.log('Friend request sent, hiding user from list:', data.receiverUid);
             })
         );
 
@@ -220,7 +216,6 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
 
         this.subscriptions.push(
             this.userAccountService.blockedUsers$.subscribe((users) => {
-                console.log('Blocked users updated:', users.length);
             })
         );
 

@@ -247,10 +247,7 @@ export class SocketGateway
   async handleCreatePrivateRoom(client: Socket, { name }: { name: string }) {
     try {
       if (!this.isAuthenticated(client)) {
-        client.emit(
-          ServerToClientEvent.ErrorMessage,
-          "Authentification requise"
-        );
+        client.emit(ServerToClientEvent.ErrorMessage, "Authentification requise");
         return;
       }
 
@@ -258,10 +255,7 @@ export class SocketGateway
       const username = this.getUsername(client);
 
       if (!userId || !username) {
-        client.emit(
-          ServerToClientEvent.ErrorMessage,
-          "Informations utilisateur manquantes"
-        );
+        client.emit(ServerToClientEvent.ErrorMessage, "Informations utilisateur manquantes");
         return;
       }
 
@@ -271,13 +265,12 @@ export class SocketGateway
         ownerUsername: username,
       };
 
-      const room = await this.privateRoomService.createPrivateRoom(
-        createRoomDto
-      );
+      const room = await this.privateRoomService.createPrivateRoom(createRoomDto);
 
       client.join(`private:${room.roomId}`);
 
       client.emit(ServerToClientEvent.PrivateRoomCreated, room);
+      client.broadcast.emit(ServerToClientEvent.PrivateRoomCreated, room);
 
       this.logger.log(`Private room ${room.roomId} created by ${userId}`);
     } catch (error) {
@@ -478,11 +471,26 @@ export class SocketGateway
 
       if (success) {
         const socketsInRoom = await this.server.in(roomId).fetchSockets();
-        socketsInRoom.forEach(socket => {
+
+        socketsInRoom.forEach((socket) => {
           socket.leave(roomId);
           if (socket.data.privateRooms) {
-            socket.data.privateRooms = socket.data.privateRooms.filter((id: string) => id !== roomId);
+            socket.data.privateRooms = socket.data.privateRooms.filter(
+              (id: string) => id !== roomId
+            );
           }
+
+          this.server.emit(ServerToClientEvent.PrivateRoomDeleted, {
+            roomId,
+            roomName: roomBefore.name,
+            deletedBy: userId,
+          });
+        });
+
+        this.server.emit(ServerToClientEvent.PrivateRoomDeleted, {
+          roomId,
+          roomName: roomBefore.name,
+          deletedBy: userId,
         });
 
         this.logger.log(`Private room ${roomId} deleted by ${userId}`);

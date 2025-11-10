@@ -134,18 +134,9 @@ export class MessageService {
 
                     for (const member of members) {
                         if (member.uid === senderUid) continue;
-                            console.log('\n[PRIVATE MESSAGE] Checking block state between:', { senderUid, receiverUid: member.uid });
                             const blockedA = await this.privateRoomService.isBlockedBetween(senderUid, member.uid);
                             const blockedB = await this.privateRoomService.isBlockedBetween(member.uid, senderUid);
-                            console.log('[PRIVATE MESSAGE] Block check results:', {
-                                    senderUid,
-                                    receiverUid: member.uid,
-                                    blockedA,
-                                    blockedB,
-                                    final: blockedA || blockedB
-                                });
                             if (blockedA || blockedB){
-                                console.warn(`[PRIVATE MESSAGE] Block detected between ${senderUid} and ${member.uid} → skipping message`);
                                 continue;
                             }
 

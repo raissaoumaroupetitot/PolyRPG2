@@ -188,11 +188,6 @@ export class PrivateRoomService {
         await room.save();
 
         if (this.server) {
-            console.log('Émission PrivateRoomDeleted vers les membres:', {
-            roomId,
-            roomName: room.name,
-            deletedBy: userId,
-            });
 
             await this.notifyUsers(
             this.server,
@@ -276,7 +271,6 @@ export class PrivateRoomService {
     }
 
     async isBlockedBetween(aUid: string, bUid: string): Promise<boolean> {
-        console.log('\n[isBlockedBetween] Checking relation:', { aUid, bUid });
 
         const [a, b] = await Promise.all([
             this.getUserByUid(aUid),
@@ -294,7 +288,6 @@ export class PrivateRoomService {
                 return [];
             }
             const uids = list.map((entry: any) => (typeof entry === 'string' ? entry : entry?.uid)).filter(Boolean);
-            console.log(`[isBlockedBetween] ${ownerUid}.blockedUsers =`, uids);
             return uids;
         };
 
@@ -305,11 +298,6 @@ export class PrivateRoomService {
         const bBlocksA = bBlocked.includes(aUid);
 
         const result = aBlocksB || bBlocksA;
-        console.log(`[isBlockedBetween] Result for ${aUid} <-> ${bUid}:`, {
-            aBlocksB,
-            bBlocksA,
-            result,
-        });
 
         return result;
     }

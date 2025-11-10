@@ -28,6 +28,31 @@ export class ChannelSearchDialogComponent implements OnInit {
 
   private joinedRoomIds = new Set<string>();
 
+  private onRoomCreatedHandler = (room: PrivateRoom) => {
+    if (!room) return;
+
+    const mine = this.currentUserId;
+    if (!mine) return;
+    if (room.isActive === false) return;
+
+    const isOwner = room.ownerId === mine;
+    const isMember = !!room.members?.some((m) => m.userId === mine);
+    const alreadyExists = this.allChannels.some((r) => r.roomId === room.roomId);
+
+    if (!isOwner && !isMember && !alreadyExists) {
+      this.allChannels.unshift(room);
+      this.filterChannels();
+      console.log(`[Socket] Nouveau canal ajouté : ${room.name}`);
+    }
+  };
+
+  private onRoomDeletedHandler = (data: { roomId: string }) => {
+    if (!data?.roomId) return;
+    this.allChannels = this.allChannels.filter((c) => c.roomId !== data.roomId);
+    this.filterChannels();
+    console.log(`[Socket] Canal supprimé : ${data.roomId}`);
+  };
+
   constructor(
     private dialogRef: MatDialogRef<ChannelSearchDialogComponent>,
     private privateRoomService: PrivateRoomService,
@@ -56,14 +81,24 @@ export class ChannelSearchDialogComponent implements OnInit {
         });
 
         const unique = available.filter(
-          (room, idx, self) => idx === self.findIndex((x) => x.roomId === room.roomId)
+          (room, idx, self) =>
+            idx === self.findIndex((x) => x.roomId === room.roomId)
         );
 
         this.allChannels = unique;
         this.filteredChannels = unique;
       },
-      error: (err) => console.error("[ChannelSearchDialog] Erreur chargement canaux", err),
+      error: (err) =>
+        console.error("[ChannelSearchDialog] Erreur chargement canaux", err),
     });
+
+    this.privateRoomService.onRoomCreated(this.onRoomCreatedHandler);
+    this.privateRoomService.onRoomDeleted(this.onRoomDeletedHandler);
+  }
+
+  ngOnDestroy() {
+    this.privateRoomService.offRoomCreated(this.onRoomCreatedHandler);
+    this.privateRoomService.offRoomDeleted(this.onRoomDeletedHandler);
   }
 
 
@@ -74,9 +109,14 @@ export class ChannelSearchDialogComponent implements OnInit {
   onSearchChange(event: Event) {
     const value = (event.target as HTMLInputElement).value.toLowerCase().trim();
     this.searchTerm = value;
-    this.filteredChannels = !value
+    this.filterChannels();
+  }
+
+  private filterChannels() {
+    const term = this.searchTerm.toLowerCase();
+    this.filteredChannels = !term
       ? this.allChannels
-      : this.allChannels.filter((c) => c.name?.toLowerCase().includes(value));
+      : this.allChannels.filter((c) => c.name?.toLowerCase().includes(term));
   }
 
   canJoin(channel: PrivateRoom): boolean {
