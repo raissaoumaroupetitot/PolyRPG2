@@ -68,7 +68,18 @@ export class MatchService {
     spawnPoints: Position[]
   ): void {
     // Trouver un spawn point aléatoire comme référence
-    const randomSpawn = spawnPoints[this.getRandomIndex(spawnPoints.length)];
+    let randomSpawn = spawnPoints[this.getRandomIndex(spawnPoints.length)];
+    for (let i = 0; i < spawnPoints.length; i++) {
+      randomSpawn = spawnPoints[i];
+      if (
+        this.isAvailableSpawnPosition(randomSpawn) &&
+        !players.some(
+          (p) =>
+            p.position.x === randomSpawn.x && p.position.y === randomSpawn.y
+        )
+      )
+        break;
+    }
     if (
       this.isAvailableSpawnPosition(randomSpawn) &&
       !players.some(

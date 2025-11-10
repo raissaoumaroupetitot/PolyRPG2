@@ -165,8 +165,8 @@ export const mockNavigationPlayers: Player[] = [
 ];
 
 export const baseBot: Player = {
-  uid: "0",
-  id: "0",
+  uid: "bot-0",
+  id: "bot-0",
   avatar: DEFAULT_AVATARS[0],
   status: Status.Bot,
   name: "Joueur virtuel",

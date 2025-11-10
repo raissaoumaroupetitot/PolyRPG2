@@ -50,6 +50,8 @@ export interface PlayerRecord {
   name: string;
   dropIns: number[];
   dropOuts: number[];
+  avatar: Avatar;
+  status: Status;
   assignedChallenge: Challenge;
 }
 export interface Attributes {

@@ -52,7 +52,7 @@ export class UserStatisticsService {
     mode: string
   ) {
     this.logger.debug("Update Players Stats After Game");
-    const userIds = Array.from(playersRecords.keys());
+      const userIds = Array.from(playersRecords.keys());
     try {
       await this.ensureUserStatisticsExist(userIds);
       await this.batchUpdatePlayerStatistics(

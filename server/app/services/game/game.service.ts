@@ -181,7 +181,7 @@ export class GameService {
   }
 
   getPlayerById(room: Room, socket: Socket) {
-    return room.listPlayers.find((player) => player.id === socket.id);
+    return room.listPlayers.find((player) => player.uid === socket.data.userId);
   }
 
   getServer() {
@@ -286,6 +286,9 @@ export class GameService {
     playerRecord.uid = player.uid;
     playerRecord.attributes = player.attributes;
     playerRecord.postGameStats = player.postGameStats;
+    playerRecord.avatar = player.avatar;
+    playerRecord.status = player.status;
+    playerRecord.assignedChallenge = player.assignedChallenge;
     playerRecord.dropOuts.push(dropOutTime);
   }
 
@@ -324,7 +327,9 @@ export class GameService {
         name: player.name,
         dropOuts: [],
         dropIns: [],
-        assignedChallenge:player.assignedChallenge
+        avatar: player.avatar,
+        status: player.status,
+        assignedChallenge: player.assignedChallenge,
       };
     }
 
@@ -334,6 +339,8 @@ export class GameService {
     // Restore player state from record
     player.attributes = record.attributes;
     player.postGameStats = record.postGameStats;
+    player.status = record.status;
+    player.assignedChallenge = record.assignedChallenge;
   }
 
   selectedAvatar(room: Room, avatar: Avatar, socket: Socket) {
@@ -458,8 +465,8 @@ export class GameService {
 
   createBot(behavior: Behavior, client: Socket) {
     const room = this.roomService.getRoom(client);
-    baseBot.id = (parseInt(baseBot.id, 10) + 1).toString();
-    baseBot.uid = (parseInt(baseBot.uid, 10) + 1).toString();
+    baseBot.id = "bot-"+(parseInt(baseBot.id.replace("bot-", ""), 10) + 1).toString();
+    baseBot.uid = "bot-"+(parseInt(baseBot.uid.replace("bot-",""), 10) + 1).toString();
     let newBot = this.assignAvatarToBot(room, behavior);
     newBot = this.assignStatsToBot(newBot);
     newBot.collectedItems = [];
@@ -579,51 +586,52 @@ export class GameService {
         `[onEndGame] No players records to update for room ${room.roomId}`
       );
     }
-     this.incrementChallengesCompletedForPlayers(room.listPlayers);
-  const roomToSend = {
-   ...room,
-   playersRecords: room.playersRecords
-     ? Object.fromEntries(room.playersRecords)
-     : undefined,
- };
+    this.incrementChallengesCompletedForPlayers(room.listPlayers);
+    const roomToSend = {
+      ...room,
+      playersRecords: room.playersRecords
+        ? Object.fromEntries(room.playersRecords)
+        : undefined,
+    };
     this.emitEventToRoom(room.roomId, ServerToClientEvent.EndGame, {
       winner,
-      room:roomToSend,
+      room: roomToSend,
     });
     this.resetGlobalStats(room);
     this.stopGameTimers(room);
   }
 
   getTilesVisited(player: Player): number {
-      return new Set(player.positionHistory.map(pos => `${pos.x},${pos.y}`)).size;
+    return new Set(player.positionHistory.map((pos) => `${pos.x},${pos.y}`))
+      .size;
   }
 
   incrementChallengesCompletedForPlayers(players: Player[]) {
-      for (const player of players) {
-          if (this.isChallengeAchieved(player)) {
-              this.userStatisticsService.incrementChallengesCompleted(player.uid);
-          }
+    for (const player of players) {
+      if (this.isChallengeAchieved(player)) {
+        this.userStatisticsService.incrementChallengesCompleted(player.uid);
       }
+    }
   }
 
   private isChallengeAchieved(player: Player): boolean {
-      const { key, goal } = player.assignedChallenge;
-      const stats = player.postGameStats;
-      
-      switch (key) {
-          case ChallengeKey.VisitedTiles:
-              return this.getTilesVisited(player) >= goal;
-          case ChallengeKey.Evasions:
-              return stats.evasions >= goal;
-          case ChallengeKey.Items:
-              return player.collectedItems.length >= goal;
-          case ChallengeKey.Wins:
-              return stats.victories >= goal;
-          case ChallengeKey.DoorsInteracted:
-              return stats.doorsInteracted >= goal;
-          default:
-              return false;
-      }
+    const { key, goal } = player.assignedChallenge;
+    const stats = player.postGameStats;
+
+    switch (key) {
+      case ChallengeKey.VisitedTiles:
+        return this.getTilesVisited(player) >= goal;
+      case ChallengeKey.Evasions:
+        return stats.evasions >= goal;
+      case ChallengeKey.Items:
+        return player.collectedItems.length >= goal;
+      case ChallengeKey.Wins:
+        return stats.victories >= goal;
+      case ChallengeKey.DoorsInteracted:
+        return stats.doorsInteracted >= goal;
+      default:
+        return false;
+    }
   }
 
   async forceEndGame(client: Socket) {
@@ -1581,5 +1589,33 @@ export class GameService {
 
   private getUserId(socket: Socket): string | null {
     return socket.data?.userId || null;
+  }
+
+  handleQuickElimination(room: Room, loser: Player) {
+    if (room.quickEliminationEnabled) {
+      if (loser.status === Status.Bot) this.handleBotDisconnection(room, loser);
+      else {
+        const loserSocket = this.getServer().sockets.sockets.get(loser.id);
+        this.handlePlayerDisconnection(room, loserSocket);
+      }
+    }
+  }
+
+  private handleBotDisconnection(room: Room, bot: Player) {
+    if (bot.isActive) {
+      bot.status = Status.PendingDisconnection;
+      this.onTurnEnded(room);
+    }
+    bot.status = Status.Disconnected;
+
+    if (this.isLastPlayer(room)) {
+      this.emitEventToRoom(room.roomId, ServerToClientEvent.DrawGame);
+      return;
+    }
+    this.emitEventToRoom(
+      room.roomId,
+      ServerToClientEvent.PlayerDisconnected,
+      bot
+    );
   }
 }

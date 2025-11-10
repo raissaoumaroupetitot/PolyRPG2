@@ -592,6 +592,7 @@ export class CombatService {
       ServerToClientEvent.UpdateStats,
       { winner, loser }
     );
+    this.gameService.handleQuickElimination(room, loser);
   }
 
   private checkCombatOutcome(room: Room, combatPlayers: CombatPlayers) {

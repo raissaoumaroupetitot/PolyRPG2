@@ -194,11 +194,6 @@ export class PostGameService {
           this.players.push({
             ...playerRecord,
             status: Status.Disconnected,
-            avatar: {
-              src: "./assets/images/characters/default-avatar.png",
-              name: "Default",
-              price: 0,
-            },
             id: playerRecord.uid,
             isActive: false,
             inventory: [],
@@ -213,7 +208,8 @@ export class PostGameService {
 
       // Ajouter les bots
       const bots = room.listPlayers.filter(
-        (player) => player.status === Status.Bot
+        (player) =>
+          player.status === Status.Bot || player.uid.startsWith("bot-")
       );
       this.players.push(...bots);
     } else {
