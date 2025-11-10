@@ -1,5 +1,5 @@
 #chat-input {
-  background: none;
+    background: none;
     color: var(--main-text-color);
     border: 0.075rem solid var(--primary);
     border-radius: 3rem;
@@ -14,13 +14,7 @@
 .past-messages {
   position: absolute;
   bottom: 100%;
-  background: linear-gradient(
-    to bottom,
-    rgba(35, 33, 33, 1),
-    rgba(44, 39, 39, 0.93) 33%,
-    rgba(62, 55, 55, 0.86) 67%,
-    rgba(105, 96, 96, 0.79)
-  );
+  background: var(--chat-box-color);
   display: block;
   z-index: 10000;
   width: 222%;
