@@ -61,6 +61,7 @@ class GameCard extends StatelessWidget {
 
           if (confirmed == null) return;
           availability = (confirmed['availability'] as String?) ?? 'public';
+          final entryFee = (confirmed['entryFee'] as int?) ?? 0;
           final serverAvailability = availability == 'friends'
               ? 'friends-only'
               : 'public';
@@ -68,7 +69,7 @@ class GameCard extends StatelessWidget {
           final result = await service.createRoom(
             game.raw,
             gameAvailability: serverAvailability,
-            entryFee: 0,
+            entryFee: entryFee,
           );
 
           if (selectedAvatar != null && selectedAvatar!.isNotEmpty) {

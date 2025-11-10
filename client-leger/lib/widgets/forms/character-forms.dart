@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/authentification/auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 
 class CharacterForms extends StatefulWidget {
   const CharacterForms({
@@ -48,6 +49,8 @@ class _CharacterFormsState extends State<CharacterForms> {
   int rightLeafIndex = 1;
   String _availability = 'public';
   String _userName = 'Player';
+  int _entryFee = 0; // Slider-selected entry fee (creation only)
+  int _balance = 0; // User currency balance
 
   @override
   void initState() {
@@ -55,6 +58,7 @@ class _CharacterFormsState extends State<CharacterForms> {
     _availability = widget.initialAvailability;
     _loadOwnedAvatarsAndMerge();
     _loadUserName();
+    _maybeLoadBalance();
   }
 
   Future<void> _loadUserName() async {
@@ -65,6 +69,14 @@ class _CharacterFormsState extends State<CharacterForms> {
       if (mounted) {
         setState(() => _userName = username);
       }
+    } catch (_) {}
+  }
+
+  Future<void> _maybeLoadBalance() async {
+    if (!widget.showAvailability) return;
+    try {
+      final b = await ServiceLocator.userAccount.getBalance();
+      if (mounted) setState(() => _balance = b);
     } catch (_) {}
   }
 
@@ -169,6 +181,7 @@ class _CharacterFormsState extends State<CharacterForms> {
       'avatarPath': avatarPath,
       'stats': stats,
       if (widget.showAvailability) 'availability': _availability,
+      if (widget.showAvailability) 'entryFee': _entryFee,
     });
   }
 
@@ -280,7 +293,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                         ),
                                       ),
                                       SizedBox(
-                                        width: 155,
+                                        width: 120,
                                         child: Container(
                                           decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(
@@ -365,11 +378,103 @@ class _CharacterFormsState extends State<CharacterForms> {
                                       ),
                                     ],
                                   ),
+                                  const SizedBox(height: 16),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      SizedBox(
+                                        width: 320,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8.0,
+                                            vertical: 0.0,
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              const Text(
+                                                "Prix d'entrée",
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${_entryFee}\$',
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width: 500,
+                                        child:
+                                            ValueListenableBuilder<
+                                              ThemePalette
+                                            >(
+                                              valueListenable:
+                                                  ThemeConfig.palette,
+                                              builder: (context, palette, _) {
+                                                return SliderTheme(
+                                                  data: SliderTheme.of(context)
+                                                      .copyWith(
+                                                        activeTrackColor:
+                                                            palette.primary,
+                                                        inactiveTrackColor:
+                                                            palette.primary
+                                                                .withOpacity(
+                                                                  0.3,
+                                                                ),
+                                                        thumbColor:
+                                                            palette.primary,
+                                                        overlayColor: palette
+                                                            .primary
+                                                            .withOpacity(0.2),
+                                                        valueIndicatorColor:
+                                                            palette.primaryDark,
+                                                      ),
+                                                  child: Slider(
+                                                    value: _entryFee.toDouble(),
+                                                    min: 0,
+                                                    max: 200,
+                                                    divisions: 40,
+                                                    label: _entryFee.toString(),
+                                                    onChanged: (v) => setState(
+                                                      () =>
+                                                          _entryFee = v.round(),
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                      ),
+                                      if (_entryFee > _balance)
+                                        const Padding(
+                                          padding: EdgeInsets.only(top: 4),
+                                          child: Text(
+                                            "Vous n'avez pas assez de fonds pour créer une partie avec ce prix d'entrée",
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              color: Colors.red,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ],
 
-                                const SizedBox(height: 24),
                                 PlayerCreationStatistic(key: playerStatsKey),
-                                const SizedBox(height: 10),
+                                const SizedBox(height: 12),
 
                                 Padding(
                                   padding: const EdgeInsets.only(right: 25),
@@ -379,7 +484,8 @@ class _CharacterFormsState extends State<CharacterForms> {
                                       validateAll(context);
                                     },
                                     width: 240,
-                                    height: 50,
+                                    height: 40,
+                                    fontSize: 20,
                                   ),
                                 ),
                               ],
