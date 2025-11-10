@@ -163,6 +163,13 @@ export class ChannelListComponent implements AfterViewChecked {
     confirmCreating() {
         if (!this.newChannelName.trim() || !this.currentUserId || !this.currentUsername) return;
 
+        const MAX_NAME_LENGTH = 20;
+
+        if (this.newChannelName.length > MAX_NAME_LENGTH) {
+            this.openErrorDialog(`Le nom du canal ne peut pas dépasser ${MAX_NAME_LENGTH} caractères.`);
+            return;
+        }
+
         const normalize = (name: string) => name.replace(/\s+/g, '').toLowerCase();
         const normalizedNewName = normalize(this.newChannelName.trim());
 

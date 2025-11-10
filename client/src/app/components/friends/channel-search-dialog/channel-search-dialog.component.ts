@@ -35,44 +35,56 @@ export class ChannelSearchDialogComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    const acc = this.userAccountService.accountDetails() as Account;
+    const acc = this.userAccountService.accountDetails() as Account | null;
     if (acc) {
       this.currentUserId = acc.id ?? acc._id ?? acc.uid ?? null;
       this.currentUserName = acc.username ?? null;
     }
 
-    if (this.currentUserId) {
-        this.privateRoomService.getAllAvailableRooms(this.currentUserId).subscribe({
-        next: ( availableRooms: PrivateRoom[]) => {
-          const rooms = availableRooms;
-          const uniqueRooms = rooms.filter(
-            (room, index, self) => index === self.findIndex((r) => r.roomId === room.roomId)
-          );
+    if (!this.currentUserId) return;
 
-          this.allChannels = uniqueRooms;
-          this.filteredChannels = uniqueRooms;
-        },
-        error: (err: unknown) => console.error("Erreur chargement canaux", err),
-      });
-    }
+    this.privateRoomService.getAllAvailableRooms(this.currentUserId).subscribe({
+      next: (rooms) => {
+        const mine = this.currentUserId!;
+        const available = (rooms ?? []).filter((r) => {
+          if (!r) return false;
+          if (r.roomId === "general") return false;
+          if (r.isActive === false) return false;
+          const iAmOwner = r.ownerId === mine;
+          const iAmMember = !!r.members?.some((m) => m.userId === mine);
+          return !iAmOwner && !iAmMember;
+        });
+
+        const unique = available.filter(
+          (room, idx, self) => idx === self.findIndex((x) => x.roomId === room.roomId)
+        );
+
+        this.allChannels = unique;
+        this.filteredChannels = unique;
+      },
+      error: (err) => console.error("[ChannelSearchDialog] Erreur chargement canaux", err),
+    });
   }
+
 
   closeDialog() {
     this.dialogRef.close();
   }
 
   onSearchChange(event: Event) {
-    const value = (event.target as HTMLInputElement).value.toLowerCase();
-    this.filteredChannels = this.allChannels.filter((c) =>
-      c.name.toLowerCase().includes(value)
-    );
+    const value = (event.target as HTMLInputElement).value.toLowerCase().trim();
+    this.searchTerm = value;
+    this.filteredChannels = !value
+      ? this.allChannels
+      : this.allChannels.filter((c) => c.name?.toLowerCase().includes(value));
   }
 
   canJoin(channel: PrivateRoom): boolean {
     if (!this.currentUserId) return false;
-
     const isOwner = channel.ownerId === this.currentUserId;
-    const alreadyJoined = this.joinedRoomIds.has(channel.roomId);
+    const alreadyJoined =
+      this.joinedRoomIds.has(channel.roomId) ||
+      !!channel.members?.some((m) => m.userId === this.currentUserId);
 
     return !isOwner && !alreadyJoined;
   }
@@ -80,15 +92,15 @@ export class ChannelSearchDialogComponent implements OnInit {
 
   joinChannel(channel: PrivateRoom) {
     if (!this.currentUserId) return;
-    const username = this.currentUserName ?? 'Unknown';
+    const username = this.currentUserName ?? "Unknown";
 
     this.privateRoomService.joinRoom(channel.roomId, this.currentUserId, username).subscribe({
-      next: (joinedRoom: PrivateRoom) => {
+      next: (joinedRoom) => {
         this.joinedRoomIds.add(channel.roomId);
         this.dialogRef.close(joinedRoom);
       },
-      error: (err: unknown) => {
-        console.error("Erreur en essayant de rejoindre le canal", err);
+      error: (err) => {
+        console.error("[ChannelSearchDialog] Erreur join", err);
         this.dialogRef.close(null);
       },
     });

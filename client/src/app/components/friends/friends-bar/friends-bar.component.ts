@@ -24,6 +24,7 @@ import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { PrivateRoom } from "@app/services/sockets/private-room/private-room.service";
 import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 import { PrivateChatBoxComponent } from "@app/components/private-chat-box/private-chat-box.component";
+import { ChatService } from "@app/services/sockets/chat/chat.service";
 
 export enum UserListType {
     Friends = "friends",
@@ -46,7 +47,7 @@ export enum UserListType {
         GlobalChatBoxComponent,
         TranslateModule,
         ChatBoxComponent, 
-        PrivateChatBoxComponent
+        PrivateChatBoxComponent,
     ],
     templateUrl: "./friends-bar.component.html",
     styleUrls: ["./friends-bar.component.scss"],
@@ -78,6 +79,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     private currentSearchTerm = '';
     private cachedUsers: UserAccount[] = [];
     private sentFriendRequests: Set<string> = new Set();
+
 
     get users(): UserAccount[] {
         const friendIds = this.friends.map((f) => f.uid);
@@ -146,7 +148,8 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         private elRef: ElementRef,
         private userAccountService: UserAccountService,
         private snackBar: MatSnackBar,
-        private translate: TranslateService
+        private translate: TranslateService,
+        private chatService: ChatService,
     ) {}
 
     async ngOnInit() {
@@ -293,9 +296,29 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         this.tabChanged.emit(tab);
 
         if (tab === "friends") {
-        this.selectedChannel = null;
+            this.selectedChannel = null;
         } else if (tab === "chatRooms") {
             const generalChannel: PrivateRoom = {
+            roomId: "general",
+            name: "General",
+            ownerId: "system",
+            members: [],
+            isActive: true,
+            lastActivity: new Date(),
+            };
+
+            this.forceSelectChannel(generalChannel);
+            setTimeout(() => this.forceHighlightGeneral(), 100);
+
+
+            this.chatService.triggerReloadGlobalMessages();
+        }
+
+        this.updateContentMargin();
+        }
+
+        reloadGeneralMessages() {
+            const general = {
                 roomId: "general",
                 name: "General",
                 ownerId: "system",
@@ -304,12 +327,11 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
                 lastActivity: new Date(),
             };
 
-            this.forceSelectChannel(generalChannel);
-
-            this.forceHighlightGeneral();
+            if (this.selectedChannel?.roomId === "general") {
+                this.forceSelectChannel(general);
+                this.forceHighlightGeneral();
+            }
         }
-        this.updateContentMargin();
-    }
 
     closeSidebar() {
         this.barClosed.emit();
@@ -407,7 +429,12 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     forceSelectChannel(channel: PrivateRoom) {
         this.selectedChannel = channel;
         this.updateContentMargin();
-    }
+
+        if (channel.roomId === "general") {
+            const event = new CustomEvent("loadGlobalMessages");
+            window.dispatchEvent(event);
+        }
+        }
 
     forceHighlightGeneral() {
         if (this.channelList) {

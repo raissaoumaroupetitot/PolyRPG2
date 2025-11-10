@@ -12,6 +12,7 @@ import { map, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { Subject } from 'rxjs';
 import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -20,6 +21,11 @@ export class ChatService {
     private chatsUrl = `${environment.serverUrl}/chat`;
     private messagesSubject = new Subject<ChatMessage>();
     public messages$ = this.messagesSubject.asObservable();
+    private reloadGlobalMessagesSource = new BehaviorSubject<boolean>(false);
+    reloadGlobalMessages$ = this.reloadGlobalMessagesSource.asObservable();
+    triggerReloadGlobalMessages() {
+        this.reloadGlobalMessagesSource.next(true);
+    }
     constructor(
         private socketCommunication: SocketCommunicationService,
         private http: HttpClient,
