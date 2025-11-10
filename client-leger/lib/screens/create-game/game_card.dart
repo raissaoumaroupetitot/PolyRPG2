@@ -129,6 +129,7 @@ class GameCard extends StatelessWidget {
                       initialMapName: game.name,
                       initialMode: game.mode,
                       initialAvailability: serverAvailability,
+                      initialEntryFee: entryFee,
                     ),
                   ),
                 );

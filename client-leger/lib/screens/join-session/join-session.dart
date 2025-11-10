@@ -211,6 +211,7 @@ class _JoinSessionState extends State<JoinSession> {
                       initialMapName: initialMapName,
                       initialMode: initialMode,
                       initialAvailability: initialAvailability,
+                      initialEntryFee: room.entryFee,
                     ),
                   ),
                 );
