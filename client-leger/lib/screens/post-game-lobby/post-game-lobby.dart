@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/interfaces/position.dart';
@@ -50,8 +53,8 @@ class PostGameLobby extends StatefulWidget {
   final int poolShare;
   final int rewardChallenge;
   final List<GlobalStat> globalStats;
-  final List<Player> players;
   final List<PostGameAttribute> postGameAttributes;
+  final dynamic gameRoomService; // Add gameRoomService parameter
 
   const PostGameLobby({
     Key? key,
@@ -64,10 +67,9 @@ class PostGameLobby extends StatefulWidget {
     this.poolShare = 30,
     this.rewardChallenge = 37,
     List<GlobalStat>? globalStats,
-    List<Player>? players,
     List<PostGameAttribute>? postGameAttributes,
+    required this.gameRoomService, // Required parameter
   })  : globalStats = globalStats ?? const [],
-        players = players ?? const [],
         postGameAttributes = postGameAttributes ?? const [],
         super(key: key);
 
@@ -76,15 +78,44 @@ class PostGameLobby extends StatefulWidget {
 }
 
 class _PostGameLobbyState extends State<PostGameLobby> {
+  StreamSubscription? _listAllPlayersSub;
   bool showBalanceBreakdown = false;
   String selectedAttribute = '';
   Map<String, SortOrder> sortOrders = {};
   List<Player> sortedPlayers = [];
+  List<Player> allPlayers = []; // Store players from subscription
 
   @override
   void initState() {
     super.initState();
-    sortedPlayers = List.from(widget.players);
+    _bindToGameRoomService();
+  }
+
+  @override
+  void dispose() {
+    _listAllPlayersSub?.cancel();
+    super.dispose();
+  }
+
+  void _bindToGameRoomService() {
+    _listAllPlayersSub = widget.gameRoomService.listPlayers$.listen((
+      listAllPlayers,
+    ) {
+      if (mounted) {
+        setState(() {
+          allPlayers = listAllPlayers;
+          // Update sortedPlayers when allPlayers changes
+          if (sortOrders.isEmpty) {
+            sortedPlayers = List.from(allPlayers);
+          } else {
+            // Re-apply current sort
+            final currentAttribute = sortOrders.keys.first;
+            final currentOrder = sortOrders[currentAttribute]!;
+            _sortPlayers(currentAttribute, currentOrder);
+          }
+        });
+      }
+    });
   }
 
   @override
@@ -95,7 +126,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-           colors: [
+            colors: [
               Color(0xFF131312),
               Color(0xFF363030),
               Color(0xFF514c3e),
@@ -143,18 +174,24 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                       children: [
                         _buildAttributesHeader(),
                         Expanded(
-                          child: ListView.builder(
-                            itemCount: sortedPlayers.length,
-                            itemBuilder: (context, index) {
-                              return PlayerStatistics(
-                                player: sortedPlayers[index],
-                                selectedAttribute: selectedAttribute,
-                                isCurrentPlayer: sortedPlayers[index].id == widget.currentPlayerId,
-                                isWinner: index == 0 && sortOrders.isEmpty,
-                                postGameAttributes: widget.postGameAttributes,
-                              );
-                            },
-                          ),
+                          child: sortedPlayers.isEmpty
+                              ? Center(
+                                  child: CircularProgressIndicator(
+                                    color: Color(0xFFfff990),
+                                  ),
+                                )
+                              : ListView.builder(
+                                  itemCount: sortedPlayers.length,
+                                  itemBuilder: (context, index) {
+                                    return PlayerStatistics(
+                                      player: sortedPlayers[index],
+                                      selectedAttribute: selectedAttribute,
+                                      isCurrentPlayer: sortedPlayers[index].id == widget.currentPlayerId,
+                                      isWinner: index == 0 && sortOrders.isEmpty,
+                                      postGameAttributes: widget.postGameAttributes,
+                                    );
+                                  },
+                                ),
                         ),
                       ],
                     ),
@@ -323,14 +360,14 @@ class _PostGameLobbyState extends State<PostGameLobby> {
           break;
         case SortOrder.ascending:
           sortOrders[attribute] = SortOrder.unsorted;
-          sortedPlayers = List.from(widget.players);
+          sortedPlayers = List.from(allPlayers);
           break;
       }
     });
   }
 
   void _sortPlayers(String attribute, SortOrder order) {
-    sortedPlayers = List.from(widget.players);
+    sortedPlayers = List.from(allPlayers);
     
     sortedPlayers.sort((a, b) {
       if (a.postGameStats == null || b.postGameStats == null) return 0;
@@ -786,138 +823,6 @@ class PlayerStatistics extends StatelessWidget {
           }),
         ],
       ),
-    );
-  }
-}
-
-// MOCK DATA
-List<Player> getMockPlayers() {
-  return [
-    Player(
-      id: 'player1',
-      name: 'Monkey D. Luffy',
-      avatar: {'id': 1, 'name': 'Zeus', 'src': 'assets/images/characters/Zeus.webp', 'price': 0},
-      isActive: true,
-      status: 'admin',
-      postGameStats: {'combats': 8, 'victories': 6, 'draws': 1, 'defeats': 1, 'damageDealt': 24, 'damageTaken': 12, 'itemsObtained': 5, 'tilesVisited': 32},
-      inventory: [],
-      position: Position(x: 0, y: 0),
-      positionHistory: [],
-      collectedItems: [],
-      spawnPosition: Position(x: 0, y: 0),
-    ),
-    Player(
-      id: 'player2',
-      name: 'Roronoa Zoro',
-      avatar: {'id': 2, 'name': 'Poseidon', 'src': 'assets/images/characters/Poseidon.webp', 'price': 0},
-      isActive: true,
-      status: 'regular-player',
-      postGameStats: {'combats': 7, 'victories': 5, 'draws': 0, 'defeats': 2, 'damageDealt': 28, 'damageTaken': 15, 'itemsObtained': 3, 'tilesVisited': 28},
-      inventory: [],
-      position: Position(x: 0, y: 0),
-      positionHistory: [],
-      collectedItems: [],
-      spawnPosition: Position(x: 0, y: 0),
-    ),
-    Player(
-      id: 'player3',
-      name: 'Nami',
-      avatar: {'id': 3, 'name': 'Aphrodite', 'src': 'assets/images/characters/Aphrodite.webp', 'price': 0},
-      isActive: true,
-      status: 'bot',
-      postGameStats: {'combats': 4, 'victories': 2, 'draws': 1, 'defeats': 1, 'damageDealt': 11, 'damageTaken': 8, 'itemsObtained': 7, 'tilesVisited': 25},
-      inventory: [],
-      position: Position(x: 0, y: 0),
-      positionHistory: [],
-      collectedItems: [],
-      spawnPosition: Position(x: 0, y: 0),
-    ),
-    Player(
-      id: 'player4',
-      name: 'Usopp',
-      avatar: {'id': 4, 'name': 'Artemis', 'src': 'assets/images/characters/Artemis.webp', 'price': 0},
-      isActive: false,
-      status: 'disconnected',
-      postGameStats: {'combats': 3, 'victories': 1, 'draws': 0, 'defeats': 2, 'damageDealt': 7, 'damageTaken': 18, 'itemsObtained': 2, 'tilesVisited': 18},
-      inventory: [],
-      position: Position(x: 0, y: 0),
-      positionHistory: [],
-      collectedItems: [],
-      spawnPosition: Position(x: 0, y: 0),
-    ),
-    Player(
-      id: 'player5',
-      name: 'Sanji',
-      avatar: {'id': 5, 'name': 'Dionysus', 'src': 'assets/images/characters/Dionysus.webp', 'price': 0},
-      isActive: true,
-      status: 'regular-player',
-      postGameStats: {'combats': 6, 'victories': 4, 'draws': 1, 'defeats': 1, 'damageDealt': 19, 'damageTaken': 10, 'itemsObtained': 4, 'tilesVisited': 30},
-      inventory: [],
-      position: Position(x: 0, y: 0),
-      positionHistory: [],
-      collectedItems: [],
-      spawnPosition: Position(x: 0, y: 0),
-    ),
-    Player(
-      id: 'player6',
-      name: 'Tony Tony Chopper',
-      avatar: {'id': 6, 'name': 'Demeter', 'src': 'assets/images/characters/Demeter.webp', 'price': 0},
-      isActive: true,
-      status: 'regular-player',
-      postGameStats: {'combats': 5, 'victories': 3, 'draws': 0, 'defeats': 2, 'damageDealt': 13, 'damageTaken': 10, 'itemsObtained': 4, 'tilesVisited': 30},
-      inventory: [],
-      position: Position(x: 0, y: 0),
-      positionHistory: [],
-      collectedItems: [],
-      spawnPosition: Position(x: 0, y: 0),
-    ),
-  ];
-}
-
-List<PostGameAttribute> getMockAttributes() {
-  return [
-    PostGameAttribute(id: '1', key: 'combats', displayText: 'Combats'),
-    PostGameAttribute(
-      id: '2', 
-      key: 'wdl', 
-      displayText: 'W/D/L',
-      isGrouped: true,
-      groupKeys: ['victories', 'draws', 'defeats'],
-    ),
-    PostGameAttribute(id: '5', key: 'damageDealt', displayText: 'Damage Dealt'),
-    PostGameAttribute(id: '6', key: 'damageTaken', displayText: 'Damage Taken'),
-    PostGameAttribute(id: '7', key: 'itemsObtained', displayText: 'Items Obtained'),
-    PostGameAttribute(id: '8', key: 'tilesVisited', displayText: 'Tiles Visited'),
-  ];
-}
-
-List<GlobalStat> getMockGlobalStats() {
-  return [
-    GlobalStat(id: '1', key: 'gameLength', displayText: 'Game Length', value: 10),
-    GlobalStat(id: '2', key: 'nTurns', displayText: 'Number of Turns', value: 1),
-    GlobalStat(id: '3', key: 'globalTilesVisitedPct', displayText: '% Global Tiles Visited', value: 8),
-    GlobalStat(id: '4', key: 'DoorsInteractedPct', displayText: '% Doors Interacted', value: 5),
-    GlobalStat(id: '5', key: 'nFlagBearers', displayText: 'Nb of Flag Bearers', value: 1),
-  ];
-}
-
-class PostGameLobbyExample extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return PostGameLobby(
-      currentPlayerId: 'player2',
-      onQuit: () {
-        print('Quit button pressed');
-      },
-      balanceUpdate: 67,
-      winnerPrize: 100,
-      loserPrize: 25,
-      isCurrentPlayerWinner: false,
-      poolShare: 30,
-      rewardChallenge: 37,
-      globalStats: getMockGlobalStats(),
-      players: getMockPlayers(),
-      postGameAttributes: getMockAttributes(),
     );
   }
 }

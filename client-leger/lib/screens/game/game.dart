@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:client_leger/screens/game/turn-actions.dart';
 import 'package:client_leger/screens/menu/menu.dart';
+import 'package:client_leger/screens/post-game-lobby/post-game-lobby.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:client_leger/widgets/time-turn-dialog/circular_timer_turn.dart';
 import 'package:flutter/material.dart';
@@ -215,6 +216,36 @@ class _GameState extends State<Game> {
                                     ),
                                   ),
                                   actions: [
+                                    // TODO: temporaire
+                                    TextButton(
+                                      child: const Text(
+                                        "Voir le lobby de fin de partie",
+                                      ),
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => PostGameLobby(
+                                              currentPlayerId:
+                                                  'player1', // Replace with actual player ID
+                                              gameRoomService: widget
+                                                  .gameRoomService, // Replace with your service instance
+                                              balanceUpdate: 67,
+                                              winnerPrize: 100,
+                                              loserPrize: 25,
+                                              isCurrentPlayerWinner: false,
+                                              poolShare: 30,
+                                              rewardChallenge: 37,
+                                              globalStats:
+                                                  getMockGlobalStats(), // Replace with actual stats
+                                              postGameAttributes:
+                                                  getMockAttributes(), // Replace with actual attributes
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    const SizedBox(height: 10),
                                     TextButton(
                                       onPressed: () =>
                                           Navigator.of(context).pop(true),
@@ -352,4 +383,64 @@ class _GameState extends State<Game> {
       ),
     );
   }
+}
+
+List<GlobalStat> getMockGlobalStats() {
+  return [
+    GlobalStat(
+      id: '1',
+      key: 'gameLength',
+      displayText: 'Game Length',
+      value: 10,
+    ),
+    GlobalStat(
+      id: '2',
+      key: 'nTurns',
+      displayText: 'Number of Turns',
+      value: 1,
+    ),
+    GlobalStat(
+      id: '3',
+      key: 'globalTilesVisitedPct',
+      displayText: '% Global Tiles Visited',
+      value: 8,
+    ),
+    GlobalStat(
+      id: '4',
+      key: 'DoorsInteractedPct',
+      displayText: '% Doors Interacted',
+      value: 5,
+    ),
+    GlobalStat(
+      id: '5',
+      key: 'nFlagBearers',
+      displayText: 'Nb of Flag Bearers',
+      value: 1,
+    ),
+  ];
+}
+
+List<PostGameAttribute> getMockAttributes() {
+  return [
+    PostGameAttribute(id: '1', key: 'combats', displayText: 'Combats'),
+    PostGameAttribute(
+      id: '2',
+      key: 'wdl',
+      displayText: 'W/D/L',
+      isGrouped: true,
+      groupKeys: ['victories', 'draws', 'defeats'],
+    ),
+    PostGameAttribute(id: '5', key: 'damageDealt', displayText: 'Damage Dealt'),
+    PostGameAttribute(id: '6', key: 'damageTaken', displayText: 'Damage Taken'),
+    PostGameAttribute(
+      id: '7',
+      key: 'itemsObtained',
+      displayText: 'Items Obtained',
+    ),
+    PostGameAttribute(
+      id: '8',
+      key: 'tilesVisited',
+      displayText: 'Tiles Visited',
+    ),
+  ];
 }

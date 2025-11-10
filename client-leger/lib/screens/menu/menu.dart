@@ -174,21 +174,21 @@ class _MenuPageState extends State<MenuPage> {
                                     },
                                   ),
                                   // TODO: TEMPORARY
-                                  const SizedBox(height: 10),
-                                  MenuActionButton(
-                                    text: 'Fin de partie (TEST)',
-                                    onPressed: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => PostGameLobbyExample(),
-                                        ),
-                                      ).then((_) {
-                                        if (mounted) _closeChat();
-                                      });
-                                    },
-                                  ),
-                                  const SizedBox(height: 10),
+                                  // const SizedBox(height: 10),
+                                  // MenuActionButton(
+                                  //   text: 'Fin de partie (TEST)',
+                                  //   onPressed: () {
+                                  //     Navigator.push(
+                                  //       context,
+                                  //       MaterialPageRoute(
+                                  //         builder: (context) => PostGameLobbyExample(),
+                                  //       ),
+                                  //     ).then((_) {
+                                  //       if (mounted) _closeChat();
+                                  //     });
+                                  //   },
+                                  // ),
+                                  // const SizedBox(height: 10),
                                 ],
                               ),
                             ),
