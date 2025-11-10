@@ -2,7 +2,7 @@ import 'package:client_leger/widgets/forms/character-forms.dart';
 import 'package:client_leger/screens/waiting/waiting.dart';
 import 'package:client_leger/services/create_game/create_game_service.dart';
 import 'package:client_leger/services/join_game/join_game_service.dart'
-    show Player;
+    show Player, JoinGameService;
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/models/lobby_player.dart';
 import 'package:client_leger/services/authentification/auth.dart';
@@ -71,10 +71,8 @@ class GameCard extends StatelessWidget {
             gameAvailability: serverAvailability,
             entryFee: entryFee,
           );
-
-          if (selectedAvatar != null && selectedAvatar!.isNotEmpty) {
-            service.selectCharacter(selectedAvatar!);
-          }
+          final joinService = JoinGameService();
+          joinService.connect();
 
           final profile = await AuthService().getCurrentUserProfile();
           final firebaseUser = FirebaseAuth.instance.currentUser;
@@ -86,32 +84,57 @@ class GameCard extends StatelessWidget {
             stats: playerStats,
           );
 
-          service.createPlayer(player);
+          joinService.handleJoinGame(context, result.roomId, (room, message) {
+            if (room == null) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      message.isNotEmpty
+                          ? message
+                          : 'Échec de la connexion à la partie',
+                    ),
+                  ),
+                );
+              }
+              return;
+            }
 
-          if (context.mounted) {
-            final selfId = SocketService.I.id ?? '';
-            final initialSelf = LobbyPlayer(
-              id: selfId,
-              name: username,
-              avatarPath: selectedAvatar ?? '',
-              isBot: false,
-              status: 'admin',
-              behavior: 'sentient',
-            );
-            Navigator.push(
+            if (selectedAvatar != null && selectedAvatar!.isNotEmpty) {
+              joinService.selectCharacter(selectedAvatar!);
+            }
+
+            joinService.joinLobby(
               context,
-              MaterialPageRoute(
-                builder: (_) => WaitingPage(
-                  roomCode: result.roomId,
-                  initialIsAdmin: true,
-                  initialSelf: initialSelf,
-                  initialMapName: game.name,
-                  initialMode: game.mode,
-                  initialAvailability: serverAvailability,
-                ),
-              ),
+              roomId: result.roomId,
+              player: player,
+              onNavigateToLobby: () {
+                if (!context.mounted) return;
+                final selfId = SocketService.I.id ?? '';
+                final initialSelf = LobbyPlayer(
+                  id: selfId,
+                  name: username,
+                  avatarPath: selectedAvatar ?? '',
+                  isBot: false,
+                  status: 'admin',
+                  behavior: 'sentient',
+                );
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => WaitingPage(
+                      roomCode: result.roomId,
+                      initialIsAdmin: true,
+                      initialSelf: initialSelf,
+                      initialMapName: game.name,
+                      initialMode: game.mode,
+                      initialAvailability: serverAvailability,
+                    ),
+                  ),
+                );
+              },
             );
-          }
+          });
         } catch (e) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
