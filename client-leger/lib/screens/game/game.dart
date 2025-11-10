@@ -226,8 +226,6 @@ class _GameState extends State<Game> {
                                           context,
                                           MaterialPageRoute(
                                             builder: (context) => PostGameLobby(
-                                              currentPlayerId:
-                                                  'player1', // Replace with actual player ID
                                               gameRoomService: widget
                                                   .gameRoomService, // Replace with your service instance
                                               balanceUpdate: 67,
