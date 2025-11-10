@@ -159,7 +159,7 @@ class _MenuPageState extends State<MenuPage> {
                                       });
                                     },
                                   ),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: 10),
                                   MenuActionButton(
                                     text: 'Joindre une partie',
                                     onPressed: () {
@@ -174,7 +174,7 @@ class _MenuPageState extends State<MenuPage> {
                                     },
                                   ),
                                   // TODO: TEMPORARY
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: 10),
                                   MenuActionButton(
                                     text: 'Fin de partie (TEST)',
                                     onPressed: () {

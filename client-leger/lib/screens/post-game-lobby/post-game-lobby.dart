@@ -533,7 +533,7 @@ class _GroupedPostGameAttributeHeaderState extends State<GroupedPostGameAttribut
         icon = Icons.unfold_more;
         break;
     }
-    return Icon(icon, color: Colors.white70, size: 16);
+    return Icon(icon, color: Colors.white70, size: 24);
   }
 }
 
@@ -606,7 +606,7 @@ class _PostGameAttributeHeaderState extends State<PostGameAttributeHeader> {
         icon = Icons.unfold_more;
         break;
     }
-    return Icon(icon, color: Colors.white70, size: 20);
+    return Icon(icon, color: Colors.white70, size: 28);
   }
 }
 
