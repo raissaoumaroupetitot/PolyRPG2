@@ -24,6 +24,7 @@ class WaitingRoomService {
   int _maxPlayers =
       0; // room capacity derived from gameMap.nbPlayers when available
   bool _wasFull = false; // track previous full state to detect transitions
+  int _entryFee = 0; // entry fee for the room (0 if free)
 
   // Streams
   final _playersCtrl = StreamController<List<LobbyPlayer>>.broadcast();
@@ -35,6 +36,7 @@ class WaitingRoomService {
   final _startGameCtrl = StreamController<Map<String, dynamic>?>.broadcast();
   final _kickedCtrl = StreamController<void>.broadcast();
   final _roomDeletedCtrl = StreamController<String?>.broadcast();
+  final _entryFeeCtrl = StreamController<int>.broadcast();
 
   Stream<List<LobbyPlayer>> get players$ => _playersCtrl.stream;
   Stream<bool> get isAdmin$ => _isAdminCtrl.stream;
@@ -45,6 +47,7 @@ class WaitingRoomService {
   Stream<Map<String, dynamic>?> get startGame$ => _startGameCtrl.stream;
   Stream<void> get kicked$ => _kickedCtrl.stream;
   Stream<String?> get roomDeleted$ => _roomDeletedCtrl.stream;
+  Stream<int> get entryFee$ => _entryFeeCtrl.stream;
 
   // Listener keys to cleanly unsubscribe
   static const _evUpdatedPlayer = 'updatedPlayer';
@@ -234,12 +237,14 @@ class WaitingRoomService {
     _startGameCtrl.close();
     _kickedCtrl.close();
     _roomDeletedCtrl.close();
+    _entryFeeCtrl.close();
     // _mapInformationCtrl.close();
   }
 
   void _updateFromRoom(Map<String, dynamic> room) {
     _trySetMapNameFromRoom(room);
     _updateMaxPlayersFromRoom(room);
+    _updateEntryFeeFromRoom(room);
     final players = LobbyPlayer.fromRoom(room);
     _players = players;
     _playersCtrl.add(_players);
@@ -286,6 +291,20 @@ class WaitingRoomService {
     if (availability.isNotEmpty && availability != _availability) {
       _availability = availability;
       _availabilityCtrl.add(_availability);
+    }
+  }
+
+  void _updateEntryFeeFromRoom(Map<String, dynamic> room) {
+    final raw = room['entryFee'];
+    int fee = 0;
+    if (raw is num) {
+      fee = raw.toInt();
+    } else if (raw is String) {
+      fee = int.tryParse(raw) ?? 0;
+    }
+    if (fee != _entryFee) {
+      _entryFee = fee;
+      _entryFeeCtrl.add(_entryFee);
     }
   }
 

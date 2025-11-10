@@ -416,7 +416,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                                 ),
                                               ),
                                               Text(
-                                                '${_entryFee}\$',
+                                                '$_entryFee\$',
                                                 style: const TextStyle(
                                                   color: Colors.white,
                                                   fontSize: 20,
@@ -444,14 +444,16 @@ class _CharacterFormsState extends State<CharacterForms> {
                                                             palette.primary,
                                                         inactiveTrackColor:
                                                             palette.primary
-                                                                .withOpacity(
-                                                                  0.3,
+                                                                .withValues(
+                                                                  alpha: 0.3,
                                                                 ),
                                                         thumbColor:
                                                             palette.primary,
                                                         overlayColor: palette
                                                             .primary
-                                                            .withOpacity(0.2),
+                                                            .withValues(
+                                                              alpha: 0.2,
+                                                            ),
                                                         valueIndicatorColor:
                                                             palette.primaryDark,
                                                       ),
