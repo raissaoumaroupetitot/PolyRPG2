@@ -19,10 +19,6 @@ class PlayerCreationStatisticState extends State<PlayerCreationStatistic> {
   bool isSpeedOrLifeSelected = false;
   bool isAttackOrDefenseSelected = false;
 
-  // TODO: VOIR SI JE DECALE DANS UNE CLASSE DEDIER CES METHODES
-  // TODO: VOIR SI JE PEUX FAIRE BOUCLE FOR POUR LES STAT ROW (BCP D'APPEL)
-  // CREER UN ENUM OU CLASS ATTRIBUT
-
   bool get areStatsValid => isSpeedOrLifeSelected && isAttackOrDefenseSelected;
 
   void incrementLifeValue() {
@@ -89,6 +85,7 @@ class PlayerCreationStatisticState extends State<PlayerCreationStatistic> {
               decrementSpeedValue();
               incrementLifeValue();
             },
+            selected: lifeValue == maxStatValue,
           ),
           StatRow(
             label: "Rapidité",
@@ -100,6 +97,7 @@ class PlayerCreationStatisticState extends State<PlayerCreationStatistic> {
               decrementLifeValue();
               incrementSpeedValue();
             },
+            selected: speedValue == maxStatValue,
           ),
           Row(
             children: [
@@ -107,11 +105,12 @@ class PlayerCreationStatisticState extends State<PlayerCreationStatistic> {
                 label: "Attaque",
                 value: attackValue,
                 buttonText: "+D4",
-                spaceFromNumberToButton: 40,
-                spaceFromWordToNumber: 70,
+                spaceFromNumberToButton: 18,
+                spaceFromWordToNumber: 36,
                 onPressed: () {
                   setAttackValueD4();
                 },
+                selected: attackValue.contains('(1-4)'),
               ),
               SizedBox(width: 20),
 
@@ -120,6 +119,7 @@ class PlayerCreationStatisticState extends State<PlayerCreationStatistic> {
                 onPressed: () {
                   setAttackValueD6();
                 },
+                selected: attackValue.contains('(1-6)'),
               ),
             ],
           ),
@@ -130,11 +130,12 @@ class PlayerCreationStatisticState extends State<PlayerCreationStatistic> {
                 label: "Défense",
                 buttonText: "+D4",
                 value: defenseValue,
-                spaceFromNumberToButton: 40,
-                spaceFromWordToNumber: 70,
+                spaceFromNumberToButton: 18,
+                spaceFromWordToNumber: 36,
                 onPressed: () {
                   setAttackValueD6();
                 },
+                selected: defenseValue.contains('(1-4)'),
               ),
               SizedBox(width: 20),
               StatActionButton(
@@ -142,6 +143,7 @@ class PlayerCreationStatisticState extends State<PlayerCreationStatistic> {
                 onPressed: () {
                   setAttackValueD4();
                 },
+                selected: defenseValue.contains('(1-6)'),
               ),
             ],
           ),
