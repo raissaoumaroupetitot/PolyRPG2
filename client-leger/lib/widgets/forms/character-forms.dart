@@ -286,7 +286,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                       color: Colors.white,
-                                      fontSize: 25,
+                                      fontSize: 18,
                                       fontFamily: 'Papyrus',
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -351,13 +351,13 @@ class _CharacterFormsState extends State<CharacterForms> {
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         color: Colors.white,
-                                        fontSize: 18,
+                                        fontSize: 15,
                                         fontFamily: 'Papyrus',
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: 5),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
@@ -390,7 +390,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: 10),
                                   Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.center,
@@ -410,7 +410,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                                 "Prix d'entrée",
                                                 style: TextStyle(
                                                   color: Colors.white,
-                                                  fontSize: 20,
+                                                  fontSize: 15,
                                                   fontFamily: 'Papyrus',
                                                   fontWeight: FontWeight.w600,
                                                 ),
@@ -419,7 +419,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                                 '$_entryFee\$',
                                                 style: const TextStyle(
                                                   color: Colors.white,
-                                                  fontSize: 20,
+                                                  fontSize: 15,
                                                   fontFamily: 'Papyrus',
                                                   fontWeight: FontWeight.w600,
                                                 ),
@@ -491,7 +491,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                 ],
 
                                 PlayerCreationStatistic(key: playerStatsKey),
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 4),
 
                                 Padding(
                                   padding: const EdgeInsets.only(right: 25),
