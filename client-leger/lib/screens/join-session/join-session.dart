@@ -81,12 +81,14 @@ class _JoinSessionState extends State<JoinSession> {
 
   Future<bool> _openCharacterForm({
     Set<String> disabledNames = const {},
+    int? entryFee,
   }) async {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       barrierDismissible: false,
       builder: (_) => CharacterForms(
         disabledAvatarNames: disabledNames,
+        entryFee: entryFee,
         onSelectAvatar: (avatarPath) {
           _selectedAvatar = avatarPath;
           _joinService.selectCharacter(avatarPath);
@@ -146,6 +148,7 @@ class _JoinSessionState extends State<JoinSession> {
 
         final confirmed = await _openCharacterForm(
           disabledNames: disabledNames,
+          entryFee: room.entryFee,
         );
         if (!confirmed) {
           _joinService.leaveRoom(room.roomId);

@@ -17,6 +17,7 @@ class CharacterForms extends StatefulWidget {
     this.disabledAvatarNames = const {},
     this.showAvailability = false,
     this.initialAvailability = 'public',
+    this.entryFee,
   });
 
   final void Function(String avatarPath)? onSelectAvatar;
@@ -29,6 +30,7 @@ class CharacterForms extends StatefulWidget {
   final Set<String> disabledAvatarNames;
   final bool showAvailability;
   final String initialAvailability; // 'public' | 'friends'
+  final int? entryFee;
   @override
   State<CharacterForms> createState() => _CharacterFormsState();
 }
@@ -274,6 +276,19 @@ class _CharacterFormsState extends State<CharacterForms> {
                                     ],
                                   ),
                                 ),
+                                // Prix d'entrée (si applicable)
+                                if ((widget.entryFee ?? 0) > 0) ...[
+                                  const SizedBox(height: 32),
+                                  Text(
+                                    "Prix d'entrée : ${widget.entryFee}\$",
+                                    style: const TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 38,
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: 'Papyrus',
+                                    ),
+                                  ),
+                                ],
                                 const SizedBox(height: 50),
                                 PlayerCreationStatistic(key: playerStatsKey),
                                 const SizedBox(height: 10),
