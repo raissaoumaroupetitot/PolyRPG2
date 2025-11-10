@@ -10,13 +10,15 @@
         />
     </div>
     <div class="left-container">
-        <div class="player-bar">
-            <app-player-info-inventory
-                class="player-bar"
-                [playerId]="getSocketId()"
-                [activePlayer]="activePlayer">
-            </app-player-info-inventory>
-        </div>
+        @if (!isSpectator) {
+            <div class="player-bar">
+                <app-player-info-inventory
+                    class="player-bar"
+                    [playerId]="getSocketId()"
+                    [activePlayer]="activePlayer">
+                </app-player-info-inventory>
+            </div>
+        }
 
         @if(!isChannelsBarOpen){
             <div class="chat">
@@ -105,37 +107,39 @@
             }
         </div>
 
-        <div class="action-container">
-            <div class="center-button">
-                <p class="action-text">{{ 'GAME.ACTIONS.DOOR' | translate }}</p>
-                <div
-                    class="button-outer action-outer"
-                    [class.selected]="isActionDoorSelected()"
-                    [class.disabled]="!isActivePlayer || isTurnStartShowed || !doorAround || !hasActionPoints()"
-                    (click)="toggleActionDoorSelected()">
-                    <div class="action-button door-button"></div>
+        @if (!isSpectator) {
+            <div class="action-container">
+                <div class="center-button">
+                    <p class="action-text">{{ 'GAME.ACTIONS.DOOR' | translate }}</p>
+                    <div
+                        class="button-outer action-outer"
+                        [class.selected]="isActionDoorSelected()"
+                        [class.disabled]="!isActivePlayer || isTurnStartShowed || !doorAround || !hasActionPoints()"
+                        (click)="toggleActionDoorSelected()">
+                        <div class="action-button door-button"></div>
+                    </div>
                 </div>
-            </div>
 
-            <div class="center-button">
-                <p class="action-text">{{ 'GAME.ACTIONS.ATTACK' | translate }}</p>
-                <div
-                    class="button-outer action-outer"
-                    [class.selected]="isActionCombatSelected()"
-                    [class.disabled]="!isActivePlayer || isTurnStartShowed || !attackAround || !hasActionPoints()"
-                    (click)="toggleActionCombatSelected()">
-                    <div class="action-button attack-button"></div>
+                <div class="center-button">
+                    <p class="action-text">{{ 'GAME.ACTIONS.ATTACK' | translate }}</p>
+                    <div
+                        class="button-outer action-outer"
+                        [class.selected]="isActionCombatSelected()"
+                        [class.disabled]="!isActivePlayer || isTurnStartShowed || !attackAround || !hasActionPoints()"
+                        (click)="toggleActionCombatSelected()">
+                        <div class="action-button attack-button"></div>
+                    </div>
                 </div>
-            </div>
 
-            <div class="center-button">
-                <p class="action-text">{{ 'GAME.ACTIONS.END_TURN' | translate }}</p>
-                <div
-                    class="button-outer end-outer"
-                    [class.disabled]="!isActivePlayer || isTurnStartShowed || isCombatStarted()">
-                    <div class="end-turn-button-inner" (click)="onEndTurn()"></div>
+                <div class="center-button">
+                    <p class="action-text">{{ 'GAME.ACTIONS.END_TURN' | translate }}</p>
+                    <div
+                        class="button-outer end-outer"
+                        [class.disabled]="!isActivePlayer || isTurnStartShowed || isCombatStarted()">
+                        <div class="end-turn-button-inner" (click)="onEndTurn()"></div>
+                    </div>
                 </div>
             </div>
-        </div>
+        }
     </div>
 </div>

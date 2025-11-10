@@ -48,7 +48,6 @@ export enum ClientToServerEvent {
   GetAdminFriends = "getAdminFriends",
 
   UpdateUserBalance = "updateUserBalance",
-  ForceEndGame = "forceEndGame",
   BlockUser = "blockUser",
   UnblockUser = "unblockUser",
   GetBlockedUsers = "getBlockedUsers",
@@ -80,7 +79,6 @@ export enum ServerToClientEvent {
   DefaultCombatWin = "defaultCombatWin",
   DoorAround = "doorAround",
   DoorClicked = "doorClicked",
-  DrawGame = "drawGame",
   EndGame = "endGame",
   EndMovement = "endMovement",
   ErrorMessage = "errorMessage",

@@ -46,7 +46,7 @@ export class JoinGameComponent implements OnInit {
     joinGame(accessCode: string) {
         this.submitForm = true;
         this.errorMessage = '';
-        this.joinGameService.handleJoinGame(accessCode, (roomInfo: Room | null, message: string) => {
+        this.joinGameService.handleJoinGame(accessCode, false, (roomInfo: Room | null, message: string) => {
             if (roomInfo) {
                 this.isCharacterFormVisible = true;
                 this.roomEntryFee = roomInfo.entryFee ?? 0;

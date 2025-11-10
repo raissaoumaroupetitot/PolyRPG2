@@ -18,6 +18,7 @@ import { Player, Position } from '@common/interfaces/player';
 import { Room } from '@common/interfaces/room';
 import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
 import { TranslateModule } from '@ngx-translate/core';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
     selector: 'app-game-page',
@@ -57,6 +58,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     turnTotalTime: number = TURN_TIME;
     doorAround: boolean = false;
     attackAround: boolean = false;
+    isSpectator: boolean = false;
 
     private isChatFocus: boolean = false;
     private keyDownListener: (event: KeyboardEvent) => void;
@@ -66,10 +68,14 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
         private combatService: CombatService,
         private navigationService: NavigationService,
         private gameService: GameService,
+        private activatedRoute: ActivatedRoute,
     ) {
         this.mapName = this.gameCreationService.loadedMapName;
         this.mapDimensions = this.findMapDimensions();
         this.combatService.isInCombat = false;
+        this.activatedRoute.queryParams.subscribe((params) => { 
+            this.isSpectator = params['isSpectator'] === 'true';
+        });
     }
 
     getSocketId() {
@@ -90,12 +96,19 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
             this.allPlayers = room.listPlayers;
             this.activePlayer = this.allPlayers[0];
             this.replenishHealth();
-            this.onBeforeStartTurn();
+            if (!this.isSpectator) {
+                this.onBeforeStartTurn();
+            }
         });
 
         this.initDebugModeListener();
         this.initCombatListeners();
         this.initGameListeners();
+        if (this.isSpectator) {
+            setTimeout(() => {
+                this.socketCommunicationService.send(ClientToServerEvent.GetRoom);
+            }, 100);
+        }
     }
 
     initDebugModeListener() {
@@ -223,6 +236,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     onBeforeStartTurn() {
+        if (this.isSpectator) return;
         this.gameService.isActionCombatSelected = false;
         this.gameService.isActionDoorSelected = false;
         this.socketCommunicationService.send(ClientToServerEvent.StartTurn);
@@ -266,10 +280,12 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     toggleActionDoorSelected() {
+        if (this.isSpectator) return;
         this.gameService.toggleActionDoorSelected();
     }
 
     toggleActionCombatSelected() {
+        if (this.isSpectator) return;
         this.gameService.toggleActionCombatSelected();
     }
 
@@ -278,6 +294,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     onEndTurn() {
+        if (this.isSpectator) return;
         this.socketCommunicationService.send(ClientToServerEvent.EndTurn);
     }
 

@@ -159,15 +159,13 @@ export class GameService {
         });
     }
 
-    handleLastRemainingPlayer() {
-        this.socketCommunicationService.on(ServerToClientEvent.DrawGame, () => {
-            console.log("YOU WINNNNN");
-            this.socketCommunicationService.send(ClientToServerEvent.ForceEndGame);
-        });
-    }
-
     handleEndGame() {
         this.socketCommunicationService.once(ServerToClientEvent.EndGame, (data: { winner: Player; room: Room }) => {
+            console.log('[END_GAME] Received EndGame event:', data);
+            console.log('[END_GAME] Winner:', data.winner);
+            console.log('[END_GAME] Winner name:', data.winner?.name);
+            console.log('[END_GAME] Winner avatar:', data.winner?.avatar);
+            console.log('[END_GAME] Winner avatar src:', data.winner?.avatar?.src);
             this.removeGamePageListeners();
             this.postGameService.transferRoomStats(data.room);
             this.openDialog({
@@ -323,7 +321,6 @@ export class GameService {
         this.socketCommunicationService.off(ServerToClientEvent.BeforeStartTurnTimer);
         this.socketCommunicationService.off(ServerToClientEvent.CombatEnd);
         this.socketCommunicationService.off(ServerToClientEvent.DebugMode);
-        this.socketCommunicationService.off(ServerToClientEvent.DrawGame);
         this.socketCommunicationService.off(ServerToClientEvent.DoorAround);
         this.socketCommunicationService.off(ServerToClientEvent.DoorClicked);
         this.socketCommunicationService.off(ServerToClientEvent.EndGame);
@@ -338,7 +335,6 @@ export class GameService {
     addGamePageListeners() {
         this.handleEndGame();
         this.handleOpenItemSwitchModal();
-        this.handleLastRemainingPlayer();
         this.handlePlayerFell();
     }
 
