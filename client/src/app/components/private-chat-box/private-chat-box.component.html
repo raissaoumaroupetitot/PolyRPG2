@@ -1,0 +1,27 @@
+<div class="chat-box">
+    <div class="past-messages" #messageContainer (scroll)="onScroll()">
+        @for (message of messages; track message.id;) {
+            <app-chat-message
+                [timestamp]="message.timestamp"
+                [username]="message.username"
+                [message]="message.message">
+            </app-chat-message>
+        }
+    </div>
+
+    <div class="input-container chat-active">
+        <label for="chatInput"></label>
+        <input
+            type="text"
+            id="chat-input"
+            [(ngModel)]="newMessage"
+            (keyup.enter)="sendPrivateMessage()"
+            name="chatInput"
+            placeholder="Messagerie"
+            maxlength="200"
+            (focus)="onFocus()"
+            (blur)="onBlur()"
+        />
+    </div>
+
+</div>
