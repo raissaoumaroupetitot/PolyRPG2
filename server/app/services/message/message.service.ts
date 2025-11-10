@@ -43,10 +43,9 @@ export class MessageService {
                 };
                 break;
 
-            case MessageType.PRIVATE:
-            case MessageType.ROOM: {
+            case MessageType.PRIVATE: {
                 if (!message.roomId) {
-                    client.emit(ServerToClientEvent.ErrorMessage, 'roomId manquant pour un canal privé');
+                    client.emit(ServerToClientEvent.ErrorMessage, 'roomId manquant pour un message privé');
                     return;
                 }
 
@@ -63,8 +62,26 @@ export class MessageService {
                     senderUid: authenticatedUserId,
                     timestamp: serverTimestamp,
                 };
-
                 await this.privateRoomService.updateLastActivity(message.roomId);
+                break;
+            }
+
+            case MessageType.ROOM: {
+                const room = this.roomService.getRoom(client);
+
+                if (!room || room.roomId !== message.roomId) {
+                    client.emit(ServerToClientEvent.ErrorMessage, 'Impossible d’envoyer un message dans cette salle');
+                    return;
+                }
+
+                processedMessage = {
+                    ...message,
+                    roomId: room.roomId,
+                    username: authenticatedUsername,
+                    senderUid: authenticatedUserId,
+                    timestamp: serverTimestamp,
+                };
+
                 break;
             }
 
@@ -77,6 +94,7 @@ export class MessageService {
 
 
     async saveMessage(client: Socket, server: Server, message: IMessage) {
+
         try {
             const savedMessage = await this.chatService.saveMessage(message);
 
@@ -103,8 +121,7 @@ export class MessageService {
                     break;
                 }
 
-                case MessageType.PRIVATE:
-                case MessageType.ROOM: {
+                case MessageType.PRIVATE: { 
                     const senderUid = normalized.senderUid!;
                     const members = await this.privateRoomService.getRoomMembers(normalized.roomId!);
 
@@ -117,9 +134,11 @@ export class MessageService {
 
                     for (const member of members) {
                         if (member.uid === senderUid) continue;
-
-                        const blocked = await this.privateRoomService.isBlockedBetween(senderUid, member.uid);
-                        if (blocked) continue; 
+                            const blockedA = await this.privateRoomService.isBlockedBetween(senderUid, member.uid);
+                            const blockedB = await this.privateRoomService.isBlockedBetween(member.uid, senderUid);
+                            if (blockedA || blockedB){
+                                continue;
+                            }
 
                         for (const [_, socket] of server.sockets.sockets) {
                             if (socket.data?.userId === member.uid) {
@@ -129,9 +148,25 @@ export class MessageService {
                     }
                     break;
                 }
+                case MessageType.ROOM: {
+                    const senderUid = normalized.senderUid!;
+
+                    const socketsInRoom = await server.in(normalized.roomId!).fetchSockets();
+
+                    for (const socket of socketsInRoom) {
+                        const targetUid = socket.data?.userId;
+                        if (!targetUid) continue;
+
+                        const blocked = await this.privateRoomService.isBlockedBetween(senderUid, targetUid);
+                        if (!blocked) {
+                            socket.emit(ServerToClientEvent.MessageReceived, normalized);
+                        }
+                    }
+                    break;
+                }
 
                 default:
-                    console.warn(`Type de message non supporté: ${message.type}`);
+                    throw new Error(`Type de message non supporté: ${message.type}`);
             }
         } catch (error) {
             client.emit(

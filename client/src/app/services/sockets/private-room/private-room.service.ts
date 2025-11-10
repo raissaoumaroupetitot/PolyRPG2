@@ -13,6 +13,7 @@ export interface PrivateRoom {
   members: PrivateRoomMember[];
   isActive: boolean; 
   lastActivity: Date;
+  type?: "global" | "room" | "private";
 }
 
 export interface PrivateRoomMember { 
@@ -89,6 +90,7 @@ export class PrivateRoomService {
   onNewOwnerAssigned(callback: (data: any) => void): void {
     const uid = this.getMyUid();
     if (!uid) return;
+    this.socketService.socket.off('NewOwnerAssigned', callback);
     this.socketService.socket.on('NewOwnerAssigned', callback);
   }
 
@@ -103,11 +105,21 @@ export class PrivateRoomService {
     return acc?.uid ?? acc?.id ?? acc?._id ?? null;
   }
 
+  onRoomCreated(callback: (room: PrivateRoom) => void): void {
+    this.socketService.socket.off('privateRoomCreated', callback);
+    this.socketService.socket.on('privateRoomCreated', callback);
+  }
+
+  offRoomCreated(callback: (room: PrivateRoom) => void): void {
+    this.socketService.socket.off('privateRoomCreated', callback);
+  }
+
   onRoomDeleted(callback: (data: { roomId: string; roomName?: string; deletedBy?: string }) => void): void {
+    this.socketService.socket.off('privateRoomDeleted', callback);
     this.socketService.socket.on('privateRoomDeleted', callback);
   }
 
-  offRoomDeleted(callback: (data: any) => void): void {
+  offRoomDeleted(callback: (data: { roomId: string; roomName?: string; deletedBy?: string }) => void): void {
     this.socketService.socket.off('privateRoomDeleted', callback);
   }
 }

@@ -188,11 +188,6 @@ export class PrivateRoomService {
         await room.save();
 
         if (this.server) {
-            console.log('Émission PrivateRoomDeleted vers les membres:', {
-            roomId,
-            roomName: room.name,
-            deletedBy: userId,
-            });
 
             await this.notifyUsers(
             this.server,
@@ -276,13 +271,34 @@ export class PrivateRoomService {
     }
 
     async isBlockedBetween(aUid: string, bUid: string): Promise<boolean> {
+
         const [a, b] = await Promise.all([
             this.getUserByUid(aUid),
             this.getUserByUid(bUid),
         ]);
-        if (!a || !b) return false;
-        const aBlocksB = a.blockedUsers?.includes?.(bUid) ?? false;
-        const bBlocksA = b.blockedUsers?.includes?.(aUid) ?? false;
-        return aBlocksB || bBlocksA;
+
+        if (!a || !b) {
+            console.warn('[isBlockedBetween] Missing user(s):', { aExists: !!a, bExists: !!b });
+            return false;
+        }
+
+        const extractUids = (list: any[] | undefined, ownerUid: string): string[] => {
+            if (!Array.isArray(list)) {
+                console.warn(`[isBlockedBetween] ${ownerUid} has no blockedUsers array`);
+                return [];
+            }
+            const uids = list.map((entry: any) => (typeof entry === 'string' ? entry : entry?.uid)).filter(Boolean);
+            return uids;
+        };
+
+        const aBlocked = extractUids(a.blockedUsers, aUid);
+        const bBlocked = extractUids(b.blockedUsers, bUid);
+
+        const aBlocksB = aBlocked.includes(bUid);
+        const bBlocksA = bBlocked.includes(aUid);
+
+        const result = aBlocksB || bBlocksA;
+
+        return result;
     }
 }

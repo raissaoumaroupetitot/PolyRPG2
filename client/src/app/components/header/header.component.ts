@@ -93,22 +93,29 @@ export class HeaderComponent {
     }
 
     toggleChat() {
-    if (this.friendsBarOpen && this.friendsBarActiveTab === 'chatRooms') {
-      this.friendsBarOpen = false;
-    } else {
-      this.friendsBarOpen = true;
-      this.friendsBarActiveTab = 'chatRooms';
-      this.friendsBar.selectedChannel = {
-      roomId: "general",
-      name: "General",
-      ownerId: "system",
-      members: [],
-      isActive: true,
-      lastActivity: new Date(),
-    };
-    }
-  }
+        if (this.friendsBarOpen && this.friendsBarActiveTab === "chatRooms") {
+            this.friendsBarOpen = false;
+            return;
+        }
 
+        this.friendsBarOpen = true;
+        this.friendsBarActiveTab = "chatRooms";
+
+        setTimeout(() => {
+            this.friendsBar.forceSelectChannel({
+                roomId: "general",
+                name: "General",
+                ownerId: "system",
+                members: [],
+                isActive: true,
+                lastActivity: new Date(),
+                type: "global"
+            });
+
+
+            this.friendsBar.forceHighlightGeneral();
+        });
+    }
 
     onTabChanged(tab: "friends" | "chatRooms") {
         this.friendsBarActiveTab = tab;
