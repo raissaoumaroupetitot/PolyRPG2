@@ -1,5 +1,6 @@
-import 'package:client_leger/widgets/statistics/stat-row.dart';
 import 'package:client_leger/widgets/statistics/stat_action_button.dart';
+import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 
 class PlayerCreationStatistic extends StatefulWidget {
@@ -71,79 +72,183 @@ class PlayerCreationStatisticState extends State<PlayerCreationStatistic> {
 
   @override
   Widget build(BuildContext context) {
+    const double labelWidth = 100;
+    const double valueWidth = 70;
+    const double buttonWidth = 80;
+    const double gap = 12;
+
+    TextStyle labelStyle = const TextStyle(
+      color: Colors.white,
+      fontSize: 14,
+      fontWeight: FontWeight.bold,
+      fontFamily: FontFamily.PAPYRUS,
+    );
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 110),
       child: Column(
         children: [
-          StatRow(
-            label: "Vie",
-            buttonText: "+2",
-            value: lifeValue,
-            spaceFromNumberToButton: 150,
-            spaceFromWordToNumber: 102,
-            onPressed: () {
-              decrementSpeedValue();
-              incrementLifeValue();
-            },
-            selected: lifeValue == maxStatValue,
-          ),
-          StatRow(
-            label: "Rapidité",
-            buttonText: "+2",
-            value: speedValue,
-            spaceFromNumberToButton: 150,
-            spaceFromWordToNumber: 70,
-            onPressed: () {
-              decrementLifeValue();
-              incrementSpeedValue();
-            },
-            selected: speedValue == maxStatValue,
-          ),
           Row(
             children: [
-              StatRow(
-                label: "Attaque",
-                value: attackValue,
-                buttonText: "+D4",
-                spaceFromNumberToButton: 18,
-                spaceFromWordToNumber: 36,
-                onPressed: () {
-                  setAttackValueD4();
-                },
-                selected: attackValue.contains('(1-4)'),
+              SizedBox(
+                width: labelWidth,
+                child: Text('Vie', style: labelStyle),
               ),
-              SizedBox(width: 20),
-
-              StatActionButton(
-                buttonText: '+D6',
-                onPressed: () {
-                  setAttackValueD6();
-                },
-                selected: attackValue.contains('(1-6)'),
+              SizedBox(width: gap),
+              SizedBox(
+                width: valueWidth,
+                child: ValueListenableBuilder<ThemePalette>(
+                  valueListenable: ThemeConfig.palette,
+                  builder: (context, palette, _) => Text(
+                    lifeValue.toString(),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: palette.primary,
+                      fontFamily: FontFamily.PAPYRUS,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: buttonWidth),
+              SizedBox(width: gap),
+              SizedBox(
+                width: buttonWidth,
+                child: StatActionButton(
+                  buttonText: '+2',
+                  onPressed: () {
+                    decrementSpeedValue();
+                    incrementLifeValue();
+                  },
+                  selected: lifeValue == maxStatValue,
+                ),
               ),
             ],
           ),
-
           Row(
             children: [
-              StatRow(
-                label: "Défense",
-                buttonText: "+D4",
-                value: defenseValue,
-                spaceFromNumberToButton: 18,
-                spaceFromWordToNumber: 36,
-                onPressed: () {
-                  setAttackValueD6();
-                },
-                selected: defenseValue.contains('(1-4)'),
+              SizedBox(
+                width: labelWidth,
+                child: Text('Rapidité', style: labelStyle),
               ),
-              SizedBox(width: 20),
-              StatActionButton(
-                buttonText: '+D6',
-                onPressed: () {
-                  setAttackValueD4();
-                },
-                selected: defenseValue.contains('(1-6)'),
+              SizedBox(width: gap),
+              SizedBox(
+                width: valueWidth,
+                child: ValueListenableBuilder<ThemePalette>(
+                  valueListenable: ThemeConfig.palette,
+                  builder: (context, palette, _) => Text(
+                    speedValue.toString(),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: palette.primary,
+                      fontFamily: FontFamily.PAPYRUS,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: buttonWidth),
+              SizedBox(width: gap),
+              SizedBox(
+                width: buttonWidth,
+                child: StatActionButton(
+                  buttonText: '+2',
+                  onPressed: () {
+                    decrementLifeValue();
+                    incrementSpeedValue();
+                  },
+                  selected: speedValue == maxStatValue,
+                ),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              SizedBox(
+                width: labelWidth,
+                child: Text('Attaque', style: labelStyle),
+              ),
+              SizedBox(width: gap),
+              SizedBox(
+                width: valueWidth,
+                child: ValueListenableBuilder<ThemePalette>(
+                  valueListenable: ThemeConfig.palette,
+                  builder: (context, palette, _) => Text(
+                    attackValue,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: palette.primary,
+                      fontFamily: FontFamily.PAPYRUS,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: buttonWidth,
+                child: StatActionButton(
+                  buttonText: '+D4',
+                  onPressed: () {
+                    setAttackValueD4();
+                  },
+                  selected: attackValue.contains('(1-4)'),
+                ),
+              ),
+              SizedBox(width: gap),
+              SizedBox(
+                width: buttonWidth,
+                child: StatActionButton(
+                  buttonText: '+D6',
+                  onPressed: () {
+                    setAttackValueD6();
+                  },
+                  selected: attackValue.contains('(1-6)'),
+                ),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              SizedBox(
+                width: labelWidth,
+                child: Text('Défense', style: labelStyle),
+              ),
+              SizedBox(width: gap),
+              SizedBox(
+                width: valueWidth,
+                child: ValueListenableBuilder<ThemePalette>(
+                  valueListenable: ThemeConfig.palette,
+                  builder: (context, palette, _) => Text(
+                    defenseValue,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: palette.primary,
+                      fontFamily: FontFamily.PAPYRUS,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: buttonWidth,
+                child: StatActionButton(
+                  buttonText: '+D4',
+                  onPressed: () {
+                    setAttackValueD6();
+                  },
+                  selected: defenseValue.contains('(1-4)'),
+                ),
+              ),
+              SizedBox(width: gap),
+              SizedBox(
+                width: buttonWidth,
+                child: StatActionButton(
+                  buttonText: '+D6',
+                  onPressed: () {
+                    setAttackValueD4();
+                  },
+                  selected: defenseValue.contains('(1-6)'),
+                ),
               ),
             ],
           ),
