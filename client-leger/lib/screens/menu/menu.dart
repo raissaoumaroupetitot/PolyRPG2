@@ -15,6 +15,7 @@ import 'package:client_leger/screens/chat/menu_chat_fullscreen.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/screens/settings/settings.dart';
+import 'package:client_leger/screens/rankings/rankings.dart';
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -95,6 +96,14 @@ class _MenuPageState extends State<MenuPage> {
                     onBack: () {},
                     showBack: false,
                     onTapLogout: _handleSignOut,
+                    onTapRankings: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const RankingsPage()),
+                      ).then((_) {
+                        if (mounted) _closeChat();
+                      });
+                    },
                     onTapSettings: () {
                       Navigator.push(
                         context,

@@ -9,9 +9,11 @@ class AppHeader extends StatelessWidget {
   final VoidCallback onBack;
   final bool showBack;
   final TextStyle? titleStyle;
+  final VoidCallback? onTapRankings;
   final VoidCallback? onTapShop;
   final VoidCallback? onTapSettings;
   final VoidCallback? onTapLogout;
+  final bool showRankings;
   final bool showShop;
   final bool showSettings;
   final bool showLogout;
@@ -22,9 +24,11 @@ class AppHeader extends StatelessWidget {
     required this.onBack,
     this.showBack = true,
     this.titleStyle,
+    this.onTapRankings,
     this.onTapShop,
     this.onTapSettings,
     this.onTapLogout,
+    this.showRankings = true,
     this.showShop = true,
     this.showSettings = true,
     this.showLogout = true,
@@ -90,6 +94,13 @@ class AppHeader extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (showRankings)
+                _iconPill(
+                  icon: Icons.emoji_events,
+                  tooltip: 'Classements',
+                  onTap: onTapRankings,
+                ),
+              if (showRankings) const SizedBox(width: 10),
               if (showShop)
                 _iconPill(
                   icon: Icons.store_mall_directory,
