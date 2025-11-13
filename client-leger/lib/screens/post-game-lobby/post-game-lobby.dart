@@ -14,7 +14,7 @@ class GlobalStat {
   final String key;
   final String displayText;
   final dynamic value;
-  
+
   GlobalStat({
     required this.id,
     required this.key,
@@ -29,7 +29,7 @@ class PostGameAttribute {
   final String displayText;
   final bool isGrouped;
   final List<String>? groupKeys;
-  
+
   PostGameAttribute({
     required this.id,
     required this.key,
@@ -41,7 +41,6 @@ class PostGameAttribute {
 
 enum SortOrder { unsorted, ascending, descending }
 
-// Main Widget
 class PostGameLobby extends StatefulWidget {
   final VoidCallback? onQuit;
   final int balanceUpdate;
@@ -81,7 +80,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   String selectedAttribute = '';
   Map<String, SortOrder> sortOrders = {};
   List<Player> sortedPlayers = [];
-  List<Player> allPlayers = []; // Store players from subscription
+  List<Player> allPlayers = [];
 
   Map<String, dynamic>? currentRoom;
   int totalTerrainTiles = 0;
@@ -108,8 +107,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
         _computeTotalTerrainTiles();
       });
     }
-    
-    // Keep listening for updates (if needed)
+
     widget.gameRoomService.room$.listen((room) {
       if (mounted && room != null) {
         setState(() {
@@ -118,23 +116,19 @@ class _PostGameLobbyState extends State<PostGameLobby> {
         });
       }
     });
-  
-    
+
     _listAllPlayersSub = widget.gameRoomService.listPlayers$.listen((
       listAllPlayers,
     ) {
       if (mounted) {
         setState(() {
           allPlayers = listAllPlayers;
-          
-          // Calculate stats for each player
+
           _calculatePlayerStats();
-          
-          // Update sortedPlayers when allPlayers changes
+
           if (sortOrders.isEmpty) {
             sortedPlayers = List.from(allPlayers);
           } else {
-            // Re-apply current sort
             final currentAttribute = sortOrders.keys.first;
             final currentOrder = sortOrders[currentAttribute]!;
             _sortPlayers(currentAttribute, currentOrder);
@@ -152,11 +146,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF131312),
-              Color(0xFF363030),
-              Color(0xFF514c3e),
-            ],
+            colors: [Color(0xFF131312), Color(0xFF363030), Color(0xFF514c3e)],
             stops: [0.0, 0.6, 1.0],
           ),
         ),
@@ -214,9 +204,13 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                                     return PlayerStatistics(
                                       player: sortedPlayers[index],
                                       selectedAttribute: selectedAttribute,
-                                      isCurrentPlayer: sortedPlayers[index].id == currentPlayerId,
-                                      isWinner: index == 0 && sortOrders.isEmpty,
-                                      postGameAttributes: widget.postGameAttributes,
+                                      isCurrentPlayer:
+                                          sortedPlayers[index].id ==
+                                          currentPlayerId,
+                                      isWinner:
+                                          index == 0 && sortOrders.isEmpty,
+                                      postGameAttributes:
+                                          widget.postGameAttributes,
                                     );
                                   },
                                 ),
@@ -288,16 +282,16 @@ class _PostGameLobbyState extends State<PostGameLobby> {
         _buildBreakdownRow('Pool Share:', '${widget.poolShare}'),
         _buildBreakdownRow('Challenge Reward:', '${widget.rewardChallenge}'),
         Divider(color: Color(0xFFfff990), thickness: 2),
-        _buildBreakdownRow(
-          'Total:',
-          '${widget.balanceUpdate}',
-          isTotal: true,
-        ),
+        _buildBreakdownRow('Total:', '${widget.balanceUpdate}', isTotal: true),
       ],
     );
   }
 
-  Widget _buildBreakdownRow(String label, String value, {bool isTotal = false}) {
+  Widget _buildBreakdownRow(
+    String label,
+    String value, {
+    bool isTotal = false,
+  }) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -339,7 +333,12 @@ class _PostGameLobbyState extends State<PostGameLobby> {
     final avatarWidth = 81.6;
     final avatarMargin = 20.0;
     final nameWidth = screenWidth * 0.25;
-    final totalStatWidth = screenWidth - decorationBarWidth - avatarWidth - avatarMargin - nameWidth;
+    final totalStatWidth =
+        screenWidth -
+        decorationBarWidth -
+        avatarWidth -
+        avatarMargin -
+        nameWidth;
     final statWidth = totalStatWidth / widget.postGameAttributes.length;
 
     return Container(
@@ -350,22 +349,26 @@ class _PostGameLobbyState extends State<PostGameLobby> {
           SizedBox(width: decorationBarWidth),
           SizedBox(width: avatarWidth + avatarMargin),
           SizedBox(width: nameWidth),
-          ...widget.postGameAttributes.map((attr) => SizedBox(
-                width: statWidth,
-                child: attr.isGrouped
-                    ? GroupedPostGameAttributeHeader(
-                        attribute: attr,
-                        sortOrders: sortOrders,
-                        onSort: _handleSort,
-                        onSelect: () => setState(() => selectedAttribute = attr.key),
-                      )
-                    : PostGameAttributeHeader(
-                        attribute: attr,
-                        sortOrder: sortOrders[attr.key] ?? SortOrder.unsorted,
-                        onSort: () => _handleSort(attr.key),
-                        onSelect: () => setState(() => selectedAttribute = attr.key),
-                      ),
-              )),
+          ...widget.postGameAttributes.map(
+            (attr) => SizedBox(
+              width: statWidth,
+              child: attr.isGrouped
+                  ? GroupedPostGameAttributeHeader(
+                      attribute: attr,
+                      sortOrders: sortOrders,
+                      onSort: _handleSort,
+                      onSelect: () =>
+                          setState(() => selectedAttribute = attr.key),
+                    )
+                  : PostGameAttributeHeader(
+                      attribute: attr,
+                      sortOrder: sortOrders[attr.key] ?? SortOrder.unsorted,
+                      onSort: () => _handleSort(attr.key),
+                      onSelect: () =>
+                          setState(() => selectedAttribute = attr.key),
+                    ),
+            ),
+          ),
         ],
       ),
     );
@@ -374,9 +377,9 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   void _handleSort(String attribute) {
     setState(() {
       final current = sortOrders[attribute] ?? SortOrder.unsorted;
-      
+
       sortOrders.clear();
-      
+
       switch (current) {
         case SortOrder.unsorted:
           sortOrders[attribute] = SortOrder.descending;
@@ -396,83 +399,93 @@ class _PostGameLobbyState extends State<PostGameLobby> {
 
   void _sortPlayers(String attribute, SortOrder order) {
     sortedPlayers = List.from(allPlayers);
-    
+
     sortedPlayers.sort((a, b) {
       if (a.postGameStats == null || b.postGameStats == null) return 0;
-      
+
       var aValue = a.postGameStats[attribute];
       var bValue = b.postGameStats[attribute];
-      
+
       if (aValue is String && bValue is String) {
         if (attribute == 'combatRecord') {
           var aWins = int.tryParse(aValue.split('/')[0]) ?? 0;
           var bWins = int.tryParse(bValue.split('/')[0]) ?? 0;
-          return order == SortOrder.ascending 
-              ? aWins.compareTo(bWins) 
+          return order == SortOrder.ascending
+              ? aWins.compareTo(bWins)
               : bWins.compareTo(aWins);
         }
-        return order == SortOrder.ascending 
-            ? aValue.compareTo(bValue) 
+        return order == SortOrder.ascending
+            ? aValue.compareTo(bValue)
             : bValue.compareTo(aValue);
       }
-      
+
       var aNum = (aValue is num) ? aValue : 0;
       var bNum = (bValue is num) ? bValue : 0;
-      
-      return order == SortOrder.ascending 
-          ? aNum.compareTo(bNum) 
+
+      return order == SortOrder.ascending
+          ? aNum.compareTo(bNum)
           : bNum.compareTo(aNum);
     });
   }
 
-    void _calculateUniqueItems() {
+  void _calculateUniqueItems() {
     for (var player in allPlayers) {
       if (player.collectedItems != null && player.postGameStats != null) {
         player.postGameStats['itemsObtained'] = player.collectedItems!.length;
       }
     }
   }
-  
-  /// Calculate tiles visited percentage for each player
+
   void _calculateTilesVisitedPercentage() {
-    if (totalTerrainTiles == 0) return;
-    
+    if (totalTerrainTiles == 0) {
+      return;
+    }
+
     for (var player in allPlayers) {
-      // Initialize postGameStats if null
-      player.postGameStats ??= {};
-      
-      final percentage = _calculateInteractionPercentage(
-        player.positionHistory.length,
-        totalTerrainTiles,
-      );
-      player.postGameStats!['tilesVisited'] = percentage;
+      final historyLength = player.positionHistory.length;
+
+      if (player.postGameStats != null) {
+        final percentage = _calculateInteractionPercentage(
+          historyLength,
+          totalTerrainTiles,
+        );
+        player.postGameStats['tilesVisited'] = percentage;
+      }
     }
   }
-  
-  /// Calculate all player stats
+
   void _calculatePlayerStats() {
     _calculateUniqueItems();
     _calculateTilesVisitedPercentage();
   }
-  
-  /// Compute total terrain tiles from the game map
+
   void _computeTotalTerrainTiles() {
-    if (currentRoom == null) return;
-    
+    if (currentRoom == null) {
+      return;
+    }
+
     try {
       final gameMap = currentRoom!["gameMap"];
-      if (gameMap != null && gameMap is Map) {
+      if (gameMap == null) {
+        return;
+      }
+
+      if (gameMap is Map) {
         final tiles = gameMap["tiles"];
-        if (tiles != null && tiles is List) {
+        if (tiles == null) {
+          return;
+        }
+
+        if (tiles is List) {
           totalTerrainTiles = _findTotalTerrainTiles(tiles);
         }
       }
-    } catch (e) {
-      print('Error computing total terrain tiles: $e');
+    } catch (e, stackTrace) {
+      print('ERROR computing total terrain tiles: $e');
+      print('Stack trace: $stackTrace');
     }
   }
-  
-  /// Count tiles that match a condition
+
   int _countTiles(bool Function(int) condition, List<dynamic> grid) {
     int count = 0;
     for (var row in grid) {
@@ -486,13 +499,12 @@ class _PostGameLobbyState extends State<PostGameLobby> {
     }
     return count;
   }
-  
+
   int _findTotalTerrainTiles(List<dynamic> grid) {
-    const wallTileType = 4; // Adjust this value based on your TileType.Wall
+    const wallTileType = 4;
     return _countTiles((tile) => tile < wallTileType, grid);
   }
-  
-  /// Calculate interaction percentage
+
   double _calculateInteractionPercentage(int elementCount, int maxElement) {
     if (maxElement == 0) {
       return -1.0;
@@ -538,11 +550,11 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   }
 }
 
-// Single Global Stat Component
 class SingleGlobalStat extends StatefulWidget {
   final GlobalStat globalStat;
 
-  const SingleGlobalStat({Key? key, required this.globalStat}) : super(key: key);
+  const SingleGlobalStat({Key? key, required this.globalStat})
+    : super(key: key);
 
   @override
   State<SingleGlobalStat> createState() => _SingleGlobalStatState();
@@ -598,13 +610,12 @@ class _SingleGlobalStatState extends State<SingleGlobalStat> {
   }
 }
 
-// Grouped Post Game Attribute Header
 class GroupedPostGameAttributeHeader extends StatefulWidget {
   final PostGameAttribute attribute;
   final Map<String, SortOrder> sortOrders;
   final Function(String) onSort;
   final VoidCallback onSelect;
-  
+
   const GroupedPostGameAttributeHeader({
     Key? key,
     required this.attribute,
@@ -614,16 +625,18 @@ class GroupedPostGameAttributeHeader extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<GroupedPostGameAttributeHeader> createState() => _GroupedPostGameAttributeHeaderState();
+  State<GroupedPostGameAttributeHeader> createState() =>
+      _GroupedPostGameAttributeHeaderState();
 }
 
-class _GroupedPostGameAttributeHeaderState extends State<GroupedPostGameAttributeHeader> {
+class _GroupedPostGameAttributeHeaderState
+    extends State<GroupedPostGameAttributeHeader> {
   bool isHovered = false;
 
   @override
   Widget build(BuildContext context) {
     final groupKeys = widget.attribute.groupKeys ?? [];
-    
+
     return MouseRegion(
       onEnter: (_) => setState(() => isHovered = true),
       onExit: (_) => setState(() => isHovered = false),
@@ -680,7 +693,6 @@ class _GroupedPostGameAttributeHeaderState extends State<GroupedPostGameAttribut
   }
 }
 
-// Post Game Attribute Header
 class PostGameAttributeHeader extends StatefulWidget {
   final PostGameAttribute attribute;
   final SortOrder sortOrder;
@@ -696,7 +708,8 @@ class PostGameAttributeHeader extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<PostGameAttributeHeader> createState() => _PostGameAttributeHeaderState();
+  State<PostGameAttributeHeader> createState() =>
+      _PostGameAttributeHeaderState();
 }
 
 class _PostGameAttributeHeaderState extends State<PostGameAttributeHeader> {
@@ -753,10 +766,8 @@ class _PostGameAttributeHeaderState extends State<PostGameAttributeHeader> {
   }
 }
 
-// Helper functions
 bool _isPlayerDisconnected(Player player) {
-  return player.status != null && 
-         (player.status == 'disconnected');
+  return player.status != null && (player.status == 'disconnected');
 }
 
 String _getAvatarSrc(Player player) {
@@ -766,7 +777,6 @@ String _getAvatarSrc(Player player) {
   return 'assets/images/characters/default.webp';
 }
 
-// Player Statistics Component
 class PlayerStatistics extends StatelessWidget {
   final Player player;
   final String selectedAttribute;
@@ -790,7 +800,12 @@ class PlayerStatistics extends StatelessWidget {
     final avatarWidth = 81.6;
     final avatarMargin = 20.0;
     final nameWidth = screenWidth * 0.25;
-    final totalStatWidth = screenWidth - decorationBarWidth - avatarWidth - avatarMargin - nameWidth;
+    final totalStatWidth =
+        screenWidth -
+        decorationBarWidth -
+        avatarWidth -
+        avatarMargin -
+        nameWidth;
     final statWidth = totalStatWidth / postGameAttributes.length;
     final isDisconnected = _isPlayerDisconnected(player);
 
@@ -806,8 +821,8 @@ class PlayerStatistics extends StatelessWidget {
           colors: isCurrentPlayer
               ? [Colors.transparent, Color(0x26FFF098), Color(0x40FFF098)]
               : isDisconnected
-                  ? [Colors.transparent, Color(0x33B50505), Color(0x40B50505)]
-                  : [Colors.transparent, Color(0x33848484), Color(0x40A3A3A3)],
+              ? [Colors.transparent, Color(0x33B50505), Color(0x40B50505)]
+              : [Colors.transparent, Color(0x33848484), Color(0x40A3A3A3)],
         ),
       ),
       child: Row(
@@ -819,9 +834,12 @@ class PlayerStatistics extends StatelessWidget {
               color: isDisconnected
                   ? Color(0xFFC82020)
                   : isCurrentPlayer
-                      ? Color(0xFFfff990)
-                      : Color(0xFFd0d0e0),
-              border: Border.all(color: Colors.white.withOpacity(0.05), width: 0.5),
+                  ? Color(0xFFfff990)
+                  : Color(0xFFd0d0e0),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.05),
+                width: 0.5,
+              ),
             ),
           ),
           Container(
@@ -839,7 +857,11 @@ class PlayerStatistics extends StatelessWidget {
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
                       color: Color(0xFF454545),
-                      child: Icon(Icons.person, size: 40, color: Colors.white54),
+                      child: Icon(
+                        Icons.person,
+                        size: 40,
+                        color: Colors.white54,
+                      ),
                     );
                   },
                 ),
@@ -855,7 +877,8 @@ class PlayerStatistics extends StatelessWidget {
                     'assets/images/leaves/leafL_light.webp',
                     width: 40,
                     height: 60,
-                    errorBuilder: (context, error, stackTrace) => SizedBox(width: 40, height: 60),
+                    errorBuilder: (context, error, stackTrace) =>
+                        SizedBox(width: 40, height: 60),
                   ),
                   SizedBox(width: 8),
                 ],
@@ -867,7 +890,9 @@ class PlayerStatistics extends StatelessWidget {
                       fontSize: 16,
                       fontFamily: 'Papyrus',
                       fontWeight: FontWeight.bold,
-                      decoration: isDisconnected ? TextDecoration.lineThrough : TextDecoration.none,
+                      decoration: isDisconnected
+                          ? TextDecoration.lineThrough
+                          : TextDecoration.none,
                     ),
                   ),
                 ),
@@ -877,7 +902,8 @@ class PlayerStatistics extends StatelessWidget {
                     'assets/images/leaves/leafR_light.webp',
                     width: 40,
                     height: 60,
-                    errorBuilder: (context, error, stackTrace) => SizedBox(width: 40, height: 60),
+                    errorBuilder: (context, error, stackTrace) =>
+                        SizedBox(width: 40, height: 60),
                   ),
                 ],
               ],
@@ -885,20 +911,25 @@ class PlayerStatistics extends StatelessWidget {
           ),
           ...postGameAttributes.map((attr) {
             if (attr.isGrouped && attr.groupKeys != null) {
-              final values = attr.groupKeys!.map((key) {
-                if (player.postGameStats != null && player.postGameStats is Map) {
-                  return '${player.postGameStats[key] ?? 0}';
-                }
-                return '0';
-              }).join('/');
-              
+              final values = attr.groupKeys!
+                  .map((key) {
+                    if (player.postGameStats != null &&
+                        player.postGameStats is Map) {
+                      return '${player.postGameStats[key] ?? 0}';
+                    }
+                    return '0';
+                  })
+                  .join('/');
+
               return SizedBox(
                 width: statWidth,
                 child: Center(
                   child: Text(
                     values,
                     style: TextStyle(
-                      color: selectedAttribute == attr.key ? Color(0xFFfff990) : Colors.white,
+                      color: selectedAttribute == attr.key
+                          ? Color(0xFFfff990)
+                          : Colors.white,
                       fontSize: 18,
                       fontFamily: 'Papyrus',
                       fontWeight: FontWeight.bold,
@@ -907,17 +938,20 @@ class PlayerStatistics extends StatelessWidget {
                 ),
               );
             } else {
-              final statValue = (player.postGameStats != null && player.postGameStats is Map)
+              final statValue =
+                  (player.postGameStats != null && player.postGameStats is Map)
                   ? player.postGameStats[attr.key] ?? 0
                   : 0;
-              
+
               return SizedBox(
                 width: statWidth,
                 child: Center(
                   child: Text(
                     '$statValue',
                     style: TextStyle(
-                      color: selectedAttribute == attr.key ? Color(0xFFfff990) : Colors.white,
+                      color: selectedAttribute == attr.key
+                          ? Color(0xFFfff990)
+                          : Colors.white,
                       fontSize: 18,
                       fontFamily: 'Papyrus',
                       fontWeight: FontWeight.bold,
@@ -932,6 +966,3 @@ class PlayerStatistics extends StatelessWidget {
     );
   }
 }
-
-
-
