@@ -102,7 +102,15 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   }
 
   void _bindToGameRoomService() {
-   widget.gameRoomService.room$.listen((room) {
+    if (widget.gameRoomService.currentRoom != null) {
+      setState(() {
+        currentRoom = widget.gameRoomService.currentRoom;
+        _computeTotalTerrainTiles();
+      });
+    }
+    
+    // Keep listening for updates (if needed)
+    widget.gameRoomService.room$.listen((room) {
       if (mounted && room != null) {
         setState(() {
           currentRoom = room;
@@ -110,6 +118,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
         });
       }
     });
+  
     
     _listAllPlayersSub = widget.gameRoomService.listPlayers$.listen((
       listAllPlayers,
@@ -154,7 +163,9 @@ class _PostGameLobbyState extends State<PostGameLobby> {
         child: Column(
           children: [
             AppHeader(
-              title: socket?.id ?? "LIGMA BALLS",
+              //title: currentRoom?["gameMap"]["tiles"][0][0].toString() ?? "LIGMA BALLS",
+              title: totalTerrainTiles.toString(),
+              // title: socket?.id ?? "LIGMA BALLS",
               showRankings: false,
               onBack: () => Navigator.of(context).maybePop(),
               onTapShop: () {
@@ -427,13 +438,14 @@ class _PostGameLobbyState extends State<PostGameLobby> {
     if (totalTerrainTiles == 0) return;
     
     for (var player in allPlayers) {
-      if (player.postGameStats != null) {
-        final percentage = _calculateInteractionPercentage(
-          player.positionHistory.length,
-          totalTerrainTiles,
-        );
-        player.postGameStats['tilesVisited'] = percentage;
-      }
+      // Initialize postGameStats if null
+      player.postGameStats ??= {};
+      
+      final percentage = _calculateInteractionPercentage(
+        player.positionHistory.length,
+        totalTerrainTiles,
+      );
+      player.postGameStats!['tilesVisited'] = percentage;
     }
   }
   
@@ -475,10 +487,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
     return count;
   }
   
-  /// Find total terrain tiles (tiles that are not walls)
-  /// Assuming TileType.Wall = 1 (adjust based on your tile type enum)
   int _findTotalTerrainTiles(List<dynamic> grid) {
-    const wallTileType = 1; // Adjust this value based on your TileType.Wall
+    const wallTileType = 4; // Adjust this value based on your TileType.Wall
     return _countTiles((tile) => tile < wallTileType, grid);
   }
   

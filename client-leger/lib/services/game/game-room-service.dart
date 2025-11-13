@@ -58,13 +58,15 @@ class GameRoomService {
   Stream<List<Position>> get path$ => _pathCtrl.stream;
 
   String otherPlayerName = "";
-
+  Map<String, dynamic>? currentRoom;
+  
   void initialize() {
     socket.connect().then((_) {
       socket.on("mapInformation", (data) {
         Map<String, dynamic>? room;
         if (data is Map) {
           room = Map<String, dynamic>.from(data);
+          currentRoom = room;
           _roomCtrl.add(room);
           final allPlayers = _parsePlayerList(data["listPlayers"]);
           _listPlayerCtrl.add(allPlayers);
