@@ -438,7 +438,7 @@ List<PostGameAttribute> getMockAttributes() {
     PostGameAttribute(
       id: '8',
       key: 'tilesVisited',
-      displayText: 'Tiles Visited',
+      displayText: 'Tiles Visited %',
     ),
   ];
 }

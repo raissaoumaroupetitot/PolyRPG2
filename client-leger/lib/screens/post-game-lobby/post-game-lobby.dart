@@ -942,12 +942,16 @@ class PlayerStatistics extends StatelessWidget {
                   (player.postGameStats != null && player.postGameStats is Map)
                   ? player.postGameStats[attr.key] ?? 0
                   : 0;
+              
+              final displayValue = attr.key == 'tilesVisited' 
+                  ? '$statValue%' 
+                  : '$statValue';
 
               return SizedBox(
                 width: statWidth,
                 child: Center(
                   child: Text(
-                    '$statValue',
+                    displayValue,
                     style: TextStyle(
                       color: selectedAttribute == attr.key
                           ? Color(0xFFfff990)
