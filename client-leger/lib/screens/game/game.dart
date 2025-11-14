@@ -158,13 +158,7 @@ class _GameState extends State<Game> {
       MaterialPageRoute(
         builder: (context) => PostGameLobby(
           gameRoomService: widget.gameRoomService,
-          balanceUpdate: endGameData['balanceUpdate'] ?? 0,
-          winnerPrize: endGameData['winnerPrize'] ?? 0,
-          loserPrize: endGameData['loserPrize'] ?? 0,
-          isCurrentPlayerWinner: endGameData['isCurrentPlayerWinner'] ?? false,
-          poolShare: endGameData['poolShare'] ?? 0,
-          rewardChallenge: endGameData['rewardChallenge'] ?? 0,
-          postGameAttributes: getMockAttributes(), // Replace with actual data from endGameData
+          postGameAttributes: getPlayerStatAttributes(), // Replace with actual data from endGameData
         ),
       ),
     );
@@ -320,15 +314,9 @@ class _GameState extends State<Game> {
                                           MaterialPageRoute(
                                             builder: (context) => PostGameLobby(
                                               gameRoomService: widget
-                                                  .gameRoomService, // Replace with your service instance
-                                              balanceUpdate: 67,
-                                              winnerPrize: 100,
-                                              loserPrize: 25,
-                                              isCurrentPlayerWinner: false,
-                                              poolShare: 30,
-                                              rewardChallenge: 37,
+                                                  .gameRoomService,
                                               postGameAttributes:
-                                                  getMockAttributes(), // Replace with actual attributes
+                                                  getPlayerStatAttributes(),
                                             ),
                                           ),
                                         );
@@ -474,42 +462,7 @@ class _GameState extends State<Game> {
   }
 }
 
-// List<GlobalStat> getMockGlobalStats() {
-//   return [
-//     GlobalStat(
-//       id: '1',
-//       key: 'gameLength',
-//       displayText: 'Game Length',
-//       value: 10,
-//     ),
-//     GlobalStat(
-//       id: '2',
-//       key: 'nTurns',
-//       displayText: 'Number of Turns',
-//       value: 1,
-//     ),
-//     GlobalStat(
-//       id: '3',
-//       key: 'globalTilesVisitedPct',
-//       displayText: '% Global Tiles Visited',
-//       value: 8,
-//     ),
-//     GlobalStat(
-//       id: '4',
-//       key: 'DoorsInteractedPct',
-//       displayText: '% Doors Interacted',
-//       value: 5,
-//     ),
-//     GlobalStat(
-//       id: '5',
-//       key: 'nFlagBearers',
-//       displayText: 'Nb of Flag Bearers',
-//       value: 1,
-//     ),
-//   ];
-// }
-
-List<PostGameAttribute> getMockAttributes() {
+List<PostGameAttribute> getPlayerStatAttributes() {
   return [
     PostGameAttribute(id: '1', key: 'combats', displayText: 'Combats'),
     PostGameAttribute(

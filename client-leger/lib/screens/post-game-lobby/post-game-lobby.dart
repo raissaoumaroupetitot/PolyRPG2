@@ -43,24 +43,12 @@ enum SortOrder { unsorted, ascending, descending }
 
 class PostGameLobby extends StatefulWidget {
   final VoidCallback? onQuit;
-  final int balanceUpdate;
-  final int winnerPrize;
-  final int loserPrize;
-  final bool isCurrentPlayerWinner;
-  final int poolShare;
-  final int rewardChallenge;
   final List<PostGameAttribute> postGameAttributes;
   final dynamic gameRoomService;
 
   const PostGameLobby({
     Key? key,
     this.onQuit,
-    this.balanceUpdate = 67,
-    this.winnerPrize = 100,
-    this.loserPrize = 25,
-    this.isCurrentPlayerWinner = false,
-    this.poolShare = 30,
-    this.rewardChallenge = 37,
     this.postGameAttributes = const [],
     required this.gameRoomService,
   }) : super(key: key);
@@ -83,7 +71,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   Map<String, dynamic>? currentRoom;
   int totalTerrainTiles = 0;
   int totalDoors = 0;
-  
+
   List<GlobalStat> globalStats = [];
   String doorsInteractedPercentage = "0%";
   double globalTilesVisitedPercentage = 0.0;
@@ -149,66 +137,66 @@ class _PostGameLobbyState extends State<PostGameLobby> {
     });
   }
 
-void _computeGlobalStats() {
-  if (currentRoom == null) return;
+  void _computeGlobalStats() {
+    if (currentRoom == null) return;
 
-  final globalPostGameStats = currentRoom!["globalPostGameStats"];
-  if (globalPostGameStats != null && globalPostGameStats is Map) {
-    gameDuration = globalPostGameStats["gameDuration"] ?? "00:00";
+    final globalPostGameStats = currentRoom!["globalPostGameStats"];
+    if (globalPostGameStats != null && globalPostGameStats is Map) {
+      gameDuration = globalPostGameStats["gameDuration"] ?? "00:00";
 
-    turns = globalPostGameStats["turns"] ?? 0;
+      turns = globalPostGameStats["turns"] ?? 0;
 
-    final globalTilesVisited = globalPostGameStats["globalTilesVisited"];
-    if (globalTilesVisited != null && globalTilesVisited is List) {
-      final uniqueTiles = <String>{};
-      for (var pos in globalTilesVisited) {
-        if (pos is Map) {
-          final x = pos['x'];
-          final y = pos['y'];
-          if (x != null && y != null) {
-            uniqueTiles.add('$x,$y');
+      final globalTilesVisited = globalPostGameStats["globalTilesVisited"];
+      if (globalTilesVisited != null && globalTilesVisited is List) {
+        final uniqueTiles = <String>{};
+        for (var pos in globalTilesVisited) {
+          if (pos is Map) {
+            final x = pos['x'];
+            final y = pos['y'];
+            if (x != null && y != null) {
+              uniqueTiles.add('$x,$y');
+            }
           }
         }
+
+        globalTilesVisitedPercentage = _calculateInteractionPercentage(
+          uniqueTiles.length,
+          totalTerrainTiles,
+        );
       }
-      
-      globalTilesVisitedPercentage = _calculateInteractionPercentage(
-        uniqueTiles.length,
-        totalTerrainTiles,
-      );
-    }
-    
-    final doorsInteracted = globalPostGameStats["doorsInteracted"];
-    if (doorsInteracted != null && doorsInteracted is List) {
-      final uniqueDoors = <String>{};
-      for (var pos in doorsInteracted) {
-        if (pos is Map) {
-          final x = pos['x'];
-          final y = pos['y'];
-          if (x != null && y != null) {
-            uniqueDoors.add('$x,$y');
+
+      final doorsInteracted = globalPostGameStats["doorsInteracted"];
+      if (doorsInteracted != null && doorsInteracted is List) {
+        final uniqueDoors = <String>{};
+        for (var pos in doorsInteracted) {
+          if (pos is Map) {
+            final x = pos['x'];
+            final y = pos['y'];
+            if (x != null && y != null) {
+              uniqueDoors.add('$x,$y');
+            }
           }
         }
+
+        final percentage = _calculateInteractionPercentage(
+          uniqueDoors.length,
+          totalDoors,
+        );
+        if (percentage == -1.0) {
+          doorsInteractedPercentage = "NA";
+        } else {
+          doorsInteractedPercentage = "${percentage.toStringAsFixed(2)}%";
+        }
       }
-      
-      final percentage = _calculateInteractionPercentage(
-        uniqueDoors.length,
-        totalDoors,
-      );
-      if (percentage == -1.0) {
-        doorsInteractedPercentage = "NA";
-      } else {
-        doorsInteractedPercentage = "${percentage.toStringAsFixed(2)}%";
+
+      final isFlagMode = _isFlagMode();
+      if (isFlagMode) {
+        _calculateFlagBearers();
       }
     }
-    
-    final isFlagMode = _isFlagMode();
-    if (isFlagMode) {
-      _calculateFlagBearers();
-    }
+
+    _buildGlobalStatsList();
   }
-
-  _buildGlobalStatsList();
-}
 
   void _buildGlobalStatsList() {
     globalStats = [
@@ -218,18 +206,13 @@ void _computeGlobalStats() {
         displayText: 'Game Duration',
         value: gameDuration,
       ),
-      GlobalStat(
-        id: 'turns',
-        key: 'turns',
-        displayText: 'Turns',
-        value: turns,
-      ),
+      GlobalStat(id: 'turns', key: 'turns', displayText: 'Turns', value: turns),
       GlobalStat(
         id: 'global-tiles-visited',
         key: 'globalTilesVisited',
         displayText: 'Global Tiles Visited',
-        value: globalTilesVisitedPercentage >= 0 
-            ? '${globalTilesVisitedPercentage.toStringAsFixed(2)}%' 
+        value: globalTilesVisitedPercentage >= 0
+            ? '${globalTilesVisitedPercentage.toStringAsFixed(2)}%'
             : 'NA',
       ),
       GlobalStat(
@@ -254,7 +237,7 @@ void _computeGlobalStats() {
 
   bool _isFlagMode() {
     if (currentRoom == null) return false;
-    
+
     try {
       final gameMap = currentRoom!["gameMap"];
       if (gameMap != null && gameMap is Map) {
@@ -264,36 +247,43 @@ void _computeGlobalStats() {
     } catch (e) {
       print('Error checking flag mode: $e');
     }
-    
+
     return false;
   }
 
   void _calculateFlagBearers() {
     nbFlagBearers = 0;
-    
+
     for (var player in allPlayers) {
       if (player.collectedItems != null) {
         final flagCount = player.collectedItems!.where((itemId) {
-          return itemId.toString().toLowerCase() == 'flag' || 
-                 itemId.toString() == '21';
+          return itemId.toString().toLowerCase() == 'flag' ||
+              itemId.toString() == '21';
         }).length;
-        
+
         nbFlagBearers += flagCount;
       }
     }
   }
 
-  bool isWinner(player) {
-    
+  bool isWinner(String id) {
+    final player = allPlayers.firstWhere(
+      (player) => player.id == id,
+      orElse: () {
+        throw Exception(
+          "Player with id $currentPlayerId not found for computeBalanceVariation",
+        );
+      },
+    );
     if (_isFlagMode()) {
-      return player.inventory.any((item) => item.id == 21);
+      return player.inventory.any((item) => item["id"] == 21);
     }
     return player.postGameStats.victories == 3;
   }
 
   int computeBalanceVariation() {
-    final currentPlayer = allPlayers.firstWhere((player) => player.id == currentPlayerId);
-    final isCurrentPlayerWinner = isWinner(currentPlayer );
+    final playerId = currentPlayerId ?? 'xd';
+    final isCurrentPlayerWinner = isWinner(playerId);
     final basePrize = isCurrentPlayerWinner ? 100 : 20;
     final poolShare = calculatePoolShare(isCurrentPlayerWinner);
 
@@ -320,8 +310,6 @@ void _computeGlobalStats() {
     return nbLosers > 0 ? (totalPrizePool ~/ 3 ~/ nbLosers) : 0;
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -337,10 +325,10 @@ void _computeGlobalStats() {
         child: Column(
           children: [
             AppHeader(
-              title: _isFlagMode() 
-                  ? "Post-Game Lobby: CTF" 
+              title: _isFlagMode()
+                  ? "Post-Game Lobby: CTF"
                   : "Post-Game Lobby: Classic",
-              //title: turns.toString(),
+              //title: sortedPlayers[0].id,
               showRankings: false,
               onBack: () => Navigator.of(context).maybePop(),
               onTapShop: () {
@@ -386,14 +374,16 @@ void _computeGlobalStats() {
                               : ListView.builder(
                                   itemCount: sortedPlayers.length,
                                   itemBuilder: (context, index) {
+                                    final playerId = sortedPlayers[index].id;
+
                                     return PlayerStatistics(
                                       player: sortedPlayers[index],
                                       selectedAttribute: selectedAttribute,
                                       isCurrentPlayer:
                                           sortedPlayers[index].id ==
                                           currentPlayerId,
-                                      isWinner:
-                                          index == 0 && sortOrders.isEmpty,
+                                      // isWinner: isWinner(sortedPlayers[index].id),
+                                      isWinner: isWinner(playerId),
                                       postGameAttributes:
                                           widget.postGameAttributes,
                                     );
@@ -458,16 +448,21 @@ void _computeGlobalStats() {
   }
 
   Widget _buildBalanceBreakdown() {
+    final playerId = currentPlayerId ?? "xd";
     return Column(
       children: [
+        _buildBreakdownRow('Base Prize:', '${isWinner(playerId) ? 100 : 20}'),
         _buildBreakdownRow(
-          'Base Prize:',
-          '${widget.isCurrentPlayerWinner ? widget.winnerPrize : widget.loserPrize}',
+          'Pool Share:',
+          '${calculatePoolShare(isWinner(playerId))}',
         ),
-        _buildBreakdownRow('Pool Share:', '${widget.poolShare}'),
-        _buildBreakdownRow('Challenge Reward:', '${widget.rewardChallenge}'),
+        _buildBreakdownRow('Challenge Reward:', '0'), // TEMPORARY
         Divider(color: Color(0xFFfff990), thickness: 2),
-        _buildBreakdownRow('Total:', '${widget.balanceUpdate}', isTotal: true),
+        _buildBreakdownRow(
+          'Total:',
+          '${computeBalanceVariation()}',
+          isTotal: true,
+        ),
       ],
     );
   }
@@ -771,7 +766,7 @@ class SingleGlobalStat extends StatefulWidget {
   final GlobalStat globalStat;
 
   const SingleGlobalStat({Key? key, required this.globalStat})
-      : super(key: key);
+    : super(key: key);
 
   @override
   State<SingleGlobalStat> createState() => _SingleGlobalStatState();
@@ -1159,9 +1154,9 @@ class PlayerStatistics extends StatelessWidget {
                   (player.postGameStats != null && player.postGameStats is Map)
                   ? player.postGameStats[attr.key] ?? 0
                   : 0;
-              
-              final displayValue = attr.key == 'tilesVisited' 
-                  ? '$statValue%' 
+
+              final displayValue = attr.key == 'tilesVisited'
+                  ? '$statValue%'
                   : '$statValue';
 
               return SizedBox(
