@@ -283,6 +283,45 @@ void _computeGlobalStats() {
     }
   }
 
+  bool isWinner(player) {
+    
+    if (_isFlagMode()) {
+      return player.inventory.any((item) => item.id == 21);
+    }
+    return player.postGameStats.victories == 3;
+  }
+
+  int computeBalanceVariation() {
+    final currentPlayer = allPlayers.firstWhere((player) => player.id == currentPlayerId);
+    final isCurrentPlayerWinner = isWinner(currentPlayer );
+    final basePrize = isCurrentPlayerWinner ? 100 : 20;
+    final poolShare = calculatePoolShare(isCurrentPlayerWinner);
+
+    final balanceVariation = basePrize + poolShare;
+    //TODO: !!!!!
+    //userAccountService.adjustBalance(balanceVariation, true);
+    return balanceVariation;
+  }
+
+  int calculatePoolShare(bool isWinner) {
+    final entryFee = currentRoom!["entryFee"] ?? 0;
+    final nbPlayers = allPlayers.length;
+    final totalPrizePool = entryFee * nbPlayers;
+
+    if (totalPrizePool <= 0) {
+      return 0;
+    }
+
+    if (isWinner) {
+      return (totalPrizePool * 2 ~/ 3);
+    }
+
+    final nbLosers = nbPlayers - 1;
+    return nbLosers > 0 ? (totalPrizePool ~/ 3 ~/ nbLosers) : 0;
+  }
+
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -387,7 +426,7 @@ void _computeGlobalStats() {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Text(
-          'Reward: ${widget.balanceUpdate}',
+          'Reward: ${computeBalanceVariation()}',
           textAlign: TextAlign.center,
           style: TextStyle(
             color: Colors.white,
