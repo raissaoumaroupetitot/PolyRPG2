@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+import 'package:client_leger/models/post_game_attribute.dart';
+
+class PostGameAttributeHeader extends StatefulWidget {
+  final PostGameAttribute attribute;
+  final SortOrder sortOrder;
+  final VoidCallback onSort;
+  final VoidCallback onSelect;
+
+  const PostGameAttributeHeader({
+    Key? key,
+    required this.attribute,
+    required this.sortOrder,
+    required this.onSort,
+    required this.onSelect,
+  }) : super(key: key);
+
+  @override
+  State<PostGameAttributeHeader> createState() =>
+      _PostGameAttributeHeaderState();
+}
+
+class _PostGameAttributeHeaderState extends State<PostGameAttributeHeader> {
+  bool isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => isHovered = true),
+      onExit: (_) => setState(() => isHovered = false),
+      child: GestureDetector(
+        onTap: widget.onSort,
+        child: AnimatedContainer(
+          duration: Duration(milliseconds: 300),
+          transform: Matrix4.identity()..scale(isHovered ? 1.05 : 1.0),
+          height: 80,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildSortIcon(),
+              SizedBox(height: 8),
+              Text(
+                widget.attribute.displayText,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: isHovered ? Color(0xFFfff990) : Colors.white,
+                  fontSize: isHovered ? 12.5 : 11.2,
+                  fontFamily: 'Papyrus',
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSortIcon() {
+    IconData icon;
+    switch (widget.sortOrder) {
+      case SortOrder.ascending:
+        icon = Icons.arrow_upward;
+        break;
+      case SortOrder.descending:
+        icon = Icons.arrow_downward;
+        break;
+      case SortOrder.unsorted:
+      default:
+        icon = Icons.unfold_more;
+        break;
+    }
+    return Icon(icon, color: Colors.white70, size: 28);
+  }
+}
