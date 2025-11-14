@@ -4,6 +4,7 @@ import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/services/user-account/user-account.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,8 @@ import 'package:client_leger/widgets/post-game/single_global_stat.dart';
 import 'package:client_leger/widgets/post-game/post_game_attribute_header.dart';
 import 'package:client_leger/widgets/post-game/grouped_post_game_attribute_header.dart';
 import 'package:client_leger/widgets/post-game/player_statistics.dart';
+import 'package:client_leger/services/singleton/service-locator.dart';
+import 'package:flutter/foundation.dart';
 
 class PostGameLobby extends StatefulWidget {
   final VoidCallback? onQuit;
@@ -52,6 +55,11 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   int nbFlagBearers = 0;
   String gameDuration = "00:00";
   int turns = 0;
+  late final UserAccountService _userAccountService;
+
+  // Add these new fields
+  int? _cachedBalanceVariation;
+  bool _balanceAdjusted = false;
 
   @override
   void initState() {
@@ -59,6 +67,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
     socket = SocketService.I;
     socket?.connect();
     this.currentPlayerId = socket?.id ?? "";
+    _userAccountService = ServiceLocator.userAccount;
     _bindToGameRoomService();
   }
 
@@ -106,9 +115,30 @@ class _PostGameLobbyState extends State<PostGameLobby> {
             final currentOrder = sortOrders[currentAttribute]!;
             _sortPlayers(currentAttribute, currentOrder);
           }
+
+          // Compute and adjust balance once when players are loaded
+          if (!_balanceAdjusted && allPlayers.isNotEmpty && currentPlayerId != null) {
+            _adjustBalanceOnce();
+          }
         });
       }
     });
+  }
+
+  // Call this method once to adjust the balance
+  void _adjustBalanceOnce() {
+    try {
+      final variation = _computeBalanceVariation();
+      if (variation != null) {
+        _cachedBalanceVariation = variation;
+        _userAccountService.adjustBalance(variation, addToLifetimeEarnings: true);
+        _balanceAdjusted = true;
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error adjusting balance: $e');
+      }
+    }
   }
 
   void _computeGlobalStats() {
@@ -241,34 +271,46 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   }
 
   bool isWinner(String id) {
-    final player = allPlayers.firstWhere(
-      (player) => player.id == id,
-      orElse: () {
-        throw Exception(
-          "Player with id $currentPlayerId not found for computeBalanceVariation",
-        );
-      },
-    );
-    if (_isFlagMode()) {
-      return player.inventory.any((item) => item["id"] == 21);
+    try {
+      final player = allPlayers.firstWhere(
+        (player) => player.id == id,
+        orElse: () => throw Exception('Player not found'),
+      );
+      if (_isFlagMode()) {
+        return player.inventory.any((item) => item["id"] == 21);
+      }
+      return player.postGameStats.victories == 3;
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error in isWinner for id $id: $e');
+      }
+      return false;
     }
-    return player.postGameStats.victories == 3;
   }
 
-  int computeBalanceVariation() {
-    final playerId = currentPlayerId ?? 'xd';
-    final isCurrentPlayerWinner = isWinner(playerId);
-    final basePrize = isCurrentPlayerWinner ? 100 : 20;
-    final poolShare = calculatePoolShare(isCurrentPlayerWinner);
+  // Return null if calculation can't be done yet
+  int? _computeBalanceVariation() {
+    if (currentPlayerId == null || allPlayers.isEmpty) {
+      return null;
+    }
 
-    final balanceVariation = basePrize + poolShare;
-    //TODO: !!!!!
-    //userAccountService.adjustBalance(balanceVariation, true);
-    return balanceVariation;
+    try {
+      final playerId = currentPlayerId!;
+      final isCurrentPlayerWinner = isWinner(playerId);
+      final basePrize = isCurrentPlayerWinner ? 100 : 20;
+      final poolShare = calculatePoolShare(isCurrentPlayerWinner);
+
+      return basePrize + poolShare;
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error computing balance variation: $e');
+      }
+      return null;
+    }
   }
 
   int calculatePoolShare(bool isWinner) {
-    final entryFee = currentRoom!["entryFee"] ?? 0;
+    final entryFee = currentRoom?["entryFee"] ?? 0;
     final nbPlayers = allPlayers.length;
     final totalPrizePool = entryFee * nbPlayers;
 
@@ -302,7 +344,6 @@ class _PostGameLobbyState extends State<PostGameLobby> {
               title: _isFlagMode()
                   ? "Post-Game Lobby: CTF"
                   : "Post-Game Lobby: Classic",
-              //title: sortedPlayers[0].id,
               showRankings: false,
               onBack: () => Navigator.of(context).maybePop(),
               onTapShop: () {
@@ -356,7 +397,6 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                                       isCurrentPlayer:
                                           sortedPlayers[index].id ==
                                           currentPlayerId,
-                                      // isWinner: isWinner(sortedPlayers[index].id),
                                       isWinner: isWinner(playerId),
                                       postGameAttributes:
                                           widget.postGameAttributes,
@@ -378,6 +418,11 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   }
 
   Widget _buildBalanceVariation() {
+    // Use cached value instead of recomputing
+    final variationText = _cachedBalanceVariation != null 
+        ? 'Reward: $_cachedBalanceVariation'
+        : 'Calculating reward...';
+
     return MouseRegion(
       onEnter: (_) => setState(() => showBalanceBreakdown = true),
       onExit: (_) => setState(() => showBalanceBreakdown = false),
@@ -390,7 +435,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Text(
-          'Reward: ${computeBalanceVariation()}',
+          variationText,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: Colors.white,
@@ -422,19 +467,28 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   }
 
   Widget _buildBalanceBreakdown() {
-    final playerId = currentPlayerId ?? "xd";
+    if (currentPlayerId == null || _cachedBalanceVariation == null) {
+      return Text(
+        'Loading...',
+        style: TextStyle(color: Colors.white),
+      );
+    }
+
+    final playerId = currentPlayerId!;
+    final isCurrentPlayerWinner = isWinner(playerId);
+    
     return Column(
       children: [
-        _buildBreakdownRow('Base Prize:', '${isWinner(playerId) ? 100 : 20}'),
+        _buildBreakdownRow('Base Prize:', '${isCurrentPlayerWinner ? 100 : 20}'),
         _buildBreakdownRow(
           'Pool Share:',
-          '${calculatePoolShare(isWinner(playerId))}',
+          '${calculatePoolShare(isCurrentPlayerWinner)}',
         ),
         _buildBreakdownRow('Challenge Reward:', '0'), // TEMPORARY
         Divider(color: Color(0xFFfff990), thickness: 2),
         _buildBreakdownRow(
           'Total:',
-          '${computeBalanceVariation()}',
+          '$_cachedBalanceVariation',
           isTotal: true,
         ),
       ],
