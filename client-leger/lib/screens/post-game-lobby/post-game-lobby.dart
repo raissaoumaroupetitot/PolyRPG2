@@ -49,7 +49,6 @@ class PostGameLobby extends StatefulWidget {
   final bool isCurrentPlayerWinner;
   final int poolShare;
   final int rewardChallenge;
-  final List<GlobalStat> globalStats;
   final List<PostGameAttribute> postGameAttributes;
   final dynamic gameRoomService;
 
@@ -62,7 +61,6 @@ class PostGameLobby extends StatefulWidget {
     this.isCurrentPlayerWinner = false,
     this.poolShare = 30,
     this.rewardChallenge = 37,
-    this.globalStats = const [],
     this.postGameAttributes = const [],
     required this.gameRoomService,
   }) : super(key: key);
@@ -84,13 +82,22 @@ class _PostGameLobbyState extends State<PostGameLobby> {
 
   Map<String, dynamic>? currentRoom;
   int totalTerrainTiles = 0;
+  int totalDoors = 0;
+  
+  // Global stats
+  List<GlobalStat> globalStats = [];
+  String doorsInteractedPercentage = "0%";
+  double globalTilesVisitedPercentage = 0.0;
+  int nbFlagBearers = 0;
+  String gameDuration = "00:00";
+  int turns = 0;
 
   @override
   void initState() {
     super.initState();
     socket = SocketService.I;
     socket?.connect();
-    this.currentPlayerId = socket?.id ?? "LIGMA BALLS";
+    this.currentPlayerId = socket?.id ?? "";
     _bindToGameRoomService();
   }
 
@@ -105,6 +112,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
       setState(() {
         currentRoom = widget.gameRoomService.currentRoom;
         _computeTotalTerrainTiles();
+        _computeTotalDoors();
+        _computeGlobalStats();
       });
     }
 
@@ -113,6 +122,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
         setState(() {
           currentRoom = room;
           _computeTotalTerrainTiles();
+          _computeTotalDoors();
+          _computeGlobalStats();
         });
       }
     });
@@ -125,6 +136,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
           allPlayers = listAllPlayers;
 
           _calculatePlayerStats();
+          _computeGlobalStats();
 
           if (sortOrders.isEmpty) {
             sortedPlayers = List.from(allPlayers);
@@ -136,6 +148,127 @@ class _PostGameLobbyState extends State<PostGameLobby> {
         });
       }
     });
+  }
+
+  void _computeGlobalStats() {
+    if (currentRoom == null) return;
+
+    // Extract global post game stats from room
+    final globalPostGameStats = currentRoom!["globalPostGameStats"];
+    if (globalPostGameStats != null && globalPostGameStats is Map) {
+      // Game duration
+      gameDuration = globalPostGameStats["gameDuration"] ?? "00:00";
+      
+      // Turns
+      turns = globalPostGameStats["turns"] ?? 0;
+      
+      // Global tiles visited percentage
+      final globalTilesVisited = globalPostGameStats["globalTilesVisited"];
+      if (globalTilesVisited != null && globalTilesVisited is List) {
+        globalTilesVisitedPercentage = _calculateInteractionPercentage(
+          globalTilesVisited.length,
+          totalTerrainTiles,
+        );
+      }
+      
+      // Doors interacted percentage
+      final doorsInteracted = globalPostGameStats["doorsInteracted"];
+      if (doorsInteracted != null && doorsInteracted is List) {
+        final percentage = _calculateInteractionPercentage(
+          doorsInteracted.length,
+          totalDoors,
+        );
+        if (percentage == -1.0) {
+          doorsInteractedPercentage = "NA";
+        } else {
+          doorsInteractedPercentage = "${percentage.toStringAsFixed(2)}%";
+        }
+      }
+      
+      // Flag bearers (if flag mode)
+      final isFlagMode = _isFlagMode();
+      if (isFlagMode) {
+        _calculateFlagBearers();
+      }
+    }
+
+    // Build global stats list
+    _buildGlobalStatsList();
+  }
+
+  void _buildGlobalStatsList() {
+    globalStats = [
+      GlobalStat(
+        id: 'game-duration',
+        key: 'gameDuration',
+        displayText: 'Game Duration',
+        value: gameDuration,
+      ),
+      GlobalStat(
+        id: 'turns',
+        key: 'turns',
+        displayText: 'Turns',
+        value: turns,
+      ),
+      GlobalStat(
+        id: 'global-tiles-visited',
+        key: 'globalTilesVisited',
+        displayText: 'Global Tiles Visited',
+        value: globalTilesVisitedPercentage >= 0 
+            ? '${globalTilesVisitedPercentage.toStringAsFixed(2)}%' 
+            : 'NA',
+      ),
+      GlobalStat(
+        id: 'doors-interacted',
+        key: 'doorsInteracted',
+        displayText: 'Doors Interacted',
+        value: doorsInteractedPercentage,
+      ),
+    ];
+
+    // Add flag bearers stat if in flag mode
+    if (_isFlagMode()) {
+      globalStats.add(
+        GlobalStat(
+          id: 'flag-bearers',
+          key: 'nbFlagBearers',
+          displayText: 'Flag Bearers',
+          value: nbFlagBearers,
+        ),
+      );
+    }
+  }
+
+  bool _isFlagMode() {
+    if (currentRoom == null) return false;
+    
+    try {
+      final gameMap = currentRoom!["gameMap"];
+      if (gameMap != null && gameMap is Map) {
+        final mode = gameMap["mode"];
+        return mode == "GAME.MODE.CTF";
+      }
+    } catch (e) {
+      print('Error checking flag mode: $e');
+    }
+    
+    return false;
+  }
+
+  void _calculateFlagBearers() {
+    nbFlagBearers = 0;
+    
+    for (var player in allPlayers) {
+      if (player.collectedItems != null) {
+        // Count items with id "flag" or ObjectType.Flag equivalent
+        final flagCount = player.collectedItems!.where((itemId) {
+          return itemId.toString().toLowerCase() == 'flag' || 
+                 itemId.toString() == '21';
+        }).length;
+        
+        nbFlagBearers += flagCount;
+      }
+    }
   }
 
   @override
@@ -153,9 +286,10 @@ class _PostGameLobbyState extends State<PostGameLobby> {
         child: Column(
           children: [
             AppHeader(
-              //title: currentRoom?["gameMap"]["tiles"][0][0].toString() ?? "LIGMA BALLS",
-              title: totalTerrainTiles.toString(),
-              // title: socket?.id ?? "LIGMA BALLS",
+              // title: _isFlagMode() 
+              //     ? "Post-Game Lobby: CTF" 
+              //     : "Post-Game Lobby: Classic",
+              title: turns.toString(),
               showRankings: false,
               onBack: () => Navigator.of(context).maybePop(),
               onTapShop: () {
@@ -265,7 +399,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
       child: showBalanceBreakdown
           ? _buildBalanceBreakdown()
           : Column(
-              children: widget.globalStats
+              children: globalStats
                   .map((stat) => SingleGlobalStat(globalStat: stat))
                   .toList(),
             ),
@@ -486,6 +620,33 @@ class _PostGameLobbyState extends State<PostGameLobby> {
     }
   }
 
+  void _computeTotalDoors() {
+    if (currentRoom == null) {
+      return;
+    }
+
+    try {
+      final gameMap = currentRoom!["gameMap"];
+      if (gameMap == null) {
+        return;
+      }
+
+      if (gameMap is Map) {
+        final tiles = gameMap["tiles"];
+        if (tiles == null) {
+          return;
+        }
+
+        if (tiles is List) {
+          totalDoors = _findTotalDoors(tiles);
+        }
+      }
+    } catch (e, stackTrace) {
+      print('ERROR computing total doors: $e');
+      print('Stack trace: $stackTrace');
+    }
+  }
+
   int _countTiles(bool Function(int) condition, List<dynamic> grid) {
     int count = 0;
     for (var row in grid) {
@@ -503,6 +664,11 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   int _findTotalTerrainTiles(List<dynamic> grid) {
     const wallTileType = 4;
     return _countTiles((tile) => tile < wallTileType, grid);
+  }
+
+  int _findTotalDoors(List<dynamic> grid) {
+    const doorTileType = 5; // Assuming door tile type is 5
+    return _countTiles((tile) => tile == doorTileType, grid);
   }
 
   double _calculateInteractionPercentage(int elementCount, int maxElement) {
@@ -554,7 +720,7 @@ class SingleGlobalStat extends StatefulWidget {
   final GlobalStat globalStat;
 
   const SingleGlobalStat({Key? key, required this.globalStat})
-    : super(key: key);
+      : super(key: key);
 
   @override
   State<SingleGlobalStat> createState() => _SingleGlobalStatState();

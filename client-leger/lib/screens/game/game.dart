@@ -30,6 +30,7 @@ class _GameState extends State<Game> {
   StreamSubscription? _isActivePlayerSub;
   StreamSubscription? _timeRemainingSub;
   StreamSubscription? _otherPlayerSub;
+  StreamSubscription? _endGameSub;
 
   bool isActivePlayer = false;
   int? timeRemaining;
@@ -38,6 +39,7 @@ class _GameState extends State<Game> {
   void initState() {
     super.initState();
     _bindToGameRoomService();
+    _handleEndGame();
   }
 
   void _bindToGameRoomService() {
@@ -74,7 +76,89 @@ class _GameState extends State<Game> {
     _isActivePlayerSub?.cancel();
     _timeRemainingSub?.cancel();
     _otherPlayerSub?.cancel();
+    _endGameSub?.cancel();
     super.dispose();
+  }
+
+    void _handleEndGame() {
+    _endGameSub = widget.gameRoomService.endGame$.listen((endGameData) {
+      _showEndGameDialog(endGameData);
+    });
+  }
+
+    // Add this method
+  void _showEndGameDialog(Map<String, dynamic> endGameData) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: const Color.fromRGBO(30, 30, 30, 0.9),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          title: const Text(
+            "Fin de la partie",
+            style: TextStyle(
+              fontFamily: 'Papyrus',
+              fontWeight: FontWeight.bold,
+              fontSize: 20,
+              color: Color.fromRGBO(255, 245, 220, 1),
+              shadows: [
+                Shadow(
+                  blurRadius: 3.0,
+                  color: Color.fromRGBO(0, 0, 0, 0.8),
+                  offset: Offset(1.0, 1.0),
+                ),
+              ],
+            ),
+          ),
+          content: Text(
+            "Le gagnant est: ${endGameData['winner']?['name'] ?? 'Inconnu'}",
+            style: const TextStyle(
+              fontFamily: 'Papyrus',
+              fontSize: 16,
+              color: Color.fromRGBO(255, 255, 255, 0.9),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _navigateToPostGameLobby(endGameData);
+              },
+              child: const Text(
+                "Voir les résultats",
+                style: TextStyle(
+                  fontFamily: 'Papyrus',
+                  fontWeight: FontWeight.bold,
+                  color: Color.fromRGBO(222, 207, 129, 1),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Add this method
+  void _navigateToPostGameLobby(Map<String, dynamic> endGameData) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PostGameLobby(
+          gameRoomService: widget.gameRoomService,
+          balanceUpdate: endGameData['balanceUpdate'] ?? 0,
+          winnerPrize: endGameData['winnerPrize'] ?? 0,
+          loserPrize: endGameData['loserPrize'] ?? 0,
+          isCurrentPlayerWinner: endGameData['isCurrentPlayerWinner'] ?? false,
+          poolShare: endGameData['poolShare'] ?? 0,
+          rewardChallenge: endGameData['rewardChallenge'] ?? 0,
+          postGameAttributes: getMockAttributes(), // Replace with actual data from endGameData
+        ),
+      ),
+    );
   }
 
   @override
@@ -234,8 +318,6 @@ class _GameState extends State<Game> {
                                               isCurrentPlayerWinner: false,
                                               poolShare: 30,
                                               rewardChallenge: 37,
-                                              globalStats:
-                                                  getMockGlobalStats(), // Replace with actual stats
                                               postGameAttributes:
                                                   getMockAttributes(), // Replace with actual attributes
                                             ),
@@ -383,40 +465,40 @@ class _GameState extends State<Game> {
   }
 }
 
-List<GlobalStat> getMockGlobalStats() {
-  return [
-    GlobalStat(
-      id: '1',
-      key: 'gameLength',
-      displayText: 'Game Length',
-      value: 10,
-    ),
-    GlobalStat(
-      id: '2',
-      key: 'nTurns',
-      displayText: 'Number of Turns',
-      value: 1,
-    ),
-    GlobalStat(
-      id: '3',
-      key: 'globalTilesVisitedPct',
-      displayText: '% Global Tiles Visited',
-      value: 8,
-    ),
-    GlobalStat(
-      id: '4',
-      key: 'DoorsInteractedPct',
-      displayText: '% Doors Interacted',
-      value: 5,
-    ),
-    GlobalStat(
-      id: '5',
-      key: 'nFlagBearers',
-      displayText: 'Nb of Flag Bearers',
-      value: 1,
-    ),
-  ];
-}
+// List<GlobalStat> getMockGlobalStats() {
+//   return [
+//     GlobalStat(
+//       id: '1',
+//       key: 'gameLength',
+//       displayText: 'Game Length',
+//       value: 10,
+//     ),
+//     GlobalStat(
+//       id: '2',
+//       key: 'nTurns',
+//       displayText: 'Number of Turns',
+//       value: 1,
+//     ),
+//     GlobalStat(
+//       id: '3',
+//       key: 'globalTilesVisitedPct',
+//       displayText: '% Global Tiles Visited',
+//       value: 8,
+//     ),
+//     GlobalStat(
+//       id: '4',
+//       key: 'DoorsInteractedPct',
+//       displayText: '% Doors Interacted',
+//       value: 5,
+//     ),
+//     GlobalStat(
+//       id: '5',
+//       key: 'nFlagBearers',
+//       displayText: 'Nb of Flag Bearers',
+//       value: 1,
+//     ),
+//   ];
+// }
 
 List<PostGameAttribute> getMockAttributes() {
   return [
