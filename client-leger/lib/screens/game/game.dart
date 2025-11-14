@@ -31,6 +31,7 @@ class _GameState extends State<Game> {
   StreamSubscription? _timeRemainingSub;
   StreamSubscription? _otherPlayerSub;
   StreamSubscription? _endGameSub;
+  StreamSubscription? _forceEndGameSub;
 
   bool isActivePlayer = false;
   int? timeRemaining;
@@ -40,6 +41,7 @@ class _GameState extends State<Game> {
     super.initState();
     _bindToGameRoomService();
     _handleEndGame();
+    _handleForceEndGame();
   }
 
   void _bindToGameRoomService() {
@@ -77,12 +79,19 @@ class _GameState extends State<Game> {
     _timeRemainingSub?.cancel();
     _otherPlayerSub?.cancel();
     _endGameSub?.cancel();
+    _forceEndGameSub?.cancel();
     super.dispose();
   }
 
     void _handleEndGame() {
     _endGameSub = widget.gameRoomService.endGame$.listen((endGameData) {
       _showEndGameDialog(endGameData);
+    });
+  }
+
+    void _handleForceEndGame() {
+    _forceEndGameSub = widget.gameRoomService.forceEndGame$.listen((forceEndGameData) {
+      _showEndGameDialog(forceEndGameData);
     });
   }
 

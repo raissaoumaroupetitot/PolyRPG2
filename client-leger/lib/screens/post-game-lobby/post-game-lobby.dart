@@ -84,7 +84,6 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   int totalTerrainTiles = 0;
   int totalDoors = 0;
   
-  // Global stats
   List<GlobalStat> globalStats = [];
   String doorsInteractedPercentage = "0%";
   double globalTilesVisitedPercentage = 0.0;
@@ -150,51 +149,66 @@ class _PostGameLobbyState extends State<PostGameLobby> {
     });
   }
 
-  void _computeGlobalStats() {
-    if (currentRoom == null) return;
+void _computeGlobalStats() {
+  if (currentRoom == null) return;
 
-    // Extract global post game stats from room
-    final globalPostGameStats = currentRoom!["globalPostGameStats"];
-    if (globalPostGameStats != null && globalPostGameStats is Map) {
-      // Game duration
-      gameDuration = globalPostGameStats["gameDuration"] ?? "00:00";
-      
-      // Turns
-      turns = globalPostGameStats["turns"] ?? 0;
-      
-      // Global tiles visited percentage
-      final globalTilesVisited = globalPostGameStats["globalTilesVisited"];
-      if (globalTilesVisited != null && globalTilesVisited is List) {
-        globalTilesVisitedPercentage = _calculateInteractionPercentage(
-          globalTilesVisited.length,
-          totalTerrainTiles,
-        );
-      }
-      
-      // Doors interacted percentage
-      final doorsInteracted = globalPostGameStats["doorsInteracted"];
-      if (doorsInteracted != null && doorsInteracted is List) {
-        final percentage = _calculateInteractionPercentage(
-          doorsInteracted.length,
-          totalDoors,
-        );
-        if (percentage == -1.0) {
-          doorsInteractedPercentage = "NA";
-        } else {
-          doorsInteractedPercentage = "${percentage.toStringAsFixed(2)}%";
+  final globalPostGameStats = currentRoom!["globalPostGameStats"];
+  if (globalPostGameStats != null && globalPostGameStats is Map) {
+    gameDuration = globalPostGameStats["gameDuration"] ?? "00:00";
+
+    turns = globalPostGameStats["turns"] ?? 0;
+
+    final globalTilesVisited = globalPostGameStats["globalTilesVisited"];
+    if (globalTilesVisited != null && globalTilesVisited is List) {
+      final uniqueTiles = <String>{};
+      for (var pos in globalTilesVisited) {
+        if (pos is Map) {
+          final x = pos['x'];
+          final y = pos['y'];
+          if (x != null && y != null) {
+            uniqueTiles.add('$x,$y');
+          }
         }
       }
       
-      // Flag bearers (if flag mode)
-      final isFlagMode = _isFlagMode();
-      if (isFlagMode) {
-        _calculateFlagBearers();
+      globalTilesVisitedPercentage = _calculateInteractionPercentage(
+        uniqueTiles.length,
+        totalTerrainTiles,
+      );
+    }
+    
+    final doorsInteracted = globalPostGameStats["doorsInteracted"];
+    if (doorsInteracted != null && doorsInteracted is List) {
+      final uniqueDoors = <String>{};
+      for (var pos in doorsInteracted) {
+        if (pos is Map) {
+          final x = pos['x'];
+          final y = pos['y'];
+          if (x != null && y != null) {
+            uniqueDoors.add('$x,$y');
+          }
+        }
+      }
+      
+      final percentage = _calculateInteractionPercentage(
+        uniqueDoors.length,
+        totalDoors,
+      );
+      if (percentage == -1.0) {
+        doorsInteractedPercentage = "NA";
+      } else {
+        doorsInteractedPercentage = "${percentage.toStringAsFixed(2)}%";
       }
     }
-
-    // Build global stats list
-    _buildGlobalStatsList();
+    
+    final isFlagMode = _isFlagMode();
+    if (isFlagMode) {
+      _calculateFlagBearers();
+    }
   }
+
+  _buildGlobalStatsList();
+}
 
   void _buildGlobalStatsList() {
     globalStats = [
@@ -226,7 +240,6 @@ class _PostGameLobbyState extends State<PostGameLobby> {
       ),
     ];
 
-    // Add flag bearers stat if in flag mode
     if (_isFlagMode()) {
       globalStats.add(
         GlobalStat(
@@ -260,7 +273,6 @@ class _PostGameLobbyState extends State<PostGameLobby> {
     
     for (var player in allPlayers) {
       if (player.collectedItems != null) {
-        // Count items with id "flag" or ObjectType.Flag equivalent
         final flagCount = player.collectedItems!.where((itemId) {
           return itemId.toString().toLowerCase() == 'flag' || 
                  itemId.toString() == '21';
@@ -286,10 +298,10 @@ class _PostGameLobbyState extends State<PostGameLobby> {
         child: Column(
           children: [
             AppHeader(
-              // title: _isFlagMode() 
-              //     ? "Post-Game Lobby: CTF" 
-              //     : "Post-Game Lobby: Classic",
-              title: turns.toString(),
+              title: _isFlagMode() 
+                  ? "Post-Game Lobby: CTF" 
+                  : "Post-Game Lobby: Classic",
+              //title: turns.toString(),
               showRankings: false,
               onBack: () => Navigator.of(context).maybePop(),
               onTapShop: () {
@@ -667,8 +679,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   }
 
   int _findTotalDoors(List<dynamic> grid) {
-    const doorTileType = 5; // Assuming door tile type is 5
-    return _countTiles((tile) => tile == doorTileType, grid);
+    const doorTileType = 5;
+    return _countTiles((tile) => tile >= doorTileType, grid);
   }
 
   double _calculateInteractionPercentage(int elementCount, int maxElement) {
