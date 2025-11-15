@@ -250,25 +250,6 @@ class _GameState extends State<Game> {
                                     ),
                                   ),
                                   actions: [
-                                    // TODO: temporaire
-                                    TextButton(
-                                      child: const Text(
-                                        "Voir le lobby de fin de partie",
-                                      ),
-                                      onPressed: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) => PostGameLobby(
-                                              gameRoomService:
-                                                  widget.gameRoomService,
-                                              postGameAttributes:
-                                                  getPlayerStatAttributes(),
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
                                     const SizedBox(height: 10),
                                     TextButton(
                                       onPressed: () =>
