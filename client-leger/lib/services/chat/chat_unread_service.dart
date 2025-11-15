@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:client_leger/services/chat/chat_service.dart';
+import 'package:client_leger/services/chat/chat_sound_service.dart';
 
 class ChatUnreadService {
   ChatUnreadService._();
@@ -20,6 +21,7 @@ class ChatUnreadService {
           msg.type.toLowerCase() == 'global' || msg.roomId == 'global';
       if (isGlobal && !_readingGlobal) {
         unreadGlobalCount.value = unreadGlobalCount.value + 1;
+        ChatSoundService.I.playIncoming();
       }
     });
   }
