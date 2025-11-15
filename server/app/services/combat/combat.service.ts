@@ -461,11 +461,12 @@ export class CombatService {
                 defender.postGameStats.defeats++;
                 return attacker;
             } else {
-                attacker.postGameStats.defeats--;
+                attacker.postGameStats.defeats++;
                 defender.postGameStats.victories++;
                 return defender;
             }
         }
+        return null;
     }
 
     private addVictory(combatPlayers: CombatPlayers, room: Room, attackerWon: boolean) {

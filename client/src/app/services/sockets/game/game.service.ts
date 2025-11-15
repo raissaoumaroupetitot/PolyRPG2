@@ -161,21 +161,22 @@ export class GameService {
 
     handleEndGame() {
         this.socketCommunicationService.once(ServerToClientEvent.EndGame, (data: { winner: Player; room: Room }) => {
+            
+            this.removeGamePageListeners();
+            this.postGameService.transferRoomStats(data.room);
             console.log('[END_GAME] Received EndGame event:', data);
             console.log('[END_GAME] Winner:', data.winner);
             console.log('[END_GAME] Winner name:', data.winner?.name);
             console.log('[END_GAME] Winner avatar:', data.winner?.avatar);
             console.log('[END_GAME] Winner avatar src:', data.winner?.avatar?.src);
-            this.removeGamePageListeners();
-            this.postGameService.transferRoomStats(data.room);
             this.openDialog({
                 title: DialogTitle.EndGame,
                 messages: [this.translateService.instant('DIALOG.MESSAGE.WINNER_ANNOUNCED', {
-                    winner: data.winner.name,
+                    winner: data.winner?.name || 'Unknown',
                 })],
                 options: [DialogOptions.Close],
                 confirm: false,
-                image: data.winner.avatar?.src,
+                image: data.winner?.avatar?.src,
             }).subscribe((result) => {
                 if (result.action === DialogResult.Close) {
                     this.router.navigate([PathRoute.PostGame], { queryParams: { roomCode: data.room.roomId } });

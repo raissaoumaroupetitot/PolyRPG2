@@ -43,7 +43,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     @ViewChild('turnTimer') turnTimer!: TimerComponent;
     @ViewChild(HeaderComponent) headerComponent!: HeaderComponent;
 
-    allPlayers: Player[];
+    allPlayers: Player[] = [];
     mapName: string;
     mapDimensions: string;
     activePlayerName: string | null;

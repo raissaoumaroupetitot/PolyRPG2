@@ -100,12 +100,13 @@
                 #turnTimer>
             </app-timer>
         </div>
-
-        <div class="players">
-            @for (player of allPlayers; track player.id;){
-                <app-ingame-players-sidebar [sidebarPlayer]="player"></app-ingame-players-sidebar>
-            }
-        </div>
+        @if (allPlayers.length > 0) {
+            <div class="players">
+                @for (player of allPlayers; track player.id;){
+                    <app-ingame-players-sidebar [sidebarPlayer]="player"></app-ingame-players-sidebar>
+                }
+            </div>
+        }
 
         @if (!isSpectator) {
             <div class="action-container">
