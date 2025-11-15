@@ -1,7 +1,3 @@
-// Imports intentionally minimized; ServiceLocator not required here anymore.
-import 'package:client_leger/widgets/buttons/build-action-button.dart';
-import 'package:client_leger/widgets/friends/friends-channel.dart';
-import 'package:client_leger/widgets/menu/menu_overlay_panel.dart';
 import 'package:client_leger/widgets/menu/team_credits_footer.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
@@ -11,11 +7,11 @@ import 'package:client_leger/screens/join-session/join-session.dart';
 // ignore: unused_import
 import 'package:client_leger/screens/authenticate/authenticate.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
-import 'package:client_leger/screens/chat/menu_chat_fullscreen.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/rankings/rankings.dart';
+import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -34,12 +30,8 @@ class _MenuPageState extends State<MenuPage> {
     'Gabriel Mejia',
   ];
 
-  bool _showChat = false;
-  bool _showFriends = false;
-
   @override
   void dispose() {
-    _showChat = false;
     super.dispose();
   }
 
@@ -47,11 +39,6 @@ class _MenuPageState extends State<MenuPage> {
   void initState() {
     super.initState();
   }
-
-  void _toggleChat() => setState(() => _showChat = !_showChat);
-  void _closeChat() => setState(() => _showChat = false);
-  void _toggleFriends() => setState(() => _showFriends = !_showFriends);
-  void _closeFriends() => setState(() => _showFriends = false);
 
   Future<void> _handleSignOut() async => performLogoutFlow(context);
 
@@ -72,20 +59,6 @@ class _MenuPageState extends State<MenuPage> {
               ),
             ),
             // Header and contents
-            BuildPositionButton(
-              state: _showChat,
-              onPressed: _toggleChat,
-              defaultIcon: Icons.chat,
-              right: 20,
-              bottom: 50,
-            ),
-            BuildPositionButton(
-              state: _showFriends,
-              onPressed: _toggleFriends,
-              defaultIcon: Icons.people_alt,
-              right: 90,
-              bottom: 50,
-            ),
             SafeArea(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -100,25 +73,19 @@ class _MenuPageState extends State<MenuPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => const RankingsPage()),
-                      ).then((_) {
-                        if (mounted) _closeChat();
-                      });
+                      );
                     },
                     onTapSettings: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => const SettingsPage()),
-                      ).then((_) {
-                        if (mounted) _closeChat();
-                      });
+                      );
                     },
                     onTapShop: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => const ShopPage()),
-                      ).then((_) {
-                        if (mounted) _closeChat();
-                      });
+                      );
                     },
                   ),
                   // Main content row: left (logo/buttons) + right (chat)
@@ -153,9 +120,7 @@ class _MenuPageState extends State<MenuPage> {
                                         MaterialPageRoute(
                                           builder: (context) => CreateGame(),
                                         ),
-                                      ).then((_) {
-                                        if (mounted) _closeChat();
-                                      });
+                                      );
                                     },
                                   ),
                                   const SizedBox(height: 32),
@@ -167,9 +132,7 @@ class _MenuPageState extends State<MenuPage> {
                                         MaterialPageRoute(
                                           builder: (context) => JoinSession(),
                                         ),
-                                      ).then((_) {
-                                        if (mounted) _closeChat();
-                                      });
+                                      );
                                     },
                                   ),
                                   const SizedBox(height: 10),
@@ -187,21 +150,7 @@ class _MenuPageState extends State<MenuPage> {
                 ],
               ),
             ),
-            if (_showChat)
-              MenuOverlayPanel(
-                width: MediaQuery.of(context).size.width * 0.35,
-                onClose: _closeChat,
-                child: MenuChatFullScreen(
-                  autofocus: false,
-                  onClose: _closeChat,
-                ),
-              ),
-            if (_showFriends)
-              MenuOverlayPanel(
-                width: MediaQuery.of(context).size.width * 0.35,
-                onClose: _closeFriends,
-                child: FriendsChannel(onClose: _closeFriends),
-              ),
+            const ChatFriendsOverlay(),
           ],
         ),
       ),

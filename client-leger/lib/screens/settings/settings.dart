@@ -18,6 +18,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:client_leger/screens/authenticate/authenticate.dart';
+import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -38,81 +39,87 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ThemedBackground(
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppHeader(
-                title: 'Paramètres',
-                showSettings: false,
-                onBack: () => Navigator.of(context).maybePop(),
-                onTapRankings: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const RankingsPage()),
-                  );
-                },
-                onTapShop: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ShopPage()),
-                  );
-                },
-                onTapLogout: () => performLogoutFlow(context),
-              ),
-              const Divider(color: Colors.white, height: 16, thickness: 1),
-              const SizedBox(height: 8),
-              Expanded(
-                child: DefaultTabController(
-                  length: 3,
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: ValueListenableBuilder<ThemePalette>(
-                            valueListenable: ThemeConfig.palette,
-                            builder: (context, palette, _) {
-                              return TabBar(
-                                isScrollable: true,
-                                indicatorColor: palette.primary,
-                                labelColor: palette.primary,
-                                unselectedLabelColor: palette.mainTextColor
-                                    .withOpacity(0.7),
-                                labelStyle: const TextStyle(
-                                  fontFamily: FontFamily.PAPYRUS,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 20,
-                                ),
-                                tabs: const [
-                                  Tab(text: 'Visuel et Langues'),
-                                  Tab(text: 'Édition de compte'),
-                                  Tab(text: 'Statistiques du compte'),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: TabBarView(
-                          children: [
-                            _VisualAndLanguageTab(shop: _shop),
-                            _AccountEditTab(shop: _shop),
-                            const _StatisticsTab(),
-                          ],
-                        ),
-                      ),
-                    ],
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          ThemedBackground(
+            child: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppHeader(
+                    title: 'Paramètres',
+                    showSettings: false,
+                    onBack: () => Navigator.of(context).maybePop(),
+                    onTapRankings: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const RankingsPage()),
+                      );
+                    },
+                    onTapShop: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ShopPage()),
+                      );
+                    },
+                    onTapLogout: () => performLogoutFlow(context),
                   ),
-                ),
+                  const Divider(color: Colors.white, height: 16, thickness: 1),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: DefaultTabController(
+                      length: 3,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: ValueListenableBuilder<ThemePalette>(
+                                valueListenable: ThemeConfig.palette,
+                                builder: (context, palette, _) {
+                                  return TabBar(
+                                    isScrollable: true,
+                                    indicatorColor: palette.primary,
+                                    labelColor: palette.primary,
+                                    unselectedLabelColor: palette.mainTextColor
+                                        .withOpacity(0.7),
+                                    labelStyle: const TextStyle(
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 20,
+                                    ),
+                                    tabs: const [
+                                      Tab(text: 'Visuel et Langues'),
+                                      Tab(text: 'Édition de compte'),
+                                      Tab(text: 'Statistiques du compte'),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Expanded(
+                            child: TabBarView(
+                              children: [
+                                _VisualAndLanguageTab(shop: _shop),
+                                _AccountEditTab(shop: _shop),
+                                const _StatisticsTab(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          const ChatFriendsOverlay(),
+        ],
       ),
     );
   }
