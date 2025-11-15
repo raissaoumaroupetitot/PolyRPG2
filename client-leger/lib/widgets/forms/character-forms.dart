@@ -8,6 +8,10 @@ import 'package:client_leger/widgets/forms/character-grid.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
+import 'package:client_leger/services/authentification/auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 
 class CharacterForms extends StatefulWidget {
   const CharacterForms({
@@ -17,6 +21,7 @@ class CharacterForms extends StatefulWidget {
     this.disabledAvatarNames = const {},
     this.showAvailability = false,
     this.initialAvailability = 'public',
+    this.entryFee,
   });
 
   final void Function(String avatarPath)? onSelectAvatar;
@@ -29,6 +34,7 @@ class CharacterForms extends StatefulWidget {
   final Set<String> disabledAvatarNames;
   final bool showAvailability;
   final String initialAvailability; // 'public' | 'friends'
+  final int? entryFee;
   @override
   State<CharacterForms> createState() => _CharacterFormsState();
 }
@@ -43,12 +49,36 @@ class _CharacterFormsState extends State<CharacterForms> {
   int leftLeafIndex = 0;
   int rightLeafIndex = 1;
   String _availability = 'public';
+  String _userName = 'Player';
+  int _entryFee = 0; // Slider-selected entry fee (creation only)
+  int _balance = 0; // User currency balance
 
   @override
   void initState() {
     super.initState();
     _availability = widget.initialAvailability;
     _loadOwnedAvatarsAndMerge();
+    _loadUserName();
+    _maybeLoadBalance();
+  }
+
+  Future<void> _loadUserName() async {
+    try {
+      final profile = await AuthService().getCurrentUserProfile();
+      final firebaseUser = FirebaseAuth.instance.currentUser;
+      final username = profile?.username ?? firebaseUser?.email ?? 'Player';
+      if (mounted) {
+        setState(() => _userName = username);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _maybeLoadBalance() async {
+    if (!widget.showAvailability) return;
+    try {
+      final b = await ServiceLocator.userAccount.getBalance();
+      if (mounted) setState(() => _balance = b);
+    } catch (_) {}
   }
 
   String _assetForAvatarUrl(String url) {
@@ -143,6 +173,17 @@ class _CharacterFormsState extends State<CharacterForms> {
       FeedbackService.show(context, error);
       return;
     }
+
+    if (widget.showAvailability && _entryFee > _balance) {
+      AppDialogs.showInfo(
+        context: context,
+        title: 'Fonds insuffisants',
+        message:
+            "Vous n'avez pas assez de fonds pour créer une partie avec ce prix d'entrée.",
+        barrierDismissible: false,
+      );
+      return;
+    }
     final stats = _currentStats(playerStatsKey.currentState!);
     final name = _nameController.text.trim();
     final avatarPath = _characters[selectedIndex];
@@ -152,6 +193,7 @@ class _CharacterFormsState extends State<CharacterForms> {
       'avatarPath': avatarPath,
       'stats': stats,
       if (widget.showAvailability) 'availability': _availability,
+      if (widget.showAvailability) 'entryFee': _entryFee,
     });
   }
 
@@ -238,7 +280,20 @@ class _CharacterFormsState extends State<CharacterForms> {
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 47),
+                                  padding: const EdgeInsets.only(top: 20),
+                                  child: Text(
+                                    _userName,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 18,
+                                      fontFamily: 'Papyrus',
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 16),
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
@@ -250,7 +305,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                         ),
                                       ),
                                       SizedBox(
-                                        width: 155,
+                                        width: 120,
                                         child: Container(
                                           decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(
@@ -274,64 +329,169 @@ class _CharacterFormsState extends State<CharacterForms> {
                                     ],
                                   ),
                                 ),
-                                const SizedBox(height: 50),
-                                PlayerCreationStatistic(key: playerStatsKey),
-                                const SizedBox(height: 10),
+                                // Prix d'entrée (si applicable)
+                                if ((widget.entryFee ?? 0) > 0) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    "Prix d'entrée : ${widget.entryFee}\$",
+                                    style: const TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 38,
+                                      fontFamily: 'Papyrus',
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
 
                                 if (widget.showAvailability) ...[
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8.0,
-                                      ),
-                                      child: Text(
-                                        'Disponibilité',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                                  const SizedBox(height: 8),
+                                  const Center(
+                                    child: Text(
+                                      'Disponibilité',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 15,
+                                        fontFamily: 'Papyrus',
+                                        fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 5),
                                   Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Expanded(
-                                        child: SizedBox(
-                                          height: 36,
-                                          child: StatActionButton(
-                                            buttonText: 'Tout le monde',
-                                            minHeight: 36,
-                                            selected: _availability == 'public',
-                                            onPressed: () => setState(
-                                              () => _availability = 'public',
-                                            ),
-                                            fontSize: 14,
+                                      SizedBox(
+                                        width: 200,
+                                        height: 32,
+                                        child: StatActionButton(
+                                          buttonText: 'Tout le monde',
+                                          minHeight: 32,
+                                          selected: _availability == 'public',
+                                          onPressed: () => setState(
+                                            () => _availability = 'public',
                                           ),
+                                          fontSize: 14,
                                         ),
                                       ),
                                       const SizedBox(width: 8),
-                                      Expanded(
-                                        child: SizedBox(
-                                          height: 36,
-                                          child: StatActionButton(
-                                            buttonText: 'Amis seulement',
-                                            minHeight: 36,
-                                            selected:
-                                                _availability == 'friends',
-                                            onPressed: () => setState(
-                                              () => _availability = 'friends',
-                                            ),
-                                            fontSize: 14,
+                                      SizedBox(
+                                        width: 200,
+                                        height: 32,
+                                        child: StatActionButton(
+                                          buttonText: 'Amis seulement',
+                                          minHeight: 32,
+                                          selected: _availability == 'friends',
+                                          onPressed: () => setState(
+                                            () => _availability = 'friends',
                                           ),
+                                          fontSize: 14,
                                         ),
                                       ),
                                     ],
                                   ),
                                   const SizedBox(height: 10),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      SizedBox(
+                                        width: 320,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8.0,
+                                            vertical: 0.0,
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              const Text(
+                                                "Prix d'entrée",
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 15,
+                                                  fontFamily: 'Papyrus',
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              Text(
+                                                '$_entryFee\$',
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 15,
+                                                  fontFamily: 'Papyrus',
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width: 500,
+                                        child:
+                                            ValueListenableBuilder<
+                                              ThemePalette
+                                            >(
+                                              valueListenable:
+                                                  ThemeConfig.palette,
+                                              builder: (context, palette, _) {
+                                                return SliderTheme(
+                                                  data: SliderTheme.of(context)
+                                                      .copyWith(
+                                                        activeTrackColor:
+                                                            palette.primary,
+                                                        inactiveTrackColor:
+                                                            palette.primary
+                                                                .withValues(
+                                                                  alpha: 0.3,
+                                                                ),
+                                                        thumbColor:
+                                                            palette.primary,
+                                                        overlayColor: palette
+                                                            .primary
+                                                            .withValues(
+                                                              alpha: 0.2,
+                                                            ),
+                                                        valueIndicatorColor:
+                                                            palette.primaryDark,
+                                                      ),
+                                                  child: Slider(
+                                                    value: _entryFee.toDouble(),
+                                                    min: 0,
+                                                    max: 200,
+                                                    divisions: 40,
+                                                    label: _entryFee.toString(),
+                                                    onChanged: (v) => setState(
+                                                      () =>
+                                                          _entryFee = v.round(),
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                      ),
+                                      if (_entryFee > _balance)
+                                        const Padding(
+                                          padding: EdgeInsets.only(top: 4),
+                                          child: Text(
+                                            "Vous n'avez pas assez de fonds pour créer une partie avec ce prix d'entrée",
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              color: Colors.red,
+                                              fontSize: 15,
+                                              fontFamily: 'Papyrus',
+                                              fontWeight: FontWeight.w900,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ],
+
+                                PlayerCreationStatistic(key: playerStatsKey),
+                                const SizedBox(height: 4),
 
                                 Padding(
                                   padding: const EdgeInsets.only(right: 25),
@@ -341,7 +501,8 @@ class _CharacterFormsState extends State<CharacterForms> {
                                       validateAll(context);
                                     },
                                     width: 240,
-                                    height: 50,
+                                    height: 40,
+                                    fontSize: 20,
                                   ),
                                 ),
                               ],
