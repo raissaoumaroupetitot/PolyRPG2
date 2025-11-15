@@ -6,6 +6,7 @@ import 'package:client_leger/models/chat_message.dart';
 import 'package:client_leger/services/chat/chat_service.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:client_leger/services/chat/chat_unread_service.dart';
 
 class WaitingChat extends StatefulWidget {
   const WaitingChat({
@@ -78,6 +79,11 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     _loadHistory();
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
 
+    ChatUnreadService.I.init();
+    ChatUnreadService.I.setReadingGlobal(
+      _activeChannel.toLowerCase() == 'global',
+    );
+
     ChatService.I.ensureListening();
     _subscription = ChatService.I.stream.listen((msg) {
       final isGlobal =
@@ -110,6 +116,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     _inputFocusNode.dispose();
     _accelSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
+    ChatUnreadService.I.setReadingGlobal(false);
     super.dispose();
   }
 
@@ -274,6 +281,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
       _messages.clear();
       _pendingWhileLoading.clear();
     });
+    ChatUnreadService.I.setReadingGlobal(value.toLowerCase() == 'global');
     _loadHistory();
   }
 
