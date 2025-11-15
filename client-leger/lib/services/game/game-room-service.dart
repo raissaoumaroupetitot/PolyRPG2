@@ -35,7 +35,6 @@ class GameRoomService {
   final _activePlayerCtrl = StreamController<dynamic>.broadcast();
   final _otherPlayerTurnCtrl = StreamController<String>.broadcast();
   final _endGameController = StreamController<Map<String, dynamic>>.broadcast();
-  final _forceEndGameController = StreamController<Map<String, dynamic>>.broadcast();
 
   // NOT USED YET (1 AFTER)
   final _positionActivePlayerCtrl = StreamController<Position?>.broadcast();
@@ -59,7 +58,6 @@ class GameRoomService {
   Stream<List<Position>> get reachableTiles$ => _reachableTilesCtrl.stream;
   Stream<List<Position>> get path$ => _pathCtrl.stream;
   Stream<Map<String, dynamic>> get endGame$ => _endGameController.stream;
-  Stream<Map<String, dynamic>> get forceEndGame$ => _forceEndGameController.stream;
 
   String otherPlayerName = "";
   Map<String, dynamic>? currentRoom;
@@ -143,7 +141,7 @@ class GameRoomService {
 
       socket.on('endGame', (data) {
         _endGameController.add(data);
-        
+
         if (data is Map && data["room"] != null) {
           final room = Map<String, dynamic>.from(data["room"]);
           currentRoom = room;
@@ -152,7 +150,7 @@ class GameRoomService {
       });
 
       socket.on('drawGame', (data) {
-        _forceEndGameController.add(data);
+        socket.emit("forceEndGame");
       });
     });
   }
@@ -256,6 +254,5 @@ class GameRoomService {
     _positionActivePlayerCtrl.close();
     _itemsPlacementCtrl.close();
     _endGameController.close();
-    _forceEndGameController.close();
   }
 }
