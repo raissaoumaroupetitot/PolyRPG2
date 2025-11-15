@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:client_leger/services/chat/chat_service.dart';
-import 'package:client_leger/services/chat/chat_unread_service.dart';
 import 'package:client_leger/models/chat_message.dart';
 
 class ChatNotificationService with WidgetsBindingObserver {
@@ -53,10 +52,8 @@ class ChatNotificationService with WidgetsBindingObserver {
         msg.type.toLowerCase() == 'global' || msg.roomId == 'global';
     if (!isGlobal) return;
 
-    final readingGlobal = ChatUnreadService.I.isReadingGlobal;
-
     final inForeground = _appLifecycleState == AppLifecycleState.resumed;
-    if (readingGlobal || inForeground) return;
+    if (inForeground) return;
 
     _showLocalNotification(msg);
   }
@@ -66,7 +63,7 @@ class ChatNotificationService with WidgetsBindingObserver {
 
     await _local.show(
       id,
-      'Age of Mythology • ${msg.username}',
+      'Général • ${msg.username}',
       msg.message,
       const NotificationDetails(
         android: AndroidNotificationDetails(
