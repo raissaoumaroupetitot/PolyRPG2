@@ -16,6 +16,7 @@ import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/rankings/rankings.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -146,7 +147,7 @@ class _MenuPageState extends State<MenuPage> {
                                   ),
                                   const SizedBox(height: 32),
                                   MenuActionButton(
-                                    text: 'Créer une partie',
+                                    text: 'PAGE_HEADER.CREATE_GAME'.tr(),
                                     onPressed: () {
                                       Navigator.push(
                                         context,
@@ -160,7 +161,7 @@ class _MenuPageState extends State<MenuPage> {
                                   ),
                                   const SizedBox(height: 32),
                                   MenuActionButton(
-                                    text: 'Joindre une partie',
+                                    text: 'PAGE_HEADER.JOIN_GAME'.tr(),
                                     onPressed: () {
                                       Navigator.push(
                                         context,

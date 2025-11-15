@@ -18,6 +18,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:client_leger/screens/authenticate/authenticate.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -442,13 +443,69 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
   String _language = 'fr';
   String? _tempSelectedBackgroundFile;
   Future<_ThemesData>? _themesFuture;
-  String? _selectedThemeLocal; // local override to reflect immediate selection
-
+  String? _selectedThemeLocal;
+  bool _isLoadingLanguage = false;
+  
   @override
   void initState() {
     super.initState();
     _tempSelectedBackgroundFile = AppMenuBackground.currentFilename;
     _themesFuture = _fetchOwnedThemesAndSelected();
+    _loadSelectedLanguage();
+  }
+
+  Future<void> _loadSelectedLanguage() async {
+    try {
+      final selectedLang = await widget.shop.getSelectedLanguage();
+      if (mounted) {
+        setState(() {
+          _language = selectedLang ?? 'fr';
+        });
+        // Update easy_localization locale
+        await context.setLocale(Locale(_language));
+      }
+    } catch (e) {
+      print('Error loading selected language: $e');
+      // Keep default language
+    }
+  }
+
+    Future<void> _changeLanguage(String newLanguage) async {
+    setState(() => _isLoadingLanguage = true);
+    
+    try {
+      // Update on server
+      await widget.shop.setSelectedLanguage(newLanguage);
+      
+      // Update locally
+      setState(() {
+        _language = newLanguage;
+        _isLoadingLanguage = false;
+      });
+      
+      // Update easy_localization
+      if (mounted) {
+        await context.setLocale(Locale(newLanguage));
+      }
+      
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Vous avez changé la langue'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      setState(() => _isLoadingLanguage = false);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   String _assetForBackgroundUrl(String url) {
@@ -524,7 +581,11 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                   DropdownMenuItem(value: 'fr', child: Text('Français')),
                   DropdownMenuItem(value: 'en', child: Text('English')),
                 ],
-                onChanged: (v) => setState(() => _language = v ?? 'fr'),
+                onChanged: (v) {
+                  if (v != null && v != _language) {
+                    _changeLanguage(v);
+                  }
+                },
               ),
               const SizedBox(width: 16),
             ],

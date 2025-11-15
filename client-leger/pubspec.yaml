@@ -47,7 +47,8 @@ dependencies:
   image_picker: ^1.2.0
   cached_network_image: ^3.4.1
   flutter_cache_manager: ^3.4.1
-
+  easy_localization: ^3.0.0
+  
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -105,6 +106,7 @@ flutter:
     - assets/images/dice/dice4.png
     - assets/images/dice/dice5.png
     - assets/images/dice/dice6.png
+    - assets/i18n/
     - .env
   uses-material-design: true
 
