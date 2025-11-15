@@ -1,3 +1,4 @@
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/models/post_game_attribute.dart';
 
@@ -25,38 +26,44 @@ class _PostGameAttributeHeaderState extends State<PostGameAttributeHeader> {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => isHovered = true),
-      onExit: (_) => setState(() => isHovered = false),
-      child: GestureDetector(
-        onTap: widget.onSort,
-        child: AnimatedContainer(
-          duration: Duration(milliseconds: 300),
-          transform: Matrix4.identity()..scale(isHovered ? 1.05 : 1.0),
-          height: 80,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildSortIcon(),
-              SizedBox(height: 8),
-              Text(
-                widget.attribute.displayText,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: isHovered ? Color(0xFFfff990) : Colors.white,
-                  fontSize: isHovered ? 12.5 : 11.2,
-                  fontFamily: 'Papyrus',
-                  fontWeight: FontWeight.bold,
-                ),
+    return ValueListenableBuilder<ThemePalette>(
+      valueListenable: ThemeConfig.palette,
+      builder: (context, palette, _) {
+        return MouseRegion(
+          onEnter: (_) => setState(() => isHovered = true),
+          onExit: (_) => setState(() => isHovered = false),
+          child: GestureDetector(
+            onTap: widget.onSort,
+            child: AnimatedContainer(
+              duration: Duration(milliseconds: 300),
+              transform: Matrix4.identity()..scale(isHovered ? 1.05 : 1.0),
+              height: 80,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _buildSortIcon(palette),
+                  SizedBox(height: 8),
+                  Text(
+                    widget.attribute.displayText,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color:
+                          isHovered ? palette.primary : palette.mainTextColor,
+                      fontSize: isHovered ? 12.5 : 11.2,
+                      fontFamily: 'Papyrus',
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildSortIcon() {
+  Widget _buildSortIcon(ThemePalette palette) {
     IconData icon;
     switch (widget.sortOrder) {
       case SortOrder.ascending:
@@ -70,6 +77,10 @@ class _PostGameAttributeHeaderState extends State<PostGameAttributeHeader> {
         icon = Icons.unfold_more;
         break;
     }
-    return Icon(icon, color: Colors.white70, size: 28);
+    return Icon(
+      icon,
+      color: palette.mainTextColor.withOpacity(0.7),
+      size: 28,
+    );
   }
 }

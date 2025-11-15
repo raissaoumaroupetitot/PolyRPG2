@@ -1,3 +1,4 @@
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/models/post_game_attribute.dart';
@@ -31,178 +32,199 @@ class PlayerStatistics extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width * 0.75;
-    final decorationBarWidth = 4.8;
-    final avatarWidth = 81.6;
-    final avatarMargin = 20.0;
-    final nameWidth = screenWidth * 0.25;
-    final totalStatWidth =
-        screenWidth -
-        decorationBarWidth -
-        avatarWidth -
-        avatarMargin -
-        nameWidth;
-    final statWidth = totalStatWidth / postGameAttributes.length;
-    final isDisconnected = _isPlayerDisconnected(player);
+    return ValueListenableBuilder<ThemePalette>(
+      valueListenable: ThemeConfig.palette,
+      builder: (context, palette, _) {
+        final screenWidth = MediaQuery.of(context).size.width * 0.75;
+        final decorationBarWidth = 4.8;
+        final avatarWidth = 81.6;
+        final avatarMargin = 20.0;
+        final nameWidth = screenWidth * 0.25;
+        final totalStatWidth =
+            screenWidth -
+            decorationBarWidth -
+            avatarWidth -
+            avatarMargin -
+            nameWidth;
+        final statWidth = totalStatWidth / postGameAttributes.length;
+        final isDisconnected = _isPlayerDisconnected(player);
 
-    return Container(
-      width: screenWidth,
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: Colors.white.withOpacity(0.08), width: 0.8),
-        ),
-        gradient: LinearGradient(
-          begin: Alignment.centerRight,
-          end: Alignment.centerLeft,
-          colors: isCurrentPlayer
-              ? [Colors.transparent, Color(0x26FFF098), Color(0x40FFF098)]
-              : isDisconnected
-              ? [Colors.transparent, Color(0x33B50505), Color(0x40B50505)]
-              : [Colors.transparent, Color(0x33848484), Color(0x40A3A3A3)],
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: decorationBarWidth,
-            height: 80,
-            decoration: BoxDecoration(
-              color: isDisconnected
-                  ? Color(0xFFC82020)
-                  : isCurrentPlayer
-                  ? Color(0xFFfff990)
-                  : Color(0xFFd0d0e0),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.05),
-                width: 0.5,
+        return Container(
+          width: screenWidth,
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: palette.mainTextColor.withOpacity(0.08),
+                width: 0.8,
               ),
             ),
+            gradient: LinearGradient(
+              begin: Alignment.centerRight,
+              end: Alignment.centerLeft,
+              colors: isCurrentPlayer
+                  ? [Colors.transparent, Color(0x26FFF098), Color(0x40FFF098)]
+                  : isDisconnected
+                      ? [
+                          Colors.transparent,
+                          Color(0x33B50505),
+                          Color(0x40B50505),
+                        ]
+                      : [
+                          Colors.transparent,
+                          palette.secondaryLight.withOpacity(0.2),
+                          palette.secondaryLight.withOpacity(0.25),
+                        ],
+            ),
           ),
-          Container(
-            width: avatarWidth,
-            height: 81.6,
-            margin: EdgeInsets.only(right: avatarMargin),
-            child: ClipRRect(
-              child: ColorFiltered(
-                colorFilter: isDisconnected
-                    ? ColorFilter.mode(Colors.grey, BlendMode.saturation)
-                    : ColorFilter.mode(Colors.transparent, BlendMode.multiply),
-                child: Image.asset(
-                  _getAvatarSrc(player),
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Color(0xFF454545),
-                      child: Icon(
-                        Icons.person,
-                        size: 40,
-                        color: Colors.white54,
+          child: Row(
+            children: [
+              Container(
+                width: decorationBarWidth,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: isDisconnected
+                      ? Color(0xFFC82020)
+                      : isCurrentPlayer
+                          ? palette.primary
+                          : palette.secondaryVeryLight,
+                  border: Border.all(
+                    color: palette.mainTextColor.withOpacity(0.05),
+                    width: 0.5,
+                  ),
+                ),
+              ),
+              Container(
+                width: avatarWidth,
+                height: 81.6,
+                margin: EdgeInsets.only(right: avatarMargin),
+                child: ClipRRect(
+                  child: ColorFiltered(
+                    colorFilter: isDisconnected
+                        ? ColorFilter.mode(Colors.grey, BlendMode.saturation)
+                        : ColorFilter.mode(
+                            Colors.transparent,
+                            BlendMode.multiply,
+                          ),
+                    child: Image.asset(
+                      _getAvatarSrc(player),
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          color: palette.secondaryDark,
+                          child: Icon(
+                            Icons.person,
+                            size: 40,
+                            color: palette.mainTextColor.withOpacity(0.54),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: nameWidth,
+                child: Row(
+                  children: [
+                    if (isWinner) ...[
+                      Image.asset(
+                        'assets/images/leaves/leafL_light.webp',
+                        width: 40,
+                        height: 60,
+                        errorBuilder: (context, error, stackTrace) =>
+                            SizedBox(width: 40, height: 60),
                       ),
-                    );
-                  },
+                      SizedBox(width: 8),
+                    ],
+                    Expanded(
+                      child: Text(
+                        player.name,
+                        style: TextStyle(
+                          color: isDisconnected
+                              ? palette.secondaryLight
+                              : palette.mainTextColor,
+                          fontSize: 16,
+                          fontFamily: 'Papyrus',
+                          fontWeight: FontWeight.bold,
+                          decoration: isDisconnected
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
+                        ),
+                      ),
+                    ),
+                    if (isWinner) ...[
+                      SizedBox(width: 8),
+                      Image.asset(
+                        'assets/images/leaves/leafR_light.webp',
+                        width: 40,
+                        height: 60,
+                        errorBuilder: (context, error, stackTrace) =>
+                            SizedBox(width: 40, height: 60),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-            ),
+              ...postGameAttributes.map((attr) {
+                if (attr.isGrouped && attr.groupKeys != null) {
+                  final values = attr.groupKeys!
+                      .map((key) {
+                        if (player.postGameStats != null &&
+                            player.postGameStats is Map) {
+                          return '${player.postGameStats[key] ?? 0}';
+                        }
+                        return '0';
+                      })
+                      .join('/');
+
+                  return SizedBox(
+                    width: statWidth,
+                    child: Center(
+                      child: Text(
+                        values,
+                        style: TextStyle(
+                          color: selectedAttribute == attr.key
+                              ? palette.primary
+                              : palette.mainTextColor,
+                          fontSize: 18,
+                          fontFamily: 'Papyrus',
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  );
+                } else {
+                  final statValue = (player.postGameStats != null &&
+                          player.postGameStats is Map)
+                      ? player.postGameStats[attr.key] ?? 0
+                      : 0;
+
+                  final displayValue = attr.key == 'tilesVisited'
+                      ? '$statValue%'
+                      : '$statValue';
+
+                  return SizedBox(
+                    width: statWidth,
+                    child: Center(
+                      child: Text(
+                        displayValue,
+                        style: TextStyle(
+                          color: selectedAttribute == attr.key
+                              ? palette.primary
+                              : palette.mainTextColor,
+                          fontSize: 18,
+                          fontFamily: 'Papyrus',
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  );
+                }
+              }),
+            ],
           ),
-          SizedBox(
-            width: nameWidth,
-            child: Row(
-              children: [
-                if (isWinner) ...[
-                  Image.asset(
-                    'assets/images/leaves/leafL_light.webp',
-                    width: 40,
-                    height: 60,
-                    errorBuilder: (context, error, stackTrace) =>
-                        SizedBox(width: 40, height: 60),
-                  ),
-                  SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: Text(
-                    player.name,
-                    style: TextStyle(
-                      color: isDisconnected ? Color(0xFF969696) : Colors.white,
-                      fontSize: 16,
-                      fontFamily: 'Papyrus',
-                      fontWeight: FontWeight.bold,
-                      decoration: isDisconnected
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                    ),
-                  ),
-                ),
-                if (isWinner) ...[
-                  SizedBox(width: 8),
-                  Image.asset(
-                    'assets/images/leaves/leafR_light.webp',
-                    width: 40,
-                    height: 60,
-                    errorBuilder: (context, error, stackTrace) =>
-                        SizedBox(width: 40, height: 60),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          ...postGameAttributes.map((attr) {
-            if (attr.isGrouped && attr.groupKeys != null) {
-              final values = attr.groupKeys!
-                  .map((key) {
-                    if (player.postGameStats != null &&
-                        player.postGameStats is Map) {
-                      return '${player.postGameStats[key] ?? 0}';
-                    }
-                    return '0';
-                  })
-                  .join('/');
-
-              return SizedBox(
-                width: statWidth,
-                child: Center(
-                  child: Text(
-                    values,
-                    style: TextStyle(
-                      color: selectedAttribute == attr.key
-                          ? Color(0xFFfff990)
-                          : Colors.white,
-                      fontSize: 18,
-                      fontFamily: 'Papyrus',
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              );
-            } else {
-              final statValue =
-                  (player.postGameStats != null && player.postGameStats is Map)
-                  ? player.postGameStats[attr.key] ?? 0
-                  : 0;
-
-              final displayValue = attr.key == 'tilesVisited'
-                  ? '$statValue%'
-                  : '$statValue';
-
-              return SizedBox(
-                width: statWidth,
-                child: Center(
-                  child: Text(
-                    displayValue,
-                    style: TextStyle(
-                      color: selectedAttribute == attr.key
-                          ? Color(0xFFfff990)
-                          : Colors.white,
-                      fontSize: 18,
-                      fontFamily: 'Papyrus',
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              );
-            }
-          }),
-        ],
-      ),
+        );
+      },
     );
   }
 }

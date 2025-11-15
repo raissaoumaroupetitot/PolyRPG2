@@ -1,3 +1,4 @@
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/models/global_stat.dart';
 
@@ -16,47 +17,54 @@ class _SingleGlobalStatState extends State<SingleGlobalStat> {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => isHovered = true),
-      onExit: (_) => setState(() => isHovered = false),
-      child: AnimatedContainer(
-        duration: Duration(milliseconds: 300),
-        transform: Matrix4.identity()..scale(isHovered ? 1.05 : 1.0),
-        padding: EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          color: isHovered ? Color(0x0CFFF098) : Colors.transparent,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 6,
-              child: Text(
-                '${widget.globalStat.displayText}:',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Color(0xFF969696),
-                  fontSize: 14,
-                  fontFamily: 'Papyrus',
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+    return ValueListenableBuilder<ThemePalette>(
+      valueListenable: ThemeConfig.palette,
+      builder: (context, palette, _) {
+        return MouseRegion(
+          onEnter: (_) => setState(() => isHovered = true),
+          onExit: (_) => setState(() => isHovered = false),
+          child: AnimatedContainer(
+            duration: Duration(milliseconds: 300),
+            transform: Matrix4.identity()..scale(isHovered ? 1.05 : 1.0),
+            padding: EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: isHovered
+                  ? palette.primary.withOpacity(0.05)
+                  : Colors.transparent,
             ),
-            Expanded(
-              flex: 4,
-              child: Text(
-                '${widget.globalStat.value}',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontFamily: 'Papyrus',
-                  fontWeight: FontWeight.bold,
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 6,
+                  child: Text(
+                    '${widget.globalStat.displayText}:',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: palette.secondaryLight,
+                      fontSize: 14,
+                      fontFamily: 'Papyrus',
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-              ),
+                Expanded(
+                  flex: 4,
+                  child: Text(
+                    '${widget.globalStat.value}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: palette.mainTextColor,
+                      fontSize: 18,
+                      fontFamily: 'Papyrus',
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
