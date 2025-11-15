@@ -62,15 +62,20 @@ class ChatNotificationService with WidgetsBindingObserver {
   }
 
   Future<void> _showLocalNotification(ChatMessage msg) async {
-    _local.show(
-      DateTime.now().millisecondsSinceEpoch ~/ 1000,
-      'Age of Mythology',
-      '${msg.username}: ${msg.message}',
+    final id = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+
+    await _local.show(
+      id,
+      'Age of Mythology • ${msg.username}',
+      msg.message,
       const NotificationDetails(
         android: AndroidNotificationDetails(
           'chat_general_channel',
           'General Chat Messages',
-          importance: Importance.defaultImportance,
+          importance: Importance.high,
+          priority: Priority.high,
+          styleInformation: BigTextStyleInformation(''),
+          icon: 'ic_stat_notify',
         ),
         iOS: DarwinNotificationDetails(),
       ),
