@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/widgets.dart';
 
 class ChatSoundService {
   ChatSoundService._();
@@ -13,6 +14,10 @@ class ChatSoundService {
   DateTime _lastPlayed = DateTime.fromMillisecondsSinceEpoch(0);
 
   Future<void> playIncoming() async {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) {
+      return;
+    }
     final now = DateTime.now();
     if (now.difference(_lastPlayed) < cooldown) return;
     _lastPlayed = now;
