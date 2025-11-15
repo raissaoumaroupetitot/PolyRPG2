@@ -12,6 +12,8 @@ class ChatUnreadService {
   bool _initialized = false;
   bool _readingGlobal = false;
 
+  bool get isReadingGlobal => _readingGlobal;
+
   Future<void> init() async {
     if (_initialized) return;
     _initialized = true;

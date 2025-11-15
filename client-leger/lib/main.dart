@@ -1,5 +1,7 @@
 import 'package:client_leger/screens/authenticate/authenticate.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
+import 'package:client_leger/services/chat/chat_unread_service.dart';
+import 'package:client_leger/services/chat/chat_notification_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +19,9 @@ Future<void> main() async {
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
+
+  await ChatUnreadService.I.init();
+  await ChatNotificationService.I.init();
 
   runApp(_App(binding: binding));
 }
