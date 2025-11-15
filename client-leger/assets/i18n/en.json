@@ -301,6 +301,7 @@
       "NO_CHANGES_MESSAGE": "No changes detected. Please modify at least one field.",
 
       "ERROR_TITLE": "Error",
+      "ERROR_UPDATE_ACCOUNT": "Cannot update account information",
       "ACCOUNT_UPDATED_TITLE": "Account Updated",
       "ACCOUNT_UPDATED_MESSAGE": "Account successfully updated"
     },
@@ -309,13 +310,17 @@
         "TITLE": "Background",
         "SUBTITLE": "Select a background from your owned ones",
         "NO_BACKGROUNDS": "You do not own any backgrounds.",
-        "VISIT_STORE": "Visit the store to buy some!"
+        "VISIT_STORE": "Visit the store to buy some!",
+        "APPLY": "Click to apply"
       },
       "THEME": {
-        "TITLE": "Theme"
+        "TITLE": "Theme",
+        "NO_THEME": "You do not own any themes, please visit the store to purchase some.",
+        "CHANGED": "You changed the theme"
       },
       "LANGUAGE": {
-        "TITLE": "Language"
+        "TITLE": "Language",
+        "CHANGED": "You changed the language"
       },
       "PROFILE_PICTURE": {
         "TITLE": "Profile Picture",
@@ -334,7 +339,8 @@
         "EMAIL_PLACEHOLDER": "your.email@example.com",
         "EMAIL_REQUIRED": "Email address is required",
         "EMAIL_INVALID": "Invalid format",
-        "EMAIL_NO_SPACES": "Email address must not contain spaces"
+        "EMAIL_NO_SPACES": "Email address must not contain spaces",
+        "EMAIL_TOO_LONG":"Email must be below 100 characters"
       },
       "MODIFY_ACCOUNT_ERRORS": {
         "EMAIL_REQUIRED": "Email required",

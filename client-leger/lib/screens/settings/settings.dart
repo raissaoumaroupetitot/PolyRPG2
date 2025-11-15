@@ -45,7 +45,7 @@ class _SettingsPageState extends State<SettingsPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AppHeader(
-                title: 'Paramètres',
+                title: 'SETTINGS_PAGE.TITLE'.tr(),
                 showSettings: false,
                 onBack: () => Navigator.of(context).maybePop(),
                 onTapRankings: () {
@@ -87,10 +87,10 @@ class _SettingsPageState extends State<SettingsPage> {
                                   fontWeight: FontWeight.w700,
                                   fontSize: 20,
                                 ),
-                                tabs: const [
-                                  Tab(text: 'Visuel et Langues'),
-                                  Tab(text: 'Édition de compte'),
-                                  Tab(text: 'Statistiques du compte'),
+                                tabs: [
+                                  Tab(text: 'SETTINGS_PAGE.TABS.VISUAL'.tr()),
+                                  Tab(text: 'SETTINGS_PAGE.TABS.ACCOUNT'.tr()),
+                                  Tab(text: 'SETTINGS_PAGE.TABS.STATS'.tr()),
                                 ],
                               );
                             },
@@ -328,7 +328,7 @@ class _StatisticsTabState extends State<_StatisticsTab> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _SectionTitle('Statistiques du compte'),
+              _SectionTitle('SETTINGS_PAGE.TABS.STATS'.tr()),
               const SizedBox(height: 12),
               GridView(
                 shrinkWrap: true,
@@ -349,7 +349,7 @@ class _StatisticsTabState extends State<_StatisticsTab> {
                         Row(
                           children: [
                             Text(
-                              'Parties classiques jouées',
+                              'SETTINGS_PAGE.SECTIONS.STATS.GAMES_CLASSIC'.tr(),
                               style: labelStyle,
                             ),
                             const SizedBox(width: 6),
@@ -371,7 +371,7 @@ class _StatisticsTabState extends State<_StatisticsTab> {
                       children: [
                         Row(
                           children: [
-                            Text('Parties CTF jouées', style: labelStyle),
+                            Text('SETTINGS_PAGE.SECTIONS.STATS.GAMES_CTF'.tr(), style: labelStyle),
                             const SizedBox(width: 6),
                             Text('🚩', style: labelStyle),
                           ],
@@ -391,7 +391,7 @@ class _StatisticsTabState extends State<_StatisticsTab> {
                       children: [
                         Row(
                           children: [
-                            Text('Parties gagnées', style: labelStyle),
+                            Text('SETTINGS_PAGE.SECTIONS.STATS.GAMES_WON'.tr(), style: labelStyle),
                             const SizedBox(width: 6),
                             Text('🏆', style: labelStyle),
                           ],
@@ -408,7 +408,7 @@ class _StatisticsTabState extends State<_StatisticsTab> {
                       children: [
                         Row(
                           children: [
-                            Text('Durée moyenne', style: labelStyle),
+                            Text('SETTINGS_PAGE.SECTIONS.STATS.AVG_GAME_TIME'.tr(), style: labelStyle),
                             const SizedBox(width: 6),
                             Text('⏳', style: labelStyle),
                           ],
@@ -491,7 +491,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Vous avez changé la langue'),
+          content: Text('SETTINGS_PAGE.SECTIONS.LANGUAGE.CHANGED'.tr()),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -554,7 +554,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Impossible d\'appliquer le thème: $e'),
+          content: Text('SETTINGS_PAGE.DIALOG.CHANGE_THEME_FAILED'.tr()),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -567,7 +567,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
       padding: const EdgeInsets.all(16.0),
       child: ListView(
         children: [
-          const _SectionTitle('Langue'),
+          _SectionTitle('SETTINGS_PAGE.SECTIONS.LANGUAGE.TITLE'.tr()),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -580,6 +580,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                 items: const [
                   DropdownMenuItem(value: 'fr', child: Text('Français')),
                   DropdownMenuItem(value: 'en', child: Text('English')),
+                  DropdownMenuItem(value: 'cn', child: Text('中文')),
                 ],
                 onChanged: (v) {
                   if (v != null && v != _language) {
@@ -593,7 +594,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
           const SizedBox(height: 24),
 
           // Backgrounds
-          const _SectionTitle("Fonds d'écran"),
+          _SectionTitle("SETTINGS_PAGE.SECTIONS.BACKGROUND.TITLE".tr()),
           const SizedBox(height: 8),
           FutureBuilder(
             future: _loadOwnedBackgroundItems(),
@@ -610,7 +611,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
               final items = snapshot.data!;
               if (items.isEmpty) {
                 return Text(
-                  "Vous ne possédez aucun fond d'écran. Visitez la boutique pour en acheter!",
+                  "SETTINGS_PAGE.SECTIONS.BACKGROUND.NO_BACKGROUNDS".tr(),
                   style: TextStyle(color: Colors.white70),
                 );
               }
@@ -679,7 +680,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Cliquer pour appliquer',
+                                    'SETTINGS_PAGE.SECTIONS.BACKGROUND.APPLY'.tr(),
                                     style: TextStyle(
                                       color: isSelected
                                           ? palette.primary
@@ -703,7 +704,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
           ),
 
           const SizedBox(height: 24),
-          const _SectionTitle('Thème'),
+          _SectionTitle('SETTINGS_PAGE.SECTIONS.THEME.TITLE'.tr()),
           const SizedBox(height: 8),
           const SizedBox(height: 12),
           FutureBuilder<_ThemesData>(
@@ -714,7 +715,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
               }
               if (snapshot.hasError) {
                 return Text(
-                  'Erreur lors du chargement des thèmes: ${snapshot.error}',
+                  'SETTINGS_PAGE.DIALOG.LOAD_THEMES_FAILED'.tr(),
                   style: const TextStyle(color: Colors.redAccent),
                 );
               }
@@ -734,8 +735,8 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                   .toList();
 
               if (owned.isEmpty) {
-                return const Text(
-                  "Vous ne possédez aucun thème. Visitez la boutique pour en acheter!",
+                return Text(
+                  "SETTINGS_PAGE.SECTIONS.THEME.NO_THEME".tr(),
                   style: TextStyle(color: Colors.white70),
                 );
               }
@@ -764,7 +765,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                       final label = themeName.isNotEmpty
                           ? themeName.substring(0, 1).toUpperCase() +
                                 themeName.substring(1)
-                          : 'Thème';
+                          : "SETTINGS_PAGE.SECTIONS.THEME.TITLE".tr();
                       return ValueListenableBuilder<ThemePalette>(
                         valueListenable: ThemeConfig.palette,
                         builder: (context, palette, _) {
@@ -896,8 +897,8 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
       await widget.shop.selectBackgroundByFilename(filename);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Fond d\'écran appliqué'),
+        SnackBar(
+          content: Text('SETTINGS_PAGE.SECTIONS.THEME.CHANGED'.tr()),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -905,7 +906,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Impossible d\'enregistrer le fond: $e'),
+          content: Text('SETTINGS_PAGE.DIALOG.SELECT_BACKGROUND_FAILED'.tr()),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -1092,7 +1093,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Échec de la capture / téléversement: $e'),
+          content: Text('AVATAR_SELECTOR.IMAGE_UPLOAD_ERROR_TITLE'.tr()),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -1105,13 +1106,13 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     final v = value.trim();
     String? err;
     if (v.isEmpty) {
-      err = "Adresse e-mail requise";
+      err = "SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL_REQUIRED".tr();
     } else if (v.length > 100) {
-      err = "L'e-mail doit contenir au plus 100 caractères";
+      err = "SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL_TOO_LONG".tr();
     } else {
       final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
       if (!emailRegex.hasMatch(v)) {
-        err = "Format d'e-mail invalide.";
+        err = "SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL_INVALID".tr();
       }
     }
     setState(() => _emailError = err);
@@ -1121,9 +1122,9 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     final v = value.trim();
     String? err;
     if (v.isEmpty) {
-      err = "Nom d'utilisateur requis";
+      err = "SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME_REQUIRED".tr();
     } else if (v.length < 3 || v.length > 20) {
-      err = "Le nom d'utilisateur doit contenir entre 3 et 20 caractères";
+      err = "SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME_LENGTH".tr();
     }
     setState(() => _usernameError = err);
   }
@@ -1167,8 +1168,8 @@ class _AccountEditTabState extends State<_AccountEditTab> {
         _initialEmail = _emailCtrl.text.trim();
       });
       await _showInfoDialog(
-        title: 'Compte mis à jour',
-        message: 'Compte mis à jour avec succès',
+        title: 'SETTINGS_PAGE.DIALOG.ACCOUNT_UPDATED_TITLE'.tr(),
+        message: 'SETTINGS_PAGE.DIALOG.ACCOUNT_UPDATED_MESSAGE'.tr(),
       );
       if (mounted) {
         FocusScope.of(context).requestFocus(_blankFocus);
@@ -1176,8 +1177,8 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     } catch (e) {
       if (!mounted) return;
       await _showInfoDialog(
-        title: 'Erreur',
-        message: "Échec de la mise à jour du compte: $e",
+        title: 'SETTINGS_PAGE.DIALOG.ERROR_TITLE'.tr(),
+        message: 'SETTINGS_PAGE.DIALOG.ERROR_UPDATE_ACCOUNT'.tr(),
       );
       if (mounted) {
         FocusScope.of(context).requestFocus(_blankFocus);
@@ -1194,6 +1195,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     await AppDialogs.showInfo(context: context, title: title, message: message);
   }
 
+  // TODO: JE SUIS RENDU ICI POUR LA TRADUCTION ***
   Future<void> _deleteAccount() async {
     // Confirm deletion
     final confirmed = await AppDialogs.showConfirm(

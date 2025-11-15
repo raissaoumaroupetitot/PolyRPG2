@@ -276,7 +276,7 @@
     "NO_BACKGROUNDS": "Aucun fond d'écran disponible"
   },
   "AVATAR_SELECTOR": {
-    "IMAGE_UPLOAD_ERROR_TITLE": "Erreur : Téléchargement de l'image",
+    "IMAGE_UPLOAD_ERROR_TITLE": "Erreur : Téléversement de l'image",
     "IMAGE_FILE_TOO_LARGE": "Fichier trop volumineux (max 5MB)",
     "IMAGE_READ_ERROR": "Erreur lors de la lecture du fichier"
   },
@@ -301,6 +301,7 @@
       "NO_CHANGES_MESSAGE": "Aucune modification détectée. Veuillez modifier au moins un champ.",
 
       "ERROR_TITLE": "Erreur",
+      "ERROR_UPDATE_ACCOUNT": "Échec de la mise à jour du compte",
       "ACCOUNT_UPDATED_TITLE": "Compte mis à jour",
       "ACCOUNT_UPDATED_MESSAGE": "Compte mis à jour avec succes"
     },
@@ -309,13 +310,17 @@
         "TITLE": "Fonds d'écran",
         "SUBTITLE": "Sélectionnez un fond d'écran parmi vos fonds possédés",
         "NO_BACKGROUNDS": "Vous ne possédez aucun fond d'écran.",
-        "VISIT_STORE": "Visitez la boutique pour en acheter!"
+        "VISIT_STORE": "Visitez la boutique pour en acheter!",
+        "APPLY": "Cliquez pour appliquer"
       },
       "THEME": {
-        "TITLE": "Thème"
+        "TITLE": "Thème",
+        "NO_THEME": "Vous ne possédez aucun thème. Visitez la boutique pour en acheter!",
+        "CHANGED": "Vous avez modifié le thème"
       },
       "LANGUAGE": {
-        "TITLE": "Langue"
+        "TITLE": "Langue",
+        "CHANGED": "Vous avez modifié la langue"
       },
       "PROFILE_PICTURE": {
         "TITLE": "Photo de profil",
@@ -334,8 +339,8 @@
         "EMAIL_PLACEHOLDER": "votre.email@exemple.com",
         "EMAIL_REQUIRED": "L'adresse courriel est requise",
         "EMAIL_INVALID": "Format invalide",
-        "EMAIL_NO_SPACES": "L'adresse courriel ne doit pas contenir d’espaces"
-
+        "EMAIL_NO_SPACES": "L'adresse courriel ne doit pas contenir d’espaces",
+        "EMAIL_TOO_LONG":"L'e-mail doit contenir au plus 100 caractères"
       },
       "MODIFY_ACCOUNT_ERRORS": {
         "EMAIL_REQUIRED": "Adresse e-mail requise",
