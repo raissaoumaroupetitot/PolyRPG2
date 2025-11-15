@@ -49,26 +49,29 @@ export class ChannelListComponent implements AfterViewChecked {
     private currentUserId: string | null = null;
     private currentUsername: string | null = null;
     private newOwnerHandler = (data: any) => {
-        console.log('[Socket] Reçu: NewOwnerAssigned', data);
-        if (!data) return;
+        if (!data || !data.roomId || !data.newOwnerId) return;
+
+        const room = this.channels.find(c => c.roomId === data.roomId);
+        if (room) {
+            room.ownerId = data.newOwnerId;
+        }
 
         if (data.newOwnerId === this.currentUserId) {
-        this.dialog.open(SimpleDialogComponent, {
-            disableClose: true,
-            data: {
-            title: 'Changement de propriétaire',
-            messages: [
-                `Vous êtes désormais le propriétaire du canal "${data.roomName ?? data.roomId}".`,
-            ],
-            options: ['OK'],
-            confirm: false,
-            },
-        });
+            this.dialog.open(SimpleDialogComponent, {
+                disableClose: true,
+                data: {
+                    title: 'Changement de propriétaire',
+                    messages: [
+                        `Vous êtes désormais le propriétaire du canal "${data.roomName ?? data.roomId}".`,
+                    ],
+                    options: ['OK'],
+                    confirm: false,
+                },
+            });
         }
-    }
+    };
 
     private roomDeletedHandler = (data: { roomId: string; roomName?: string; deletedBy?: string }) => {
-        console.log('[Socket] Reçu: privateRoomDeleted', data);
         if (!data?.roomId) return;
 
         if (data.deletedBy && this.currentUserId === data.deletedBy) {
@@ -121,12 +124,6 @@ export class ChannelListComponent implements AfterViewChecked {
             },
             error: (err: unknown) => console.error('Erreur de chargement des salles', err),
             });
-
-            this.privateRoomService.onNewOwnerAssigned((data: any) => {
-            console.log('[Socket] Reçu: NewOwnerAssigned', data);
-
-            if (!data) return;
-            });
         }
         }
 
@@ -137,6 +134,15 @@ export class ChannelListComponent implements AfterViewChecked {
     selectChannel(channel: PrivateRoom) {
         this.selectedChannelId = channel.roomId;
         this.channelSelected.emit(channel);
+    }
+
+    selectChannelProgrammatically(roomId: string) {
+        this.selectedChannelId = roomId;
+
+        const channel = this.channels.find(c => c.roomId === roomId);
+        if (channel) {
+            this.channelSelected.emit(channel);
+        }
     }
 
     startCreating() {
@@ -154,6 +160,13 @@ export class ChannelListComponent implements AfterViewChecked {
 
     confirmCreating() {
         if (!this.newChannelName.trim() || !this.currentUserId || !this.currentUsername) return;
+
+        const MAX_NAME_LENGTH = 20;
+
+        if (this.newChannelName.length > MAX_NAME_LENGTH) {
+            this.openErrorDialog(`Le nom du canal ne peut pas dépasser ${MAX_NAME_LENGTH} caractères.`);
+            return;
+        }
 
         const normalize = (name: string) => name.replace(/\s+/g, '').toLowerCase();
         const normalizedNewName = normalize(this.newChannelName.trim());
@@ -180,7 +193,7 @@ export class ChannelListComponent implements AfterViewChecked {
                     if (err instanceof Error && err.message.includes("existe deja")) {
                         this.openErrorDialog(`Le canal "${this.newChannelName}" existe déjà.`);
                     } else {
-                        this.openErrorDialog(`Une erreur est survenue lors de la création du canal.`);
+                        this.openErrorDialog(`Le canal "${this.newChannelName}" existe déjà.`);
                     }
                 },
             });
@@ -199,24 +212,30 @@ export class ChannelListComponent implements AfterViewChecked {
             disableClose: true,
             data: {
                 title: "Supprimer un canal",
-                messages: [
-                    "Voulez-vous supprimer le canal " + channelName + "?",
-                ],
+                messages: ["Voulez-vous supprimer le canal " + channelName + "?"],
                 options: ["Annuler", "Supprimer le canal"],
                 confirm: true,
             },
         });
+
         dialogRef.afterClosed().subscribe((result: { action: "left" | "right" | "close" }) => {
             if (result?.action === "right") {
                 const channel = this.channels.find((c) => c.name === channelName);
                 if (!channel || !this.currentUserId) return;
 
                 this.privateRoomService.deleteRoom(channel.roomId, this.currentUserId).subscribe({
-                next: () => {
-                    this.channels = this.channels.filter((c) => c.roomId !== channel.roomId);
-                    if (this.selectedChannelId === channel.roomId) this.selectedChannelId = null;
-                },
-                error: (err: unknown) => console.error("Erreur suppression canal", err),
+                    next: () => {
+                        this.channels = this.channels.filter((c) => c.roomId !== channel.roomId);
+
+                        if (this.selectedChannelId === channel.roomId) {
+                            this.selectedChannelId = "general";
+                            const generalChannel = this.channels.find(c => c.roomId === "general");
+                            if (generalChannel) {
+                                this.channelSelected.emit(generalChannel);
+                            }
+                        }
+                    },
+                    error: (err: unknown) => console.error("Erreur suppression canal", err),
                 });
             }
         });
@@ -233,17 +252,25 @@ export class ChannelListComponent implements AfterViewChecked {
                 confirm: true,
             },
         });
+
         dialogRef.afterClosed().subscribe((result: { action: "left" | "right" | "close" }) => {
             if (result?.action === "right") {
                 const channel = this.channels.find((c) => c.name === channelName);
                 if (!channel || !this.currentUserId) return;
 
                 this.privateRoomService.leaveRoom(channel.roomId, this.currentUserId).subscribe({
-                next: () => {
-                    this.channels = this.channels.filter((c) => c.roomId !== channel.roomId);
-                    if (this.selectedChannelId === channel.roomId) this.selectedChannelId = null;
-                },
-                error: (err: unknown) => console.error("Erreur quitter canal", err),
+                    next: () => {
+                        this.channels = this.channels.filter((c) => c.roomId !== channel.roomId);
+
+                        if (this.selectedChannelId === channel.roomId) {
+                            this.selectedChannelId = "general";
+                            const generalChannel = this.channels.find(c => c.roomId === "general");
+                            if (generalChannel) {
+                                this.channelSelected.emit(generalChannel);
+                            }
+                        }
+                    },
+                    error: (err: unknown) => console.error("Erreur quitter canal", err),
                 });
             }
         });

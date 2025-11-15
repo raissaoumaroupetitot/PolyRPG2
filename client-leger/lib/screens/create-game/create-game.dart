@@ -7,6 +7,7 @@ import 'game_card.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/shop/shop.dart';
+import 'package:client_leger/screens/rankings/rankings.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
 
@@ -76,6 +77,12 @@ class _CreateGameState extends State<CreateGame> {
               AppHeader(
                 title: createGameTitle,
                 onBack: () => Navigator.of(context).maybePop(),
+                onTapRankings: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const RankingsPage()),
+                  );
+                },
                 onTapSettings: () {
                   Navigator.push(
                     context,

@@ -4,4 +4,5 @@ export interface UserStatistics {
   numOfCTFPartiesPlayed: number;
   numOfPartiesWon: number;
   gameDurationsForPlayer: number[];
+  challengesCompleted: number;
 }

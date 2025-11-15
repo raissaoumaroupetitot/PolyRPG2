@@ -135,7 +135,7 @@ body {
 }
 
 .players {
-    flex: 0 0 50%;
+    flex: 0 0 40%;
     flex-direction: column;
     width: 95%;
 }
@@ -316,4 +316,8 @@ body {
     100% {
         opacity: 1;
     }
+}
+
+.challenge-card {
+    margin-bottom: 0.5rem;
 }

@@ -12,6 +12,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/shop/shop.dart';
+import 'package:client_leger/screens/rankings/rankings.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -80,12 +81,14 @@ class _JoinSessionState extends State<JoinSession> {
 
   Future<bool> _openCharacterForm({
     Set<String> disabledNames = const {},
+    int? entryFee,
   }) async {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       barrierDismissible: false,
       builder: (_) => CharacterForms(
         disabledAvatarNames: disabledNames,
+        entryFee: entryFee,
         onSelectAvatar: (avatarPath) {
           _selectedAvatar = avatarPath;
           _joinService.selectCharacter(avatarPath);
@@ -145,6 +148,7 @@ class _JoinSessionState extends State<JoinSession> {
 
         final confirmed = await _openCharacterForm(
           disabledNames: disabledNames,
+          entryFee: room.entryFee,
         );
         if (!confirmed) {
           _joinService.leaveRoom(room.roomId);
@@ -207,6 +211,7 @@ class _JoinSessionState extends State<JoinSession> {
                       initialMapName: initialMapName,
                       initialMode: initialMode,
                       initialAvailability: initialAvailability,
+                      initialEntryFee: room.entryFee,
                     ),
                   ),
                 );
@@ -237,6 +242,12 @@ class _JoinSessionState extends State<JoinSession> {
               AppHeader(
                 title: joinSessionTitle,
                 onBack: () => Navigator.of(context).maybePop(),
+                onTapRankings: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const RankingsPage()),
+                  );
+                },
                 onTapSettings: () {
                   Navigator.push(
                     context,

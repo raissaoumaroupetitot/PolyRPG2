@@ -2,6 +2,7 @@ import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/shop/shop_service.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
+import 'package:client_leger/screens/rankings/rankings.dart';
 import 'package:client_leger/widgets/shop/shop_card.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
@@ -39,6 +40,12 @@ class _ShopPageState extends State<ShopPage> {
                 title: 'Boutique',
                 showShop: false,
                 onBack: () => Navigator.of(context).maybePop(),
+                onTapRankings: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const RankingsPage()),
+                  );
+                },
                 onTapSettings: () {
                   Navigator.pushReplacement(
                     context,
