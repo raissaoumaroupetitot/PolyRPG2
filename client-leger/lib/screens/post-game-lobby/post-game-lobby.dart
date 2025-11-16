@@ -384,6 +384,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                                         final playerId = sortedPlayers[index].id;
 
                                         return PlayerStatistics(
+                                          allPlayers: allPlayers,
                                           player: sortedPlayers[index],
                                           selectedAttribute: selectedAttribute,
                                           isCurrentPlayer:
@@ -413,7 +414,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
 
   Widget _buildBalanceVariation(ThemePalette palette) {
     final variationText = _cachedBalanceVariation != null 
-        ? 'Reward: $_cachedBalanceVariation'
+        ? 'Reward: $_cachedBalanceVariation \$'
         : 'Calculating reward...';
 
     return MouseRegion(
