@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:client_leger/services/chat/chat_service.dart';
 import 'package:client_leger/models/chat_message.dart';
+import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class ChatNotificationService with WidgetsBindingObserver {
   ChatNotificationService._();
@@ -14,6 +16,7 @@ class ChatNotificationService with WidgetsBindingObserver {
   static final FlutterLocalNotificationsPlugin _local =
       FlutterLocalNotificationsPlugin();
   AppLifecycleState _appLifecycleState = AppLifecycleState.resumed;
+  StreamSubscription<User?>? _authSub;
 
   Future<void> init() async {
     if (_initialized) return;
@@ -41,7 +44,23 @@ class ChatNotificationService with WidgetsBindingObserver {
         >()
         ?.createNotificationChannel(channel);
 
-    await ChatService.I.ensureListening();
+    try {
+      await ChatService.I.ensureListening();
+    } catch (_) {}
+    _bindChatStream();
+
+    _authSub = FirebaseAuth.instance.authStateChanges().listen((user) async {
+      if (user != null) {
+        SocketService.I.disconnect();
+        await Future.delayed(const Duration(milliseconds: 120));
+        await ChatService.I.ensureListening();
+        _bindChatStream();
+      }
+    });
+  }
+
+  void _bindChatStream() {
+    _sub?.cancel();
     _sub = ChatService.I.stream.listen(_handleMessage);
   }
 
@@ -82,6 +101,7 @@ class ChatNotificationService with WidgetsBindingObserver {
 
   Future<void> dispose() async {
     await _sub?.cancel();
+    await _authSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
   }
 

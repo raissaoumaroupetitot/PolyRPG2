@@ -20,8 +20,12 @@ Future<void> main() async {
     DeviceOrientation.landscapeRight,
   ]);
 
-  await ChatUnreadService.I.init();
-  await ChatNotificationService.I.init();
+  try {
+    await ChatNotificationService.I.init();
+  } catch (_) {}
+  try {
+    await ChatUnreadService.I.init();
+  } catch (_) {}
 
   runApp(_App(binding: binding));
 }
