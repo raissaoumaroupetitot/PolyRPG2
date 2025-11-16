@@ -10,6 +10,7 @@ class StatRow extends StatelessWidget {
   final void Function() onPressed;
   final double spaceFromWordToNumber;
   final double spaceFromNumberToButton;
+  final bool selected;
 
   const StatRow({
     super.key,
@@ -19,6 +20,7 @@ class StatRow extends StatelessWidget {
     required this.onPressed,
     required this.spaceFromWordToNumber,
     required this.spaceFromNumberToButton,
+    this.selected = true,
   });
 
   @override
@@ -53,6 +55,7 @@ class StatRow extends StatelessWidget {
             StatActionButton(
               buttonText: buttonText,
               onPressed: () => onPressed(),
+              selected: selected,
             ),
           ],
         ),
