@@ -136,7 +136,7 @@ class PlayerStatistics extends StatelessWidget {
                       ),
                       SizedBox(width: 8),
                     ],
-                    Expanded(
+                    Flexible(
                       child: Text(
                         player.name,
                         style: TextStyle(
@@ -150,6 +150,7 @@ class PlayerStatistics extends StatelessWidget {
                               ? TextDecoration.lineThrough
                               : TextDecoration.none,
                         ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (isWinner) ...[
