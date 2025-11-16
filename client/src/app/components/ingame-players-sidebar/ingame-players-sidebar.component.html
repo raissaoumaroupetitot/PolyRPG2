@@ -15,7 +15,7 @@
         <p class="status">{{ sidebarPlayer.postGameStats.victories }} {{ 'GAME.VICTORIES' | translate }}</p>
         }
     </div>
-    <div class="icon">
+    <div class="icon"  [ngClass]="sidebarPlayer.status">
         @if(isFlagInInventory()){
             <img src="./assets/images/icones/flag.png" alt="admin-img" />
         } @else if(sidebarPlayer.status === "admin"){

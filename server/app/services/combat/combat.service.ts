@@ -584,7 +584,6 @@ export class CombatService {
     this.gameService.placeItemsOnGround(room, loser);
     this.replacePlayerOnSpawnPoint(loser, room);
     this.handleTurnAfterCombat(winner, room);
-    this.handleCombatWon(winner, room);
     this.resetPlayerIcePenalty(room, winner);
     this.resetPlayerIcePenalty(room, loser);
     this.emitToCombatPlayers(
@@ -593,6 +592,8 @@ export class CombatService {
       { winner, loser }
     );
     this.gameService.handleQuickElimination(room, loser);
+    this.handleCombatWon(winner, room);
+
   }
 
   private checkCombatOutcome(room: Room, combatPlayers: CombatPlayers) {

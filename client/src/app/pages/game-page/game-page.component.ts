@@ -1,43 +1,56 @@
-import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
-import { ChallengeCardComponent } from '@app/components/challenge-card/challenge-card.component';
-import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
-import { CombatModalComponent } from '@app/components/combat-modal/combat-modal.component';
-import { HeaderComponent } from '@app/components/header/header.component';
-import { IngamePlayersSidebarComponent } from '@app/components/ingame-players-sidebar/ingame-players-sidebar.component';
-import { GameGridComponent } from '@app/components/map-editor/game-grid/game-grid.component';
-import { PlayerInfoInventoryComponent } from '@app/components/player-info-inventory/player-info-inventory.component';
-import { TimerComponent } from '@app/components/timer/timer.component';
-import { STARTING_TIME, TURN_TIME } from '@app/constants';
-import { StartFightData } from '@app/interfaces/event-data';
-import { GameCreationService } from '@app/services/game-creation/game-creation.service';
-import { NavigationService } from '@app/services/navigation/navigation.service';
-import { CombatService } from '@app/services/sockets/combat/combat.service';
-import { GameService } from '@app/services/sockets/game/game.service';
-import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
-import { ChallengeKey } from '@common/interfaces/challenges';
-import { Player, Position } from '@common/interfaces/player';
-import { Room } from '@common/interfaces/room';
-import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
-import { TranslateModule } from '@ngx-translate/core';
+import { CommonModule } from "@angular/common";
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  Input,
+  OnDestroy,
+  OnInit,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+} from "@angular/core";
+import { ChallengeCardComponent } from "@app/components/challenge-card/challenge-card.component";
+import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
+import { CombatModalComponent } from "@app/components/combat-modal/combat-modal.component";
+import { HeaderComponent } from "@app/components/header/header.component";
+import { IngamePlayersSidebarComponent } from "@app/components/ingame-players-sidebar/ingame-players-sidebar.component";
+import { GameGridComponent } from "@app/components/map-editor/game-grid/game-grid.component";
+import { PlayerInfoInventoryComponent } from "@app/components/player-info-inventory/player-info-inventory.component";
+import { TimerComponent } from "@app/components/timer/timer.component";
+import { STARTING_TIME, TURN_TIME } from "@app/constants";
+import { StartFightData } from "@app/interfaces/event-data";
+import { GameCreationService } from "@app/services/game-creation/game-creation.service";
+import { NavigationService } from "@app/services/navigation/navigation.service";
+import { CombatService } from "@app/services/sockets/combat/combat.service";
+import { GameService } from "@app/services/sockets/game/game.service";
+import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
+import { ChallengeKey } from "@common/interfaces/challenges";
+import { Player, Position } from "@common/interfaces/player";
+import { Room } from "@common/interfaces/room";
+import {
+  ClientToServerEvent,
+  ServerToClientEvent,
+} from "@common/socket.events";
+import { TranslateModule } from "@ngx-translate/core";
 
 @Component({
-    selector: 'app-game-page',
-    standalone: true,
-    imports: [
-        GameGridComponent,
-        PlayerInfoInventoryComponent,
-        IngamePlayersSidebarComponent,
-        TimerComponent,
-        CombatModalComponent,
-        ChatBoxComponent,
-        CommonModule,
-        TranslateModule,
-        HeaderComponent,
-        ChallengeCardComponent
-    ],
-    templateUrl: './game-page.component.html',
-    styleUrl: './game-page.component.scss',
+  selector: "app-game-page",
+  standalone: true,
+  imports: [
+    GameGridComponent,
+    PlayerInfoInventoryComponent,
+    IngamePlayersSidebarComponent,
+    TimerComponent,
+    CombatModalComponent,
+    ChatBoxComponent,
+    CommonModule,
+    TranslateModule,
+    HeaderComponent,
+    ChallengeCardComponent,
+  ],
+  templateUrl: "./game-page.component.html",
+  styleUrl: "./game-page.component.scss",
 })
 export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() selectedSize: string | null = "small";
@@ -140,8 +153,10 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
         this.navigationService.isDebugMode = false;
         this.allPlayers = room.listPlayers;
         this.activePlayer = room.listPlayers.find((p) => p.isActive)!;
-        this.replenishHealth();
-        this.onBeforeStartTurn();
+        this.gameService.isActionCombatSelected = false;
+        this.gameService.isActionDoorSelected = false;
+        // this.replenishHealth();
+        // this.onBeforeStartTurn();
       }
     );
 
@@ -166,6 +181,13 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.gameService.addGamePageListeners();
     this.socketCommunicationService.on(
       ServerToClientEvent.PlayerDisconnected,
+      (listPlayers: Player[]) => {
+        this.allPlayers = listPlayers;
+      }
+    );
+
+    this.socketCommunicationService.on(
+      ServerToClientEvent.PlayerEliminated,
       (listPlayers: Player[]) => {
         this.allPlayers = listPlayers;
       }

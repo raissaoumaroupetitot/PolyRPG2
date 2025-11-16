@@ -176,7 +176,7 @@ export class SocketGateway
       destination,
       room
     );
-    this.server.to(room.roomId).emit(ServerToClientEvent.PathFound, path);
+    client.emit(ServerToClientEvent.PathFound, path);
   }
 
   @SubscribeMessage(ClientToServerEvent.AttackPlayer)
@@ -255,7 +255,10 @@ export class SocketGateway
   async handleCreatePrivateRoom(client: Socket, { name }: { name: string }) {
     try {
       if (!this.isAuthenticated(client)) {
-        client.emit(ServerToClientEvent.ErrorMessage, "Authentification requise");
+        client.emit(
+          ServerToClientEvent.ErrorMessage,
+          "Authentification requise"
+        );
         return;
       }
 
@@ -263,7 +266,10 @@ export class SocketGateway
       const username = this.getUsername(client);
 
       if (!userId || !username) {
-        client.emit(ServerToClientEvent.ErrorMessage, "Informations utilisateur manquantes");
+        client.emit(
+          ServerToClientEvent.ErrorMessage,
+          "Informations utilisateur manquantes"
+        );
         return;
       }
 
@@ -273,7 +279,9 @@ export class SocketGateway
         ownerUsername: username,
       };
 
-      const room = await this.privateRoomService.createPrivateRoom(createRoomDto);
+      const room = await this.privateRoomService.createPrivateRoom(
+        createRoomDto
+      );
 
       client.join(`private:${room.roomId}`);
 
@@ -464,21 +472,33 @@ export class SocketGateway
 
       this.logger.log(`User ${userId} left private room ${roomId}`);
     } catch (error) {
-      client.emit(ServerToClientEvent.ErrorMessage, `Erreur lors de la sortie: ${error.message}`);
+      client.emit(
+        ServerToClientEvent.ErrorMessage,
+        `Erreur lors de la sortie: ${error.message}`
+      );
     }
   }
 
   @SubscribeMessage(ClientToServerEvent.DeletePrivateRoom)
-  async handleDeletePrivateRoom(client: Socket, { roomId }: { roomId: string }) {
+  async handleDeletePrivateRoom(
+    client: Socket,
+    { roomId }: { roomId: string }
+  ) {
     try {
       if (!this.isAuthenticated(client)) {
-        client.emit(ServerToClientEvent.ErrorMessage, "Authentification requise");
+        client.emit(
+          ServerToClientEvent.ErrorMessage,
+          "Authentification requise"
+        );
         return;
       }
 
       const userId = this.getUserId(client);
       if (!userId) {
-        client.emit(ServerToClientEvent.ErrorMessage, "Informations utilisateur manquantes");
+        client.emit(
+          ServerToClientEvent.ErrorMessage,
+          "Informations utilisateur manquantes"
+        );
         return;
       }
 

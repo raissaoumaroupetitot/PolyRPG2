@@ -103,6 +103,9 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    &.disconnected img {
+        filter: grayscale(100%);
+    }
 }
 .icon img {
     flex: 0 0 10%;

@@ -149,7 +149,7 @@ export class GameService {
   }
 
   private handlePlayerDropIn(room: Room, player: Player, socket: Socket): void {
-    console.log(room.listPlayers.find((p) => p.uid === socket.data.userid));
+    console.log(room.listPlayers.find((p) => p.uid === socket.data.userId));
     this.matchService.assignPlayerToAvailableSpawnPoint(socket);
     this.updatePlayerRecordAfterDropIn(room, player, Date.now());
     this.sortPlayersBySpeed(room);
@@ -159,6 +159,12 @@ export class GameService {
       room.listPlayers
     );
     this.emitPlayerDroppedInEventsToRoom(room);
+    if (player.status === Status.Disconnected)
+      this.emitEventToRoom(
+        room.roomId,
+        ServerToClientEvent.PlayerEliminated,
+        player
+      );
     this.roomService.emitWaitingRoomsUpdate();
     this.logger.log("Player dropped in successfully");
   }
@@ -337,7 +343,16 @@ export class GameService {
     room.playersRecords.set(player.uid, record as PlayerRecord);
 
     // Restore player state from record
-    player.attributes = record.attributes;
+    if (player.status === Status.Disconnected) {
+      player.attributes = {
+        ...player.attributes,
+        currentHp: 0,
+        movementPointsLeft: 0,
+        actionPoints: 0,
+      };
+    }
+
+    record.attributes = player.attributes;
     player.postGameStats = record.postGameStats;
     player.status = record.status;
     player.assignedChallenge = record.assignedChallenge;
@@ -974,6 +989,7 @@ export class GameService {
       ServerToClientEvent.GameGridMapInfo,
       room
     );
+    this.onStartTurn(room);
     this.emitEventToRoom(
       room.roomId,
       ServerToClientEvent.ActivePlayer,
@@ -1000,6 +1016,11 @@ export class GameService {
       room.roomId,
       ServerToClientEvent.ActivePlayer,
       activePlayer
+    );
+    this.emitEventToRoom(
+      room.roomId,
+      ServerToClientEvent.OtherPlayerTurn,
+      activePlayer.name
     );
     const reachability = room.navigation.findReachableTiles(activePlayer, room);
     this.emitEventToRoom(
@@ -1408,7 +1429,8 @@ export class GameService {
     player: Player
   ) {
     this.handlePlayerDisconnection(room, socket);
-    room.availableAvatars.push(player.avatar);
+    this.freeUpAvatar(room, socket);
+    this.updateAvatarsForAllClients(room.roomId);
     room.listPlayers = room.listPlayers.filter((p) => p.uid !== player.uid);
     this.sortPlayersBySpeed(room);
     this.emitEventToRoom(
@@ -1592,15 +1614,45 @@ export class GameService {
 
   handleQuickElimination(room: Room, loser: Player) {
     if (room.quickEliminationEnabled) {
-      if (loser.status === Status.Bot) this.handleBotDisconnection(room, loser);
+      if (loser.status === Status.Bot) this.handleBotElimination(room, loser);
       else {
         const loserSocket = this.getServer().sockets.sockets.get(loser.id);
-        this.handlePlayerDisconnection(room, loserSocket);
+        this.handlePlayerElimination(room, loserSocket);
       }
+      loser.position = DISCONNECTED_POSITION;
+      loser.attributes.currentHp = 0;
+      loser.attributes.movementPointsLeft = 0;
+      loser.attributes.speed = 0;
     }
   }
+  private handlePlayerElimination(room: Room, socket: Socket) {
+    const disconnectedPlayer = this.getPlayerById(room, socket);
+    this.placeItemsOnGround(room, disconnectedPlayer);
+    this.handleTurnAfterElimination(room, socket, disconnectedPlayer);
+    disconnectedPlayer.status = Status.Disconnected;
 
-  private handleBotDisconnection(room: Room, bot: Player) {
+    if (this.isLastPlayer(room)) {
+      this.emitEventToRoom(room.roomId, ServerToClientEvent.DrawGame);
+      return;
+    }
+    this.emitEventToRoom(
+      room.roomId,
+      ServerToClientEvent.PlayerEliminated,
+      disconnectedPlayer
+    );
+  }
+
+  private handleTurnAfterElimination(
+    room: Room,
+    socket: Socket,
+    disconnectedPlayer: Player
+  ) {
+    if (this.isActivePlayer(socket)) {
+      disconnectedPlayer.status = Status.PendingDisconnection;
+      this.onTurnEnded(room);
+    }
+  }
+  private handleBotElimination(room: Room, bot: Player) {
     if (bot.isActive) {
       bot.status = Status.PendingDisconnection;
       this.onTurnEnded(room);
@@ -1613,7 +1665,7 @@ export class GameService {
     }
     this.emitEventToRoom(
       room.roomId,
-      ServerToClientEvent.PlayerDisconnected,
+      ServerToClientEvent.PlayerEliminated,
       bot
     );
   }
