@@ -107,7 +107,7 @@
         filter: grayscale(100%);
     }
 }
-.icon img {
+.icon > *{
     flex: 0 0 10%;
     height: 3rem;
     width: 3rem;

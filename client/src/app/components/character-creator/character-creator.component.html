@@ -13,9 +13,6 @@
           <img [src]="avatar.src" (click)="getClickedImage(avatar)" />
         </div>
         }
-        <!-- @for(challenge of showPossibleChallenges(); track challenge.id) {
-                    <div>{{challenge.title}}</div>
-        } -->
       </div>
     </div>
     <div class="character-info">
@@ -91,13 +88,13 @@
         </div>
       </div>
       <div class="availability-container">
+        {{ "GAME_CREATION.QUICK_ELIMINATION" | translate }}
         <mat-slide-toggle
-          class="toggle-control"
+          class="custom-slide-toggle"
           [checked]="quickEliminationEnabled"
           (change)="$event && (quickEliminationEnabled = $event.checked)"
         >
         </mat-slide-toggle>
-        {{ "GAME_CREATION.QUICK_ELIMINATION" | translate }}
       </div>
       } @else if(roomEntryFee && roomEntryFee> 0){
       <div class="entry-fee-warning">
