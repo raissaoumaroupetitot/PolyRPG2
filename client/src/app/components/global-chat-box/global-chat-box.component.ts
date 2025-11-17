@@ -24,12 +24,16 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
     newMessage: string = '';
     private messageSubscription: Subscription;
     private isAtBottom = true;
+    currentTypingUser: string | null = null; 
+    typingTimeout: any; 
 
     constructor(
         private chatService: ChatService,
         private socketService: SocketCommunicationService,
         private userAccountService: UserAccountService
-    ) {}
+    ) {
+        this.chatService.initTypingListeners();
+    }
 
     async ngOnInit() {
         await this.socketService.connect();
@@ -47,7 +51,35 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
             if (this.isBlockedMessage(message)) return; 
             this.messages.push(message);
         });
-        }
+        
+        this.chatService.typingStatusChanged$.subscribe((payload) => {
+            if (!payload) return; 
+
+            if (payload.type !== MessageType.GLOBAL) return; 
+
+            const uid = payload.uid; 
+            const isFriend = this.userAccountService.friends.some(
+                (f) => f.uid === uid
+            ); 
+            if (!isFriend) return;
+
+            const isTyping = this.chatService.isUserTyping(uid); 
+
+            if (isTyping) { 
+                const user = this.userAccountService.getUserByUid(uid); 
+                this.currentTypingUser = user?.username ?? 'Utilisateur'; 
+            } else {
+                const user = this.userAccountService.getUserByUid(uid); 
+                if (
+                    user &&
+                    this.currentTypingUser && 
+                    this.currentTypingUser === user.username
+                ) {
+                    this.currentTypingUser = null; 
+                }
+            }
+        });
+    }
 
     ngAfterViewChecked() {
         this.scrollToBottom();
@@ -99,6 +131,14 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
         const iBlockedThem = this.userAccountService.isUserBlocked(msg.senderUid);
         const theyBlockedMe = this.userAccountService.blockedUsers.some(u => u.uid === msg.senderUid);
         return iBlockedThem || theyBlockedMe;
+    }
+
+    onInputChange() {
+        this.chatService.sendTyping('global', MessageType.GLOBAL); 
+        clearTimeout(this.typingTimeout); 
+        this.typingTimeout = setTimeout(() => {
+            this.chatService.sendStopTyping('global', MessageType.GLOBAL);
+        }, 1000);
     }
 
 }

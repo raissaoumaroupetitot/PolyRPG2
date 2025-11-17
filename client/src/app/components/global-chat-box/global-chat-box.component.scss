@@ -97,6 +97,13 @@
     transform: scale(0.9);
 }
 
+.typing-indicator {
+  font-size: 0.8rem;
+  color: #ccc;
+  padding: 4px 8px 0;
+  font-style: italic;
+}
+
 input::placeholder {
     color: var(--primary-text);
     opacity: 1;

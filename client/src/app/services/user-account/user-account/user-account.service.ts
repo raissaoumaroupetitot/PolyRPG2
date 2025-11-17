@@ -771,4 +771,8 @@ export class UserAccountService {
     this.accountDetails.set(response.user);
     console.log("Account details updated successfully");
   }
+
+  getUserByUid(uid: string) {
+    return this.everyUser.find(u => u.uid === uid) ?? null;
+  }
 }

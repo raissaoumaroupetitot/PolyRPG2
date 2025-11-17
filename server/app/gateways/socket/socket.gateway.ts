@@ -36,6 +36,7 @@ import { GameAvailability, Room } from "@common/interfaces/room";
 import { FriendService } from "@app/services/friend/friend.service";
 import { ConnectedSocket, MessageBody } from "@nestjs/websockets/decorators";
 import { UserStatisticsService } from "@app/services/user-statistics/user-statistics.service";
+import { MessageType } from '@common/interfaces/message-type';
 
 @WebSocketGateway({ cors: { origin: "*" } })
 @Injectable()
@@ -763,4 +764,41 @@ export class SocketGateway
       socket.data = { ...socket.data, ...data };
     }
   }
+
+  @SubscribeMessage(ClientToServerEvent.Typing)
+    async onTyping(
+      client: Socket,
+      payload: { roomId: string, type: MessageType }
+    ) {
+      const userId = client.data.userId;
+      if (!userId) {
+        return;
+      } 
+
+      this.friendService.broadcastTyping(
+        this.server,
+        userId,
+        payload.roomId,
+        payload.type
+      );
+    }
+
+  @SubscribeMessage(ClientToServerEvent.StopTyping)
+    async onStopTyping(
+      client: Socket,
+      payload: { roomId: string, type: MessageType }
+    ) {
+      const userId = client.data.userId;
+      if (!userId){
+        return;
+      } 
+
+      this.friendService.broadcastStopTyping(
+        this.server,
+        userId,
+        payload.roomId,
+        payload.type
+      );
+    }
+
 }

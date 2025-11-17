@@ -59,6 +59,8 @@ export enum ClientToServerEvent {
   GetWaitingRooms = 'getWaitingRooms',
 
   GetEveryUser = "getEveryUser",
+  Typing = "typing",
+  StopTyping = "stopTyping",
 }
 
 export enum ServerToClientEvent {
@@ -165,5 +167,7 @@ export enum ServerToClientEvent {
   EveryUser = "everyUser",
 
   UserConnected = "userConnected",
-  UserDisconnected = "userDisconnected"
+  UserDisconnected = "userDisconnected",
+  UserTyping = "userTyping",
+  UserStopTyping = "userStopTyping",
 }

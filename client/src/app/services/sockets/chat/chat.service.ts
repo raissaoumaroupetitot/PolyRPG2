@@ -14,6 +14,12 @@ import { Subject } from 'rxjs';
 import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
 import { BehaviorSubject } from 'rxjs';
 
+interface TypingEventPayload {
+    uid: string;
+    roomId: string;
+    type: MessageType;
+}
+
 @Injectable({
     providedIn: 'root',
 })
@@ -23,6 +29,8 @@ export class ChatService {
     public messages$ = this.messagesSubject.asObservable();
     private reloadGlobalMessagesSource = new BehaviorSubject<boolean>(false);
     reloadGlobalMessages$ = this.reloadGlobalMessagesSource.asObservable();
+    private typingStatus = new Map<string, boolean>();
+    typingStatusChanged$ = new BehaviorSubject<TypingEventPayload | null>(null);
     triggerReloadGlobalMessages() {
         this.reloadGlobalMessagesSource.next(true);
     }
@@ -30,7 +38,9 @@ export class ChatService {
         private socketCommunication: SocketCommunicationService,
         private http: HttpClient,
         private userAccountService: UserAccountService
-    ) {}
+    ) {
+        this.initTypingListeners;
+    }
 
     sendMessage(content: string, type: MessageType, roomId?: string) {
         if (!content) return;
@@ -117,11 +127,41 @@ export class ChatService {
         );
     }
 
-   getMessagesByRoom(roomCode: string): Observable<ChatMessage[]> {
+    getMessagesByRoom(roomCode: string): Observable<ChatMessage[]> {
         return this.getMessagesByType(MessageType.ROOM, roomCode);
     }
 
     getGlobalMessages(): Observable<ChatMessage[]> {
         return this.getMessagesByType(MessageType.GLOBAL);
+    }
+
+    initTypingListeners() {
+        this.socketCommunication.on<TypingEventPayload>(
+            ServerToClientEvent.UserTyping,
+            (data) => {
+                this.typingStatus.set(data.uid, true);
+                this.typingStatusChanged$.next(data);
+            }
+        );
+
+        this.socketCommunication.on<TypingEventPayload>(
+            ServerToClientEvent.UserStopTyping,
+            (data) => {
+                this.typingStatus.set(data.uid, false);
+                this.typingStatusChanged$.next(data);
+            }
+        );
+    }
+
+    isUserTyping(uid: string): boolean {
+        return this.typingStatus.get(uid) === true;
+    }
+
+    sendTyping(roomId: string | undefined, type: MessageType) {
+        this.socketCommunication.send(ClientToServerEvent.Typing, { roomId, type });
+    }
+
+    sendStopTyping(roomId: string | undefined, type: MessageType) {
+        this.socketCommunication.send(ClientToServerEvent.StopTyping, { roomId, type });
     }
 }

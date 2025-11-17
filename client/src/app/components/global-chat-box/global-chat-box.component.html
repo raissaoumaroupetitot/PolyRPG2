@@ -5,6 +5,23 @@
             <app-chat-message [timestamp]="message.timestamp" [username]="message.username" [message]="message.message"> </app-chat-message>
             }
         </div>
+        <div class="typing-indicator" *ngIf="currentTypingUser">
+            {{ currentTypingUser }} ...
+        </div>
+
+        <div class="input-container chat-active">
+            <label for="chatInput"></label>
+            <input
+                type="text"
+                id="chat-input"
+                [(ngModel)]="newMessage"
+                (keyup.enter)="sendMessage()"
+                (input)="onInputChange()"
+                name="chatInput"
+                placeholder="{{ 'CHANNELS.PLACEHOLDER' | translate }}"
+                maxlength="200"
+            />
+        </div>
         <div class="input-container chat-active">
             <label for="chatInput"></label>
             <input
