@@ -166,11 +166,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.initDebugModeListener();
     this.initCombatListeners();
     this.initGameListeners();
-        if (this._isSpectator) {
-            setTimeout(() => {
-                this.socketCommunicationService.send(ClientToServerEvent.GetRoom);
-            }, 100);
-        }
+    this.socketCommunicationService.send(ClientToServerEvent.GetRoom);
     }
 
     checkSpectatorStatus() {

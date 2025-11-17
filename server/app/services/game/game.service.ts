@@ -629,8 +629,7 @@ export class GameService {
     }
   }
 
-  async private forceEndGame(client: Socket) {
-    const room = this.roomService.getRoom(client);
+  private async forceEndGame(room: Room) {
     if (!room) return;
 
     const activePlayers = room.listPlayers.filter(
@@ -986,54 +985,6 @@ export class GameService {
     );
     this.checkActions(room);
   }
-
-  private emitPlayerDroppedInEventsToRoom(room: Room) {
-    const activePlayer = this.getActivePlayer(room);
-    this.emitEventToRoom(room.roomId, ServerToClientEvent.MapInformation, room);
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.GameGridMapInfo,
-      room
-    );
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.ActivePlayer,
-      activePlayer
-    );
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.OtherPlayerTurn,
-      activePlayer.name
-    );
-    const reachability = room.navigation.findReachableTiles(activePlayer, room);
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.ReachableTiles,
-      reachability
-    );
-    this.checkActions(room);
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.UpdateObjects,
-      room.gameMap.itemPlacement
-    );
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.NewPlayerDroppedIn,
-      room
-    );
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.UpdatePlayerList,
-      room.listPlayers
-    );
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.UpdateVisual,
-      room.listPlayers
-    );
-  }
-
   private emitPlayerDroppedInEventsToRoom(room: Room) {
     const activePlayer = this.getActivePlayer(room);
     this.emitEventToRoom(room.roomId, ServerToClientEvent.MapInformation, room);
@@ -1092,16 +1043,13 @@ export class GameService {
       if (isSpectator && game.gameStatus === GameStatus.Lobby) {
         return { event: "joinError", errorType: "gameNotStarted" };
       }
-      if (!isSpectator && game.gameStatus === GameStatus.Started) {
-        return { event: "joinError", errorType: "gameStarted" };
-      }
     if (
       !isSpectator && (game.gameStatus === GameStatus.Lobby && game.isLocked) ||
       (game.gameStatus === GameStatus.Started && !game.dropInEnabled)
     ) {
       return { event: "joinError", errorType: "roomLocked" };
     }
-    if (game.gameMap.nbPlayers === game.listPlayers.length) {
+    if (!isSpectator && game.gameMap.nbPlayers === game.listPlayers.length) {
       return { event: "joinError", errorType: "roomFull" };
     }
     return { event: "joinedRoom"};
@@ -1511,7 +1459,7 @@ export class GameService {
     );
     if (this.isLastPlayer(room)) {
       console.log("isLastPlayer", room.roomId);
-      this.forceEndGame(socket);
+      this.forceEndGame(room);
       return;
     }
     this.sortPlayersBySpeed(room);
@@ -1676,10 +1624,6 @@ export class GameService {
     }
   }
 
-  private getUserId(socket: Socket): string | null {
-    return socket.data?.userId || null;
-  }
-
   handleQuickElimination(room: Room, loser: Player) {
     if (room.quickEliminationEnabled) {
       if (loser.status === Status.Bot) this.handleBotElimination(room, loser);
@@ -1700,7 +1644,7 @@ export class GameService {
     disconnectedPlayer.status = Status.Disconnected;
 
     if (this.isLastPlayer(room)) {
-      this.emitEventToRoom(room.roomId, ServerToClientEvent.DrawGame);
+      this.forceEndGame(room);
       return;
     }
     this.emitEventToRoom(
@@ -1728,7 +1672,7 @@ export class GameService {
     bot.status = Status.Disconnected;
 
     if (this.isLastPlayer(room)) {
-      this.emitEventToRoom(room.roomId, ServerToClientEvent.DrawGame);
+      this.forceEndGame(room);
       return;
     }
     this.emitEventToRoom(

@@ -205,36 +205,26 @@ export class GameService {
     });
   }
 
-  handleLastRemainingPlayer() {
-    this.socketCommunicationService.on(ServerToClientEvent.DrawGame, () => {
-      console.log("YOU WINNNNN");
-      this.socketCommunicationService.send(ClientToServerEvent.ForceEndGame);
-    });
-  }
 
-    handleEndGame() {
-        this.socketCommunicationService.once(ServerToClientEvent.EndGame, (data: { winner: Player; room: Room }) => {
-            
-            this.removeGamePageListeners();
-            this.postGameService.transferRoomStats(data.room);
-            this.openDialog({
-                title: DialogTitle.EndGame,
-                messages: [this.translateService.instant('DIALOG.MESSAGE.WINNER_ANNOUNCED', {
-                    winner: data.winner?.name || 'Unknown',
-                })],
-                options: [DialogOptions.Close],
-                confirm: false,
-                image: data.winner?.avatar?.src,
-            }).subscribe((result) => {
-                if (result.action === DialogResult.Close) {
-                    this.router.navigate([PathRoute.PostGame], { queryParams: { roomCode: data.room.roomId } });
-                }
-            });
-          }
+  handleEndGame() {
+      this.socketCommunicationService.once(ServerToClientEvent.EndGame, (data: { winner: Player; room: Room }) => {
+          this.removeGamePageListeners();
+          this.postGameService.transferRoomStats(data.room);
+          this.openDialog({
+              title: DialogTitle.EndGame,
+              messages: [this.translateService.instant('DIALOG.MESSAGE.WINNER_ANNOUNCED', {
+                  winner: data.winner?.name || 'Unknown',
+              })],
+              options: [DialogOptions.Close],
+              confirm: false,
+              image: data.winner?.avatar?.src,
+          }).subscribe((result) => {
+              if (result.action === DialogResult.Close) {
+                  this.router.navigate([PathRoute.PostGame], { queryParams: { roomCode: data.room.roomId } });
+              }
+          });
         });
-      }
-    );
-  }
+    }
 
   handleRoomDeleted() {
     this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);

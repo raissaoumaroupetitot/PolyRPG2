@@ -733,11 +733,6 @@ export class SocketGateway
     }
   }
 
-  @SubscribeMessage(ClientToServerEvent.ForceEndGame)
-  async handleForceEndGame(client: Socket) {
-    await this.gameService.forceEndGame(client);
-  }
-
   async handleConnection(client: Socket) {
     this.logger.log(`Client connected: ${client.id}`);
 
