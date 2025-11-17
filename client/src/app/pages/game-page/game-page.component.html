@@ -9,6 +9,11 @@
             [isHeaderHidden]="true"
         />
     </div>
+    @if (isSpectator()) {
+        <div class="spectator-indicator">
+            <span class="flashing-text">{{ 'GAME.SPECTATOR_MODE' | translate }}</span>
+        </div>
+    }
     <div class="left-container">
         @if (!isSpectator()) {
             <div class="player-bar">
@@ -40,7 +45,11 @@
         }
 
         <div class="quit" (click)="handleExit()">
-            <p>{{ 'GAME.QUIT_GAME' | translate }}</p>
+            @if (isSpectator()) {
+                <p>{{ 'GAME.STOP_SPECTATING' | translate }}</p>
+            } @else {
+                <p>{{ 'GAME.QUIT_GAME' | translate }}</p>
+            }
         </div>
     </div>
 

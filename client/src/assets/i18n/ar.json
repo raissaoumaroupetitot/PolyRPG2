@@ -132,6 +132,7 @@
     "JOIN_PAGE": {
         "ENTER_CODE": "أدخل رمز اللعبة",
         "JOIN": "انضمام",
+        "SPECTATE": "المراقبة",
         "ERRORS": {
             "INVALID_FORMAT": "يجب أن يتكون الرمز من 4 أرقام",
             "ROOM_NOT_FOUND": "اللعبة غير موجودة",
@@ -147,6 +148,8 @@
     },
     "GAME": {
         "QUIT_GAME": "التخلي عن اللعبة",
+        "STOP_SPECTATING": "إيقاف المراقبة",
+        "SPECTATOR_MODE": "وضع المراقب",
         "PLAYERS": "اللاعبون",
         "TURN_START_WARNING": "دورك يبدأ خلال",
         "TURN_OF": "دور",

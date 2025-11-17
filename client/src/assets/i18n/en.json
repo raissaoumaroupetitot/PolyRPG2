@@ -140,6 +140,7 @@
   "JOIN_PAGE": {
     "ENTER_CODE": "Please enter room code",
     "JOIN": "Join",
+    "SPECTATE": "Spectate",
     "ERRORS": {
       "INVALID_FORMAT": "The code must consist of 4 digits",
       "ROOM_NOT_FOUND": "The game does not exist",
@@ -155,6 +156,8 @@
   },
   "GAME": {
     "QUIT_GAME": "Quit Game",
+    "STOP_SPECTATING": "Stop spectating",
+    "SPECTATOR_MODE": "Spectator mode",
     "PLAYERS": "Players",
     "TURN_START_WARNING": "Your turn starts in",
     "TURN_OF": "The turn of",

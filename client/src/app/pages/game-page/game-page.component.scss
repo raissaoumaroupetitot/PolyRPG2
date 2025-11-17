@@ -290,6 +290,22 @@ body {
     animation: flash 1s infinite;
 }
 
+.spectator-indicator {
+    position: absolute;
+    top: 1.5rem;
+    left: 2rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 1rem;
+    border: 2px solid var(--secondary-very-light);
+    background: rgba(0, 0, 0, 0.55);
+    color: var(--secondary-very-light);
+    font-weight: bold;
+    letter-spacing: 0.05rem;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+    animation: flash 1.2s infinite;
+    z-index: 3;
+}
+
 .flashing-text {
     animation: flashText 1s infinite;
 }

@@ -118,11 +118,7 @@ export class JoinGameService {
         });
         this.socketCommunicationService.once(ServerToClientEvent.JoinError, (res: string) => {
             const errorMessage = this.getErrorMessage(res) ?? '';
-            if (res === 'gameStarted' && !isSpectator) {
-                this.showSpectatorDialog(accessCode, callback);
-            } else {
-                callback(null, errorMessage);
-            }
+            callback(null, errorMessage);
         });
     }
 
@@ -147,35 +143,6 @@ export class JoinGameService {
         this.gameCreationService.loadedTiles = game.tiles;
         this.gameCreationService.loadedObjects = game.itemPlacement;
         this.gameCreationService.loadedMapName = game.name;
-    }
-
-    private showSpectatorDialog(accessCode: string, callback: (roomInfo: Room | null, message: string) => void) {
-        const dialogRef = this.dialog.open(SimpleDialogComponent, {
-            disableClose: true,
-            data: {
-                title: 'Partie déjà commencée',
-                messages: [
-                    'La partie a déjà commencé.',
-                    'Voulez-vous rejoindre en tant que spectateur ?'
-                ],
-                options: ['Non', 'Oui'],
-                confirm: true,
-            },
-        });
-
-        dialogRef.afterClosed().subscribe((result) => {
-            if (result.action === 'right') {
-                this.handleJoinGame(accessCode, true, (roomInfo: Room | null, message: string) => {
-                    if (roomInfo) {
-                        this.handleJoinLobbyAsSpectator();
-                    } else {
-                        callback(null, message);
-                    }
-                });
-            } else {
-                callback(null, 'La partie a déjà commencé.');
-            }
-        });
     }
 
   private handleBlockedUsersWarning(blockedUsers: string[], roomId: string) {

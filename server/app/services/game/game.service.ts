@@ -179,6 +179,7 @@ export class GameService {
     const room = this.getRoomById(roomId);
     const isAdmin = this.roomService.isPlayerAdmin(socket);
     const player = this.getPlayerById(room, socket);
+    const isSpectator = this.isSpectator(socket);
 
     this.logger.debug(`client ${socket.id} left room ${roomId}`);
 
@@ -199,7 +200,14 @@ export class GameService {
       await this.handleAdminDisconnection(room, socket);
     }
 
-    if (room.gameStatus === GameStatus.Started) {
+    if (isSpectator || !player) {
+      if (!player) {
+        this.logger.warn(
+          `No player entity found for socket ${socket.id} in room ${roomId}; removing socket from room`
+        );
+      }
+      this.removePlayerFromRoom(room, socket);
+    } else if (room.gameStatus === GameStatus.Started) {
       this.handlePlayerLeaveFromStartedGame(room, roomId, socket, player);
     } else {
       this.removePlayerFromRoom(room, socket);
@@ -1033,26 +1041,53 @@ export class GameService {
   }
 
   private connectPlayerToGame(roomId: string, isSpectator: boolean) {
-    const game = this.getRoomById(roomId);
     if (!this.isCodeFormatValid(roomId)) {
       return { event: "joinError", errorType: "invalidFormat" };
     }
+
     if (!this.roomService.isRoomActive(roomId)) {
       return { event: "joinError", errorType: "roomNotFound" };
     }
-      if (isSpectator && game.gameStatus === GameStatus.Lobby) {
-        return { event: "joinError", errorType: "gameNotStarted" };
-      }
-    if (
-      !isSpectator && (game.gameStatus === GameStatus.Lobby && game.isLocked) ||
-      (game.gameStatus === GameStatus.Started && !game.dropInEnabled)
-    ) {
-      return { event: "joinError", errorType: "roomLocked" };
+
+    const game = this.getRoomById(roomId);
+    if (!game) {
+      return { event: "joinError", errorType: "roomNotFound" };
     }
-    if (!isSpectator && game.gameMap.nbPlayers === game.listPlayers.length) {
+
+    if (isSpectator && game.gameStatus === GameStatus.Lobby) {
+      return { event: "joinError", errorType: "gameNotStarted" };
+    }
+
+    if (!isSpectator && this.isRoomFull(game)) {
       return { event: "joinError", errorType: "roomFull" };
     }
-    return { event: "joinedRoom"};
+
+    if (!isSpectator && this.isRoomLockedForRegularPlayer(game)) {
+      return { event: "joinError", errorType: "roomLocked" };
+    }
+
+    return { event: "joinedRoom" };
+  }
+
+  private isRoomFull(room: Room): boolean {
+    return room.listPlayers.length >= room.gameMap.nbPlayers;
+  }
+
+  private isRoomLockedForRegularPlayer(room: Room): boolean {
+    if (room.gameStatus === GameStatus.Lobby) {
+      return room.isLocked;
+    }
+
+    if (room.gameStatus !== GameStatus.Started) {
+      return false;
+    }
+
+    const quickEliminationAllowsJoin =
+      room.quickEliminationEnabled && !this.isRoomFull(room);
+
+    const canDropIn = room.dropInEnabled || quickEliminationAllowsJoin;
+
+    return !canDropIn;
   }
 
   private handleToggleDoor(

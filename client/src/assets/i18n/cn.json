@@ -132,6 +132,7 @@
     "JOIN_PAGE": {
         "ENTER_CODE": "输入游戏代码",
         "JOIN": "加入",
+        "SPECTATE": "旁观",
         "ERRORS": {
             "INVALID_FORMAT": "代码必须由4位数字组成",
             "ROOM_NOT_FOUND": "游戏不存在",
@@ -147,6 +148,8 @@
     },
     "GAME": {
         "QUIT_GAME": "放弃游戏",
+        "STOP_SPECTATING": "停止观战",
+        "SPECTATOR_MODE": "观战模式",
         "PLAYERS": "玩家",
         "TURN_START_WARNING": "您的回合将在以下时间开始",
         "TURN_OF": "回合属于",

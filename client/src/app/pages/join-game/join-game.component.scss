@@ -43,10 +43,18 @@
     font-size: 1.2rem;
 }
 
-.join-game {
+.join-actions {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.join-game,
+.spectate-game {
     border: none;
     margin: 0;
-    margin-top: 2%;
     width: 50%;
     font-family: "Papyrus";
     font-size: 1.2rem;
@@ -55,9 +63,14 @@
     background-color: var(--secondary-very-light);
 }
 
-.join-game:hover {
+.join-game:hover,
+.spectate-game:hover {
     transform: scale(1.1);
     background: var(--primary-gradient);
+}
+
+.spectate-game {
+    background-color: var(--primary-light);
 }
 
 .input-box {

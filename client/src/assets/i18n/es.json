@@ -132,6 +132,7 @@
     "JOIN_PAGE": {
         "ENTER_CODE": "Introduce el código de la partida",
         "JOIN": "Unirse",
+        "SPECTATE": "Observar",
         "ERRORS": {
             "INVALID_FORMAT": "El código debe estar compuesto de 4 dígitos",
             "ROOM_NOT_FOUND": "La partida no existe",
@@ -147,6 +148,8 @@
     },
     "GAME": {
         "QUIT_GAME": "Abandonar la partida",
+        "STOP_SPECTATING": "Dejar de observar",
+        "SPECTATOR_MODE": "Modo espectador",
         "PLAYERS": "Jugadores",
         "TURN_START_WARNING": "Tu turno comienza en",
         "TURN_OF": "El turno de",
