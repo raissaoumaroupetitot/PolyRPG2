@@ -73,6 +73,7 @@ class _GameState extends State<Game> {
     _isActivePlayerSub?.cancel();
     _timeRemainingSub?.cancel();
     _otherPlayerSub?.cancel();
+    widget.gameRoomService.dispose();
     super.dispose();
   }
 
@@ -112,25 +113,6 @@ class _GameState extends State<Game> {
                         border: Border.all(color: Colors.white, width: 1),
                       ),
                     ),
-                    // Container(
-                    //   height: 50,
-                    //   width: 300,
-                    //   margin: const EdgeInsets.only(top: 60),
-                    //   decoration: BoxDecoration(
-                    //     border: Border.all(color: Colors.white, width: 1),
-                    //     borderRadius: BorderRadius.circular(25),
-                    //   ),
-                    //   alignment: Alignment.center,
-                    //   child: const Text(
-                    //     "Abandonner la partie",
-                    //           style: TextStyle(
-                    //           color: Colors.white,
-                    //           fontSize: 18,
-                    //           fontFamily: 'Papyrus',
-                    //           fontWeight: FontWeight.bold,
-                    //         )
-                    //   ),
-                    // ),
                     Container(
                       height: 30,
                       width: 300,
