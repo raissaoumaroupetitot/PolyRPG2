@@ -3,6 +3,7 @@ import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/services/forms/text_form_validtor.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/user-account/user-account.dart';
+import 'package:client_leger/services/chat/chat_unread_service.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:client_leger/utils/constants/assets/background-images.dart';
 import 'package:client_leger/utils/constants/error/error_messages.dart';
@@ -12,6 +13,7 @@ import 'package:client_leger/utils/constants/assets/assets.dart';
 import 'package:client_leger/utils/constants/decoration/box-decoration.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/forms/character-grid.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 
 class Register extends StatefulWidget {
@@ -43,6 +45,7 @@ class _RegisterState extends State<Register> {
   void initState() {
     super.initState();
     _userAccountService = ServiceLocator.userAccount;
+    ThemeConfig.setPaletteByName('gold');
   }
 
   @override
@@ -305,6 +308,9 @@ class _RegisterState extends State<Register> {
                                                   characters[selectedIndex],
                                             );
                                             if (!mounted) return;
+                                            try {
+                                              await ChatUnreadService.I.init();
+                                            } catch (_) {}
                                             // Warm the menu background before navigating
                                             await AppMenuBackground.precache(
                                               context,

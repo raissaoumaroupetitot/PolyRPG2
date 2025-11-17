@@ -2,6 +2,7 @@ import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/shop/shop_service.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
+import 'package:client_leger/screens/rankings/rankings.dart';
 import 'package:client_leger/widgets/shop/shop_card.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
@@ -10,6 +11,7 @@ import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
 import 'package:client_leger/models/shop/shop_items.dart';
+import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
 
 class ShopPage extends StatefulWidget {
   const ShopPage({super.key});
@@ -30,75 +32,87 @@ class _ShopPageState extends State<ShopPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ThemedBackground(
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppHeader(
-                title: 'Boutique',
-                showShop: false,
-                onBack: () => Navigator.of(context).maybePop(),
-                onTapSettings: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SettingsPage()),
-                  );
-                },
-                onTapLogout: () => performLogoutFlow(context),
-              ),
-              const Divider(color: Colors.white, height: 16, thickness: 1),
-              const SizedBox(height: 8),
-              Expanded(
-                child: DefaultTabController(
-                  length: 3,
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: ValueListenableBuilder<ThemePalette>(
-                            valueListenable: ThemeConfig.palette,
-                            builder: (context, palette, _) {
-                              return TabBar(
-                                isScrollable: true,
-                                indicatorColor: palette.primary,
-                                labelColor: palette.primary,
-                                unselectedLabelColor: palette.mainTextColor
-                                    .withOpacity(0.7),
-                                labelStyle: const TextStyle(
-                                  fontFamily: FontFamily.PAPYRUS,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 18,
-                                ),
-                                tabs: const [
-                                  Tab(text: "Icônes d'Avatar"),
-                                  Tab(text: "Fonds d'écran"),
-                                  Tab(text: 'Thèmes visuels'),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: TabBarView(
-                          children: [
-                            _AvatarsTab(shop: _shop),
-                            _BackgroundsTab(shop: _shop),
-                            _ThemesTab(shop: _shop),
-                          ],
-                        ),
-                      ),
-                    ],
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          ThemedBackground(
+            child: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppHeader(
+                    title: 'Boutique',
+                    showShop: false,
+                    onBack: () => Navigator.of(context).maybePop(),
+                    onTapRankings: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const RankingsPage()),
+                      );
+                    },
+                    onTapSettings: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SettingsPage()),
+                      );
+                    },
+                    onTapLogout: () => performLogoutFlow(context),
                   ),
-                ),
+                  const Divider(color: Colors.white, height: 16, thickness: 1),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: DefaultTabController(
+                      length: 3,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: ValueListenableBuilder<ThemePalette>(
+                                valueListenable: ThemeConfig.palette,
+                                builder: (context, palette, _) {
+                                  return TabBar(
+                                    isScrollable: true,
+                                    indicatorColor: palette.primary,
+                                    labelColor: palette.primary,
+                                    unselectedLabelColor: palette.mainTextColor
+                                        .withOpacity(0.7),
+                                    labelStyle: const TextStyle(
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 18,
+                                    ),
+                                    tabs: const [
+                                      Tab(text: "Icônes d'Avatar"),
+                                      Tab(text: "Fonds d'écran"),
+                                      Tab(text: 'Thèmes visuels'),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Expanded(
+                            child: TabBarView(
+                              children: [
+                                _AvatarsTab(shop: _shop),
+                                _BackgroundsTab(shop: _shop),
+                                _ThemesTab(shop: _shop),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          const ChatFriendsOverlay(),
+        ],
       ),
     );
   }

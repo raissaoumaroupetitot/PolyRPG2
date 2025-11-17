@@ -244,6 +244,38 @@ class UserAccountService {
     accountDetails.value = {...curr, ...updatedUser};
   }
 
+  Future<void> deleteUserAccount() async {
+    try {
+      final token = await authService.getToken(forceRefresh: false);
+
+      final resp = await httpClient.delete(
+        Uri.parse('$serverBaseUrl/api/user/'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (resp.statusCode != 200 &&
+          resp.statusCode != 201 &&
+          resp.statusCode != 204) {
+        try {
+          final err = jsonDecode(resp.body);
+          final msg = err is Map<String, dynamic>
+              ? (err['message'] ?? resp.body).toString()
+              : resp.body.toString();
+          throw Exception(msg);
+        } catch (_) {
+          throw Exception('${resp.statusCode}');
+        }
+      }
+
+      // Local cleanup
+      await authService.signOut();
+      SocketService.I.disconnect();
+      accountDetails.value = null;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   // Fetches the user's currently selected theme from the backend and applies it
   // locally via ThemeConfig. Non-fatal: failures are ignored.
   Future<void> _applySelectedThemeFromServer() async {
@@ -273,6 +305,41 @@ class UserAccountService {
       }
     } catch (_) {
       // ignore any error; keep current theme
+    }
+  }
+
+  void adjustBalance(int delta, {bool addToLifetimeEarnings = false}) {
+    final current = accountDetails.value;
+    if (current == null) {
+      if (kDebugMode) {
+        print('Cannot adjust balance: account details not loaded');
+      }
+      return;
+    }
+
+    final currentBalance = (current['balance'] as num?)?.toInt() ?? 0;
+    final newBalance = currentBalance + delta;
+
+    updateBalance(newBalance, addToLifetimeEarnings: addToLifetimeEarnings);
+  }
+
+  void updateBalance(int amount, {bool addToLifetimeEarnings = false}) {
+    if (!SocketService.I.isConnected) {
+      if (kDebugMode) {
+        print('Socket not connected, cannot update balance');
+      }
+      return;
+    }
+
+    SocketService.I.emit('updateUserBalance', {
+      'amount': amount,
+      'addToLifetimeEarnings': addToLifetimeEarnings,
+    });
+
+    // Optimistically update local balance
+    final current = accountDetails.value;
+    if (current != null) {
+      accountDetails.value = {...current, 'balance': amount};
     }
   }
 }

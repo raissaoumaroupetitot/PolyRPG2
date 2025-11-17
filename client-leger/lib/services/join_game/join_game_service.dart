@@ -4,11 +4,28 @@ import 'package:flutter/material.dart';
 class Room {
   final String roomId;
   final List<dynamic> availableAvatars;
-  Room({required this.roomId, required this.availableAvatars});
-  factory Room.fromJson(Map<String, dynamic> j) => Room(
-    roomId: j['roomId']?.toString() ?? '',
-    availableAvatars: (j['availableAvatars'] as List?) ?? const [],
-  );
+  final int entryFee;
+
+  Room({
+    required this.roomId,
+    required this.availableAvatars,
+    required this.entryFee,
+  });
+
+  factory Room.fromJson(Map<String, dynamic> j) {
+    final dynamic feeRaw = j['entryFee'];
+    int fee = 0;
+    if (feeRaw is num) {
+      fee = feeRaw.toInt();
+    } else if (feeRaw != null) {
+      fee = int.tryParse(feeRaw.toString()) ?? 0;
+    }
+    return Room(
+      roomId: j['roomId']?.toString() ?? '',
+      availableAvatars: (j['availableAvatars'] as List?) ?? const [],
+      entryFee: fee,
+    );
+  }
 }
 
 class Player {
@@ -183,6 +200,15 @@ class JoinGameService {
       'spawnPosition': {'x': -1, 'y': -1},
       'behavior': 'sentient',
       'collectedItems': <dynamic>[],
+      // TODO: TEMPORARY
+      'assignedChallenge': {
+        'id': 0,
+        'key': 'explorer',
+        'title': "CHALLENGES.EXPLORER.TITLE",
+        'description': "CHALLENGES.EXPLORER.DESCRIPTION",
+        'goal': 5,
+        'reward': 50,
+      }
     };
   }
 

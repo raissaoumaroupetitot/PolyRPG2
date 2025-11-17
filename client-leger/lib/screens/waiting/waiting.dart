@@ -26,6 +26,7 @@ class WaitingPage extends StatefulWidget {
     this.initialMapName,
     this.initialMode,
     this.initialAvailability,
+    this.initialEntryFee,
   });
 
   final String roomCode;
@@ -35,6 +36,7 @@ class WaitingPage extends StatefulWidget {
   final String? initialMapName;
   final String? initialMode;
   final String? initialAvailability; // 'public' | 'friends-only'
+  final int? initialEntryFee;
 
   @override
   State<WaitingPage> createState() => _WaitingPageState();
@@ -51,6 +53,8 @@ class _WaitingPageState extends State<WaitingPage> {
   String _availability = '';
   String _username = '';
   bool _hasLeftRoom = false;
+  int _entryFee = 0;
+  StreamSubscription<int>? _entryFeeSub;
 
   StreamSubscription<List<LobbyPlayer>>? _playersSub;
   StreamSubscription<bool>? _adminSub;
@@ -235,6 +239,9 @@ class _WaitingPageState extends State<WaitingPage> {
     _mapNameSub = _service.mapName$.listen((name) {
       if (mounted) setState(() => _mapName = name);
     });
+    _entryFeeSub = _service.entryFee$.listen((fee) {
+      if (mounted) setState(() => _entryFee = fee);
+    });
     _startSub = _service.startGame$.listen((room) {
       if (!mounted) return;
       _service.dispose();
@@ -313,6 +320,9 @@ class _WaitingPageState extends State<WaitingPage> {
         widget.initialAvailability!.isNotEmpty) {
       _availability = widget.initialAvailability!;
     }
+    if (widget.initialEntryFee != null) {
+      _entryFee = widget.initialEntryFee!;
+    }
     _initializeUsername();
     _service.seedInitialInfo(
       mapName: _mapName,
@@ -335,7 +345,7 @@ class _WaitingPageState extends State<WaitingPage> {
   (double minW, double maxW) _cardWidthsForCount(int count) {
     double base;
     if (count <= 4) {
-      base = 250;
+      base = 230;
     } else if (count == 5) {
       base = 190;
     } else if (count == 6) {
@@ -360,6 +370,7 @@ class _WaitingPageState extends State<WaitingPage> {
     _startSub?.cancel();
     _kickSub?.cancel();
     _deletedSub?.cancel();
+    _entryFeeSub?.cancel();
     // Inform server if user leaves the waiting page
     if (!_hasLeftRoom) {
       _service.leaveRoom();
@@ -406,6 +417,7 @@ class _WaitingPageState extends State<WaitingPage> {
                           }
                           Navigator.of(context).maybePop();
                         },
+                        showRankings: false,
                         showShop: false,
                         showSettings: false,
                         showLogout: false,
@@ -442,6 +454,7 @@ class _WaitingPageState extends State<WaitingPage> {
                     mapName: _mapName,
                     mode: _mode,
                     availability: _availability,
+                    entryFee: _entryFee,
                     showBotAction: _isAdmin,
                     onAddBot: _onAddBotPressed,
                     isLocked: _isLocked,
@@ -470,20 +483,7 @@ class _WaitingPageState extends State<WaitingPage> {
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Left chat panel
-                              Flexible(
-                                flex: 2,
-                                child: SizedBox(
-                                  height: double.infinity,
-                                  child: WaitingChat(
-                                    roomCode: widget.roomCode,
-                                    username: _username,
-                                    compact: true,
-                                    reactionsGrid: true,
-                                    reactionsGridColumns: 2,
-                                  ),
-                                ),
-                              ),
+                              // Players area on the left
                               Expanded(
                                 flex: 7,
                                 child: Builder(
@@ -510,11 +510,25 @@ class _WaitingPageState extends State<WaitingPage> {
                                     // so it appears closer to the page center instead of too far right.
                                     return (_players.length == 1)
                                         ? Transform.translate(
-                                            offset: const Offset(-130, 0),
+                                            offset: const Offset(130, 0),
                                             child: row,
                                           )
                                         : row;
                                   },
+                                ),
+                              ),
+                              // Chat panel moved to the right
+                              Flexible(
+                                flex: 2,
+                                child: SizedBox(
+                                  height: double.infinity,
+                                  child: WaitingChat(
+                                    roomCode: widget.roomCode,
+                                    username: _username,
+                                    compact: true,
+                                    reactionsGrid: true,
+                                    reactionsGridColumns: 2,
+                                  ),
                                 ),
                               ),
                             ],

@@ -35,6 +35,9 @@ class StatActionButton extends StatelessWidget {
           textStyle: WidgetStateProperty.all(
             const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
           ),
+          padding: WidgetStateProperty.all(
+            const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          ),
           minimumSize: WidgetStateProperty.all(
             Size(minWidth ?? buttonWidth, minHeight ?? buttonHeight),
           ),
@@ -52,6 +55,9 @@ class StatActionButton extends StatelessWidget {
         },
         child: Text(
           buttonText,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.clip,
           style: TextStyle(
             fontFamily: FontFamily.PAPYRUS,
             fontWeight: FontWeight.bold,

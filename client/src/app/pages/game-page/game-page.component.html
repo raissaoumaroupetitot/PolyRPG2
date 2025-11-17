@@ -13,18 +13,14 @@
         <div class="player-bar">
             <app-player-info-inventory
                 class="player-bar"
-                [playerId]="getSocketId()"
+                [playerId]="getUserId()"
                 [activePlayer]="activePlayer">
             </app-player-info-inventory>
         </div>
 
         @if(!isChannelsBarOpen){
             <div class="chat">
-                <!-- <app-chat-box
-                    [isToggleable]="true"
-                    [areLogsVisible]="true"
-                    (chatFocusChange)="onChatFocus($event)">
-                </app-chat-box> -->
+                <app-chat-box [isToggleable]="false"></app-chat-box>
             </div>
         } @else {
             <div class="timer-container">
@@ -53,6 +49,12 @@
             <p id="player-count">
                 {{ getPlayerCount() }} {{ 'GAME.PLAYERS' | translate }}
             </p>
+             @if (isQuickEliminationEnabled()){
+                <p id="debug-mode">{{ 'GAME_CREATION.QUICK_ELIMINATION' | translate }}</p>
+            }
+             @if (isDropInEnabled()){
+                <p id="debug-mode">DropIn/DropOut</p>
+            }
             @if (isDebugMode()){
                 <p id="debug-mode">{{ 'GAME.DEBUG_MODE' | translate }}</p>
             }
@@ -108,7 +110,7 @@
         </div>
 
         <div class="players">
-            @for (player of allPlayers; track player.id;){
+            @for (player of allPlayers; track player.uid;){
                 <app-ingame-players-sidebar [sidebarPlayer]="player"></app-ingame-players-sidebar>
             }
         </div>

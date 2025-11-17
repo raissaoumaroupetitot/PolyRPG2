@@ -6,6 +6,7 @@ class WaitingHeader extends StatelessWidget {
   final String mapName;
   final String mode;
   final String availability; // 'public' | 'friends-only' | ''
+  final int entryFee;
   final bool showBotAction;
   final VoidCallback? onAddBot;
   final bool isLocked;
@@ -17,6 +18,7 @@ class WaitingHeader extends StatelessWidget {
     required this.mapName,
     this.mode = '',
     this.availability = '',
+    this.entryFee = 0,
     this.showBotAction = false,
     this.onAddBot,
     this.isLocked = false,
@@ -43,6 +45,7 @@ class WaitingHeader extends StatelessWidget {
                   if (mode.isNotEmpty) _pill(text: mode),
                   if (availability.isNotEmpty)
                     _pill(text: _availabilityLabel(availability)),
+                  if (!entryFee.isNaN) _pill(text: _entryFeeLabel(entryFee)),
                 ],
               ),
             ),
@@ -71,16 +74,16 @@ class WaitingHeader extends StatelessWidget {
 
   Widget _pill({required String text, bool highlight = false}) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(highlight ? 0.35 : 0.3),
+        color: Colors.black.withValues(alpha: highlight ? 0.35 : 0.3),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         text,
         style: TextStyle(
           color: highlight ? Colors.amber : Colors.white,
-          fontSize: 20,
+          fontSize: 17,
           fontFamily: FontFamily.PAPYRUS,
           fontWeight: FontWeight.w600,
         ),
@@ -99,6 +102,8 @@ class WaitingHeader extends StatelessWidget {
     }
   }
 
+  String _entryFeeLabel(int fee) => "Prix d'entrée : $fee\$";
+
   Widget _lockControl({
     required bool isLocked,
     ValueChanged<bool>? onChanged,
@@ -107,7 +112,7 @@ class WaitingHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(enabled ? 0.35 : 0.2),
+        color: Colors.black.withValues(alpha: enabled ? 0.35 : 0.2),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -116,7 +121,7 @@ class WaitingHeader extends StatelessWidget {
           const Text(
             'Verrouiller la salle',
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 15,
               fontFamily: FontFamily.PAPYRUS,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -138,7 +143,7 @@ class WaitingHeader extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.6),
+            color: Colors.black.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: Colors.white24),
           ),
@@ -151,7 +156,7 @@ class WaitingHeader extends StatelessWidget {
                 'Ajouter bot',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 18,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                   fontFamily: FontFamily.PAPYRUS,
                 ),

@@ -7,8 +7,10 @@ import 'game_card.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/shop/shop.dart';
+import 'package:client_leger/screens/rankings/rankings.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
+import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
 
 class CreateGame extends StatefulWidget {
   @override
@@ -69,34 +71,46 @@ class _CreateGameState extends State<CreateGame> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ThemedBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              AppHeader(
-                title: createGameTitle,
-                onBack: () => Navigator.of(context).maybePop(),
-                onTapSettings: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SettingsPage()),
-                  );
-                },
-                onTapShop: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ShopPage()),
-                  );
-                },
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          ThemedBackground(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  AppHeader(
+                    title: createGameTitle,
+                    onBack: () => Navigator.of(context).maybePop(),
+                    onTapRankings: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const RankingsPage()),
+                      );
+                    },
+                    onTapSettings: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SettingsPage()),
+                      );
+                    },
+                    onTapShop: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ShopPage()),
+                      );
+                    },
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Divider(color: Colors.white70),
+                  ),
+                  Expanded(child: _buildBody()),
+                ],
               ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.0),
-                child: Divider(color: Colors.white70),
-              ),
-              Expanded(child: _buildBody()),
-            ],
+            ),
           ),
-        ),
+          const ChatFriendsOverlay(),
+        ],
       ),
     );
   }

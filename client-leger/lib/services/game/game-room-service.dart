@@ -44,6 +44,7 @@ class GameRoomService {
       BehaviorSubject<bool>.seeded(false);
 
   final _otherPlayerTurnCtrl = StreamController<String>.broadcast();
+  final _endGameController = StreamController<Map<String, dynamic>>.broadcast();
 
   // NOT USED YET (1 AFTER)
   final _positionActivePlayerCtrl = StreamController<Position?>.broadcast();
@@ -85,6 +86,7 @@ class GameRoomService {
   Stream<List<Position>> get reachableTiles$ => _reachableTilesCtrl.stream;
   Stream<List<Position>> get doorsTarget$ => _doorsTargetCtrl.stream;
   Stream<List<Position>> get path$ => _pathCtrl.stream;
+  Stream<Map<String, dynamic>> get endGame$ => _endGameController.stream;
 
   // COMBAT STREAM
   Stream<bool> get isAttackAround$ => _attackAroundCtrl.stream;
@@ -95,6 +97,7 @@ class GameRoomService {
   Stream<Player?> get opponentPlayer$ => _opponentPlayerCtrl.stream;
 
   String otherPlayerName = "";
+  Map<String, dynamic>? currentRoom;
 
   void initialize() {
     socket.connect().then((_) {
@@ -102,6 +105,7 @@ class GameRoomService {
         Map<String, dynamic>? room;
         if (data is Map) {
           room = Map<String, dynamic>.from(data);
+          currentRoom = room;
           _roomCtrl.add(room);
           final allPlayers = _parsePlayerList(data["listPlayers"]);
           _listPlayerCtrl.add(allPlayers);
@@ -218,6 +222,20 @@ class GameRoomService {
 
       socket.on("turnEnded", (_) {
         onBeforeStartTurn();
+      });
+
+      socket.on('endGame', (data) {
+        _endGameController.add(data);
+
+        if (data is Map && data["room"] != null) {
+          final room = Map<String, dynamic>.from(data["room"]);
+          currentRoom = room;
+          _roomCtrl.add(room);
+        }
+      });
+
+      socket.on('drawGame', (data) {
+        socket.emit("forceEndGame");
       });
 
       // COMBAT
@@ -494,6 +512,7 @@ class GameRoomService {
     _otherPlayerTurnCtrl.close();
     _positionActivePlayerCtrl.close();
     _itemsPlacementCtrl.close();
+    _endGameController.close();
     _tilesGridCtrl.close();
     _isActionDoorToggledCtrl.close();
     _doorsTargetCtrl.close();

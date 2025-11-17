@@ -35,16 +35,19 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
         await this.socketService.connect();
         this.loadGlobalMessages();
         this.messageSubscription = new Subscription();
-        
+
+        this.chatService.reloadGlobalMessages$.subscribe((reload) => {
+            if (reload) {
+            this.loadGlobalMessages();
+            }
+        });
+
         this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
             if (type !== MessageType.GLOBAL) return;
-
             if (this.isBlockedMessage(message)) return; 
-
             this.messages.push(message);
-            });
-
-    }
+        });
+        }
 
     ngAfterViewChecked() {
         this.scrollToBottom();
