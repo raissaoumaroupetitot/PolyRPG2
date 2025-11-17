@@ -531,6 +531,7 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.GetRoom)
   handleGetRoom(client: Socket) {
     const room = this.roomService.getRoom(client);
+    if (!room) return;
     client.emit(ServerToClientEvent.ObtainRoomInfo, room);
     client.emit(ServerToClientEvent.MapInformation, room);
     client.emit(ServerToClientEvent.GameGridMapInfo, room);
@@ -539,6 +540,8 @@ export class SocketGateway
     if (activePlayer) {
       client.emit(ServerToClientEvent.ActivePlayer, activePlayer);
     }
+    
+    this.combatService.syncWithCombat(room.roomId, client);
   }
 
   @SubscribeMessage(ClientToServerEvent.GetAllUsers)

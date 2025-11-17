@@ -171,6 +171,29 @@ export class CombatService {
         });
     }
 
+    syncWithCombat(roomId: string, client: Socket) {
+        const combatInfos = this.combatInfos.get(roomId);
+        if (!combatInfos) return;
+
+        const { combatPlayers, room } = combatInfos;
+        const activePlayer = room.listPlayers.find((player) => player.isActive);
+        const isActivePlayerAttacker = activePlayer
+            ? combatPlayers.attacker.id === activePlayer.id
+            : true;
+
+        client.emit(ServerToClientEvent.StartFight, {
+            combatPlayers,
+            isActivePlayerAttacker,
+        });
+        client.emit(ServerToClientEvent.CombatInProgress);
+
+        const fightTimer = this.gameService.getFightTimer(roomId);
+        const timeRemaining = fightTimer?.getTimeRemaining?.();
+        if (typeof timeRemaining === "number") {
+            client.emit(ServerToClientEvent.CombatTime, timeRemaining);
+        }
+    }
+
     private emitEventToRoom(roomId: string, event: string, data?) {
         this.gameService.emitEventToRoom(roomId, event, data);
     }
