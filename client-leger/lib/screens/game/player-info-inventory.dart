@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:client_leger/interfaces/attributes.dart';
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/interfaces/position.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
@@ -25,6 +26,9 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
   List<Player>? listAllPlayersDynamic;
   Player? localPlayer;
   int? movementPoints;
+  int? currentHealth;
+  int? maxHealth;
+  // double? healthPercentage;
 
   void _bindToGameRoomService() {
     _listAllPlayersSub = widget.gameRoomService.listPlayers$.listen((
@@ -34,7 +38,8 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
         setState(() {
           listAllPlayersDynamic = allPlayers;
           localPlayer = getLocalPlayer(listAllPlayersDynamic);
-          movementPoints = localPlayer?.attributes["movementPointsLeft"];
+          movementPoints = localPlayer?.attributes.movementPointsLeft;
+          maxHealth = localPlayer?.attributes.totalHp;
         });
     });
 
@@ -46,8 +51,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
           if (localPlayer?.name == activePlayer.name) {
             localPlayer?.attributes = activePlayer.attributes;
             localPlayer?.inventory = activePlayer.inventory;
-            localPlayer?.attributes["currentHp"] =
-                activePlayer.attributes["totalHp"];
+            localPlayer?.attributes.currentHp = activePlayer.attributes.totalHp;
           }
         });
       }
@@ -62,7 +66,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
           .map((p) => Player.fromJson(Map<String, dynamic>.from(p)))
           .toList();
       localPlayer = getLocalPlayer(listAllPlayersStatic);
-      movementPoints = localPlayer?.attributes["speed"];
+      movementPoints = localPlayer?.attributes.speed;
     }
     _bindToGameRoomService();
   }
@@ -85,6 +89,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
         id: '',
         isActive: false,
         name: '',
+        attributes: Attributes.empty(),
         inventory: [],
         position: Position(x: 0, y: 0),
         positionHistory: [],
@@ -94,13 +99,21 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
     );
   }
 
+  bool isD4Attack(Player? localPlayer) {
+    return localPlayer?.attributes.atkDiceMax == 4;
+  }
+
+  bool isD4Defense(Player? localPlayer) {
+    return localPlayer?.attributes.defDiceMax == 4;
+  }
+
   @override
   Widget build(BuildContext context) {
-    int currentHealth = 3;
-    int maxHealth = 4;
-    double healthPercentage = currentHealth / maxHealth;
+    // int currentHealth = 3;
+    // int maxHealth = 4;
+    double healthPercentage = 1;
     // bool isD4Attack = true;
-    int actionPoints = localPlayer?.attributes["actionPoints"] ?? 0;
+    int actionPoints = localPlayer?.attributes.actionPoints ?? 0;
     return Container(
       margin: const EdgeInsets.all(10),
       child: Column(
@@ -185,7 +198,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                               child: Padding(
                                 padding: const EdgeInsets.only(left: 8),
                                 child: Text(
-                                  "$currentHealth/$maxHealth",
+                                  "$maxHealth/$maxHealth",
                                   style: const TextStyle(
                                     color: Color.fromRGBO(255, 245, 194, 1.0),
                                     fontSize: 16,
@@ -208,8 +221,8 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                     ),
                     Container(
                       margin: const EdgeInsets.only(left: 16),
-                      child: const Text(
-                        "Rap: 6",
+                      child: Text(
+                        "Rap: ${localPlayer?.attributes.speed}",
                         style: TextStyle(
                           color: Color.fromRGBO(255, 245, 194, 1.0),
                           fontSize: 16,
@@ -235,9 +248,9 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                           ),
                         ),
                         Image.asset(
-                          // isD4Attack ?
-                          'assets/images/icones/D4.png',
-                          // : 'assets/images/icones/D6.png',
+                          isD4Attack(localPlayer)
+                              ? 'assets/images/icones/D4.png'
+                              : 'assets/images/icones/D6.png',
                           width: 20,
                           height: 20,
                           fit: BoxFit.cover,
@@ -260,9 +273,9 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                           ),
                         ),
                         Image.asset(
-                          // isD4Attack?
-                          'assets/images/icones/D6.png',
-                          // : 'assets/images/icones/D4.png',
+                          isD4Defense(localPlayer)
+                              ? 'assets/images/icones/D4.png'
+                              : 'assets/images/icones/D6.png',
                           width: 20,
                           height: 20,
                           fit: BoxFit.cover,
