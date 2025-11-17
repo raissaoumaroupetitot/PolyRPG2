@@ -65,7 +65,6 @@ export class GameService {
         this.socketCommunicationService.send(ClientToServerEvent.JoinRoom, roomCode);
 
         this.socketCommunicationService.on(ServerToClientEvent.JoinedRoom, (roomInfo: Room) => {
-            // console.log("Room Info: " + roomInfo.gameAvailability);
             this.isJoined = true;
             this.roomId = roomInfo.roomId;
             this.selectedGame = roomInfo.gameMap;
@@ -164,11 +163,6 @@ export class GameService {
             
             this.removeGamePageListeners();
             this.postGameService.transferRoomStats(data.room);
-            console.log('[END_GAME] Received EndGame event:', data);
-            console.log('[END_GAME] Winner:', data.winner);
-            console.log('[END_GAME] Winner name:', data.winner?.name);
-            console.log('[END_GAME] Winner avatar:', data.winner?.avatar);
-            console.log('[END_GAME] Winner avatar src:', data.winner?.avatar?.src);
             this.openDialog({
                 title: DialogTitle.EndGame,
                 messages: [this.translateService.instant('DIALOG.MESSAGE.WINNER_ANNOUNCED', {

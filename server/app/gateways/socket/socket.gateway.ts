@@ -125,6 +125,12 @@ export class SocketGateway
     client.emit(ServerToClientEvent.WaitingRoomsUpdated, waitingRooms);
   }
 
+  @SubscribeMessage(ClientToServerEvent.GetSpectatorStatus)
+  handleGetSpectatorStatus(client: Socket) {
+    const isSpectator = this.gameService.isSpectator(client);
+    client.emit(ServerToClientEvent.SpectatorStatus, isSpectator);
+  }
+
   @SubscribeMessage(ClientToServerEvent.CreatePlayer)
   handleCreatePlayer(client: Socket, player: Player) {
     if (this.blockSpectator(client)) return;

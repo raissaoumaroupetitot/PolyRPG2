@@ -2,9 +2,10 @@ import { IMessage } from '@app/interfaces/message.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { RoomService } from '@app/services/room/room.service';
 import { PrivateRoomService } from '@app/services/private-room/private-room.service';
+import { GameService } from '@app/services/game/game.service';
 import { ServerToClientEvent } from '@common/socket.events';
 import { MessageType } from '@common/interfaces/message-type';
-import { Injectable } from '@nestjs/common';
+import { Injectable, forwardRef, Inject } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 
 @Injectable()
@@ -13,6 +14,8 @@ export class MessageService {
         private chatService: ChatService,
         private roomService: RoomService,
         private privateRoomService: PrivateRoomService,
+        @Inject(forwardRef(() => GameService))
+        private gameService: GameService,
     ) {}
 
     async onMessageReceived(client: Socket, server: Server, message: IMessage) {
@@ -70,7 +73,26 @@ export class MessageService {
                 const room = this.roomService.getRoom(client);
 
                 if (!room || room.roomId !== message.roomId) {
-                    client.emit(ServerToClientEvent.ErrorMessage, 'Impossible d’envoyer un message dans cette salle');
+                    client.emit(ServerToClientEvent.ErrorMessage, "Impossible d'envoyer un message dans cette salle");
+                    return;
+                }
+
+                processedMessage = {
+                    ...message,
+                    roomId: room.roomId,
+                    username: authenticatedUsername,
+                    senderUid: authenticatedUserId,
+                    timestamp: serverTimestamp,
+                };
+
+                break;
+            }
+
+            case MessageType.SPECTATOR: {
+                const room = this.roomService.getRoom(client);
+
+                if (!room || room.roomId !== message.roomId) {
+                    client.emit(ServerToClientEvent.ErrorMessage, "Impossible d'envoyer un message dans cette salle");
                     return;
                 }
 
@@ -156,6 +178,27 @@ export class MessageService {
                     for (const socket of socketsInRoom) {
                         const targetUid = socket.data?.userId;
                         if (!targetUid) continue;
+
+                        if (this.gameService.isSpectatorById(socket.id)) continue;
+
+                        const blocked = await this.privateRoomService.isBlockedBetween(senderUid, targetUid);
+                        if (!blocked) {
+                            socket.emit(ServerToClientEvent.MessageReceived, normalized);
+                        }
+                    }
+                    break;
+                }
+
+                case MessageType.SPECTATOR: {
+                    const senderUid = normalized.senderUid!;
+
+                    const socketsInRoom = await server.in(normalized.roomId!).fetchSockets();
+
+                    for (const socket of socketsInRoom) {
+                        const targetUid = socket.data?.userId;
+                        if (!targetUid) continue;
+
+                        if (!this.gameService.isSpectatorById(socket.id)) continue;
 
                         const blocked = await this.privateRoomService.isBlockedBetween(senderUid, targetUid);
                         if (!blocked) {

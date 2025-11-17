@@ -207,8 +207,8 @@ export class GameService {
     room.navigation.removeUnusedSpawnPoints();
     room.listPlayers[0].isActive = true;
     const realPlayersUids = room.listPlayers
-      .filter((player) => player.status !== Status.Bot)
-      .map((player) => player.uid);
+      .filter((player) => player.status !== Status.Bot && player.uid)
+      .map((player) => player.uid as string);
     this.userStatisticsService.incrementNumOfPartiesPlayed(
       realPlayersUids,
       room.gameMap.mode === GameMode.Classic
@@ -369,8 +369,8 @@ export class GameService {
     }
     
     const realPlayersUids = room.listPlayers
-      .filter((player) => player.status !== Status.Bot)
-      .map((player) => player.uid);
+      .filter((player) => player.status !== Status.Bot && player.uid)
+      .map((player) => player.uid as string);
     console.log("GAME DURATION END GAME");
     console.log(room.stopwatch.getElapsedTime());
     this.userStatisticsService.addGameDurationForPlayers(
@@ -393,7 +393,7 @@ export class GameService {
 
   incrementChallengesCompletedForPlayers(players: Player[]) {
       for (const player of players) {
-          if (this.isChallengeAchieved(player)) {
+          if (player.uid && this.isChallengeAchieved(player)) {
               this.userStatisticsService.incrementChallengesCompleted(player.uid);
           }
       }
@@ -1304,6 +1304,16 @@ export class GameService {
 
   isSpectator(client: Socket): boolean {
     return this.spectatorSocketList.includes(client);
+  }
+
+  isSpectatorById(socketId: string): boolean {
+    return this.spectatorSocketList.some(spectator => spectator.id === socketId);
+  }
+
+  getSpectators(roomId: string): Socket[] {
+    return this.spectatorSocketList.filter(spectator => 
+      this.roomService.getRoomId(spectator) === roomId
+    );
   }
 
   private async checkFriendsOnlyAccess(

@@ -42,6 +42,10 @@ export class UserStatisticsService {
   }
 
   async incrementNumOfPartiesWon(uid: string) {
+    if (!uid || uid.trim() === '') {
+      console.warn(`Skipping increment parties won: Invalid or empty UID`);
+      return;
+    }
     await this.incrementStat(uid, "numOfPartiesWon");
   }
 
@@ -52,6 +56,11 @@ export class UserStatisticsService {
   }
 
   async addGameDurationForPlayer(uid: string, gameDuration: number) {
+    if (!uid || uid.trim() === '') {
+      console.warn(`Skipping add game duration: Invalid or empty UID`);
+      return;
+    }
+    
     try {
       const docRef = this.firebaseAdmin
         .firestore()
@@ -85,6 +94,11 @@ export class UserStatisticsService {
   }
 
   private async incrementStat(uid: string, fieldToUpdate: string) {
+    if (!uid || uid.trim() === '') {
+      console.warn(`Skipping increment for ${fieldToUpdate}: Invalid or empty UID`);
+      return;
+    }
+    
     try {
       const docRef = this.firebaseAdmin
         .firestore()

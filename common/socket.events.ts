@@ -58,6 +58,7 @@ export enum ClientToServerEvent {
   GetWaitingRooms = 'getWaitingRooms',
 
   GetEveryUser = "getEveryUser",
+  GetSpectatorStatus = "getSpectatorStatus",
 }
 
 export enum ServerToClientEvent {
@@ -161,4 +162,5 @@ export enum ServerToClientEvent {
   MapsListUpdated = "MapsListUpdated",
 
   EveryUser = "everyUser",
+  SpectatorStatus = "spectatorStatus",
 }

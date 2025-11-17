@@ -10,7 +10,7 @@
         />
     </div>
     <div class="left-container">
-        @if (!isSpectator) {
+        @if (!isSpectator()) {
             <div class="player-bar">
                 <app-player-info-inventory
                     class="player-bar"
@@ -22,7 +22,7 @@
 
         @if(!isChannelsBarOpen){
             <div class="chat">
-                <app-chat-box [isToggleable]="false"></app-chat-box>
+                <app-chat-box [isToggleable]="false" [isSpectator]="isSpectator()"></app-chat-box>
             </div>
         } @else {
             <div class="timer-container">
@@ -96,14 +96,16 @@
                 #turnTimer>
             </app-timer>
         </div>
-        <div class="challenge-card">
-            @if (getCurrentPlayer(); as currentPlayer) {
-                <app-challenge-card
-                    [challenge]="currentPlayer.assignedChallenge"
-                    [currentValue]="getChallengeValue(currentPlayer)"
-                ></app-challenge-card>
-            }
-        </div>
+        @if (!isSpectator()) {
+            <div class="challenge-card">
+                @if (getCurrentPlayer(); as currentPlayer) {
+                    <app-challenge-card
+                        [challenge]="currentPlayer.assignedChallenge"
+                        [currentValue]="getChallengeValue(currentPlayer)"
+                    ></app-challenge-card>
+                }
+            </div>
+        }
         
         @if (allPlayers.length > 0) {
             <div class="players">
@@ -113,7 +115,7 @@
             </div>
         }
 
-        @if (!isSpectator) {
+        @if (!isSpectator()) {
             <div class="action-container">
                 <div class="center-button">
                     <p class="action-text">{{ 'GAME.ACTIONS.DOOR' | translate }}</p>

@@ -56,7 +56,8 @@ export class CombatService {
         this.emitToCombatPlayers(
             combatPlayers,
             ServerToClientEvent.StartFight,
-            { combatPlayers, isActivePlayerAttacker }
+            { combatPlayers, isActivePlayerAttacker },
+            room.roomId
         );
         this.emitEventToRoom(room.roomId, ServerToClientEvent.CombatInProgress);
         this.onStartTurn(room);
@@ -72,7 +73,8 @@ export class CombatService {
         this.emitToCombatPlayers(
             combatPlayers,
             ServerToClientEvent.AttackValues,
-            { attackValues, defenseValues }
+            { attackValues, defenseValues },
+            room.roomId
         );
         if (attackValues.total > defenseValues.total) {
             this.handleAttackSuccess(combatPlayers, room);
@@ -103,7 +105,8 @@ export class CombatService {
             this.emitToCombatPlayers(
                 combatPlayers,
                 ServerToClientEvent.EvasionFail,
-                combatPlayers.attacker
+                combatPlayers.attacker,
+                room.roomId
             );
             combatInfos.failEvasion = true;
             this.onEndTurn(room);
@@ -152,9 +155,20 @@ export class CombatService {
         return this.gameService.getServer();
     }
 
-    private emitToCombatPlayers(players: CombatPlayers, event: string, data?) {
+    private emitToCombatPlayers(players: CombatPlayers, event: string, data?, roomId?: string) {
         this.getServer().to(players.attacker.id).emit(event, data);
         this.getServer().to(players.defender.id).emit(event, data);
+        
+        if (roomId) {
+            this.emitToSpectators(roomId, event, data);
+        }
+    }
+
+    private emitToSpectators(roomId: string, event: string, data?) {
+        const spectators = this.gameService.getSpectators(roomId);
+        spectators.forEach(spectator => {
+            spectator.emit(event, data);
+        });
     }
 
     private emitEventToRoom(roomId: string, event: string, data?) {
@@ -182,7 +196,8 @@ export class CombatService {
                 this.emitToCombatPlayers(
                     combatPlayers,
                     ServerToClientEvent.CombatTime,
-                    timeRemaining
+                    timeRemaining,
+                    room.roomId
                 );
                 if (timeRemaining <= 0) {
                     this.attackPlayer(room);
@@ -204,7 +219,8 @@ export class CombatService {
         this.emitToCombatPlayers(
             combatPlayers,
             ServerToClientEvent.CombatTurnEnded,
-            { combatPlayers, failEvasion: combatInfos.failEvasion }
+            { combatPlayers, failEvasion: combatInfos.failEvasion },
+            room.roomId
         );
         combatInfos.failEvasion = false;
         this.onStartTurn(room);
@@ -251,7 +267,8 @@ export class CombatService {
             {
                 listPlayers: room.listPlayers,
                 player: combatPlayers.attacker,
-            }
+            },
+            room.roomId
         );
         this.addEvadeToPostGameStats(evaderId, room);
         this.addToPostGameStats(
@@ -326,7 +343,8 @@ export class CombatService {
         this.emitToCombatPlayers(
             combatPlayers,
             ServerToClientEvent.AttackSuccess,
-            combatPlayers.attacker
+            combatPlayers.attacker,
+            room.roomId
         );
         this.logService.sendCombatActionLog(
             room.roomId,
@@ -343,7 +361,8 @@ export class CombatService {
         this.emitToCombatPlayers(
             combatPlayers,
             ServerToClientEvent.AttackFail,
-            { attacker: combatPlayers.attacker, shouldDamageSelf }
+            { attacker: combatPlayers.attacker, shouldDamageSelf },
+            room.roomId
         );
         this.logService.sendCombatActionLog(
             room.roomId,
@@ -600,7 +619,8 @@ export class CombatService {
         this.emitToCombatPlayers(
             { attacker: winner, defender: loser },
             ServerToClientEvent.UpdateStats,
-            { winner, loser }
+            { winner, loser },
+            room.roomId
         );
     }
 
@@ -649,7 +669,8 @@ export class CombatService {
         this.emitToCombatPlayers(
             combatPlayers,
             ServerToClientEvent.UpdateStats,
-            combatPlayers
+            combatPlayers,
+            room.roomId
         );
     }
 

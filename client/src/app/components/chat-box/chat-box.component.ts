@@ -35,6 +35,7 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     @Input() roomCode?: string | null;
     @Input() areLogsVisible: boolean = false;
     @Input() isSidebarChannel?: boolean = false;
+    @Input() isSpectator: boolean = false;
     @Output() chatFocusChange = new EventEmitter<boolean>();
 
     messages: ChatMessage[] = [];
@@ -99,7 +100,8 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
   }
 
   this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
-    if (type === MessageType.ROOM && message.roomId === this.roomCode) {
+    const expectedType = this.isSpectator ? MessageType.SPECTATOR : MessageType.ROOM;
+    if (type === expectedType && message.roomId === this.roomCode) {
       this.messages.push(message);
     }
   });
@@ -119,10 +121,11 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     }
 
     sendMessage() {
-    if (this.newMessage.trim() && !this.areLogsVisible && this.roomCode) {
-        this.chatService.sendMessage(this.newMessage, MessageType.ROOM, this.roomCode);
-        this.newMessage = '';
-    }
+        if (this.newMessage.trim() && !this.areLogsVisible && this.roomCode) {
+            const messageType = this.isSpectator ? MessageType.SPECTATOR : MessageType.ROOM;
+            this.chatService.sendMessage(this.newMessage, messageType, this.roomCode);
+            this.newMessage = '';
+        }
     }
 
     ngOnDestroy() {
@@ -178,14 +181,15 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     }
 
     private loadMessages() {
-    if (!this.roomCode) return; 
-    this.chatService
-        .getMessagesByRoom(this.roomCode)
-        .subscribe((messages) => {
-        if (messages.length !== 0) {
-            this.messages = messages;
-        }
-        });
+        if (!this.roomCode) return;
+        const messageType = this.isSpectator ? MessageType.SPECTATOR : MessageType.ROOM;
+        this.chatService
+            .getMessagesByType(messageType, this.roomCode)
+            .subscribe((messages) => {
+                if (messages.length !== 0) {
+                    this.messages = messages;
+                }
+            });
     }
 
     private scrollToBottom() {
