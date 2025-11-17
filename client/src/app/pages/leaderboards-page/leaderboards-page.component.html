@@ -102,24 +102,22 @@
                         </td>
                         <td class="username-col">
                             @if(isUserBlocked(user.uid)) {
-                                <div class="blocked-avatar-img">
-                                </div>
+                                <div class="blocked-avatar-img"></div>
                                 <span>{{ 'LEADERBOARDS_PAGE.BLOCKED_USER' | translate }}</span>
                             } 
                             @else if(isUserBlockedByAnother(user.uid)) {
-                                <div class="blocked-avatar-img">
-                                </div>
+                                <div class="blocked-avatar-img"></div>
                                 <span>{{ 'LEADERBOARDS_PAGE.BLOCKED_ME' | translate }}</span>
-                            }@else {
-                                <img
-                                    [src]="user.avatarURL"
-                                    alt="Avatar"
-                                    class="avatar-img"
-                                />
-                                <i
-                                    class="fa-solid fa-circle status-dot"
-                                    [style.color]="userService.isUserOnline(user.uid) ? '#39c64a' : '#ff0000'"
-                                ></i>
+                            }
+                            @else {
+                                @if(isFriend(user.uid)) {
+                                    <div class="status-dot"
+                                        [class.online]="userService.isUserOnline(user.uid)"
+                                        [class.offline]="!userService.isUserOnline(user.uid)">
+                                    </div>
+                                }
+
+                                <img [src]="user.avatarURL" alt="Avatar" class="avatar-img" />
 
                                 <div class="username-wrapper">
                                     <span class="username">{{ user.username }}</span>

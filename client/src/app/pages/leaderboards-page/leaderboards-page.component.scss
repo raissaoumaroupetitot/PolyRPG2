@@ -416,8 +416,24 @@
 }
 
 .status-dot {
-    margin-right: 6px;
-    font-size: 0.60rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.status-dot.online {
+    background-color: #39c64a;
+}
+
+.status-dot.offline {
+    background-color: #ff0000;
+}
+
+.username-col {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 ::-webkit-scrollbar {

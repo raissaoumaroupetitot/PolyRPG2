@@ -5,10 +5,11 @@
     }
     @for(friend of users; track friend.uid){
         <div class="friend">
-            <i
-                class="fa-solid fa-circle status-dot"
-                [style.color]="isUserOnline(friend) ? '#39c64a' : '#ff0000'">
-            </i>
+            <div 
+                class="status-dot"
+                [class.online]="isUserOnline(friend)"
+                [class.offline]="!isUserOnline(friend)">
+            </div>
 
             <img [src]="friend?.avatarURL" alt="{{ friend?.username || 'User' }}" />
 
@@ -31,7 +32,6 @@
                 stroke="white"
                 title="Block user"
             ></lucide-icon>
-
         </div>
         }
 </div>

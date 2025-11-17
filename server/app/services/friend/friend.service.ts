@@ -421,14 +421,18 @@ export class FriendService {
         userId: string,
         event: ServerToClientEvent
         ) {
+        console.log("[FRIEND SERVICE] notifyFriendsAboutStatus → ", event, "from:", userId);
         const friends = await this.userService.getFriends(userId);
         const friendIds = friends.map(f => f.uid);
+        console.log("Friends of user:", friends.map(f => f.uid));
 
         const sockets = await server.fetchSockets();
+        console.log("Online sockets:", sockets.length);
 
         for (const socket of sockets) {
             if (friendIds.includes(socket.data.userId)) {
-            socket.emit(event, { uid: userId });
+                console.log(`Sending ${event} to friend UID=${socket.data.userId}`);
+                socket.emit(event, { uid: userId });
             }
         }
     }

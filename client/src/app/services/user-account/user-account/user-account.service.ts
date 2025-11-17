@@ -153,11 +153,7 @@ export class UserAccountService {
 
   private async connectAndInitialize() {
     try {
-      console.log("User authenticated, connecting socket...");
       await this.socketService.connect();
-      console.log(
-        "Socket connected, initializing listeners and loading data..."
-      );
       this.initSocketListeners();
       this.loadInitialData();
     } catch (error) {
@@ -180,7 +176,8 @@ export class UserAccountService {
   }
 
   isUserOnline(uid: string): boolean {
-    return this.friendStatuses.get(uid) === true;
+    const val = this.friendStatuses.get(uid) === true;
+    return val;
   }
 
   get searchResults(): UserAccount[] {

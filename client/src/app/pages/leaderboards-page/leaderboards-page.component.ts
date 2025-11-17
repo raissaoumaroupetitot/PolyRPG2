@@ -206,4 +206,8 @@ export class LeaderboardsPageComponent {
     ngOnDestroy() {
         this.socketService.off(ServerToClientEvent.UserStatistics);
     }
+
+    isFriend(uid: string): boolean {
+        return this.userService.friends.some(f => f.uid === uid);
+    }
 }
