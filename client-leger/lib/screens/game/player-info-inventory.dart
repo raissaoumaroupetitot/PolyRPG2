@@ -109,10 +109,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
 
   @override
   Widget build(BuildContext context) {
-    // int currentHealth = 3;
-    // int maxHealth = 4;
     double healthPercentage = 1;
-    // bool isD4Attack = true;
     int actionPoints = localPlayer?.attributes.actionPoints ?? 0;
     return Container(
       margin: const EdgeInsets.all(10),
@@ -237,8 +234,8 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                       children: [
                         Container(
                           margin: const EdgeInsets.only(left: 16),
-                          child: const Text(
-                            "Att: 4",
+                          child: Text(
+                            "Att: ${localPlayer?.attributes.attack}",
                             style: TextStyle(
                               color: Color.fromRGBO(255, 245, 194, 1.0),
                               fontSize: 16,
@@ -262,8 +259,8 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                       children: [
                         Container(
                           margin: const EdgeInsets.only(left: 16),
-                          child: const Text(
-                            "Def: 4",
+                          child: Text(
+                            "Def: ${localPlayer?.attributes.defense}",
                             style: TextStyle(
                               color: Color.fromRGBO(255, 245, 194, 1.0),
                               fontSize: 16,
