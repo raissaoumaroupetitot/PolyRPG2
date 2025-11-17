@@ -123,6 +123,7 @@ export class CombatService {
 
     private manageCombatPlayerDisconnection(client: Socket, room: Room) {
         const winner = this.getOpponent(client);
+        this.consumeCombatAction(room);
         this.resetCombatState(room);
         if (!this.hasValidActivePlayers(room)) return;
         this.logService.sendPlayerLog(
@@ -231,6 +232,7 @@ export class CombatService {
     }
 
     private handleEvasionSuccess(room: Room, evaderId: string) {
+        this.consumeCombatAction(room); 
         const combatInfos = this.combatInfos.get(room.roomId);
         const combatPlayers = combatInfos.combatPlayers;
         this.logService.sendCombatActionLog(
@@ -606,6 +608,7 @@ export class CombatService {
 
     private checkCombatOutcome(room: Room, combatPlayers: CombatPlayers) {
         const { attacker, defender } = combatPlayers;
+        this.consumeCombatAction(room);
         if (defender.attributes.currentHp <= 0) {
             this.managePlayerDeath(room, attacker, defender);
             return;
@@ -815,4 +818,18 @@ export class CombatService {
             player.attributes.defense -= ICE_TILE_PENALTY_VALUE;
         }
     }
+
+    private consumeCombatAction(room: Room) {
+        const activePlayer = this.gameService.getActivePlayer(room);
+    
+        if (activePlayer.attributes.actionPoints > 0)
+            activePlayer.attributes.actionPoints--;
+    
+        this.emitEventToRoom(
+            room.roomId,
+            ServerToClientEvent.UpdateAllPlayers,
+            room.listPlayers
+        );
+    }
+    
 }
