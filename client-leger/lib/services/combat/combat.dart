@@ -101,13 +101,13 @@ class CombatService {
       });
 
       socket.on("attackSuccess", (data) {
-        print("attackSucces 1");
         if (data is Map<String, dynamic>) {
-          print("attackSucces 2");
-
+          // final parsed = Map<String, dynamic>.from(data);
+          // final player = Player.fromJson(parsed);
           final parsed = Map<String, dynamic>.from(data);
-          final player = Player.fromJson(parsed);
-          onAttackSuccess(player);
+          final attacker = Player.fromJson(parsed["attacker"]);
+          final int damage = parsed["damage"];
+          onAttackSuccess(attacker, damage);
         }
       });
 
@@ -115,11 +115,12 @@ class CombatService {
         if (data is Map<String, dynamic>) {
           final parsed = Map<String, dynamic>.from(data);
           final attacker = Player.fromJson(parsed['attacker']);
+          final int damage = parsed['damage'];
           final bool shouldDamageSelf = parsed['shouldDamageSelf'] ?? false;
 
           combatStatus = "${attacker.name} a échoué son attaque.";
           if (shouldDamageSelf) {
-            onAttackFailWithArmor();
+            onAttackFailWithArmor(damage);
           }
           _combatStatusCtrl.add(combatStatus);
         }
@@ -470,33 +471,61 @@ class CombatService {
   //         this.isInCombat = false;
   //     });
   // }
-  onAttackSuccess(Player player) {
+  // onAttackSuccess(Player player) {
+  //   if (isAttacker(activePlayer)) {
+  //     opponent.attributes.currentHp--;
+  //     _opponentCtrl.add(opponent);
+  //   } else {
+  //     activePlayer.attributes.currentHp--;
+  //     print("ACTIVE PLAYER BUG ?");
+  //     _activePlayerInCombatCtrl.add(activePlayer);
+  //     // gameRoomService.setActivePlayer(activePlayer);
+  //   }
+
+  //   // Joey6 a réussi son attaque.
+  //   combatStatus = "${player.name} a réussi son attaque.";
+  //   _combatStatusCtrl.add(combatStatus);
+  //   //  this.translateService.instant(
+  //   //   'GAME.LOGS.ATTACK_SUCCESS',
+  //   //   {playerName: player?.name},
+  //   // );
+  // }
+
+  void onAttackSuccess(Player attacker, int damage) {
     if (isAttacker(activePlayer)) {
-      opponent.attributes.currentHp--;
+      opponent.attributes.currentHp = (opponent.attributes.currentHp - damage)
+          .clamp(0, 9999);
       _opponentCtrl.add(opponent);
     } else {
-      activePlayer.attributes.currentHp--;
-      print("ACTIVE PLAYER BUG ?");
+      activePlayer.attributes.currentHp =
+          (activePlayer.attributes.currentHp - damage).clamp(0, 9999);
       _activePlayerInCombatCtrl.add(activePlayer);
-      // gameRoomService.setActivePlayer(activePlayer);
     }
 
-    // Joey6 a réussi son attaque.
-    combatStatus = "${player.name} a réussi son attaque.";
+    combatStatus =
+        "${attacker.name} a réussi son attaque avec $damage de dommage.";
     _combatStatusCtrl.add(combatStatus);
-    //  this.translateService.instant(
-    //   'GAME.LOGS.ATTACK_SUCCESS',
-    //   {playerName: player?.name},
-    // );
   }
 
-  onAttackFailWithArmor() {
+  // onAttackFailWithArmor() {
+  //   if (isAttacker(activePlayer)) {
+  //     activePlayer.attributes.currentHp--;
+  //     _activePlayerInCombatCtrl.add(activePlayer);
+  //     // gameRoomService.setActivePlayer(activePlayer);
+  //   } else {
+  //     opponent.attributes.currentHp--;
+  //     _opponentCtrl.add(opponent);
+  //   }
+  // }
+
+  void onAttackFailWithArmor(int damage) {
     if (isAttacker(activePlayer)) {
-      activePlayer.attributes.currentHp--;
+      activePlayer.attributes.currentHp =
+          (activePlayer.attributes.currentHp - damage).clamp(0, 9999);
       _activePlayerInCombatCtrl.add(activePlayer);
-      // gameRoomService.setActivePlayer(activePlayer);
     } else {
-      opponent.attributes.currentHp--;
+      opponent.attributes.currentHp = (opponent.attributes.currentHp - damage)
+          .clamp(0, 9999);
       _opponentCtrl.add(opponent);
     }
   }
