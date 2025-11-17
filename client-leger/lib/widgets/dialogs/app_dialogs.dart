@@ -8,6 +8,8 @@ class AppDialogs {
     required BuildContext context,
     required String title,
     required String message,
+    int durationMs = 2500,
+    bool showOkButton = true,
     String okLabel = 'OK',
     bool barrierDismissible = false,
     VoidCallback? onOk,
@@ -109,18 +111,20 @@ class AppDialogs {
                         ),
 
                         // OK action
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                          child: AppPrimaryButton(
-                            height: 52,
-                            label: okLabel,
-                            fontSize: 17,
-                            onPressed: () {
-                              Navigator.of(ctx).pop();
-                              if (onOk != null) onOk();
-                            },
+                        // HANDLE LATER WITH TIMER WHEN INTEGRATION WITH TIMER WORKS
+                        if (showOkButton)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                            child: AppPrimaryButton(
+                              height: 52,
+                              label: okLabel,
+                              fontSize: 17,
+                              onPressed: () {
+                                Navigator.of(ctx).pop();
+                                // if (onOk != null) onOk();
+                              },
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   );
