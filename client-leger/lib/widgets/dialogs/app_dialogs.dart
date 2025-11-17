@@ -9,7 +9,7 @@ class AppDialogs {
     required BuildContext context,
     required String title,
     required String message,
-    String okLabel = 'OK',
+    String okLabel = 'FOOTER.CONFIRM',
     bool barrierDismissible = false,
     VoidCallback? onOk,
   }) async {
@@ -114,7 +114,7 @@ class AppDialogs {
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                           child: AppPrimaryButton(
                             height: 52,
-                            label: okLabel,
+                            label: okLabel.tr(),
                             fontSize: 17,
                             onPressed: () {
                               Navigator.of(ctx).pop();

@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 import 'package:client_leger/widgets/friends/blocked_users_page.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class FriendsChannel extends StatefulWidget {
   const FriendsChannel({super.key, this.onClose});
@@ -45,8 +46,8 @@ class FriendsChannelState extends State<FriendsChannel> {
     if (!mounted) return false;
     return AppDialogs.showConfirm(
       context: context,
-      title: 'Confirmation',
-      message: "Voulez-vous retirer $username de votre liste d'amis?",
+      title: 'FRIENDS.REMOVE_FRIEND_TITLE'.tr(),
+      message: 'FRIENDS.REMOVE_FRIEND_MESSAGE'.tr(namedArgs: {'username': username}),
     );
   }
 
@@ -54,8 +55,8 @@ class FriendsChannelState extends State<FriendsChannel> {
     if (!mounted) return false;
     return AppDialogs.showConfirm(
       context: context,
-      title: 'Confirmation',
-      message: "Voulez-vous bloquer $username ?",
+      title: 'FRIENDS.BLOCK_USER_TITLE'.tr(),
+      message: 'FRIENDS.BLOCK_USER_MESSAGE_FRIEND'.tr(namedArgs: {'username': username}),
     );
   }
 
@@ -328,7 +329,7 @@ class FriendsChannelState extends State<FriendsChannel> {
           appBar: AppBar(
             backgroundColor: palette.secondaryDark.withOpacity(0.95),
             title: Text(
-              'Amis',
+              'FRIENDS.TITLE'.tr(),
               style: TextStyle(
                 color: palette.mainTextColor,
                 fontFamily: FontFamily.PAPYRUS,
@@ -357,7 +358,7 @@ class FriendsChannelState extends State<FriendsChannel> {
                         clipBehavior: Clip.none,
                         children: [
                           FriendsActionButton(
-                            label: "Demandes d'amis",
+                            label: 'FRIENDS.FRIEND_REQUEST'.tr(),
                             isPressed: false,
                             onTap: _openFriendRequests,
                             onHighlightChanged: (_) {},
@@ -373,7 +374,7 @@ class FriendsChannelState extends State<FriendsChannel> {
                       ),
                       const SizedBox(height: 12),
                       FriendsActionButton(
-                        label: 'Recherche d\'utilisateurs  🔍',
+                        label: '${'FRIENDS.SEARCH'.tr()}  🔍',
                         isPressed: false,
                         onTap: _openUserSearch,
                         onHighlightChanged: (_) {},
@@ -382,7 +383,7 @@ class FriendsChannelState extends State<FriendsChannel> {
                       ),
                       const SizedBox(height: 12),
                       FriendsActionButton(
-                        label: 'Usagers bloqués',
+                        label: 'FRIENDS.BLOCKED_USERS'.tr(),
                         isPressed: false,
                         onTap: _openBlockedUsers,
                         onHighlightChanged: (_) {},
@@ -393,11 +394,11 @@ class FriendsChannelState extends State<FriendsChannel> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Padding(
-                  padding: EdgeInsets.only(top: 24, left: 24, right: 24),
+                Padding(
+                  padding: const EdgeInsets.only(top: 24, left: 24, right: 24),
                   child: Text(
-                    'Mes amis',
-                    style: TextStyle(
+                    'FRIENDS.TITLE'.tr(),
+                    style: const TextStyle(
                       color: Colors.white70,
                       fontFamily: FontFamily.PAPYRUS,
                       fontWeight: FontWeight.bold,
@@ -413,10 +414,10 @@ class FriendsChannelState extends State<FriendsChannel> {
                           ),
                         )
                       : (_friends.isEmpty)
-                      ? const Center(
+                      ? Center(
                           child: Text(
-                            'Aucun ami pour le moment',
-                            style: TextStyle(
+                            'FRIENDS.NO_FRIENDS'.tr(),
+                            style: const TextStyle(
                               color: Colors.white54,
                               fontFamily: FontFamily.PAPYRUS,
                             ),
@@ -432,7 +433,7 @@ class FriendsChannelState extends State<FriendsChannel> {
                               const SizedBox(height: 6),
                           itemBuilder: (context, index) {
                             final f = _friends[index];
-                            final username = (f['username'] ?? 'Inconnu')
+                            final username = (f['username'] ?? 'FRIENDS.NO_FRIENDS'.tr())
                                 .toString();
                             final avatarUrl =
                                 (f['avatarURL'] ?? AppAssets.characters[0])

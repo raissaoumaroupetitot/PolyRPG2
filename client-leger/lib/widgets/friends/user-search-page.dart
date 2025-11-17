@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class UserSearchPage extends StatefulWidget {
   const UserSearchPage({super.key});
@@ -121,7 +122,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
 
     _onFriendRequestSent = (data) {
       if (!mounted) return;
-      _showSnackBarSuccess("Votre demande d'ami a été envoyée.");
+      _showSnackBarSuccess('FRIENDS.FRIEND_REQUEST_SENT_MESSAGE'.tr());
     };
     friend.socket.on("friendRequestSent", _onFriendRequestSent!);
 
@@ -252,8 +253,8 @@ class _UserSearchPageState extends State<UserSearchPage> {
     if (!mounted) return false;
     return AppDialogs.showConfirm(
       context: context,
-      title: 'Confirmation',
-      message: "Voulez-vous bloquer $username ?",
+      title: 'FRIENDS.BLOCK_USER_TITLE'.tr(),
+      message: 'FRIENDS.BLOCK_USER_MESSAGE_OTHER'.tr(namedArgs: {'username': username}),
     );
   }
 
@@ -314,7 +315,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
                 elevation: 0,
                 centerTitle: true,
                 title: Text(
-                  "Recherche d'utilisateurs",
+                  'FRIENDS.SEARCH_2'.tr(),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -340,7 +341,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
                             maxLength: 20,
                             decoration: InputDecoration(
                               counterText: "",
-                              hintText: "Chercher un usager",
+                              hintText: 'FRIENDS.SEARCH'.tr(),
                               hintStyle: TextStyle(
                                 color: palette.mainTextColor.withOpacity(0.7),
                                 fontFamily: FontFamily.PAPYRUS,
@@ -395,7 +396,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    "Aucun utilisateur trouvé.",
+                                    'FRIENDS.NO_FRIENDS'.tr(),
                                     style: TextStyle(
                                       color: palette.mainTextColor.withOpacity(
                                         0.7,
@@ -423,7 +424,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
                                   itemBuilder: (context, index) {
                                     final user = visibleUsers[index];
                                     return UserCard(
-                                      username: user["username"] ?? "Inconnu",
+                                      username: user["username"] ?? 'FRIENDS.NO_FRIENDS'.tr(),
                                       avatarUrl:
                                           user["avatarURL"] ??
                                           AppAssets.characters[3],
@@ -435,7 +436,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
                                             .toString();
                                         if (uid.isEmpty) return;
                                         final username =
-                                            (user['username'] ?? 'Inconnu')
+                                            (user['username'] ?? 'FRIENDS.NO_FRIENDS'.tr())
                                                 .toString();
                                         final confirmed = await _confirmBlock(
                                           username,
@@ -456,7 +457,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
                                         });
                                         friend.blockUser(uid);
                                         _showSnackBarSuccess(
-                                          '$username a été bloqué.',
+                                          'FRIENDS.USER_BLOCKED_MESSAGE'.tr(namedArgs: {'username': username}),
                                         );
                                       },
                                     );

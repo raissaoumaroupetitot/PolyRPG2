@@ -1,5 +1,6 @@
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class FeedbackDialog extends StatelessWidget {
   final String textMessage;
@@ -35,10 +36,10 @@ class FeedbackDialog extends StatelessWidget {
             const SizedBox(width: 16),
             GestureDetector(
               onTap: () => Navigator.of(context, rootNavigator: true).pop(),
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                 child: Text(
-                  "Fermer",
+                  'FOOTER.CLOSE'.tr(),
                   style: TextStyle(
                     fontFamily: FontFamily.PAPYRUS,
                     color: Colors.pinkAccent,
