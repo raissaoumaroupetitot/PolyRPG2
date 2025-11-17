@@ -228,3 +228,14 @@
         background: #b91c1c;
     }
 }
+
+.friend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.status-dot {
+    font-size: 10px;
+    width: 10px;
+}

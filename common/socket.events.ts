@@ -163,4 +163,7 @@ export enum ServerToClientEvent {
   MapsListUpdated = "MapsListUpdated",
 
   EveryUser = "everyUser",
+
+  UserConnected = "userConnected",
+  UserDisconnected = "userDisconnected"
 }

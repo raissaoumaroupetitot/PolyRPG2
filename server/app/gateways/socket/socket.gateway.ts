@@ -674,6 +674,11 @@ export class SocketGateway
         const room = this.roomService.getRoom(client);
         if (this.isAuthenticated(client)) {
             this.userService.removeActiveUser(client.data.userId);
+            this.friendService.notifyFriendsAboutStatus(
+                this.server,
+                client.data.userId,
+                ServerToClientEvent.UserDisconnected
+            );
         }
         if (!room) {
             this.logger.log(
@@ -718,6 +723,11 @@ export class SocketGateway
       socket.data.avatarURL = userAccount.avatarURL;
       socket.data.isAuthenticated = true;
       this.userService.addActiveUser(decodedToken.uid);
+      await this.friendService.notifyFriendsAboutStatus(
+        this.server,
+        decodedToken.uid,
+        ServerToClientEvent.UserConnected,
+      );
       return true;
     } catch (error) {
       this.logger.error(

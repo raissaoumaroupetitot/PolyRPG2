@@ -18,6 +18,7 @@ export class UserAccountService {
   readonly accountDetails: any = signal(null);
   private userURL: string = `${environment.serverUrl}/user`;
   private listenersInitialized = false;
+  private friendStatuses = new Map<string, boolean>();
 
   private friendsSource = new BehaviorSubject<UserAccount[]>([]);
   private friendRequestsSource = new BehaviorSubject<UserAccount[]>([]);
@@ -117,6 +118,20 @@ export class UserAccountService {
     return this.blockedByUsersSource.value;
   }
 
+  private updateFriendListOnlineStatus(uid: string, isOnline: boolean) {
+    const updatedFriends = this.friends.map(f => 
+      f.uid === uid ? { ...f, isOnline } : f
+    );
+
+    this.friendsSource.next(updatedFriends);
+
+    this.friendStatusChangedSource.next({
+      friendUid: uid,
+      isOnline
+    });
+  }
+
+
   constructor(
     private authService: FireAuthService,
     private http: HttpClient,
@@ -162,6 +177,10 @@ export class UserAccountService {
 
   clearSearchResults(): void {
     this._searchResults = [];
+  }
+
+  isUserOnline(uid: string): boolean {
+    return this.friendStatuses.get(uid) === true;
   }
 
   get searchResults(): UserAccount[] {
@@ -347,6 +366,23 @@ export class UserAccountService {
     );
 
     this.socketService.on(
+      ServerToClientEvent.UserConnected,
+      (data: { uid: string }) => {
+        this.friendStatuses.set(data.uid, true);
+        this.updateFriendListOnlineStatus(data.uid, true);
+      }
+    );
+
+    this.socketService.on(
+      ServerToClientEvent.UserDisconnected,
+      (data: { uid: string }) => {
+        this.friendStatuses.set(data.uid, false);
+        this.updateFriendListOnlineStatus(data.uid, false);
+      }
+    );
+
+
+    this.socketService.on(
       ServerToClientEvent.ModifiedUserAccount,
       async (modificationInfos: {
         uid: string;
@@ -425,6 +461,8 @@ export class UserAccountService {
     this.socketService.off(ServerToClientEvent.UserDeleted);
     this.socketService.off(ServerToClientEvent.NewUserCreated);
     this.socketService.off(ServerToClientEvent.EveryUser);
+    this.socketService.off(ServerToClientEvent.UserConnected);
+    this.socketService.off(ServerToClientEvent.UserDisconnected);
     this.listenersInitialized = false;
   }
 
@@ -521,10 +559,6 @@ export class UserAccountService {
     this.socketService.send(ClientToServerEvent.GetOnlineFriends);
   }
 
-  isUserOnline(userId: string): boolean {
-    return this.onlineFriends.some((friend) => friend.uid === userId);
-  }
-
   getFriendByUid(uid: string): UserAccount | undefined {
     return this.friends.find((friend) => friend.uid === uid);
   }
@@ -541,6 +575,13 @@ export class UserAccountService {
     // console.log('Socket connected, requesting initial data...');
     this.getAllUsers();
     this.getFriends();
+    setTimeout(() => {
+      const friends = this.friendsSource.value;
+      friends.forEach(f => {
+        const isOnline = this.friendStatuses.get(f.uid) === true;
+        this.updateFriendListOnlineStatus(f.uid, isOnline);
+      });
+    }, 300);
     this.getFriendRequests();
     this.getOnlineFriends();
     this.getBlockedUsers();
@@ -697,12 +738,10 @@ export class UserAccountService {
   }
 
   isUserBlocked(userId: string): boolean {
-    // ✅ ai-je bloqué cette personne ?
     return this.blockedUsers.some((user) => user.uid === userId);
   }
 
   hasBlockedMe(userId: string): boolean {
-    // ✅ cette personne m’a-t-elle bloqué ?
     return this.blockedByUsers.some((user) => user.uid === userId);
   }
 

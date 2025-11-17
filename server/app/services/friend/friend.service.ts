@@ -164,11 +164,21 @@ export class FriendService {
         try {
             const userId = client.data.userId;
             const friends = await this.userService.getFriends(userId);
-            client.emit(ServerToClientEvent.Friends, friends);
+
+            const onlineMap = this.userService.getOnlineStatus(
+            friends.map(f => f.uid)
+            );
+
+            const friendsWithStatus = friends.map(f => ({
+            ...f,
+            isOnline: onlineMap[f.uid] || false
+            }));
+
+            client.emit(ServerToClientEvent.Friends, friendsWithStatus);
         } catch (error) {
             this.emitError(
-                client,
-                `Erreur lors de la récupération des amis: ${error.message}`
+            client,
+            `Erreur lors de la récupération des amis: ${error.message}`
             );
         }
     }
@@ -403,6 +413,23 @@ export class FriendService {
         if (userSocket) {
             const users = await this.userService.getVisibleUsers(userId);
             userSocket.emit(ServerToClientEvent.AllUsers, users);
+        }
+    }
+
+    async notifyFriendsAboutStatus(
+        server: Server,
+        userId: string,
+        event: ServerToClientEvent
+        ) {
+        const friends = await this.userService.getFriends(userId);
+        const friendIds = friends.map(f => f.uid);
+
+        const sockets = await server.fetchSockets();
+
+        for (const socket of sockets) {
+            if (friendIds.includes(socket.data.userId)) {
+            socket.emit(event, { uid: userId });
+            }
         }
     }
 }

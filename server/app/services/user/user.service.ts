@@ -1064,4 +1064,12 @@ export class UserService {
       throw new Error("Failed to fetch users from Firestore");
     }
   }
+  
+  getOnlineStatus(uids: string[]): Record<string, boolean> {
+    const result: Record<string, boolean> = {};
+    for (const id of uids) {
+      result[id] = this.activeUsers.has(id);
+    }
+    return result;
+  }
 }

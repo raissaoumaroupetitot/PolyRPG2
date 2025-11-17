@@ -28,12 +28,14 @@ import { SocketGateway } from "@app/gateways/socket/socket.gateway";
 import { ServerToClientEvent } from "@common/socket.events";
 import { MapService } from "@app/services/map/map.service";
 import { UserStatisticsService } from "@app/services/user-statistics/user-statistics.service";
+import { FriendService } from "@app/services/friend/friend.service";
 
 @Controller("user")
 export class UserController {
   constructor(
     private userService: UserService,
     private userStatisticsService: UserStatisticsService,
+    private friendService: FriendService,
     private logger: Logger,
     private socketGateway: SocketGateway,
     private readonly mapService: MapService
@@ -100,12 +102,28 @@ export class UserController {
         message: "Compte connecté",
         user,
       });
+      await this.friendService.notifyFriendsAboutStatus(
+        this.socketGateway['server'],
+        decodedToken.uid,
+        ServerToClientEvent.UserConnected
+      );
       this.logger.log("Signin successfully completed");
     } catch (error) {
       this.logger.log("Signin error");
       this.logger.log(error.message);
       response.status(HttpStatus.BAD_REQUEST).send(error.message);
     }
+  }
+
+  @Get("/friends/status")
+  async getFriendsStatus(@Headers("Authorization") auth, @Res() res) {
+    const decoded = await this.userService.verifyUser(auth.split(" ")[1]);
+    const friends = await this.userService.getFriends(decoded.uid);
+    const map = this.userService.getOnlineStatus(friends.map(f => f.uid));
+
+    const result = friends.map(f => ({ ...f, isOnline: map[f.uid] }));
+
+    res.status(200).json(result);
   }
 
   @Get("/infos")

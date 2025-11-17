@@ -32,7 +32,7 @@ export class LeaderboardsPageComponent {
     sortDirection: "asc" | "desc" = "desc";
 
     constructor(
-        private userService: UserAccountService,
+        public userService: UserAccountService,
         private socketService: SocketCommunicationService
     ) {}
 

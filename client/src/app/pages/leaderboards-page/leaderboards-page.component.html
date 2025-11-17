@@ -116,10 +116,13 @@
                                     alt="Avatar"
                                     class="avatar-img"
                                 />
+                                <i
+                                    class="fa-solid fa-circle status-dot"
+                                    [style.color]="userService.isUserOnline(user.uid) ? '#39c64a' : '#ff0000'"
+                                ></i>
+
                                 <div class="username-wrapper">
-                                    <span class="username">{{
-                                        user.username
-                                    }}</span>
+                                    <span class="username">{{ user.username }}</span>
                                 </div>
                             }
                         </td>
