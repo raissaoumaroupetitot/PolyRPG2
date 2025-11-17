@@ -47,7 +47,7 @@ export class RoomService {
     return this.io;
   }
 
-  createRoom(socket: Socket, game: Game, gameAvailability: GameAvailability, entryFee: number): Room {
+  createRoom(socket: Socket, game: Game, gameAvailability: GameAvailability, entryFee: number, quickEliminationEnabled: boolean): Room {
     const roomCode: string = this.getNewRoomCode();
     const ALL_AVATARS = [...DEFAULT_AVATARS, ...PURCHASABLE_AVATARS]
     const room: Room = {
@@ -63,9 +63,13 @@ export class RoomService {
       gameStatus: GameStatus.Lobby,
       globalPostGameStats: defaultGlobalStats,
       gameAvailability: gameAvailability,
-      entryFee: entryFee
+      entryFee: entryFee,
+      quickEliminationEnabled: quickEliminationEnabled,
+      dropInEnabled: false,
+      playersRecords: new Map(),
     };
     this.logger.log("Entry Fee: " + entryFee);
+    this.logger.log("Quick Elimination Enabled: " + quickEliminationEnabled);
     this.rooms.set(roomCode, room);
     this.setRoomTimers(roomCode);
     this.adminList.push(socket.id);
@@ -340,6 +344,7 @@ export class RoomService {
     adminId: string;
     entryFee: number;
     dropInEnabled: boolean;
+    gameStatus: GameStatus
   }>> {
     const waitingRooms: Array<{
       roomId: string;
@@ -354,6 +359,7 @@ export class RoomService {
       adminId: string;
       entryFee: number;
       dropInEnabled: boolean;
+      gameStatus: GameStatus;
     }> = [];
 
     let userFriends: string[] = [];
@@ -371,7 +377,7 @@ export class RoomService {
     }
 
     for (const [roomId, room] of this.rooms.entries()) {
-      if (room.gameStatus === GameStatus.Lobby && !room.isLocked) {
+      if ((room.gameStatus === GameStatus.Lobby && !room.isLocked) || (room.gameStatus === GameStatus.Started && room.dropInEnabled)) {
         
         if (requestingUserId) {
           const adminSocket = this.io.sockets.sockets.get(room.adminId);
@@ -411,7 +417,8 @@ export class RoomService {
           gameAvailability: room.gameAvailability,
           adminId: room.adminId,
           entryFee: room.entryFee,
-          dropInEnabled: false,
+          dropInEnabled: room.dropInEnabled,
+          gameStatus: room.gameStatus
         });
       }
     }

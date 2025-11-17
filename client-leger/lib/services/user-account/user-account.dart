@@ -307,4 +307,39 @@ class UserAccountService {
       // ignore any error; keep current theme
     }
   }
+
+  void adjustBalance(int delta, {bool addToLifetimeEarnings = false}) {
+    final current = accountDetails.value;
+    if (current == null) {
+      if (kDebugMode) {
+        print('Cannot adjust balance: account details not loaded');
+      }
+      return;
+    }
+
+    final currentBalance = (current['balance'] as num?)?.toInt() ?? 0;
+    final newBalance = currentBalance + delta;
+
+    updateBalance(newBalance, addToLifetimeEarnings: addToLifetimeEarnings);
+  }
+
+  void updateBalance(int amount, {bool addToLifetimeEarnings = false}) {
+    if (!SocketService.I.isConnected) {
+      if (kDebugMode) {
+        print('Socket not connected, cannot update balance');
+      }
+      return;
+    }
+
+    SocketService.I.emit('updateUserBalance', {
+      'amount': amount,
+      'addToLifetimeEarnings': addToLifetimeEarnings,
+    });
+
+    // Optimistically update local balance
+    final current = accountDetails.value;
+    if (current != null) {
+      accountDetails.value = {...current, 'balance': amount};
+    }
+  }
 }

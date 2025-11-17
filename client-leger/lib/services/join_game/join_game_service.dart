@@ -200,6 +200,15 @@ class JoinGameService {
       'spawnPosition': {'x': -1, 'y': -1},
       'behavior': 'sentient',
       'collectedItems': <dynamic>[],
+      // TODO: TEMPORARY
+      'assignedChallenge': {
+        'id': 0,
+        'key': 'explorer',
+        'title': "CHALLENGES.EXPLORER.TITLE",
+        'description': "CHALLENGES.EXPLORER.DESCRIPTION",
+        'goal': 5,
+        'reward': 50,
+      }
     };
   }
 

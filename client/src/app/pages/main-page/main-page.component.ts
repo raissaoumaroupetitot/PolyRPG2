@@ -8,6 +8,7 @@ import { ThemePurchaseService } from "@app/services/user-account/theme-purchase/
 import { Theme } from "@common/interfaces/theme";
 import { TranslateModule } from "@ngx-translate/core";
 import { LanguageService } from "@app/services/user-account/language/language.service";
+import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
 
 interface MenuItem {
   route: string;
@@ -19,32 +20,28 @@ interface MenuItem {
   standalone: true,
   templateUrl: "./main-page.component.html",
   styleUrls: ["./main-page.component.scss"],
-  imports: [
-    CommonModule,
-    RouterLink,
-    HeaderComponent,
-    TranslateModule,
-  ],
+  imports: [CommonModule, RouterLink, HeaderComponent, TranslateModule],
 })
 export class MainPageComponent implements OnInit {
-
-  backgroundImageUrl = '';
+  backgroundImageUrl = "";
 
   readonly menuItems: MenuItem[] = [
-    { route: '/game-creation', labelKey: 'PAGE_HEADER.CREATE_GAME' },
-    { route: '/administration', labelKey: 'PAGE_HEADER.MANAGE_GAME' },
+    { route: "/game-creation", labelKey: "PAGE_HEADER.CREATE_GAME" },
+    { route: "/administration", labelKey: "PAGE_HEADER.MANAGE_GAME" },
     //{ route: '/join-game', labelKey: 'PAGE_HEADER.JOIN_GAME' },
-    { route: '/waiting-rooms', labelKey: 'PAGE_HEADER.JOIN_GAME' }
+    { route: "/waiting-rooms", labelKey: "PAGE_HEADER.JOIN_GAME" },
   ];
 
   constructor(
-    private backgroundService: BackgroundService, 
-    private themeService: ThemeService, 
+    private backgroundService: BackgroundService,
+    private themeService: ThemeService,
     private themePurchaseService: ThemePurchaseService,
-    private languageService: LanguageService
-  ) { }
+    private languageService: LanguageService,
+    private socketCommunicationService: SocketCommunicationService
+  ) {}
 
   async ngOnInit(): Promise<void> {
+    await this.socketCommunicationService.connect();
     try {
       const selectedBg = await this.backgroundService.getSelectedBackground();
       if (selectedBg) {
@@ -57,7 +54,7 @@ export class MainPageComponent implements OnInit {
 
       this.languageService.loadUserLanguage();
     } catch (error) {
-      console.error('Failed to load background:', error);
+      console.error("Failed to load background:", error);
     }
   }
 
@@ -66,7 +63,7 @@ export class MainPageComponent implements OnInit {
       const img = new Image();
       img.onload = () => resolve();
       img.onerror = () => {
-        console.error('Failed to preload image:', url);
+        console.error("Failed to preload image:", url);
         reject();
       };
       img.src = url;
