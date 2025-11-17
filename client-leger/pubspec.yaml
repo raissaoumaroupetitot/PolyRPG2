@@ -47,9 +47,9 @@ dependencies:
   image_picker: ^1.2.0
   cached_network_image: ^3.4.1
   flutter_cache_manager: ^3.4.1
-  easy_localization: ^3.0.0
-    audioplayers: ^5.2.1
+  audioplayers: ^5.2.1
   flutter_local_notifications: ^17.0.0
+  easy_localization: ^3.0.0
 
 dev_dependencies:
   flutter_test:
