@@ -340,7 +340,6 @@
         "EMAIL_REQUIRED": "L'adresse courriel est requise",
         "EMAIL_INVALID": "Format invalide",
         "EMAIL_NO_SPACES": "L'adresse courriel ne doit pas contenir d’espaces"
-
       },
       "MODIFY_ACCOUNT_ERRORS": {
         "EMAIL_REQUIRED": "Adresse e-mail requise",
@@ -600,5 +599,8 @@
     "PROGRESS": "Progression",
     "ALL": "Tous les défis",
     "GOAL": "Objectif"
+  },
+  "WAITING_ROOMS": {
+    "GAME_STARTED": "En cours..."
   }
 }

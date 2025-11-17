@@ -600,5 +600,8 @@
     "PROGRESS": "Progress",
     "ALL": "All Challenges",
     "GOAL": "Goal"
+  },
+  "WAITING_ROOMS": {
+    "GAME_STARTED": "onGoing..."
   }
 }

@@ -1078,8 +1078,8 @@ export class GameService {
       return room.isLocked;
     }
 
-    if (room.gameStatus !== GameStatus.Started) {
-      return false;
+    if (room.gameStatus === GameStatus.Started) {
+      return !room.dropInEnabled;
     }
 
     const quickEliminationAllowsJoin =

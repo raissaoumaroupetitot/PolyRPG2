@@ -1,13 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { CharacterCreatorComponent } from '@app/components/character-creator/character-creator.component';
 import { WaitingRoom }from '@common/interfaces/waiting-room'
-import { GameService } from '@app/services/sockets/game/game.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { JoinGameService } from '@app/services/sockets/join-game/join-game.service';
 import { ServerToClientEvent, ClientToServerEvent } from '@common/socket.events';
-import { GameAvailability, Room } from '@common/interfaces/room';
+import { GameAvailability, GameStatus, Room } from '@common/interfaces/room';
 import { Avatar, Player } from '@common/interfaces/player';
 import { TranslateModule } from '@ngx-translate/core';
 import { DoorClosed, DoorOpen, Globe, LucideAngularModule, Users, CircleDollarSign } from 'lucide-angular';
@@ -32,10 +30,11 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
   isCharacterFormVisible = false;
   availableAvatars: Avatar[] = [];
   userOwnedAvatars: Avatar[] = [];
-  currentRoomId: string = '';
+  currentRoomId: string = "";
   selectedGame: Game | null = null;
 
   public GameAvailability = GameAvailability;
+  public GameStatus = GameStatus;
   readonly DoorOpen = DoorOpen;
   readonly DoorClosed = DoorClosed;
   readonly Globe = Globe;
@@ -43,17 +42,14 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
   readonly CircleDollarSign = CircleDollarSign;
 
   constructor(
-    private gameService: GameService,
     private socketCommunicationService: SocketCommunicationService,
     private joinGameService: JoinGameService,
-    private snackBar: MatSnackBar,
     private avatarsPurchaseService: AvatarsPurchaseService
   ) {}
 
   async ngOnInit(): Promise<void> {
     this.userOwnedAvatars = await this.avatarsPurchaseService.loadAvatars();
     this.setupWebSocketListeners();
-    this.socketCommunicationService.connect();
     this.loadWaitingRooms();
   }
 
@@ -97,46 +93,29 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
     }, 3000);
   }
 
-  joinRoom(room: WaitingRoom) {
+  joinRoom(room: WaitingRoom, isSpectator: boolean = false) {
     if (!room) return;
-
-    this.socketCommunicationService.connect();
-    this.currentRoomId = room.roomId;
-    this.gameService.joinRoom(room.roomId);
-
-    this.socketCommunicationService.on(ServerToClientEvent.JoinedRoom, (roomInfo: Room) => {
-      this.isCharacterFormVisible = true;
-      this.availableAvatars = this.joinGameService.mergeAvatars(roomInfo.availableAvatars, this.userOwnedAvatars);
-      this.selectedGame = roomInfo.gameMap;
-    });
-
-    this.socketCommunicationService.on(
-      ServerToClientEvent.JoinError,
-      (error) => {
-        if (error === "insufficientFunds") {
-          return;
+    this.joinGame(room.roomId, isSpectator);
+  }
+  private joinGame(accessCode: string, isSpectator: boolean = false) {
+    this.joinGameService.handleJoinGame(
+      accessCode,
+      isSpectator,
+      (roomInfo: Room | null, message: string) => {
+        if (roomInfo) {
+          if (isSpectator) {
+            this.joinGameService.handleJoinLobbyAsSpectator();
+          } else {
+            this.isCharacterFormVisible = true;
+            this.availableAvatars = this.joinGameService.mergeAvatars(
+              roomInfo.availableAvatars,
+              this.userOwnedAvatars
+            );
+          }
         }
-
-        let errorMessage = "Erreur lors de la connexion à la partie";
-        switch (error) {
-          case "roomNotFound":
-            errorMessage = "Cette partie n'existe plus";
-            break;
-          case "friendsOnlyAccess":
-            errorMessage = "Cette partie est réservée aux amis";
-            break;
-          case "serverError":
-            errorMessage = "Erreur du serveur";
-            break;
-          case "roomFull":
-            errorMessage = "Cette partie est pleine";
-            break;
-        }
-        this.snackBar.open(errorMessage, "Fermer", { duration: 3000 });
       }
     );
   }
-
   getAvailabilityText(availability: string): string {
     switch (availability) {
       case GameAvailability.Public:
@@ -163,7 +142,7 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
     }
   }
 
-  joinGame(event: {player: Player, availability: GameAvailability}) {
+  joinLobby(event: { player: Player; availability: GameAvailability }) {
     this.joinGameService.joinLobby(event.player);
   }
 
