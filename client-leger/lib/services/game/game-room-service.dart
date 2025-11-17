@@ -34,6 +34,7 @@ class GameRoomService {
 
   final _activePlayerCtrl = StreamController<dynamic>.broadcast();
   final _otherPlayerTurnCtrl = StreamController<String>.broadcast();
+  final _endGameController = StreamController<Map<String, dynamic>>.broadcast();
 
   // NOT USED YET (1 AFTER)
   final _positionActivePlayerCtrl = StreamController<Position?>.broadcast();
@@ -56,8 +57,10 @@ class GameRoomService {
       _positionActivePlayerCtrl.stream;
   Stream<List<Position>> get reachableTiles$ => _reachableTilesCtrl.stream;
   Stream<List<Position>> get path$ => _pathCtrl.stream;
+  Stream<Map<String, dynamic>> get endGame$ => _endGameController.stream;
 
   String otherPlayerName = "";
+  Map<String, dynamic>? currentRoom;
 
   void initialize() {
     socket.connect().then((_) {
@@ -65,6 +68,7 @@ class GameRoomService {
         Map<String, dynamic>? room;
         if (data is Map) {
           room = Map<String, dynamic>.from(data);
+          currentRoom = room;
           _roomCtrl.add(room);
           final allPlayers = _parsePlayerList(data["listPlayers"]);
           _listPlayerCtrl.add(allPlayers);
@@ -133,6 +137,20 @@ class GameRoomService {
 
       socket.on("turnEnded", (_) {
         onBeforeStartTurn();
+      });
+
+      socket.on('endGame', (data) {
+        _endGameController.add(data);
+
+        if (data is Map && data["room"] != null) {
+          final room = Map<String, dynamic>.from(data["room"]);
+          currentRoom = room;
+          _roomCtrl.add(room);
+        }
+      });
+
+      socket.on('drawGame', (data) {
+        socket.emit("forceEndGame");
       });
     });
   }
@@ -235,5 +253,6 @@ class GameRoomService {
     _otherPlayerTurnCtrl.close();
     _positionActivePlayerCtrl.close();
     _itemsPlacementCtrl.close();
+    _endGameController.close();
   }
 }

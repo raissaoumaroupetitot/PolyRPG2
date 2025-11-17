@@ -1,3 +1,8 @@
+// Imports intentionally minimized; ServiceLocator not required here anymore.
+import 'package:client_leger/screens/post-game-lobby/post-game-lobby.dart';
+import 'package:client_leger/widgets/buttons/build-action-button.dart';
+import 'package:client_leger/widgets/friends/friends-channel.dart';
+import 'package:client_leger/widgets/menu/menu_overlay_panel.dart';
 import 'package:client_leger/widgets/menu/team_credits_footer.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
@@ -123,7 +128,7 @@ class _MenuPageState extends State<MenuPage> {
                                       );
                                     },
                                   ),
-                                  const SizedBox(height: 32),
+                                  const SizedBox(height: 10),
                                   MenuActionButton(
                                     text: 'Joindre une partie',
                                     onPressed: () {
@@ -135,7 +140,22 @@ class _MenuPageState extends State<MenuPage> {
                                       );
                                     },
                                   ),
-                                  const SizedBox(height: 10),
+                                  // TODO: TEMPORARY
+                                  // const SizedBox(height: 10),
+                                  // MenuActionButton(
+                                  //   text: 'Fin de partie (TEST)',
+                                  //   onPressed: () {
+                                  //     Navigator.push(
+                                  //       context,
+                                  //       MaterialPageRoute(
+                                  //         builder: (context) => PostGameLobbyExample(),
+                                  //       ),
+                                  //     ).then((_) {
+                                  //       if (mounted) _closeChat();
+                                  //     });
+                                  //   },
+                                  // ),
+                                  // const SizedBox(height: 10),
                                 ],
                               ),
                             ),

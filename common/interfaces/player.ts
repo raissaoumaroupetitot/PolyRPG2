@@ -1,5 +1,5 @@
-import { GameObject } from "@common/interfaces/game-object";
-import { Challenge } from "./challenges";
+import { GameObject } from './game-object';
+import { Challenge } from './challenges';
 
 export interface Avatar {
   id?: number;
