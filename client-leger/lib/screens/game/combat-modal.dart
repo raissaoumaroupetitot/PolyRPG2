@@ -351,7 +351,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
           isEnabled: _combatService.canEvade(),
         ),
         Container(
-          width: MediaQuery.of(context).size.width * 0.25,
+          width: MediaQuery.of(context).size.width * 0.38,
           height: MediaQuery.of(context).size.height * 0.12,
           decoration: BoxDecoration(
             border: Border.all(color: Color(0xFFFFF990), width: 1.6),
