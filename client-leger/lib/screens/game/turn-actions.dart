@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:client_leger/interfaces/player.dart';
-import 'package:client_leger/screens/game/combat-modal.dart';
 import 'package:client_leger/screens/game/turn-action.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:flutter/material.dart';
@@ -24,18 +23,33 @@ class _TurnActionsState extends State<TurnActions> {
   StreamSubscription? _activePlayerSub;
   StreamSubscription? _isDoorAroundSub;
   StreamSubscription? _isDoorToggledSub;
+  // COMBAT STREAM_SUBSCRIPTION
+  StreamSubscription? _isPlayerAroundSub;
+  StreamSubscription? _isCombatToggledSub;
+
   bool isDoorActionSelected = false;
+  bool isCombatActionSelected = false;
   bool isPlayerActive = false;
   bool isDoorAround = false;
+  bool isPlayerAround = false;
   Player? activePlayer;
 
   void _bindToGameRoomService() {
-    _isDoorToggledSub = widget.gameRoomService.isDoorToggled$.listen((
-      isToggled,
+    _isDoorToggledSub = widget.gameRoomService.isDoorToggled$.listen((_) {
+      if (mounted) {
+        setState(() {
+          isDoorActionSelected = widget.gameRoomService.isDoorActionSelected();
+        });
+      }
+    });
+
+    _isCombatToggledSub = widget.gameRoomService.isActionAttackToggled$.listen((
+      _,
     ) {
       if (mounted) {
         setState(() {
-          isDoorActionSelected = widget.gameRoomService.isActionSelected();
+          isCombatActionSelected = widget.gameRoomService
+              .isCombatActionSelected();
         });
       }
     });
@@ -68,41 +82,16 @@ class _TurnActionsState extends State<TurnActions> {
         });
       }
     });
-  }
 
-  void _showCombatModal() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.7),
-      builder: (BuildContext context) {
-        return StreamBuilder<List<Player>?>(
-          stream: widget.gameRoomService.listPlayers$,
-          builder: (context, snapshot) {
-            if (snapshot.hasData &&
-                snapshot.data != null &&
-                snapshot.data!.length >= 2) {
-              return Center(
-                child: CombatModalWidget(
-                  activePlayer: snapshot.data![1],
-                  opponent: snapshot.data![0],
-                  onClose: () => Navigator.of(context).pop(),
-                  onAttack: () {
-                    print('Attack triggered');
-                  },
-                  onEvade: () {
-                    print('Evade triggered');
-                  },
-                ),
-              );
-            }
-            return Center(
-              child: CircularProgressIndicator(color: Colors.white),
-            );
-          },
-        );
-      },
-    );
+    _isPlayerAroundSub = widget.gameRoomService.isAttackAround$.listen((
+      isAttackAround,
+    ) {
+      if (mounted) {
+        setState(() {
+          isPlayerAround = isAttackAround;
+        });
+      }
+    });
   }
 
   @override
@@ -117,6 +106,8 @@ class _TurnActionsState extends State<TurnActions> {
     _activePlayerSub?.cancel();
     _isDoorAroundSub?.cancel();
     _isDoorToggledSub?.cancel();
+    _isPlayerAroundSub?.cancel();
+    _isCombatToggledSub?.cancel();
     super.dispose();
   }
 
@@ -169,11 +160,38 @@ class _TurnActionsState extends State<TurnActions> {
         ),
 
         const SizedBox(width: 10),
-        TurnAction(
-          actionText: 'Attaquer',
-          imagePath: 'assets/images/icones/action.png',
-          enabled: isPlayerActive && !isDisabledBecauseOfPopup,
-          onTap: () => _showCombatModal(),
+        Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow:
+                isCombatActionSelected &&
+                    isPlayerActive &&
+                    widget.timeRemainingBeforeTurn == 0
+                ? [
+                    BoxShadow(
+                      color: Colors.redAccent.withOpacity(0.8),
+                      blurRadius: 4.5,
+                      spreadRadius: 2.8,
+                      offset: const Offset(0, 11),
+                    ),
+                  ]
+                : [],
+          ),
+          child: ClipOval(
+            child: TurnAction(
+              actionText: 'Attaquer',
+              imagePath: 'assets/images/icones/action.png',
+              enabled:
+                  isPlayerActive &&
+                  !isDisabledBecauseOfPopup &&
+                  isPlayerAround &&
+                  hasActionPoints,
+              onTap: () {
+                if (!isPlayerActive) return;
+                widget.gameRoomService.toggleActionCombatSelected();
+              },
+            ),
+          ),
         ),
         const SizedBox(width: 10),
         TurnAction(
