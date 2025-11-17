@@ -15,11 +15,16 @@ import { AvatarsPurchaseService } from '@app/services/user-account/avatars-purch
 import { Game } from '@common/interfaces/game';
 
 @Component({
-  selector: 'app-waiting-rooms-list',
+  selector: "app-waiting-rooms-list",
   standalone: true,
-  imports: [CommonModule, CharacterCreatorComponent, TranslateModule, LucideAngularModule],
-  templateUrl: './waiting-rooms-list.component.html',
-  styleUrl: './waiting-rooms-list.component.scss',
+  imports: [
+    CommonModule,
+    CharacterCreatorComponent,
+    TranslateModule,
+    LucideAngularModule,
+  ],
+  templateUrl: "./waiting-rooms-list.component.html",
+  styleUrl: "./waiting-rooms-list.component.scss",
 })
 export class WaitingRoomsListComponent implements OnInit, OnDestroy {
   waitingRooms: WaitingRoom[] = [];
@@ -35,14 +40,14 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
   readonly DoorClosed = DoorClosed;
   readonly Globe = Globe;
   readonly Users = Users;
-  readonly CircleDollarSign = CircleDollarSign
+  readonly CircleDollarSign = CircleDollarSign;
 
   constructor(
     private gameService: GameService,
     private socketCommunicationService: SocketCommunicationService,
     private joinGameService: JoinGameService,
     private snackBar: MatSnackBar,
-    private avatarsPurchaseService: AvatarsPurchaseService,
+    private avatarsPurchaseService: AvatarsPurchaseService
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -52,29 +57,39 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
     this.loadWaitingRooms();
   }
 
-
-
   private setupWebSocketListeners() {
-    this.socketCommunicationService.on(ServerToClientEvent.WaitingRoomsUpdated, (rooms: WaitingRoom[]) => {
-      // Diagnostic log for updates from server
-      // eslint-disable-next-line no-console
-      console.log('CLIENT UPDATE waiting-rooms:', {
-        count: rooms?.length ?? 0,
-        sampleIds: (rooms ?? []).slice(0, 5).map((r) => r.roomId),
-      });
-      this.waitingRooms = rooms;
-      this.isLoading = false;
-    });
+    this.socketCommunicationService.on(
+      ServerToClientEvent.WaitingRoomsUpdated,
+      (rooms: WaitingRoom[]) => {
+        // Diagnostic log for updates from server
+        // eslint-disable-next-line no-console
+        console.log("CLIENT UPDATE waiting-rooms:", {
+          count: rooms?.length ?? 0,
+          sampleIds: (rooms ?? []).slice(0, 5).map((r) => r.roomId),
+        });
+        this.waitingRooms = rooms;
+        this.isLoading = false;
+      }
+    );
 
-    this.socketCommunicationService.on(ServerToClientEvent.CharacterSelected, (serverAvatars: Avatar[]) => {
-      this.availableAvatars = this.joinGameService.mergeAvatars(serverAvatars, this.userOwnedAvatars);
-    });
+    this.socketCommunicationService.on(
+      ServerToClientEvent.CharacterSelected,
+      (serverAvatars: Avatar[]) => {
+        this.availableAvatars = this.joinGameService.mergeAvatars(
+          serverAvatars,
+          this.userOwnedAvatars
+        );
+      }
+    );
   }
 
   loadWaitingRooms() {
     this.isLoading = true;
-    this.socketCommunicationService.send(ClientToServerEvent.GetWaitingRooms, null);
-    
+    this.socketCommunicationService.send(
+      ClientToServerEvent.GetWaitingRooms,
+      null
+    );
+
     setTimeout(() => {
       if (this.isLoading) {
         this.isLoading = false;
@@ -95,70 +110,83 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
       this.selectedGame = roomInfo.gameMap;
     });
 
-    this.socketCommunicationService.on(ServerToClientEvent.JoinError, (error) => {
-      if (error === 'insufficientFunds') {
-        return;
-      }
+    this.socketCommunicationService.on(
+      ServerToClientEvent.JoinError,
+      (error) => {
+        if (error === "insufficientFunds") {
+          return;
+        }
 
-      let errorMessage = 'Erreur lors de la connexion à la partie';
-      switch (error) {
-        case 'roomNotFound':
-          errorMessage = 'Cette partie n\'existe plus';
-          break;
-        case 'friendsOnlyAccess':
-          errorMessage = 'Cette partie est réservée aux amis';
-          break;
-        case 'serverError':
-          errorMessage = 'Erreur du serveur';
-          break;
+        let errorMessage = "Erreur lors de la connexion à la partie";
+        switch (error) {
+          case "roomNotFound":
+            errorMessage = "Cette partie n'existe plus";
+            break;
+          case "friendsOnlyAccess":
+            errorMessage = "Cette partie est réservée aux amis";
+            break;
+          case "serverError":
+            errorMessage = "Erreur du serveur";
+            break;
+          case "roomFull":
+            errorMessage = "Cette partie est pleine";
+            break;
+        }
+        this.snackBar.open(errorMessage, "Fermer", { duration: 3000 });
       }
-      this.snackBar.open(errorMessage, 'Fermer', { duration: 3000 });
-    });
+    );
   }
 
   getAvailabilityText(availability: string): string {
     switch (availability) {
       case GameAvailability.Public:
-        return 'Public';
+        return "Public";
       case GameAvailability.FriendsOnly:
-        return 'Amis seulement';
-      case 'private':
-        return 'Privé';
+        return "Amis seulement";
+      case "private":
+        return "Privé";
       default:
-        return 'Inconnu';
+        return "Inconnu";
     }
   }
 
   getAvailabilityClass(availability: string): string {
     switch (availability) {
       case GameAvailability.Public:
-        return 'availability-public';
+        return "availability-public";
       case GameAvailability.FriendsOnly:
-        return 'availability-friends';
-      case 'private':
-        return 'availability-private';
+        return "availability-friends";
+      case "private":
+        return "availability-private";
       default:
-        return 'availability-unknown';
+        return "availability-unknown";
     }
   }
 
-  joinLobby(event: {player: Player, availability: GameAvailability}) {
+  joinGame(event: {player: Player, availability: GameAvailability}) {
     this.joinGameService.joinLobby(event.player);
   }
 
   selectedAvatar(avatar: Avatar) {
-    this.socketCommunicationService.send(ClientToServerEvent.SelectCharacter, avatar);
+    this.socketCommunicationService.send(
+      ClientToServerEvent.SelectCharacter,
+      avatar
+    );
   }
 
   leaveGame() {
     this.isCharacterFormVisible = false;
-    this.socketCommunicationService.send(ClientToServerEvent.LeaveRoom, this.currentRoomId);
-    this.currentRoomId = '';
+    this.socketCommunicationService.send(
+      ClientToServerEvent.LeaveRoom,
+      this.currentRoomId
+    );
+    this.currentRoomId = "";
   }
 
   ngOnDestroy() {
-    this.socketCommunicationService.off(ServerToClientEvent.WaitingRoomsUpdated);
+    this.socketCommunicationService.off(
+      ServerToClientEvent.WaitingRoomsUpdated
+    );
     this.socketCommunicationService.off(ServerToClientEvent.CharacterSelected);
   }
-
 }

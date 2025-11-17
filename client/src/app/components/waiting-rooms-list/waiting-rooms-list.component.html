@@ -24,6 +24,7 @@
             <p class="game-name">{{ room.gameName }}</p>
             <p class="roomid">{{ room.roomId }}</p>
             <div class="game-info">
+                <p>{{room.gameStatus}}</p>
                 <p>{{ room.gameDimension }} x {{ room.gameDimension }}</p>
                 @if(room.dropInEnabled){
                 <lucide-icon [img]="DoorOpen" data-tooltip="Drop-in activé"></lucide-icon>
@@ -67,7 +68,7 @@
         [selectedGame]="selectedGame"
         [availableAvatars]="availableAvatars"
         [showAvailabilityOptions]="false"
-        (confirmCharacterSelection)="joinLobby($event)"
+        (confirmCharacterSelection)="joinGame($event)"
         (closeCharacterCreator)="leaveGame()"
         (selectCharacter)="selectedAvatar($event)"
     ></app-character-creator>

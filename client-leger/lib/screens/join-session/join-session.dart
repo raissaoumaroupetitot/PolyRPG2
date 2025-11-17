@@ -18,6 +18,7 @@ import 'package:client_leger/widgets/theme/app_primary_button.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
+import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
 
 class JoinSession extends StatefulWidget {
   @override
@@ -235,180 +236,188 @@ class _JoinSessionState extends State<JoinSession> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ThemedBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              AppHeader(
-                title: joinSessionTitle,
-                onBack: () => Navigator.of(context).maybePop(),
-                onTapRankings: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const RankingsPage()),
-                  );
-                },
-                onTapSettings: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SettingsPage()),
-                  );
-                },
-                onTapShop: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ShopPage()),
-                  );
-                },
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.0),
-                child: Divider(color: Colors.white70),
-              ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final bottomInset = MediaQuery.of(
-                      context,
-                    ).viewInsets.bottom;
-                    return SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(
-                        60,
-                        0,
-                        80,
-                        120 + bottomInset,
-                      ),
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                enterCodeText,
-                                style: TextStyle(
-                                  fontSize: textFontSize,
-                                  fontFamily: FontFamily.PAPYRUS,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              SizedBox(height: 20),
-                              GameCodeButton(controller: codeController),
-                              SizedBox(height: 27.0),
-                              Center(
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    ConstrainedBox(
-                                      constraints:
-                                          const BoxConstraints.tightFor(
-                                            width: 200,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          ThemedBackground(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  AppHeader(
+                    title: joinSessionTitle,
+                    onBack: () => Navigator.of(context).maybePop(),
+                    onTapRankings: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const RankingsPage()),
+                      );
+                    },
+                    onTapSettings: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SettingsPage()),
+                      );
+                    },
+                    onTapShop: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ShopPage()),
+                      );
+                    },
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Divider(color: Colors.white70),
+                  ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final bottomInset = MediaQuery.of(
+                          context,
+                        ).viewInsets.bottom;
+                        return SingleChildScrollView(
+                          padding: EdgeInsets.fromLTRB(
+                            60,
+                            0,
+                            80,
+                            120 + bottomInset,
+                          ),
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    enterCodeText,
+                                    style: TextStyle(
+                                      fontSize: textFontSize,
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  SizedBox(height: 20),
+                                  GameCodeButton(controller: codeController),
+                                  SizedBox(height: 27.0),
+                                  Center(
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        ConstrainedBox(
+                                          constraints:
+                                              const BoxConstraints.tightFor(
+                                                width: 200,
+                                                height: 60,
+                                              ),
+                                          child: AppPrimaryButton(
+                                            label: buttonText,
+                                            onPressed: _onJoinPressed,
                                             height: 60,
                                           ),
-                                      child: AppPrimaryButton(
-                                        label: buttonText,
-                                        onPressed: _onJoinPressed,
-                                        height: 60,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Tooltip(
-                                      message: 'Scanner le QR',
-                                      child: ValueListenableBuilder<ThemePalette>(
-                                        valueListenable: ThemeConfig.palette,
-                                        builder: (context, palette, _) {
-                                          final borderRadius =
-                                              BorderRadius.circular(30);
-                                          final shadows = <BoxShadow>[
-                                            BoxShadow(
-                                              color: palette.primaryBoxShadow,
-                                              blurRadius: 10,
-                                              spreadRadius: 3,
-                                              offset: const Offset(0, 0),
-                                            ),
-                                            BoxShadow(
-                                              color: palette.secondaryDark
-                                                  .withValues(alpha: 0.8),
-                                              blurRadius: 12,
-                                              spreadRadius: 1,
-                                              offset: const Offset(0, 6),
-                                            ),
-                                            BoxShadow(
-                                              color: const Color(
-                                                0xFFFFFFF0,
-                                              ).withValues(alpha: 0.9),
-                                              blurRadius: 4,
-                                              spreadRadius: -4,
-                                              offset: const Offset(0, -3),
-                                            ),
-                                          ];
-
-                                          final decoration = BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors:
-                                                  palette.primaryGradientColors,
-                                              stops:
-                                                  palette.primaryGradientStops,
-                                              begin: const Alignment(-1, 0),
-                                              end: const Alignment(1, 0),
-                                            ),
-                                            borderRadius: borderRadius,
-                                            border: Border.all(
-                                              color: palette.primaryLight,
-                                              width: 2.0,
-                                            ),
-                                            boxShadow: shadows,
-                                          );
-
-                                          return Material(
-                                            color: Colors.transparent,
-                                            borderRadius: borderRadius,
-                                            child: InkWell(
-                                              onTap: _scanAndJoin,
-                                              borderRadius: borderRadius,
-                                              splashColor: palette
-                                                  .invertedTextColor
-                                                  .withValues(alpha: 0.16),
-                                              highlightColor:
-                                                  Colors.transparent,
-                                              child: Container(
-                                                decoration: decoration,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 16,
-                                                      vertical: 12,
-                                                    ),
-                                                child: Icon(
-                                                  Icons.qr_code_scanner,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Tooltip(
+                                          message: 'Scanner le QR',
+                                          child: ValueListenableBuilder<ThemePalette>(
+                                            valueListenable:
+                                                ThemeConfig.palette,
+                                            builder: (context, palette, _) {
+                                              final borderRadius =
+                                                  BorderRadius.circular(30);
+                                              final shadows = <BoxShadow>[
+                                                BoxShadow(
                                                   color:
-                                                      palette.invertedTextColor,
-                                                  size: 28,
+                                                      palette.primaryBoxShadow,
+                                                  blurRadius: 10,
+                                                  spreadRadius: 3,
+                                                  offset: const Offset(0, 0),
                                                 ),
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ),
+                                                BoxShadow(
+                                                  color: palette.secondaryDark
+                                                      .withValues(alpha: 0.8),
+                                                  blurRadius: 12,
+                                                  spreadRadius: 1,
+                                                  offset: const Offset(0, 6),
+                                                ),
+                                                BoxShadow(
+                                                  color: const Color(
+                                                    0xFFFFFFF0,
+                                                  ).withValues(alpha: 0.9),
+                                                  blurRadius: 4,
+                                                  spreadRadius: -4,
+                                                  offset: const Offset(0, -3),
+                                                ),
+                                              ];
+
+                                              final decoration = BoxDecoration(
+                                                gradient: LinearGradient(
+                                                  colors: palette
+                                                      .primaryGradientColors,
+                                                  stops: palette
+                                                      .primaryGradientStops,
+                                                  begin: const Alignment(-1, 0),
+                                                  end: const Alignment(1, 0),
+                                                ),
+                                                borderRadius: borderRadius,
+                                                border: Border.all(
+                                                  color: palette.primaryLight,
+                                                  width: 2.0,
+                                                ),
+                                                boxShadow: shadows,
+                                              );
+
+                                              return Material(
+                                                color: Colors.transparent,
+                                                borderRadius: borderRadius,
+                                                child: InkWell(
+                                                  onTap: _scanAndJoin,
+                                                  borderRadius: borderRadius,
+                                                  splashColor: palette
+                                                      .invertedTextColor
+                                                      .withValues(alpha: 0.16),
+                                                  highlightColor:
+                                                      Colors.transparent,
+                                                  child: Container(
+                                                    decoration: decoration,
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 16,
+                                                          vertical: 12,
+                                                        ),
+                                                    child: Icon(
+                                                      Icons.qr_code_scanner,
+                                                      color: palette
+                                                          .invertedTextColor,
+                                                      size: 28,
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          const ChatFriendsOverlay(),
+        ],
       ),
     );
   }
