@@ -13,6 +13,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/services/friends/friends-service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
 
 class RankingsPage extends StatefulWidget {
   const RankingsPage({super.key});
@@ -523,51 +524,59 @@ class _RankingsPageState extends State<RankingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ThemedBackground(
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppHeader(
-                title: 'Classements',
-                showRankings: false,
-                onBack: () => Navigator.of(context).maybePop(),
-                onTapShop: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ShopPage()),
-                  );
-                },
-                onTapSettings: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SettingsPage()),
-                  );
-                },
-                onTapLogout: () => performLogoutFlow(context),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          ThemedBackground(
+            child: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppHeader(
+                    title: 'Classements',
+                    showRankings: false,
+                    onBack: () => Navigator.of(context).maybePop(),
+                    onTapShop: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ShopPage()),
+                      );
+                    },
+                    onTapSettings: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SettingsPage()),
+                      );
+                    },
+                    onTapLogout: () => performLogoutFlow(context),
+                  ),
+                  const Divider(color: Colors.white, height: 16, thickness: 1),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: _loading
+                        ? const Center(
+                            child: CircularProgressIndicator(
+                              color: Colors.white70,
+                            ),
+                          )
+                        : _error != null
+                        ? Center(
+                            child: Text(
+                              _error!,
+                              style: const TextStyle(
+                                color: Colors.redAccent,
+                                fontSize: 16,
+                              ),
+                            ),
+                          )
+                        : _buildLeaderboardList(),
+                  ),
+                ],
               ),
-              const Divider(color: Colors.white, height: 16, thickness: 1),
-              const SizedBox(height: 8),
-              Expanded(
-                child: _loading
-                    ? const Center(
-                        child: CircularProgressIndicator(color: Colors.white70),
-                      )
-                    : _error != null
-                    ? Center(
-                        child: Text(
-                          _error!,
-                          style: const TextStyle(
-                            color: Colors.redAccent,
-                            fontSize: 16,
-                          ),
-                        ),
-                      )
-                    : _buildLeaderboardList(),
-              ),
-            ],
+            ),
           ),
-        ),
+          const ChatFriendsOverlay(),
+        ],
       ),
     );
   }
