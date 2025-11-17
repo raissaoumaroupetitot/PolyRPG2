@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class WaitingHeader extends StatelessWidget {
   final String roomCode;
@@ -42,7 +43,7 @@ class WaitingHeader extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   if (mapName.isNotEmpty) _pill(text: mapName, highlight: true),
-                  if (mode.isNotEmpty) _pill(text: mode),
+                  if (mode.isNotEmpty) _pill(text: mode.tr()),
                   if (availability.isNotEmpty)
                     _pill(text: _availabilityLabel(availability)),
                   if (!entryFee.isNaN) _pill(text: _entryFeeLabel(entryFee)),
@@ -94,15 +95,15 @@ class WaitingHeader extends StatelessWidget {
   String _availabilityLabel(String raw) {
     switch (raw) {
       case 'friends-only':
-        return 'Amis seulement';
+        return 'GAME_CREATION.FRIENDS_ONLY'.tr();
       case 'public':
-        return 'Tout le monde';
+        return 'GAME_CREATION.EVERYONE'.tr();
       default:
         return raw;
     }
   }
 
-  String _entryFeeLabel(int fee) => "Prix d'entrée : $fee\$";
+  String _entryFeeLabel(int fee) => '${'GAME_CREATION.ENTRY_FEE'.tr()} : $fee\$';
 
   Widget _lockControl({
     required bool isLocked,
@@ -118,9 +119,9 @@ class WaitingHeader extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'Verrouiller la salle',
-            style: TextStyle(
+          Text(
+            'WAITING_PAGE.LOCK'.tr(),
+            style: const TextStyle(
               fontSize: 18,
               fontFamily: FontFamily.PAPYRUS,
               fontWeight: FontWeight.w700,
@@ -149,12 +150,12 @@ class WaitingHeader extends StatelessWidget {
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            children: const [
-              Text('🤖', style: TextStyle(fontSize: 26)),
-              SizedBox(width: 8),
+            children: [
+              const Text('🤖', style: TextStyle(fontSize: 26)),
+              const SizedBox(width: 8),
               Text(
-                'Ajouter bot',
-                style: TextStyle(
+                'WAITING_PAGE.ADD_BOT'.tr(),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,

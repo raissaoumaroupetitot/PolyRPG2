@@ -87,11 +87,11 @@ class _SettingsPageState extends State<SettingsPage> {
                                   fontWeight: FontWeight.w700,
                                   fontSize: 20,
                                 ),
-                                tabs: [
-                                  Tab(text: 'SETTINGS_PAGE.TABS.VISUAL'.tr()),
-                                  Tab(text: 'SETTINGS_PAGE.TABS.ACCOUNT'.tr()),
-                                  Tab(text: 'SETTINGS_PAGE.TABS.STATS'.tr()),
-                                ],
+                                  tabs: [
+                                    Tab(text: 'SETTINGS_PAGE.TABS.VISUAL'.tr()),
+                                    Tab(text: 'SETTINGS_PAGE.TABS.ACCOUNT'.tr()),
+                                    Tab(text: 'SETTINGS_PAGE.TABS.STATS'.tr()),
+                                  ],
                               );
                             },
                           ),
@@ -242,7 +242,6 @@ class _StatisticsTabState extends State<_StatisticsTab> {
       };
       SocketService.I.on('connect', _onConnect!);
 
-      // We need to wait a bit before fetching the user statistics.
       Future.delayed(const Duration(milliseconds: 50), () {
         if (mounted && _loading && !_didRetry) {
           _didRetry = true;
@@ -461,12 +460,10 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
         setState(() {
           _language = selectedLang ?? 'fr';
         });
-        // Update easy_localization locale
         await context.setLocale(Locale(_language));
       }
     } catch (e) {
       print('Error loading selected language: $e');
-      // Keep default language
     }
   }
 
@@ -474,16 +471,13 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
     setState(() => _isLoadingLanguage = true);
     
     try {
-      // Update on server
       await widget.shop.setSelectedLanguage(newLanguage);
       
-      // Update locally
       setState(() {
         _language = newLanguage;
         _isLoadingLanguage = false;
       });
-      
-      // Update easy_localization
+
       if (mounted) {
         await context.setLocale(Locale(newLanguage));
       }
@@ -593,7 +587,6 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
           ),
           const SizedBox(height: 24),
 
-          // Backgrounds
           _SectionTitle("SETTINGS_PAGE.SECTIONS.BACKGROUND.TITLE".tr()),
           const SizedBox(height: 8),
           FutureBuilder(
@@ -670,7 +663,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    b.title,
+                                    b.title, // *** TODO: Still needs to be translated
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -949,7 +942,7 @@ class _AccountEditTab extends StatefulWidget {
 class _AccountEditTabState extends State<_AccountEditTab> {
   late final List<String> _defaultAvatars;
   List<String> _availableAvatars = [];
-  String? _initialAvatar; // current from profile
+  String? _initialAvatar;
   String? _selectedAvatar;
   final TextEditingController _usernameCtrl = TextEditingController();
   final TextEditingController _emailCtrl = TextEditingController();
@@ -1085,7 +1078,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
 
       if (!mounted) return;
       setState(() {
-        _selectedAvatar = url; // live preview updates via network image
+        _selectedAvatar = url;
       });
 
       if (!mounted) return;
@@ -1149,7 +1142,6 @@ class _AccountEditTabState extends State<_AccountEditTab> {
   }
 
   Future<void> _save() async {
-    // Close the keyboard when the save button is pressed
     FocusScope.of(context).unfocus(disposition: UnfocusDisposition.scope);
     FocusScope.of(context).requestFocus(_blankFocus);
 
@@ -1195,16 +1187,14 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     await AppDialogs.showInfo(context: context, title: title, message: message);
   }
 
-  // TODO: JE SUIS RENDU ICI POUR LA TRADUCTION ***
   Future<void> _deleteAccount() async {
-    // Confirm deletion
     final confirmed = await AppDialogs.showConfirm(
       context: context,
-      title: 'Supprimer le compte',
+      title: 'USER.DELETE'.tr(),
       message:
-          'Voulez-vous vraiment supprimer ce compte? Cette action est irréversible.',
-      okLabel: 'Supprimer',
-      cancelLabel: 'Annuler',
+          'USER.DELETE_MESSAGE'.tr(),
+      okLabel: 'SETTINGS_PAGE.DIALOG.DELETE_ACCOUNT_TITLE'.tr(),
+      cancelLabel: 'FOOTER.CANCEL'.tr(),
     );
     if (!confirmed) return;
 
@@ -1212,8 +1202,8 @@ class _AccountEditTabState extends State<_AccountEditTab> {
       await ServiceLocator.userAccount.deleteUserAccount();
       if (!mounted) return;
       await _showInfoDialog(
-        title: 'Compte supprimé',
-        message: 'Votre compte a été supprimé avec succès.',
+        title: 'USER.DELETE_MESSAGE'.tr(),
+        message: 'USER.DELETE_FEEDBACK'.tr(),
       );
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
@@ -1223,8 +1213,8 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     } catch (e) {
       if (!mounted) return;
       await _showInfoDialog(
-        title: 'Erreur',
-        message: 'Échec de la suppression du compte: $e',
+        title: 'SETTINGS_PAGE.DIALOG.ERROR_TITLE'.tr(),
+        message: 'SETTINGS_PAGE.DIALOG.DELETE_ERROR'.tr(),
       );
     }
   }
@@ -1246,10 +1236,8 @@ class _AccountEditTabState extends State<_AccountEditTab> {
         _emailError == null &&
         _usernameError == null;
 
-    // Reserve enough space in the scroll view so content is never hidden by the
-    // bottom action area. Include SafeArea bottom padding too.
-    const double bottomActionHeight =
-        120.0; // Increased to allow room for reset icon row if needed.
+const double bottomActionHeight =
+        120.0;
     final double bottomSafePadding = MediaQuery.of(context).padding.bottom;
     final double bottomReserved = bottomActionHeight + bottomSafePadding + 8;
     return Focus(
@@ -1265,7 +1253,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _SectionTitle('Informations de compte'),
+                _SectionTitle('SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.TITLE'.tr()),
                 const SizedBox(height: 8),
                 ValueListenableBuilder<ThemePalette>(
                   valueListenable: ThemeConfig.palette,
@@ -1274,7 +1262,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                       controller: _emailCtrl,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        labelText: 'Adresse e-mail',
+                        labelText: 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL'.tr(),
                         labelStyle: const TextStyle(color: Colors.white70),
                         enabledBorder: const UnderlineInputBorder(
                           borderSide: BorderSide(color: Colors.white24),
@@ -1296,7 +1284,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                     return TextField(
                       controller: _usernameCtrl,
                       decoration: InputDecoration(
-                        labelText: "Nom d'utilisateur",
+                        labelText: 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME'.tr(),
                         labelStyle: const TextStyle(color: Colors.white70),
                         enabledBorder: const UnderlineInputBorder(
                           borderSide: BorderSide(color: Colors.white24),
@@ -1354,7 +1342,9 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                                 : _captureAndUploadAvatar,
                             icon: const Icon(Icons.photo_camera),
                             label: Text(
-                              _uploadingAvatar ? 'Envoi…' : 'Prendre une photo',
+                              _uploadingAvatar 
+                                ? 'Envoi…' 
+                                : 'SETTINGS_PAGE.SECTIONS.PROFILE_PICTURE.UPLOAD'.tr(),
                             ),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: palette.primary,
@@ -1375,7 +1365,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                   },
                 ),
 
-                const _SectionTitle('Avatar'),
+                _SectionTitle('Avatar'),
                 LayoutBuilder(
                   builder: (context, constraints) {
                     int columns = 6;
@@ -1445,7 +1435,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'Zone dangereuse',
+                        'SETTINGS_PAGE.SECTIONS.DANGER_ZONE.TITLE'.tr(),
                         style: TextStyle(
                           color: Colors.redAccent,
                           fontSize: 16,
@@ -1469,7 +1459,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                             ),
                           ),
                           icon: const Icon(Icons.delete_outline),
-                          label: const Text('Supprimer le compte'),
+                          label: Text('SETTINGS_PAGE.SECTIONS.DANGER_ZONE.DELETE_ACCOUNT'.tr()),
                         ),
                       ),
                     ],
@@ -1478,7 +1468,6 @@ class _AccountEditTabState extends State<_AccountEditTab> {
               ],
             ),
           ),
-          // Bottom-anchored save button area (with an opaque background so info doesn't show through)
           Positioned(
             left: 0,
             right: 0,
@@ -1489,7 +1478,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(
                     alpha: 0.40,
-                  ), // less transparent so content underneath isn't distracting
+                  ),
                   border: const Border(
                     top: BorderSide(color: Colors.white24, width: 1),
                   ),
@@ -1513,7 +1502,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Tooltip(
-                                  message: 'Annuler les modifications',
+                                  message: 'SETTINGS_PAGE.DISCARD_BUTTON'.tr(),
                                   child: IconButton(
                                     onPressed: (_hasChanges && !_saving)
                                         ? _restoreOriginalState
@@ -1546,10 +1535,10 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                                                 fontFamily: FontFamily.PAPYRUS,
                                               ),
                                             ),
-                                            child: const Text('Sauvegarder'),
+                                            child: Text('SETTINGS_PAGE.SAVE_BUTTON'.tr()),
                                           )
                                         : AppPrimaryButton(
-                                            label: 'Sauvegarder',
+                                            label: 'SETTINGS_PAGE.SAVE_BUTTON'.tr(),
                                             height: 56,
                                             width: double.infinity,
                                             onPressed: _saving ? () {} : _save,

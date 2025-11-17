@@ -263,7 +263,9 @@
     "LOG_OUT_CANCEL": "Annuler",
     "LOG_OUT_CONFIRM": "Se déconnecter",
     "DELETE": "Supprimer le compte",
-    "DELETE_MESSAGE": "Voulez-vous vraiement supprimer ce compte? Cet action est irréversible."
+    "DELETE_MESSAGE": "Voulez-vous vraiement supprimer ce compte? Cet action est irréversible.",
+    "DELETE_FEEDBACK": "Votre compte a été supprimé avec succès.",
+    "DELETE_ERROR": "Échec de la suppression du compte"
   },
   "SHOP_PAGE": {
     "TITLE": "Boutique",
@@ -273,7 +275,8 @@
     "OWNED": "Possédé",
     "INSUFFICIENT_BALANCE": "Solde insuffisant",
     "BUY": "Acheter",
-    "NO_BACKGROUNDS": "Aucun fond d'écran disponible"
+    "NO_BACKGROUNDS": "Aucun fond d'écran disponible",
+    "CURRENCY": "Drachmas"
   },
   "AVATAR_SELECTOR": {
     "IMAGE_UPLOAD_ERROR_TITLE": "Erreur : Téléversement de l'image",
