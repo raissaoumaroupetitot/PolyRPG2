@@ -203,31 +203,31 @@ class _UserSearchPageState extends State<UserSearchPage> {
     if (!isFriendRequestContext) return null;
 
     if (lower.contains("cannot send friend request to yourself")) {
-      return "Vous ne pouvez pas vous envoyer une demande d'ami.";
+      return "FRIENDS.ERRORS.CANNOT_SEND_TO_YOURSELF".tr();
     }
     if (lower.contains("sender not found")) {
-      return "Expéditeur introuvable.";
+      return "FRIENDS.ERRORS.SENDER_NOT_FOUND".tr();
     }
     if (lower.contains("receiver not found")) {
-      return "Destinataire introuvable.";
+      return "FRIENDS.ERRORS.RECEIVER_NOT_FOUND".tr();
     }
     if (lower.contains("users are already friends")) {
-      return "Vous êtes déjà amis.";
+      return "FRIENDS.ERRORS.ALREADY_FRIENDS".tr();
     }
     if (lower.contains("cannot send friend request to this user")) {
-      return "Vous ne pouvez pas envoyer une demande à cet utilisateur.";
+      return "FRIENDS.ERRORS.CANNOT_SEND_TO_USER".tr();
     }
     if (lower.contains("cannot send friend request to blocked user")) {
-      return "Vous ne pouvez pas envoyer une demande à un utilisateur que vous avez bloqué.";
+      return "FRIENDS.ERRORS.CANNOT_SEND_TO_BLOCKED".tr();
     }
     if (lower.contains("friend request already sent")) {
-      return "Demande d'ami déjà envoyée.";
+      return "FRIENDS.ERRORS.REQUEST_ALREADY_SENT".tr();
     }
     if (lower.contains("this user has already sent you a friend request")) {
-      return "Cet utilisateur vous a déjà envoyé une demande d'ami.";
+      return "FRIENDS.ERRORS.USER_ALREADY_SENT_REQUEST".tr();
     }
 
-    return "Impossible d'envoyer la demande d'ami.";
+    return "FRIENDS.ERRORS.CANNOT_SEND_REQUEST".tr();
   }
 
   void _filterUsers(String query) {

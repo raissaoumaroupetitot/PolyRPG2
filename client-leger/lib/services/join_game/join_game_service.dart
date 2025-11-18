@@ -1,5 +1,6 @@
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class Room {
   final String roomId;
@@ -42,15 +43,13 @@ class Player {
 
 class JoinGameService {
   final _errors = <String, String>{
-    'invalidFormat': 'Le code doit être composé de 4 chiffres',
-    'roomNotFound': 'La partie est inexistante',
-    'roomLocked': 'La partie est verrouillée',
-    'friendsOnlyAccess':
-        'Cette partie est réservée aux amis du créateur. Vous ne pouvez pas la rejoindre.',
-    'hasBlockedUsersInRoom':
-        "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué.",
-    'blockedByUserInRoom':
-        "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué.",
+    'invalidFormat': 'JOIN_PAGE.ERRORS.INVALID_FORMAT'.tr(),
+    'roomNotFound': 'JOIN_PAGE.ERRORS.ROOM_NOT_FOUND'.tr(),
+    'roomLocked': 'JOIN_PAGE.ERRORS.ROOM_LOCKED'.tr(),
+    'friendsOnlyAccess': 'JOIN_PAGE.ERRORS.FRIENDS_ONLY_ACCESS'.tr(),
+    'hasBlockedUsersInRoom': 'JOIN_PAGE.ERRORS.HAS_BLOCKED_USERS_IN_ROOM'.tr(),
+    'blockedByUserInRoom': 'JOIN_PAGE.ERRORS.BLOCKED_BY_USER_IN_ROOM'.tr(),
+    'insufficientFunds': 'JOIN_PAGE.ERRORS.INSUFFICIENT_FUNDS'.tr(),
   };
 
   // Cache avatars from server to build valid payloads

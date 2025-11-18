@@ -145,7 +145,9 @@
       "ROOM_NOT_FOUND": "La partie est inexistante",
       "ROOM_LOCKED": "La partie est verrouillée",
       "FRIENDS_ONLY_ACCESS": "Cette partie est réservée aux amis de l'hôte",
-      "INSUFFICIENT_FUNDS": "Fonds insuffisants pour entrer dans cette partie"
+      "INSUFFICIENT_FUNDS": "Fonds insuffisants pour entrer dans cette partie",
+      "HAS_BLOCKED_USERS_IN_ROOM": "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué.",
+      "BLOCKED_BY_USER_IN_ROOM": "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué."
     }
   },
   "CHAT": {
@@ -258,7 +260,18 @@
     "UNBLOCK": "Débloquer",
     "BLOCK_SUCCESS": "Utilisateur bloqué avec succès",
     "UNBLOCK_SUCCESS": "Utilisateur débloqué avec succès",
-    "BLOCKED_MESSAGE": "Un utilisateur vous a bloqué"
+    "BLOCKED_MESSAGE": "Un utilisateur vous a bloqué",
+    "ERRORS": {
+      "CANNOT_SEND_TO_YOURSELF": "Vous ne pouvez pas vous envoyer une demande d'ami.",
+      "SENDER_NOT_FOUND": "Expéditeur introuvable.",
+      "RECEIVER_NOT_FOUND": "Destinataire introuvable.",
+      "ALREADY_FRIENDS": "Vous êtes déjà amis.",
+      "CANNOT_SEND_TO_USER": "Vous ne pouvez pas envoyer une demande à cet utilisateur.",
+      "CANNOT_SEND_TO_BLOCKED": "Vous ne pouvez pas envoyer une demande à un utilisateur que vous avez bloqué.",
+      "REQUEST_ALREADY_SENT": "Demande d'ami déjà envoyée.",
+      "USER_ALREADY_SENT_REQUEST": "Cet utilisateur vous a déjà envoyé une demande d'ami.",
+      "CANNOT_SEND_REQUEST": "Impossible d'envoyer la demande d'ami."
+    }
   },
   "USER": {
     "LOG_OUT": "Déconnexion",
