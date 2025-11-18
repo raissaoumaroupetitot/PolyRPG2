@@ -246,7 +246,7 @@
     "USER_BLOCKED_TITLE": "Utilisateur bloqué",
     "USER_BLOCKED_MESSAGE": "{{username}} a été bloqué",
     "FRIEND_REQUEST_SENT_TITLE": "Demande envoyée",
-    "FRIEND_REQUEST_SENT_MESSAGE": "Vous avez envoyé une demande d'amis à {{username}}",
+    "FRIEND_REQUEST_SENT_MESSAGE": "Vous avez envoyé une demande d'amis",
     "FRIEND_REQUEST_ACCEPTED_TITLE": "Demande d'amis acceptée",
     "FRIEND_REQUEST_ACCEPTED_MESSAGE": "{{username}} est maintenant votre ami",
     "FRIEND_REQUEST_REJECTED_TITLE": "Demande d'amis refusée",
