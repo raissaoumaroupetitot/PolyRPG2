@@ -385,6 +385,12 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
     }
   }
 
+  String translateKey(dynamic value) {
+    if (value == null) return "";
+    final key = value.toString();
+    return key.tr();
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
@@ -480,7 +486,7 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
 
                       return ShopCard(
                         imageUrl: assetPath,
-                        title: b.title,
+                        title: translateKey(b.title),
                         subtitle: 'SHOP_PAGE.CURRENCY'.tr(),
                         useAsset: true,
                         imageFit: BoxFit.cover,

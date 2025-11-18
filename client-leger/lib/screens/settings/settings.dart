@@ -563,6 +563,12 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
     }
   }
 
+  String translateKey(dynamic value) {
+    if (value == null) return "";
+    final key = value.toString();
+    return key.tr();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -671,7 +677,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    b.title, // *** TODO: Still needs to be translated
+                                    translateKey(b.title),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
