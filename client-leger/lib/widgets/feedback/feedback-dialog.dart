@@ -39,7 +39,7 @@ class FeedbackDialog extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                 child: Text(
-                  'FOOTER.CLOSE'.tr(),
+                  'DIALOG.CLOSE'.tr(),
                   style: TextStyle(
                     fontFamily: FontFamily.PAPYRUS,
                     color: Colors.pinkAccent,

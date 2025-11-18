@@ -93,6 +93,7 @@ Future<void> main() async {
       supportedLocales: const [
         Locale('en'),
         Locale('fr'),
+        Locale('zh'),
         // Add more locales as needed
       ],
       path: 'assets/i18n',

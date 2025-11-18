@@ -71,7 +71,7 @@ class _MenuPageState extends State<MenuPage> {
                 children: [
                   const SizedBox(height: 8),
                   AppHeader(
-                    title: 'Menu',
+                    title: '',
                     onBack: () {},
                     showBack: false,
                     onTapLogout: _handleSignOut,

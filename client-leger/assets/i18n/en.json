@@ -81,6 +81,7 @@
     }
   },
   "WAITING_PAGE": {
+    "TITLE": "Pre-Game Lobby",
     "START_GAME": "Start Game",
     "LOCK": "Lock Game",
     "MAX_PLAYERS_CANT_UNLOCK": "The waiting room has reached the maximum number of players. You cannot unlock the game.",
@@ -148,6 +149,8 @@
   },
   "CHAT": {
     "TITLE": "Chat",
+    "GENERAL": "General",
+    "NO_MSG": "No message yet",
     "UNFILTERED_JOURNAL": "Unfiltered Game Log",
     "FILTERED_JOURNAL": "Filtered Game Log"
   },

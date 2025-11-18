@@ -91,10 +91,10 @@ class _SettingsPageState extends State<SettingsPage> {
                                       fontWeight: FontWeight.w700,
                                       fontSize: 20,
                                     ),
-                                    tabs: const [
-                                      Tab(text: 'Visuel et Langues'),
-                                      Tab(text: 'Édition de compte'),
-                                      Tab(text: 'Statistiques du compte'),
+                                    tabs: [
+                                      Tab(text: 'SETTINGS_PAGE.TABS.VISUAL'.tr()),
+                                      Tab(text: 'SETTINGS_PAGE.TABS.ACCOUNT'.tr()),
+                                      Tab(text: 'SETTINGS_PAGE.TABS.STATS'.tr()),
                                     ],
                                   );
                                 },
@@ -581,7 +581,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                 items: const [
                   DropdownMenuItem(value: 'fr', child: Text('Français')),
                   DropdownMenuItem(value: 'en', child: Text('English')),
-                  DropdownMenuItem(value: 'cn', child: Text('中文')),
+                  DropdownMenuItem(value: 'zh', child: Text('中文')),
                 ],
                 onChanged: (v) {
                   if (v != null && v != _language) {

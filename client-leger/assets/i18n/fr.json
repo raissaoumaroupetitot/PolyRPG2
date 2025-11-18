@@ -117,6 +117,7 @@
     "ERROR_INVALID_DESCRIPTION": "La description de la carte doit avoir une longueur entre 10 et 128 caractères et ne pas uniquement contenir des espaces."
   },
   "WAITING_PAGE": {
+    "TITLE": "Salle d'attente",
     "START_GAME": "Lancer une partie",
     "LOCK": "Vérrouiller la partie",
     "MAX_PLAYERS_CANT_UNLOCK": "La salle d'attente a atteint le nombre maximum de joueurs. Vous ne pouvez pas déverrouiller la partie.",
@@ -149,6 +150,8 @@
   },
   "CHAT": {
     "TITLE": "Messagerie",
+    "GENERAL": "Général",
+    "NO_MSG": "Aucun message",
     "UNFILTERED_JOURNAL": "Journal de jeu non filtré",
     "FILTERED_JOURNAL": "Journal de jeu filtré"
   },

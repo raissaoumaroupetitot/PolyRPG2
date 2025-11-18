@@ -84,10 +84,10 @@ class _ShopPageState extends State<ShopPage> {
                                       fontWeight: FontWeight.w700,
                                       fontSize: 18,
                                     ),
-                                    tabs: const [
-                                      Tab(text: "Icônes d'Avatar"),
-                                      Tab(text: "Fonds d'écran"),
-                                      Tab(text: 'Thèmes visuels'),
+                                    tabs: [
+                                      Tab(text: 'SETTINGS_PAGE.TABS.VISUAL'.tr()),
+                                      Tab(text: 'SETTINGS_PAGE.TABS.ACCOUNT'.tr()),
+                                      Tab(text: 'SETTINGS_PAGE.TABS.STATS'.tr()),
                                     ],
                                   );
                                 },
