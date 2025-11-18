@@ -81,6 +81,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 valueListenable: ThemeConfig.palette,
                                 builder: (context, palette, _) {
                                   return TabBar(
+                                    key: ValueKey(context.locale), 
                                     isScrollable: true,
                                     indicatorColor: palette.primary,
                                     labelColor: palette.primary,

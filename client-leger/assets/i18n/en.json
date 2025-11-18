@@ -396,7 +396,7 @@
       "DMG_DEALT": "Damage dealt",
       "DMG_TAKEN": "Damage received",
       "OBJECTS_TAKEN": "Objects taken",
-      "GLOBAL_TILES_VISITED": "% Tiles visited",
+      "PCT_TILES_VISITED": "% Tiles visited",
       "GAME_LENGTH": "Game Length",
       "TURNS": "Number of Turns",
       "GLOBAL_TILES_VISITED": "% Global Tiles Visited",

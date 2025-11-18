@@ -26,7 +26,7 @@ interface SetLanguageResponse {
 export class LanguageService {
   private readonly baseUrl = `${environment.serverUrl}/user`;
 
-  selectedLanguage = signal<string>('en');
+  selectedLanguage = signal<string>('fr');
   languages: Language[] = [
     { code: 'en', name: 'English' },
     { code: 'fr', name: 'Français' },

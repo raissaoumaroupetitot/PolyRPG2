@@ -97,7 +97,7 @@ Future<void> main() async {
         // Add more locales as needed
       ],
       path: 'assets/i18n',
-      fallbackLocale: const Locale('en'),
+      fallbackLocale: const Locale('fr'),
       child: _App(binding: binding),
     ),
   );
