@@ -139,6 +139,7 @@
   "JOIN_PAGE": {
     "ENTER_CODE": "Enter game code",
     "JOIN": "Join",
+    "JOIN_CODE": "Join with code",
     "ERRORS": {
       "INVALID_FORMAT": "The code must be composed of 4 digits",
       "ROOM_NOT_FOUND": "The game does not exist",
@@ -155,6 +156,27 @@
     "NO_MSG": "No message yet",
     "UNFILTERED_JOURNAL": "Unfiltered Game Log",
     "FILTERED_JOURNAL": "Filtered Game Log"
+  },
+  "SESSION_LIST": {
+    "TITLE": "Waiting Rooms",
+    "NO_SESSIONS": "No games at the moment",
+    "SCAN_QR_TOOLTIP": "Scan QR",
+    "NO_NAME": "Untitled game",
+    "DROP_IN_ENABLED": "Enabled",
+    "DROP_IN_DISABLED": "Disabled",
+    "AVAILABILITY": {
+      "PUBLIC": "Public",
+      "FRIENDS_ONLY": "Friends only",
+      "PRIVATE": "Private",
+      "UNKNOWN": "Unknown"
+    },
+    "MODE": {
+      "CLASSIC": "Classic",
+      "CTF": "CTF"
+    },
+    "GRID_DIMENSIONS": "{{width}} x {{height}}",
+    "PLAYERS_COUNT": "{{current}}/{{max}} players",
+    "JOIN": "Join"
   },
   "GAME": {
     "QUIT_GAME": "Quit Game",

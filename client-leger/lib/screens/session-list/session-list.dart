@@ -11,6 +11,7 @@ import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/screens/rankings/rankings.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class SessionListPage extends StatefulWidget {
   const SessionListPage({super.key});
@@ -58,7 +59,7 @@ class _SessionListPageState extends State<SessionListPage> {
               child: Column(
                 children: [
                   AppHeader(
-                    title: 'Parties en attente',
+                    title: 'SESSION_LIST.TITLE'.tr(),
                     onBack: () => Navigator.of(context).maybePop(),
                     onTapRankings: () {
                       Navigator.push(
@@ -106,7 +107,7 @@ class _SessionListPageState extends State<SessionListPage> {
                                       horizontal: 24.0,
                                     ),
                                     child: Text(
-                                      'Aucune partie pour le moment',
+                                      'SESSION_LIST.NO_SESSIONS'.tr(),
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
                                         fontFamily: FontFamily.PAPYRUS,
@@ -154,7 +155,7 @@ class _SessionListPageState extends State<SessionListPage> {
                                   height: 60,
                                 ),
                                 child: AppPrimaryButton(
-                                  label: 'Joindre avec un code',
+                                  label: 'JOIN_PAGE.JOIN_CODE'.tr(),
                                   onPressed: () {
                                     Navigator.push(
                                       context,
@@ -168,7 +169,7 @@ class _SessionListPageState extends State<SessionListPage> {
                               ),
                               const SizedBox(width: 12),
                               Tooltip(
-                                message: 'Scanner le QR',
+                                message: 'SESSION_LIST.SCAN_QR_TOOLTIP'.tr(),
                                 child: ValueListenableBuilder<ThemePalette>(
                                   valueListenable: ThemeConfig.palette,
                                   builder: (context, palette, _) {
@@ -353,7 +354,9 @@ class _WaitingRoomCard extends StatelessWidget {
             valueListenable: ThemeConfig.palette,
             builder: (context, palette, _) {
               return Text(
-                room.gameName.isNotEmpty ? room.gameName : 'Partie sans nom',
+                room.gameName.isNotEmpty
+                    ? room.gameName
+                    : 'SESSION_LIST.NO_NAME'.tr(),
                 style: TextStyle(
                   fontFamily: FontFamily.PAPYRUS,
                   fontSize: 24,
@@ -387,7 +390,9 @@ class _WaitingRoomCard extends StatelessWidget {
                   children: [
                     _Info(
                       icon: Icons.login,
-                      text: room.dropInEnabled ? 'Activé' : 'Désactivé',
+                      text: room.dropInEnabled
+                          ? 'SESSION_LIST.DROP_IN_ENABLED'.tr()
+                          : 'SESSION_LIST.DROP_IN_DISABLED'.tr(),
                     ),
                     const SizedBox(height: 6),
                     _Info(
@@ -416,8 +421,8 @@ class _WaitingRoomCard extends StatelessWidget {
                         final last = parts.isNotEmpty
                             ? parts.last.toLowerCase()
                             : '';
-                        if (last == 'classic') return 'Classique';
-                        if (last == 'ctf') return 'CTF';
+                        if (last == 'classic') return 'GAME.MODE.CLASSIC'.tr();
+                        if (last == 'ctf') return 'GAME.MODE.CTF'.tr();
                         return _modeLabel(room.gameMode);
                       })(),
                     ),
@@ -435,7 +440,7 @@ class _WaitingRoomCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: AppPrimaryButton(
-              label: 'Rejoindre',
+              label: 'SESSION_LIST.JOIN'.tr(),
               onPressed: () {
                 Navigator.push(
                   context,
@@ -460,15 +465,15 @@ class _WaitingRoomCard extends StatelessWidget {
     switch (a) {
       case 'public':
       case 'Public':
-        return 'Public';
+        return 'SESSION_LIST.AVAILABILITY.PUBLIC'.tr();
       case 'friendsOnly':
       case 'FriendsOnly':
-        return 'Amis seulement';
+        return 'SESSION_LIST.AVAILABILITY.FRIENDS_ONLY'.tr();
       case 'private':
       case 'Private':
-        return 'Privé';
+        return 'SESSION_LIST.AVAILABILITY.PRIVATE'.tr();
       default:
-        return 'Inconnu';
+        return 'SESSION_LIST.AVAILABILITY.UNKNOWN'.tr();
     }
   }
 
@@ -476,7 +481,7 @@ class _WaitingRoomCard extends StatelessWidget {
     switch (s.toLowerCase()) {
       case 'classic':
       case 'classique':
-        return 'Classique';
+        return 'GAME.MODE.CLASSIC'.tr();
       default:
         return s.isEmpty ? '—' : s;
     }

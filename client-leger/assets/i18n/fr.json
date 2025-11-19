@@ -140,6 +140,7 @@
   "JOIN_PAGE": {
     "ENTER_CODE": "Entrez le code de la partie",
     "JOIN": "Joindre",
+    "JOIN_CODE": "Joindre avec un code",
     "ERRORS": {
       "INVALID_FORMAT": "Le code doit être composé de 4 chiffres",
       "ROOM_NOT_FOUND": "La partie est inexistante",
@@ -149,6 +150,27 @@
       "HAS_BLOCKED_USERS_IN_ROOM": "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué.",
       "BLOCKED_BY_USER_IN_ROOM": "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué."
     }
+  },
+  "SESSION_LIST": {
+    "TITLE": "Parties en attente",
+    "NO_SESSIONS": "Aucune partie pour le moment",
+    "SCAN_QR_TOOLTIP": "Scanner le QR",
+    "NO_NAME": "Partie sans nom",
+    "DROP_IN_ENABLED": "Activé",
+    "DROP_IN_DISABLED": "Désactivé",
+    "AVAILABILITY": {
+      "PUBLIC": "Public",
+      "FRIENDS_ONLY": "Amis seulement",
+      "PRIVATE": "Privé",
+      "UNKNOWN": "Inconnu"
+    },
+    "MODE": {
+      "CLASSIC": "Classique",
+      "CTF": "CTF"
+    },
+    "GRID_DIMENSIONS": "{{width}} x {{height}}",
+    "PLAYERS_COUNT": "{{current}}/{{max}} joueurs",
+    "JOIN": "Rejoindre"
   },
   "CHAT": {
     "TITLE": "Messagerie",
