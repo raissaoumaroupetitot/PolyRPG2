@@ -8,6 +8,9 @@
             </app-chat-message>
         }
     </div>
+    <div class="typing-indicator" *ngIf="currentTypingUser">
+        {{ currentTypingUser }} ...
+    </div>
 
     <div class="input-container chat-active">
         <label for="chatInput"></label>
@@ -16,6 +19,7 @@
             id="chat-input"
             [(ngModel)]="newMessage"
             (keyup.enter)="sendPrivateMessage()"
+            (input)="onInputChange()"
             name="chatInput"
             placeholder="Messagerie"
             maxlength="200"

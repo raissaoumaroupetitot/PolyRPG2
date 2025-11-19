@@ -42,6 +42,8 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
     roomPartnerUid?: string;
     private routeSub: Subscription;
     private isAtBottom = true;
+    currentTypingUser: string | null = null;
+    typingTimeout: any;
 
     constructor(
         private chatService: ChatService,
@@ -125,7 +127,26 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
             }
         });
 
-    this.chatType = "Messagerie";
+        this.chatService.typingStatusChanged$.subscribe(payload => {
+            if (!payload) return;
+            if (payload.type !== MessageType.PRIVATE) return;
+            if (payload.roomId !== this.roomCode) return;
+            const isFriend = this.userAccountService.friends
+                .some(f => f.uid === payload.uid);
+
+            if (!isFriend) return;
+
+            const isTyping = this.chatService.isUserTyping(payload.uid);
+
+            if (isTyping) {
+                const user = this.userAccountService.getUserByUid(payload.uid);
+                this.currentTypingUser = user?.username ?? "Utilisateur";
+            } else {
+                this.currentTypingUser = null;
+            }
+        });
+
+        this.chatType = "Messagerie";
     }
 
     ngAfterViewChecked() {
@@ -186,6 +207,18 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
             container.nativeElement.scrollTop =
                 container.nativeElement.scrollHeight;
         }
+    }
+
+    onInputChange() {
+        if (!this.roomCode) return;
+
+        this.chatService.sendTyping(this.roomCode, MessageType.PRIVATE);
+
+        clearTimeout(this.typingTimeout);
+
+        this.typingTimeout = setTimeout(() => {
+            this.chatService.sendStopTyping(this.roomCode ?? undefined, MessageType.PRIVATE);
+        }, 1000);
     }
 }
 

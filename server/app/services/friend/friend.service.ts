@@ -440,13 +440,33 @@ export class FriendService {
         roomId: string,
         type: MessageType
         ) {
-            console.log("[SERVER] broadcastTyping →", { senderUid, roomId, type });
             const friends = await this.userService.getFriends(senderUid);
-            console.log("[SERVER] Friends of sender =", friends.map(f => f.uid));
             const friendIds = friends.map(f => f.uid);
-       
 
             const sockets = await server.fetchSockets();
+
+            if (type === MessageType.ROOM) {
+                const room = this.roomService.getRoomById(roomId);
+
+                if (!room) return;
+
+                const roomSocketIds = room.listPlayers.map(p => p.id);
+
+                const allowedRecipients = sockets.filter(s => {
+                    const isInRoom = roomSocketIds.includes(s.id);
+                    const isFriend = friendIds.includes(s.data.userId);
+                    return isInRoom && isFriend;
+                });
+
+                for (const socket of allowedRecipients) {
+                    socket.emit(ServerToClientEvent.UserTyping, {
+                        uid: senderUid,
+                        roomId,
+                        type
+                    });
+                }
+                return;
+            }
 
             for (const socket of sockets) {
                 if (!friendIds.includes(socket.data.userId)) continue;
@@ -466,8 +486,28 @@ export class FriendService {
         ) {
         const friends = await this.userService.getFriends(senderUid);
         const friendIds = friends.map(f => f.uid);
-
+        
         const sockets = await server.fetchSockets();
+        
+        if (type === MessageType.ROOM) {
+            const room = this.roomService.getRoomById(roomId);
+            if (!room) return;
+            const roomSocketIds = room.listPlayers.map(p => p.id);
+            const allowedRecipients = sockets.filter(s => {
+                const isInRoom = roomSocketIds.includes(s.id);
+                const isFriend = friendIds.includes(s.data.userId);
+                return isInRoom && isFriend;
+            });
+
+            for (const socket of allowedRecipients) {
+                socket.emit(ServerToClientEvent.UserStopTyping, {
+                    uid: senderUid,
+                    roomId,
+                    type
+                });
+            }
+            return;
+        }
 
         for (const socket of sockets) {
             if (!friendIds.includes(socket.data.userId)) continue;

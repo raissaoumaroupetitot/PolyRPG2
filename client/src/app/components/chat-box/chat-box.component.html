@@ -25,6 +25,9 @@
         } }
     </div>
     }
+    <div class="typing-indicator" *ngIf="currentTypingUser">
+        {{ currentTypingUser }} ...
+    </div>
     <div
         class="input-container"
         [ngClass]="{
@@ -44,6 +47,7 @@
             id="chat-input"
             [(ngModel)]="newMessage"
             (keyup.enter)="sendMessage()"
+            (input)="onInputChange()"
             name="chatInput"
             placeholder="{{ chatType | translate }}"
             maxlength="200"
