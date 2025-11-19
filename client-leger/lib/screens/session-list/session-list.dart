@@ -109,9 +109,9 @@ class _SessionListPageState extends State<SessionListPage> {
                                     gridDelegate:
                                         SliverGridDelegateWithMaxCrossAxisExtent(
                                           maxCrossAxisExtent: cardWidth,
-                                          mainAxisSpacing: 12,
-                                          crossAxisSpacing: 12,
-                                          childAspectRatio: 0.7,
+                                          mainAxisSpacing: 16,
+                                          crossAxisSpacing: 16,
+                                          childAspectRatio: 0.6,
                                         ),
                                     itemCount: rooms.length,
                                     itemBuilder: (context, index) =>
@@ -284,9 +284,10 @@ class _WaitingRoomCard extends StatelessWidget {
             room.gameName.isNotEmpty ? room.gameName : 'Partie sans nom',
             style: TextStyle(
               fontFamily: FontFamily.PAPYRUS,
-              fontSize: 20,
+              fontSize: 24,
               color: Colors.lightBlue.shade200,
               fontWeight: FontWeight.w700,
+              letterSpacing: 1.1,
             ),
           ),
           const SizedBox(height: 8),
@@ -331,8 +332,7 @@ class _WaitingRoomCard extends StatelessWidget {
                   children: [
                     _Info(
                       icon: Icons.grid_on,
-                      text:
-                          'Taille: ${room.gameDimension} x ${room.gameDimension}',
+                      text: '${room.gameDimension} x ${room.gameDimension}',
                     ),
                     const SizedBox(height: 6),
                     _Info(
@@ -405,7 +405,11 @@ class _Info extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = const TextStyle(color: Colors.white, fontSize: 14);
+    final style = const TextStyle(
+      color: Colors.white,
+      fontSize: 16,
+      fontFamily: FontFamily.PAPYRUS,
+    );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
