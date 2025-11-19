@@ -304,34 +304,56 @@ class _WaitingRoomCard extends StatelessWidget {
           const Divider(color: Colors.white24),
           const SizedBox(height: 8),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Info(
-                icon: Icons.meeting_room,
-                text: _statusLabel(room.gameStatus),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Info(
+                      icon: Icons.login,
+                      text: room.dropInEnabled ? 'Activé' : 'Désactivé',
+                    ),
+                    const SizedBox(height: 6),
+                    _Info(
+                      icon: Icons.lock_open,
+                      text: _availabilityLabel(room.gameAvailability),
+                    ),
+                    const SizedBox(height: 6),
+                    _Info(icon: Icons.attach_money, text: '${room.entryFee}'),
+                  ],
+                ),
               ),
-              _Info(text: '${room.gameDimension} x ${room.gameDimension}'),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _Info(icon: Icons.map, text: _modeLabel(room.gameMode)),
-              _Info(
-                icon: Icons.public,
-                text: '${room.playerCount}/${room.maxPlayers} joueurs',
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _Info(icon: Icons.attach_money, text: '${room.entryFee}'),
-              _Info(
-                icon: Icons.lock_open,
-                text: _availabilityLabel(room.gameAvailability),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Info(
+                      icon: Icons.grid_on,
+                      text:
+                          'Taille: ${room.gameDimension} x ${room.gameDimension}',
+                    ),
+                    const SizedBox(height: 6),
+                    _Info(
+                      icon: Icons.map,
+                      text: (() {
+                        final parts = room.gameMode.split('.');
+                        final last = parts.isNotEmpty
+                            ? parts.last.toLowerCase()
+                            : '';
+                        if (last == 'classic') return 'Classique';
+                        if (last == 'ctf') return 'CTF';
+                        return _modeLabel(room.gameMode);
+                      })(),
+                    ),
+                    const SizedBox(height: 6),
+                    _Info(
+                      icon: Icons.people,
+                      text: '${room.playerCount}/${room.maxPlayers} joueurs',
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -362,15 +384,6 @@ class _WaitingRoomCard extends StatelessWidget {
         return 'Privé';
       default:
         return 'Inconnu';
-    }
-  }
-
-  static String _statusLabel(String s) {
-    switch (s.toLowerCase()) {
-      case 'lobby':
-        return 'lobby';
-      default:
-        return s;
     }
   }
 
