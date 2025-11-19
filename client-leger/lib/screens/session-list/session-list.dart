@@ -1,13 +1,47 @@
 import 'dart:math' as math;
 import 'package:client_leger/screens/join-session/join-session.dart';
+import 'package:client_leger/models/waiting_room.dart';
+import 'package:client_leger/services/waiting/waiting_rooms_service.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 
-class SessionListPage extends StatelessWidget {
+class SessionListPage extends StatefulWidget {
   const SessionListPage({super.key});
+
+  @override
+  State<SessionListPage> createState() => _SessionListPageState();
+}
+
+class _SessionListPageState extends State<SessionListPage> {
+  final _service = WaitingRoomsService();
+  Stream<List<WaitingRoomInfo>> _rooms$ = const Stream.empty();
+  bool _initialLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _rooms$ = _service.rooms$;
+    _setup();
+  }
+
+  void _setup() async {
+    await _service.initialize();
+    _rooms$ = _service.rooms$;
+    _service.request();
+    Future.delayed(const Duration(seconds: 3), () {
+      if (!mounted) return;
+      if (_initialLoading) setState(() => _initialLoading = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _service.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,27 +65,56 @@ class SessionListPage extends StatelessWidget {
                     child: Column(
                       children: [
                         Expanded(
-                          child: Center(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 24.0,
-                              ),
-                              child: Text(
-                                'Aucune partie pour le moment',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontFamily: FontFamily.PAPYRUS,
-                                  fontSize: 26,
-                                  color: Colors.white,
+                          child: StreamBuilder<List<WaitingRoomInfo>>(
+                            stream: _rooms$,
+                            builder: (context, snapshot) {
+                              final rooms =
+                                  snapshot.data ?? const <WaitingRoomInfo>[];
+                              if (_initialLoading && !snapshot.hasData) {
+                                return const Center(
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white70,
+                                  ),
+                                );
+                              }
+                              if (rooms.isEmpty) {
+                                return Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 24.0,
+                                    ),
+                                    child: Text(
+                                      'Aucune partie pour le moment',
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontFamily: FontFamily.PAPYRUS,
+                                        fontSize: 26,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+                              return ListView.separated(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  8,
+                                  20,
+                                  8,
                                 ),
-                              ),
-                            ),
+                                itemCount: rooms.length,
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(height: 12),
+                                itemBuilder: (context, index) =>
+                                    _WaitingRoomCard(room: rooms[index]),
+                              );
+                            },
                           ),
                         ),
                         LayoutBuilder(
                           builder: (context, constraints) {
                             const horizontalPadding = 20.0;
-                            const gap = 100.0;
+                            const gap = 12.0;
                             final totalWidth = constraints.maxWidth;
                             final available =
                                 totalWidth - (horizontalPadding * 2) - gap;
@@ -119,6 +182,123 @@ class SessionListPage extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _WaitingRoomCard extends StatelessWidget {
+  const _WaitingRoomCard({required this.room});
+  final WaitingRoomInfo room;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget image;
+    if (room.gameImage.isEmpty) {
+      image = Container(
+        height: 140,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Colors.white10,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.white24),
+        ),
+        alignment: Alignment.center,
+        child: const Icon(Icons.image, color: Colors.white54),
+      );
+    } else {
+      image = ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Image.network(
+          room.gameImage,
+          height: 140,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Container(
+            height: 140,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white10,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white24),
+            ),
+            alignment: Alignment.center,
+            child: const Icon(Icons.image, color: Colors.white54),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.35),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white24, width: 1.5),
+      ),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          image,
+          const SizedBox(height: 10),
+          Text(
+            room.gameName.isNotEmpty ? room.gameName : 'Partie sans nom',
+            style: const TextStyle(
+              fontFamily: FontFamily.PAPYRUS,
+              fontSize: 22,
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 10,
+            runSpacing: 6,
+            children: [
+              _Chip(text: 'Mode: ${room.gameMode}'),
+              _Chip(text: 'Joueurs: ${room.playerCount}/${room.maxPlayers}'),
+              if (room.entryFee > 0) _Chip(text: 'Entrée: ${room.entryFee}'),
+              _Chip(text: _availabilityLabel(room.gameAvailability)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _availabilityLabel(String a) {
+    switch (a) {
+      case 'public':
+      case 'Public':
+        return 'Public';
+      case 'friendsOnly':
+      case 'FriendsOnly':
+        return 'Amis seulement';
+      case 'private':
+      case 'Private':
+        return 'Privé';
+      default:
+        return 'Inconnu';
+    }
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white12,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white24),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(color: Colors.white, fontSize: 12),
       ),
     );
   }
