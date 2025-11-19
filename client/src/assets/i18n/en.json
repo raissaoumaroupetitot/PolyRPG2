@@ -66,8 +66,7 @@
     "ENTRY_FEE": "Entry Fee",
     "SELECT_BEFORE_CREATING_GAME": "Please select a map before creating a new game",
     "HIDDEN_GAME": "The selected map is hidden or doesn't exist",
-    "INSUFFICIENT_FUNDS" : "You do not have enough funds to create a game with this entry fee",
-    "QUICK_ELIMINATION": "Quick Elimination"
+    "INSUFFICIENT_FUNDS": "You do not have enough funds to create a game with this entry fee"
   },
   "ATTRIBUTES": {
     "HEALTH": "Health",
@@ -84,7 +83,6 @@
   "WAITING_PAGE": {
     "START_GAME": "Start Game",
     "LOCK": "Lock Game",
-    "DROP_IN": "Enable Drop-in/Drop-Out",
     "MAX_PLAYERS_CANT_UNLOCK": "The waiting room has reached the maximum number of players. You cannot unlock the game.",
     "ADD_BOT": "Add Virtual Player",
     "SCAN_TO_JOIN": "Scan to join",
@@ -114,26 +112,22 @@
     "MAP_DESCRIPTION_PLACEHOLDER": "Please enter map description",
     "OBJECTS": "Items",
     "MAP_SIZE_AND_MODE_PROMPT": "Please choose map size and game mode",
+    "GAME_ALREADY_DELETED": "Game already deleted by another user",
     "MAP_STATE": "Map Access Level"
   },
   "MAP_VALIDATOR": {
     "INVALID_MAP": "Invalid map",
     "SAVE_SUCCESS": "Save successful",
     "REDIRECT_MESSAGE": "You will be redirected to the administration page",
-
     "ERROR_DUPLICATE_NAME": "A map with the same name already exists.",
     "ERROR_TOO_MANY_OBJECTS": "There are too many objects on this map. {{current}} objects instead of {{max}}.",
     "ERROR_TOO_FEW_OBJECTS": "There are not enough objects on the map. The minimum is {{min}}, but there are currently {{current}}.",
-
     "ERROR_INVALID_DOOR": "At least one door is invalid.",
     "ERROR_INVALID_DOOR_DETAILS": "Each door must be placed between two walls on one axis and between two terrain tiles on the other.",
-
     "ERROR_INSUFFICIENT_TERRAIN": "At least half of the tiles must be covered with terrain tiles (grass, water, ice, etc.).",
     "ERROR_INACCESSIBLE_TILES": "Not all terrain tiles are accessible.",
-
     "ERROR_MISSING_FLAG": "The flag must be placed on the map when in CTF mode.",
     "ERROR_MISSING_SPAWN_POINTS": "All spawn points must be placed on the map.",
-
     "ERROR_INVALID_TITLE": "The map title must be between 3 and 30 characters long and cannot consist of spaces only.",
     "ERROR_INVALID_DESCRIPTION": "The map description must be between 10 and 128 characters long and cannot consist of spaces only."
   },
@@ -194,7 +188,7 @@
       "OPPONENT_TURN_START": "It's your opponent's turn"
     },
     "VICTORIES": "Win(s)",
-    "DISCONNECTED": "Eliminated",
+    "DISCONNECTED": "Disconnected",
     "LOGS": {
       "DEBUG_START": "Debug mode started.",
       "DEBUG_END": "Debug mode ended.",
@@ -208,7 +202,7 @@
       "NO_WINNER_COMBAT": "Combat ended with no winner between {{playerName}} and {{defenderName}}.",
       "START_COMBAT": "{{playerName}} and {{defenderName}} entered combat.",
       "ATTACK_FAIL": "{{playerName}} failed their attack.",
-      "ATTACK_SUCCESS": "{{playerName}} succeeded in their attack with {{damage}} damage.",
+      "ATTACK_SUCCESS": "{{playerName}} succeeded in their attack.",
       "END_GAME": "Game over: {{playerNames}}",
       "ITEM_PICKED_UP": "{{playerName}} picked up {{itemKey}}",
       "COMBAT_RESULT": "Attack result: {{attack}} + {{attackDice}} (dice) = {{attackTotal}}\nDefense result: {{defense}} + {{defenseDice}} (dice) = {{defenseTotal}}",
@@ -264,7 +258,9 @@
     "LOG_OUT_CANCEL": "Cancel",
     "LOG_OUT_CONFIRM": "Log Out",
     "DELETE": "Delete Account",
-    "DELETE_MESSAGE": "Are you sure you want to delete your account? This action is irreversible."
+    "DELETE_MESSAGE": "Are you sure you want to delete your account? This action is irreversible.",
+    "DELETE_FEEDBACK": "Your account has been successfully deleted.",
+    "DELETE_ERROR": "Account deletion failed"
   },
   "SHOP_PAGE": {
     "TITLE": "Store",
@@ -274,7 +270,8 @@
     "OWNED": "Owned",
     "INSUFFICIENT_BALANCE": "Insufficient Balance",
     "BUY": "Buy",
-    "NO_BACKGROUNDS": "No backgrounds available"
+    "NO_BACKGROUNDS": "No backgrounds available",
+    "CURRENCY": "Drachmas"
   },
   "AVATAR_SELECTOR": {
     "IMAGE_UPLOAD_ERROR_TITLE": "Error: Image upload",
@@ -294,15 +291,13 @@
       "LOAD_BACKGROUNDS_FAILED": "Unable to load backgrounds",
       "BACKGROUND_NOT_OWNED": "You do not own this background",
       "SELECT_BACKGROUND_FAILED": "Unable to select this background",
-
       "DELETE_ACCOUNT_TITLE": "Delete account",
       "DELETE_ACCOUNT_MESSAGE": "Do you really want to delete this account?",
       "DELETE_ACCOUNT_CONFIRM": "Delete",
-
       "NO_CHANGES_TITLE": "No changes",
       "NO_CHANGES_MESSAGE": "No changes detected. Please modify at least one field.",
-
       "ERROR_TITLE": "Error",
+      "ERROR_UPDATE_ACCOUNT": "Failed to update account",
       "ACCOUNT_UPDATED_TITLE": "Account Updated",
       "ACCOUNT_UPDATED_MESSAGE": "Account successfully updated"
     },
@@ -311,17 +306,25 @@
         "TITLE": "Background",
         "SUBTITLE": "Select a background from your owned ones",
         "NO_BACKGROUNDS": "You do not own any backgrounds.",
-        "VISIT_STORE": "Visit the store to buy some!"
+        "VISIT_STORE": "Visit the store to buy some!",
+        "APPLY": "Click to apply"
       },
       "THEME": {
-        "TITLE": "Theme"
+        "TITLE": "Theme",
+        "NO_THEME": "You do not own any themes. Visit the store to buy some!",
+        "CHANGED": "You have changed the theme"
       },
       "LANGUAGE": {
-        "TITLE": "Language"
+        "TITLE": "Language",
+        "CHANGED": "You have changed the language"
       },
       "PROFILE_PICTURE": {
         "TITLE": "Profile Picture",
-        "UPLOAD": "Upload Image"
+        "UPLOAD": "Upload Image",
+        "UPLOADING": "Uploading..."
+      },
+      "AVATAR": {
+        "TITLE": "Avatar"
       },
       "ACCOUNT_INFO": {
         "TITLE": "Account Information",
@@ -331,12 +334,12 @@
         "USERNAME_MIN": "Minimum 3 characters",
         "USERNAME_NO_SPACES": "Username must not contain spaces",
         "USERNAME_NO_SPACES_MIN": "Minimum 3 characters, must not contain spaces",
-
         "EMAIL": "Email Address",
         "EMAIL_PLACEHOLDER": "your.email@example.com",
         "EMAIL_REQUIRED": "Email address is required",
         "EMAIL_INVALID": "Invalid format",
-        "EMAIL_NO_SPACES": "Email address must not contain spaces"
+        "EMAIL_NO_SPACES": "Email address must not contain spaces",
+        "EMAIL_TOO_LONG": "Email must be at most 100 characters"
       },
       "MODIFY_ACCOUNT_ERRORS": {
         "EMAIL_REQUIRED": "Email required",
@@ -346,7 +349,6 @@
         "EMAIL_EXISTS": "Email already associated with an account",
         "USERNAME_EXISTS": "Username already exists"
       },
-
       "STATS": {
         "TITLE": "Account Statistics",
         "GAMES_CLASSIC": "Games Played (Classic)",
@@ -412,7 +414,6 @@
     "NAVY_FLAT": "Navy Flat",
     "GREEN_FLAT": "Green Flat",
     "RED_FLAT": "Red Flat",
-
     "TOTAL_DARK": "Total Darkness",
     "SILVER": "Gray",
     "CRIMSON": "Crimson",

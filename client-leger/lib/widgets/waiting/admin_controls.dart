@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class AdminControls extends StatelessWidget {
   final VoidCallback onStartGame;
@@ -25,7 +26,7 @@ class AdminControls extends StatelessWidget {
             mainAxisAlignment: horizontalAlignment,
             children: [
               AppPrimaryButton(
-                label: 'Démarrer la partie',
+                label: 'WAITING_PAGE.START_GAME'.tr(),
                 height: 56,
                 fontSize: 20,
                 onPressed: onStartGame,

@@ -57,7 +57,7 @@ export class User {
   selectedTheme: string;
 
   @ApiProperty({ type: String, required: false })
-  @Prop({ type: String, default: 'en'})
+  @Prop({ type: String, default: 'fr'})
   selectedLanguage: string;
 }
 

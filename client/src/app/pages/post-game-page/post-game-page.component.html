@@ -50,7 +50,7 @@
                 ></app-post-game-attribute>
                 }
             </div>
-            @for(player of getPlayers(); track player.uid){
+            @for(player of getPlayers(); track player.id){
             <app-player-statistics [player]="player" [selectedAttribute]="getSelectedAttribute()"></app-player-statistics>
             }
         </div>
