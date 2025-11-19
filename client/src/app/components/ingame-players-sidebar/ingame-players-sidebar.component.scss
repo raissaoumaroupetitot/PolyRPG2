@@ -103,11 +103,8 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    &.disconnected img {
-        filter: grayscale(100%);
-    }
 }
-.icon > *{
+.icon img {
     flex: 0 0 10%;
     height: 3rem;
     width: 3rem;

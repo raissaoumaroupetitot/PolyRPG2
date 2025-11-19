@@ -1,5 +1,6 @@
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class TeamCreditsFooter extends StatelessWidget {
   const TeamCreditsFooter({super.key, required this.teamMembers});
@@ -12,8 +13,8 @@ class TeamCreditsFooter extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 16.0),
       child: Column(
         children: [
-          const Text(
-            'Équipe 104',
+          Text(
+            'FOOTER.TEAM'.tr(),
             style: TextStyle(
               fontFamily: FontFamily.PAPYRUS,
               color: Colors.white,

@@ -2,6 +2,7 @@ import 'package:client_leger/widgets/statistics/stat_action_button.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class PlayerCreationStatistic extends StatefulWidget {
   const PlayerCreationStatistic({super.key});
@@ -92,7 +93,7 @@ class PlayerCreationStatisticState extends State<PlayerCreationStatistic> {
             children: [
               SizedBox(
                 width: labelWidth,
-                child: Text('Vie', style: labelStyle),
+                child: Text('ATTRIBUTES.HEALTH'.tr(), style: labelStyle),
               ),
               SizedBox(width: gap),
               SizedBox(
@@ -129,7 +130,7 @@ class PlayerCreationStatisticState extends State<PlayerCreationStatistic> {
             children: [
               SizedBox(
                 width: labelWidth,
-                child: Text('Rapidité', style: labelStyle),
+                child: Text('ATTRIBUTES.SPEED'.tr(), style: labelStyle),
               ),
               SizedBox(width: gap),
               SizedBox(
@@ -166,7 +167,7 @@ class PlayerCreationStatisticState extends State<PlayerCreationStatistic> {
             children: [
               SizedBox(
                 width: labelWidth,
-                child: Text('Attaque', style: labelStyle),
+                child: Text('ATTRIBUTES.ATTACK'.tr(), style: labelStyle),
               ),
               SizedBox(width: gap),
               SizedBox(
@@ -211,7 +212,7 @@ class PlayerCreationStatisticState extends State<PlayerCreationStatistic> {
             children: [
               SizedBox(
                 width: labelWidth,
-                child: Text('Défense', style: labelStyle),
+                child: Text('ATTRIBUTES.DEFENSE'.tr(), style: labelStyle),
               ),
               SizedBox(width: gap),
               SizedBox(

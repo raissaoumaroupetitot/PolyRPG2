@@ -10,14 +10,23 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'game_item.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class GameCard extends StatelessWidget {
   static const double cardSize = 250;
   final GameItem game;
   final String fontFamily;
+  
   String get gameState =>
-      game.state == "GAME.STATE.SHARED" ? "Privé-partagé" : "Publique";
-  String get gameMode => game.mode == "GAME.MODE.CLASSIC" ? "Classique" : "CTF";
+      game.state == "GAME.STATE.SHARED" 
+          ? 'GAME.STATE.SHARED'.tr() 
+          : 'GAME.STATE.PUBLIC'.tr();
+          
+  String get gameMode => 
+      game.mode == "GAME.MODE.CLASSIC" 
+          ? 'GAME.MODE.CLASSIC'.tr() 
+          : 'GAME.MODE.CTF'.tr();
+          
   const GameCard({required this.game, required this.fontFamily, super.key});
 
   @override
@@ -92,7 +101,7 @@ class GameCard extends StatelessWidget {
                     content: Text(
                       message.isNotEmpty
                           ? message
-                          : 'Échec de la connexion à la partie',
+                          : 'ERROR.JOIN_GAME_FAILED'.tr(),
                     ),
                   ),
                 );
@@ -139,7 +148,9 @@ class GameCard extends StatelessWidget {
         } catch (e) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Échec de la création de la partie: $e')),
+              SnackBar(
+                content: Text('${'ERROR.CREATE_GAME_FAILED'.tr()}: $e'),
+              ),
             );
           }
         }

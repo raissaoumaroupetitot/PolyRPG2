@@ -36,9 +36,9 @@ export class LobbyPlayerComponent {
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === 'right') {
                 if (this.lobbyPlayer.status === Status.Bot) {
-                    this.socketCommunicationService.send(ClientToServerEvent.KickBot, this.lobbyPlayer.uid);
+                    this.socketCommunicationService.send(ClientToServerEvent.KickBot, this.lobbyPlayer.id);
                 } else {
-                    this.socketCommunicationService.send(ClientToServerEvent.KickPlayer, this.lobbyPlayer.uid);
+                    this.socketCommunicationService.send(ClientToServerEvent.KickPlayer, this.lobbyPlayer.id);
                 }
             }
         });

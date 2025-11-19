@@ -1,8 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
+
 typedef Validator = String? Function();
 
 class FormValidators {
   static String? validateAvatarSelected(bool selected) {
-    return !selected ? "Veuillez sélectionner un avatar" : null;
+    return !selected ? "ERROR.MISSING_AVATAR".tr() : null;
   }
 
   static String? runAll(List<Validator> validators) {
@@ -18,7 +20,7 @@ class FormValidators {
     required bool isAttackOrDefenseSelected,
   }) {
     if (!isSpeedOrLifeSelected || !isAttackOrDefenseSelected) {
-      return "Veuillez sélectionner les valeurs des attributs souhaités";
+      return "ERROR.MISSING_ATTRIBUTES".tr();
     }
     return null;
   }
