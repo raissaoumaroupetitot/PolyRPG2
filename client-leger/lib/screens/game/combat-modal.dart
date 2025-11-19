@@ -309,7 +309,6 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
   }
 
   Widget _buildDiceSection(CombatResult result) {
-    print("RESULT DICE VALUE : ${result.diceValue}");
     return Container(
       height: MediaQuery.of(context).size.height * 0.325,
       width: MediaQuery.of(context).size.width * 0.1,
