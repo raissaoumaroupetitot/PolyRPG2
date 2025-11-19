@@ -475,7 +475,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
     }
   }
 
-    Future<void> _changeLanguage(String newLanguage) async {
+  Future<void> _changeLanguage(String newLanguage) async {
     setState(() => _isLoadingLanguage = true);
     
     try {
@@ -728,18 +728,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
               }
               final data =
                   snapshot.data ?? const _ThemesData(owned: [], selected: null);
-              final known = ThemeConfig.availableThemeNames;
-              final owned = data.owned
-                  .map((t) => t.trim())
-                  .where((t) => t.isNotEmpty)
-                  .map((t) {
-                    final idx = known.indexWhere(
-                      (k) => k.toLowerCase() == t.toLowerCase(),
-                    );
-                    return idx >= 0 ? known[idx] : '';
-                  })
-                  .where((t) => t.isNotEmpty)
-                  .toList();
+              final owned = data.owned.toList();
 
               if (owned.isEmpty) {
                 return Text(
@@ -769,16 +758,17 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                           (selectedCanonical != null &&
                           themeName.toLowerCase() ==
                               selectedCanonical.toLowerCase());
-                      final label = themeName.isNotEmpty
-                          ? themeName.substring(0, 1).toUpperCase() +
-                                themeName.substring(1)
-                          : "SETTINGS_PAGE.SECTIONS.THEME.TITLE".tr();
+                      
+                      // Translate the theme name using the THEME.THEMENAME key
+                      final label = ("THEME." + themeName.toUpperCase()).replaceAll('-', '_').tr();
+                      
                       return ValueListenableBuilder<ThemePalette>(
                         valueListenable: ThemeConfig.palette,
                         builder: (context, palette, _) {
                           List<Color> previewColors;
+                          // FIX: Pass the full theme key to previewPaletteForName
                           final pal = ThemeConfig.previewPaletteForName(
-                            themeName,
+                            themeName,  // This already contains 'THEME.XXX' format
                           );
                           if (pal != null) {
                             previewColors = [
@@ -877,6 +867,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
       ),
     );
   }
+
 
   Future<List<dynamic>> _loadOwnedBackgroundItems() async {
     final all = await widget.shop.getAvailableBackgrounds();

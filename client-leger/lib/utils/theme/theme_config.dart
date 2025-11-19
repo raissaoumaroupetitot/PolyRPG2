@@ -32,7 +32,7 @@ class ThemeConfig {
     'mcdonalds': ThemePalette.mcdonalds,
     'magenta': ThemePalette.magenta,
     'sapphire': ThemePalette.sapphire,
-    'crimson-sapphire': ThemePalette.crimsonSapphire,
+    'sapphire-crimson': ThemePalette.sapphireCrimson,
     'verdant-amethyst': ThemePalette.verdantAmethyst,
     'my-eyes-bleed': ThemePalette.myEyesBleed,
     'dark-flat': ThemePalette.darkFlat,
@@ -67,7 +67,12 @@ class ThemeConfig {
   }
 
   static ThemePalette? previewPaletteForName(String name) {
-    final key = name.trim().toLowerCase();
+    String key = name.trim().toLowerCase();
+    if (key.startsWith('theme.')) {
+      key = key.substring(6);
+    }
+    key = key.replaceAll('_', '-'); // Convert underscores to hyphens
+    
     final f = _paletteRegistry[key];
     return f != null ? f() : null;
   }
@@ -416,7 +421,7 @@ class ThemePalette {
   // =====================
   // Heavy client combos
   // =====================
-  factory ThemePalette.crimsonSapphire() => const ThemePalette(
+  factory ThemePalette.sapphireCrimson() => const ThemePalette(
     mainTextColor: Colors.white,
     invertedTextColor: Colors.black,
     primaryLight: Color.fromRGBO(255, 180, 190, 1),
