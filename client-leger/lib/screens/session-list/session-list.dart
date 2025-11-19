@@ -363,7 +363,8 @@ class _WaitingRoomCard extends StatelessWidget {
             child: AppPrimaryButton(
               label: 'Rejoindre',
               onPressed: () {},
-              height: 50,
+              height: 40,
+              fontSize: 20,
             ),
           ),
         ],
