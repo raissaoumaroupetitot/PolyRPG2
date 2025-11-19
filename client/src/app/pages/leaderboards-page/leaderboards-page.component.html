@@ -89,7 +89,11 @@
                 </thead>
                 <tbody>
                     @for(user of users; track user.uid; let i = $index){
-                    <tr class="user-row" [class.top-rank]="user.uid === getCurrentUid()" [class.blocked]="isUserBlocked(user.uid) || isUserBlockedByAnother(user.uid)">
+                    <tr class="user-row" 
+                        [class.top-rank]="user.uid === getCurrentUid()" 
+                        [class.blocked]="isUserBlocked(user.uid) || isUserBlockedByAnother(user.uid)"
+                        [class.friend-online]="isFriend(user.uid) && userService.isUserOnline(user.uid)"
+                        [class.friend-offline]="isFriend(user.uid) && !userService.isUserOnline(user.uid)">
                         <td class="rank-col">
                             <span
                             class="rank-badge"
@@ -110,12 +114,6 @@
                                 <span>{{ 'LEADERBOARDS_PAGE.BLOCKED_ME' | translate }}</span>
                             }
                             @else {
-                                @if(isFriend(user.uid)) {
-                                    <div class="status-dot"
-                                        [class.online]="userService.isUserOnline(user.uid)"
-                                        [class.offline]="!userService.isUserOnline(user.uid)">
-                                    </div>
-                                }
 
                                 <img [src]="user.avatarURL" alt="Avatar" class="avatar-img" />
 

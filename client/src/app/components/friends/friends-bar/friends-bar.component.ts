@@ -155,6 +155,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     async ngOnInit() {
         this.setupNotificationListeners();
         this.setupDataUpdateListeners();
+        this.userAccountService.refreshOnlineFriends();
     }
 
     ngOnChanges() {

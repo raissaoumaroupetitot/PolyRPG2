@@ -448,3 +448,19 @@
 ::-webkit-scrollbar-track {
     background: transparent;
 }
+
+.leaderboard-table tbody tr.friend-online {
+    background: linear-gradient(
+        90deg,
+        rgba(57, 198, 74, 0.20),
+        transparent
+    );
+}
+
+.leaderboard-table tbody tr.friend-offline {
+    background: linear-gradient(
+        90deg,
+        rgba(200, 0, 0, 0.35),
+        transparent
+    );
+}

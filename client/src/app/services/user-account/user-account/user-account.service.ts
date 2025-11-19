@@ -775,4 +775,17 @@ export class UserAccountService {
   getUserByUid(uid: string) {
     return this.everyUser.find(u => u.uid === uid) ?? null;
   }
+
+  refreshOnlineFriends() {
+    const updated = this.friends.map(f => ({
+      ...f,
+      online: this.friendStatuses.get(f.uid) ?? false
+    }));
+
+    this.friendsSource.next(updated);
+
+    const onlyOnline = updated.filter(f => f.online === true);
+    this.onlineFriendsSource.next(onlyOnline);
+  }
+
 }
