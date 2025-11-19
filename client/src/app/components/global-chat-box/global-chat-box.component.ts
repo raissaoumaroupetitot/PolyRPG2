@@ -37,7 +37,13 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
 
     async ngOnInit() {
         await this.socketService.connect();
+        this.userAccountService.getEveryUser();
+        const sub = this.userAccountService.everyUser$.subscribe(() => {
+            sub.unsubscribe(); 
+            this.activateTypingListener(); 
+        });
         this.loadGlobalMessages();
+        
         this.messageSubscription = new Subscription();
 
         this.chatService.reloadGlobalMessages$.subscribe((reload) => {
@@ -139,6 +145,27 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
         this.typingTimeout = setTimeout(() => {
             this.chatService.sendStopTyping('global', MessageType.GLOBAL);
         }, 1000);
+    }
+
+    private activateTypingListener() {
+        this.chatService.typingStatusChanged$.subscribe((payload) => {
+            if (!payload) return;
+            if (payload.type !== MessageType.GLOBAL) return;
+
+            const uid = payload.uid;
+
+            const isFriend = this.userAccountService.friends.some(f => f.uid === uid);
+            if (!isFriend) return;
+
+            const isTyping = this.chatService.isUserTyping(uid);
+
+            if (isTyping) {
+                const user = this.userAccountService.getUserByUid(uid);
+                this.currentTypingUser = user?.username ?? null;
+            } else {
+                this.currentTypingUser = null;
+            }
+        });
     }
 
 }

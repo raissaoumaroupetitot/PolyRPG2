@@ -139,6 +139,7 @@ export class ChatService {
         this.socketCommunication.on<TypingEventPayload>(
             ServerToClientEvent.UserTyping,
             (data) => {
+                console.log("[CLIENT][ChatService] UserTyping reçu ←", data);
                 this.typingStatus.set(data.uid, true);
                 this.typingStatusChanged$.next(data);
             }
@@ -147,6 +148,7 @@ export class ChatService {
         this.socketCommunication.on<TypingEventPayload>(
             ServerToClientEvent.UserStopTyping,
             (data) => {
+                console.log("[CLIENT][ChatService] UserStopTyping reçu ←", data);
                 this.typingStatus.set(data.uid, false);
                 this.typingStatusChanged$.next(data);
             }
@@ -158,10 +160,25 @@ export class ChatService {
     }
 
     sendTyping(roomId: string | undefined, type: MessageType) {
-        this.socketCommunication.send(ClientToServerEvent.Typing, { roomId, type });
+        const uid = this.userAccountService.accountDetails()?.uid;
+        console.log("[CLIENT] sendTyping →", { roomId, type });
+        this.socketCommunication.send(ClientToServerEvent.Typing, {
+            uid,
+            roomId,
+            type,
+            isTyping: true
+        });
     }
 
+
     sendStopTyping(roomId: string | undefined, type: MessageType) {
-        this.socketCommunication.send(ClientToServerEvent.StopTyping, { roomId, type });
+        const uid = this.userAccountService.accountDetails()?.uid;
+        console.log("[CLIENT] sendStopTyping →", { roomId, type });
+        this.socketCommunication.send(ClientToServerEvent.StopTyping, {
+            uid,
+            roomId,
+            type,
+            isTyping: false
+        });
     }
 }

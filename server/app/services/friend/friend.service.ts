@@ -440,20 +440,22 @@ export class FriendService {
         roomId: string,
         type: MessageType
         ) {
-        const friends = await this.userService.getFriends(senderUid);
-        const friendIds = friends.map(f => f.uid);
+            console.log("[SERVER] broadcastTyping →", { senderUid, roomId, type });
+            const friends = await this.userService.getFriends(senderUid);
+            console.log("[SERVER] Friends of sender =", friends.map(f => f.uid));
+            const friendIds = friends.map(f => f.uid);
        
 
-        const sockets = await server.fetchSockets();
+            const sockets = await server.fetchSockets();
 
-        for (const socket of sockets) {
-            if (!friendIds.includes(socket.data.userId)) continue;
-            socket.emit(ServerToClientEvent.UserTyping, {
-            uid: senderUid,
-            roomId,
-            type
-            });
-        }
+            for (const socket of sockets) {
+                if (!friendIds.includes(socket.data.userId)) continue;
+                socket.emit(ServerToClientEvent.UserTyping, {
+                uid: senderUid,
+                roomId,
+                type
+                });
+            }
     }
 
     async broadcastStopTyping(
