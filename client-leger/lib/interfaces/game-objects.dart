@@ -10,4 +10,17 @@ class GameObject {
     required this.image,
     required this.description,
   });
+
+  factory GameObject.fromJson(Map<String, dynamic> json) {
+    return GameObject(
+      id: json["id"],
+      name: json["name"],
+      image: json["image"],
+      description: json["description"],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {"id": id, "name": name, "image": image, "description": description};
+  }
 }
