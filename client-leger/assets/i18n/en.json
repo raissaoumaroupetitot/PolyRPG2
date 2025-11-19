@@ -158,7 +158,7 @@
     "FILTERED_JOURNAL": "Filtered Game Log"
   },
   "SESSION_LIST": {
-    "TITLE": "Waiting Rooms",
+    "TITLE": "Games in waiting room",
     "NO_SESSIONS": "No games at the moment",
     "SCAN_QR_TOOLTIP": "Scan QR",
     "NO_NAME": "Untitled game",

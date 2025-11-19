@@ -429,7 +429,9 @@ class _WaitingRoomCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     _Info(
                       icon: Icons.people,
-                      text: '${room.playerCount}/${room.maxPlayers} joueurs',
+                      text:
+                          '${room.playerCount}/${room.maxPlayers} ' +
+                          'GAME.PLAYERS'.tr(),
                     ),
                   ],
                 ),
