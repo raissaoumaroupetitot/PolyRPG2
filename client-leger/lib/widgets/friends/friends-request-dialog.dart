@@ -4,6 +4,7 @@ import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/friends/user-card.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class FriendsRequestDialog extends StatefulWidget {
   @override
@@ -182,7 +183,7 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
                 elevation: 0,
                 centerTitle: true,
                 title: Text(
-                  "Demandes d'amis",
+                  'FRIENDS.FRIEND_REQUEST'.tr(),
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -201,7 +202,7 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24.0),
                           child: Text(
-                            "Vous n'avez aucune demande d'ami",
+                            'FRIENDS.NO_FRIEND_REQUESTS'.tr(),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: palette.mainTextColor.withOpacity(0.9),
@@ -229,7 +230,7 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
                               itemBuilder: (context, index) {
                                 final friendUser = friendRequests[index];
                                 return UserCard(
-                                  username: friendUser["username"] ?? "Inconnu",
+                                  username: friendUser["username"] ?? 'FRIENDS.NO_FRIENDS'.tr(),
                                   avatarUrl:
                                       friendUser["avatarURL"] ??
                                       AppAssets.characters[3],
@@ -252,7 +253,7 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
                                       friendService.acceptFriendRequest(
                                         requesterUid,
                                       );
-                                      _showSnack("Demande acceptée");
+                                      _showSnack('FRIENDS.FRIEND_REQUEST_ACCEPTED_MESSAGE'.tr());
                                     }
                                   },
                                   onReject: () {
@@ -275,7 +276,7 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
                                         requesterUid,
                                       );
                                       _showSnack(
-                                        "Demande refusée",
+                                        'FRIENDS.FRIEND_REQUEST_REJECTED_MESSAGE'.tr(),
                                         isError: true,
                                       );
                                     }

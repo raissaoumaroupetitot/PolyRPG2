@@ -1,4 +1,5 @@
 // Imports intentionally minimized; ServiceLocator not required here anymore.
+import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/widgets/menu/team_credits_footer.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
@@ -6,13 +7,16 @@ import 'package:client_leger/widgets/buttons/menu-action-button.dart';
 import 'package:client_leger/screens/create-game/create-game.dart';
 import 'package:client_leger/screens/session-list/session-list.dart';
 // ignore: unused_import
-import 'package:client_leger/screens/authenticate/authenticate.dart';
+import 'package:client_leger/screens/join-session/join-session.dart';
+
 import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/rankings/rankings.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
+import 'package:client_leger/services/shop/shop_service.dart';
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -30,6 +34,7 @@ class _MenuPageState extends State<MenuPage> {
     'William Wang',
     'Gabriel Mejia',
   ];
+  late final ShopService _shop;
 
   @override
   void dispose() {
@@ -39,6 +44,23 @@ class _MenuPageState extends State<MenuPage> {
   @override
   void initState() {
     super.initState();
+    _shop = ServiceLocator.shop;
+    _loadUserLanguage();
+  }
+
+  Future<void> _loadUserLanguage() async {
+    try {
+      final shopService =
+          _shop; // Create instance or get from service locator if you have one
+      final selectedLang = await shopService.getSelectedLanguage();
+
+      if (mounted && selectedLang != null) {
+        await context.setLocale(Locale(selectedLang));
+      }
+    } catch (e) {
+      print('Error loading user language: $e');
+      // Continue with fallback language if loading fails
+    }
   }
 
   Future<void> _handleSignOut() async => performLogoutFlow(context);
@@ -66,7 +88,7 @@ class _MenuPageState extends State<MenuPage> {
                 children: [
                   const SizedBox(height: 8),
                   AppHeader(
-                    title: 'Menu',
+                    title: '',
                     onBack: () {},
                     showBack: false,
                     onTapLogout: _handleSignOut,
@@ -114,7 +136,7 @@ class _MenuPageState extends State<MenuPage> {
                                   ),
                                   const SizedBox(height: 32),
                                   MenuActionButton(
-                                    text: 'Créer une partie',
+                                    text: 'PAGE_HEADER.CREATE_GAME'.tr(),
                                     onPressed: () {
                                       Navigator.push(
                                         context,
@@ -126,7 +148,7 @@ class _MenuPageState extends State<MenuPage> {
                                   ),
                                   const SizedBox(height: 10),
                                   MenuActionButton(
-                                    text: 'Joindre une partie',
+                                    text: 'PAGE_HEADER.JOIN_GAME'.tr(),
                                     onPressed: () {
                                       Navigator.push(
                                         context,
@@ -137,22 +159,6 @@ class _MenuPageState extends State<MenuPage> {
                                       );
                                     },
                                   ),
-                                  // TODO: TEMPORARY
-                                  // const SizedBox(height: 10),
-                                  // MenuActionButton(
-                                  //   text: 'Fin de partie (TEST)',
-                                  //   onPressed: () {
-                                  //     Navigator.push(
-                                  //       context,
-                                  //       MaterialPageRoute(
-                                  //         builder: (context) => PostGameLobbyExample(),
-                                  //       ),
-                                  //     ).then((_) {
-                                  //       if (mounted) _closeChat();
-                                  //     });
-                                  //   },
-                                  // ),
-                                  // const SizedBox(height: 10),
                                 ],
                               ),
                             ),

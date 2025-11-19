@@ -13,6 +13,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/services/friends/friends-service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
 
 class RankingsPage extends StatefulWidget {
@@ -98,7 +99,7 @@ class _RankingsPageState extends State<RankingsPage> {
           }
         } catch (e) {
           setState(() {
-            _error = 'Erreur de lecture des utilisateurs';
+            _error = 'LEADERBOARDS_PAGE.LOADING'.tr();
             _loading = false;
           });
         }
@@ -123,7 +124,7 @@ class _RankingsPageState extends State<RankingsPage> {
         } catch (e) {
           setState(() {
             _loading = false;
-            _error = 'Erreur de lecture des statistiques';
+            _error = 'LEADERBOARDS_PAGE.LOADING'.tr();
           });
         }
       };
@@ -157,7 +158,7 @@ class _RankingsPageState extends State<RankingsPage> {
     } catch (e) {
       setState(() {
         _loading = false;
-        _error = 'Erreur de connexion au serveur: $e';
+        _error = 'LEADERBOARDS_PAGE.LOADING'.tr();
       });
     }
   }
@@ -533,7 +534,7 @@ class _RankingsPageState extends State<RankingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   AppHeader(
-                    title: 'Classements',
+                    title: 'LEADERBOARDS_PAGE.TITLE'.tr(),
                     showRankings: false,
                     onBack: () => Navigator.of(context).maybePop(),
                     onTapShop: () {
@@ -583,10 +584,10 @@ class _RankingsPageState extends State<RankingsPage> {
 
   Widget _buildLeaderboardList() {
     if (_users.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'Aucun utilisateur',
-          style: TextStyle(color: Colors.white70),
+          'LEADERBOARDS_PAGE.LOADING'.tr(),
+          style: const TextStyle(color: Colors.white70),
         ),
       );
     }
@@ -599,20 +600,20 @@ class _RankingsPageState extends State<RankingsPage> {
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
           child: Row(
             children: [
-              const LeaderboardCell(
-                text: 'Rang',
+              LeaderboardCell(
+                text: 'LEADERBOARDS_PAGE.RANK'.tr(),
                 flex: 1,
                 bold: true,
                 header: true,
               ),
               LeaderboardCell(
-                text: 'Nom d\'utilisateur',
+                text: 'LEADERBOARDS_PAGE.USERNAME'.tr(),
                 flex: 4,
                 bold: true,
                 header: true,
               ),
               LeaderboardCell(
-                text: 'Gains à vie',
+                text: 'LEADERBOARDS_PAGE.LIFETIME_EARNINGS'.tr(),
                 flex: 3,
                 bold: true,
                 header: true,
@@ -621,7 +622,7 @@ class _RankingsPageState extends State<RankingsPage> {
                 onTap: () => setState(() => _sortUsers('lifetimeEarnings')),
               ),
               LeaderboardCell(
-                text: 'Parties jouées',
+                text: 'LEADERBOARDS_PAGE.GAMES_PLAYED'.tr(),
                 flex: 2,
                 bold: true,
                 header: true,
@@ -630,7 +631,7 @@ class _RankingsPageState extends State<RankingsPage> {
                 onTap: () => setState(() => _sortUsers('gamesPlayed')),
               ),
               LeaderboardCell(
-                text: 'Victoires',
+                text: 'LEADERBOARDS_PAGE.WINS'.tr(),
                 flex: 2,
                 bold: true,
                 header: true,
@@ -639,7 +640,7 @@ class _RankingsPageState extends State<RankingsPage> {
                 onTap: () => setState(() => _sortUsers('wins')),
               ),
               LeaderboardCell(
-                text: 'Taux de victoire',
+                text: 'LEADERBOARDS_PAGE.WINRATE'.tr(),
                 flex: 3,
                 bold: true,
                 header: true,
@@ -648,7 +649,7 @@ class _RankingsPageState extends State<RankingsPage> {
                 onTap: () => setState(() => _sortUsers('winRate')),
               ),
               LeaderboardCell(
-                text: 'Durée totale de jeu',
+                text: 'LEADERBOARDS_PAGE.TOTAL_GAME_DURATION'.tr(),
                 flex: 3,
                 bold: true,
                 header: true,
@@ -674,9 +675,9 @@ class _RankingsPageState extends State<RankingsPage> {
               final theyBlockedMe = _blockedMe.contains(u.uid);
               String displayName = u.displayName;
               if (iBlocked) {
-                displayName = 'Utilisateur bloqué';
+                displayName = 'LEADERBOARDS_PAGE.BLOCKED_USER'.tr();
               } else if (theyBlockedMe) {
-                displayName = "Cet utilisateur m'a bloqué";
+                displayName = 'LEADERBOARDS_PAGE.BLOCKED_ME'.tr();
               }
               return Container(
                 decoration: isSelf

@@ -19,134 +19,94 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: "app-create-game-page",
-  standalone: true,
-  imports: [
-    GameListComponent,
-    RouterLink,
-    CharacterCreatorComponent,
-    CommonModule,
-    HeaderComponent,
-    TranslateModule,
-  ],
-  templateUrl: "./create-game-page.component.html",
-  styleUrls: [
-    "../../../common/css/game-list-page.scss",
-    "./create-game-page.component.scss",
-  ],
+    selector: 'app-create-game-page',
+    standalone: true,
+    imports: [GameListComponent, RouterLink, CharacterCreatorComponent, CommonModule, HeaderComponent, TranslateModule],
+    templateUrl: './create-game-page.component.html',
+    styleUrls: ['../../../common/css/game-list-page.scss', './create-game-page.component.scss'],
 })
 export class CreateGamePageComponent implements OnInit, OnDestroy {
-  isCharacterFormVisible: boolean = false;
-  selectedGame: Game | null = null;
-  roomCode: string;
-  gameName: string;
-  availableAvatars: Avatar[] = [];
-  selectedAvailability: GameAvailability = GameAvailability.Public;
-  entryFee: number = 0;
-  quickEliminationEnabled: boolean= false;
-  private subscription: Subscription = new Subscription();
+    isCharacterFormVisible: boolean = false;
+    selectedGame: Game | null = null;
+    roomCode: string;
+    gameName: string;
+    availableAvatars: Avatar[] = [];
+    selectedAvailability: GameAvailability = GameAvailability.Public;
+    entryFee: number = 0;
 
-  constructor(
-    private gameListService: GameListService,
-    private snackBar: MatSnackBar,
-    private socketCommunicationService: SocketCommunicationService,
-    private gameService: GameService,
-    private router: Router,
-    private avatarsPurchaseService: AvatarsPurchaseService,
-    private translate: TranslateService
-  ) {
-    this.subscription.add(
-      this.gameListService.selectedGameSubject.subscribe(
-        (game: Game | null) => {
-          this.selectedGame = game;
-        }
-      )
-    );
-  }
+    private subscription: Subscription = new Subscription();
 
-  async ngOnInit(): Promise<void> {
-    this.availableAvatars = await this.avatarsPurchaseService.loadAvatars();
-  }
-
-  showCharacterForm() {
-    if (!this.selectedGame) {
-      this.snackBar.open(
-        this.translate.instant("GAME_CREATION.SELECT_BEFORE_CREATING_GAME"),
-        this.translate.instant("DIALOG.CLOSE"),
-        {
-          duration: MESSAGE_DURATION_CHARACTER_FORM,
-        }
-      );
-      return;
+    constructor(
+        private gameListService: GameListService,
+        private snackBar: MatSnackBar,
+        private socketCommunicationService: SocketCommunicationService,
+        private gameService: GameService,
+        private router: Router,
+        private avatarsPurchaseService: AvatarsPurchaseService,
+        private translate: TranslateService
+    ) {
+        this.subscription.add(
+            this.gameListService.selectedGameSubject.subscribe((game: Game | null) => {
+                this.selectedGame = game;
+            }),
+        );
     }
-    this.gameListService
-      .checkIfVisibleGameExists(this.selectedGame)
-      .subscribe((game: Game | null) => {
-        if (game) {
-          this.isCharacterFormVisible = true;
-          this.gameListService.chosenGameSubject.next(game);
-          this.socketCommunicationService.connect();
-        } else {
-          this.snackBar.open(
-            this.translate.instant("GAME_CREATION.HIDDEN_GAME"),
-            this.translate.instant("DIALOG.CLOSE"),
-            {
-              duration: MESSAGE_DURATION_CHARACTER_FORM,
-            }
-          );
+
+    async ngOnInit(): Promise<void> {
+        this.availableAvatars = await this.avatarsPurchaseService.loadAvatars();
+    }
+
+    showCharacterForm() {
+        if (!this.selectedGame) {
+            this.snackBar.open(this.translate.instant('GAME_CREATION.SELECT_BEFORE_CREATING_GAME'), this.translate.instant('DIALOG.CLOSE'), {
+                duration: MESSAGE_DURATION_CHARACTER_FORM,
+            });
+            return;
         }
-      });
-  }
-
-  joinLobby(event: {
-    player: Player;
-    availability: GameAvailability;
-    entryFee: number;
-    quickEliminationEnabled: boolean;
-  }) {
-    this.selectedAvailability = event.availability;
-    this.entryFee = event.entryFee;
-    this.quickEliminationEnabled = event.quickEliminationEnabled;
-    this.createRoom();
-    this.socketCommunicationService.send(
-      ClientToServerEvent.CreatePlayer,
-      event.player
-    );
-  }
-
-  hideCharacterForm() {
-    this.isCharacterFormVisible = false;
-    this.socketCommunicationService.disconnect();
-  }
-
-  createRoom() {
-    const roomData = {
-      game: this.selectedGame,
-      gameAvailability: this.selectedAvailability,
-      quickEliminationEnabled: this.quickEliminationEnabled,
-      entryFee: this.entryFee,
-    };
-
-    this.socketCommunicationService.send(
-      ClientToServerEvent.CreateRoom,
-      roomData
-    );
-    this.socketCommunicationService.on(
-      ServerToClientEvent.RoomCreated,
-      (roomInfo: Room) => {
-        this.gameService.selectedGame = roomInfo.gameMap;
-        this.roomCode = roomInfo.roomId;
-        this.gameService.setRoomId(this.roomCode);
-        this.gameService.joinRoom(this.roomCode);
-        this.router.navigate([PathRoute.Lobby], {
-          queryParams: { roomCode: this.roomCode },
+        this.gameListService.checkIfVisibleGameExists(this.selectedGame).subscribe((game: Game | null) => {
+            if (game) {
+                this.isCharacterFormVisible = true;
+                this.gameListService.chosenGameSubject.next(game);
+                this.socketCommunicationService.connect();
+            } else {
+                this.snackBar.open(this.translate.instant('GAME_CREATION.HIDDEN_GAME'), this.translate.instant('DIALOG.CLOSE'), {
+                    duration: MESSAGE_DURATION_CHARACTER_FORM,
+                });
+            }
         });
-      }
-    );
-  }
+    }
 
-  ngOnDestroy() {
-    this.gameListService.selectedGameSubject.next(null);
-    this.subscription.unsubscribe();
-  }
+    joinLobby(event: {player: Player, availability: GameAvailability, entryFee: number}) {
+        this.selectedAvailability = event.availability;
+        this.entryFee = event.entryFee;
+        this.createRoom();
+        this.socketCommunicationService.send(ClientToServerEvent.CreatePlayer, event.player);
+    }
+
+    hideCharacterForm() {
+        this.isCharacterFormVisible = false;
+        this.socketCommunicationService.disconnect();
+    }
+
+    createRoom() {
+        const roomData = {
+            game: this.selectedGame,
+            gameAvailability: this.selectedAvailability,
+            entryFee: this.entryFee,
+        };
+        
+        this.socketCommunicationService.send(ClientToServerEvent.CreateRoom, roomData);
+        this.socketCommunicationService.on(ServerToClientEvent.RoomCreated, (roomInfo: Room) => {
+            this.gameService.selectedGame = roomInfo.gameMap;
+            this.roomCode = roomInfo.roomId;
+            this.gameService.setRoomId(this.roomCode);
+            this.gameService.joinRoom(this.roomCode);
+            this.router.navigate([PathRoute.Lobby], { queryParams: { roomCode: this.roomCode } });
+        });
+    }
+
+    ngOnDestroy() {
+        this.gameListService.selectedGameSubject.next(null);
+        this.subscription.unsubscribe();
+    }
 }   

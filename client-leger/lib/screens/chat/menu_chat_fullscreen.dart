@@ -7,6 +7,7 @@ import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/models/user_profile.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class MenuChatFullScreen extends StatefulWidget {
   const MenuChatFullScreen({super.key, this.autofocus = false, this.onClose});
@@ -35,8 +36,8 @@ class _MenuChatFullScreenState extends State<MenuChatFullScreen> {
       appBar: AppBar(
         backgroundColor: const Color.fromARGB(255, 222, 222, 222),
         automaticallyImplyLeading: false,
-        title: const Text(
-          'Général',
+        title: Text(
+          'CHAT.GENERAL'.tr(),
           style: TextStyle(
             color: Colors.black,
             fontFamily: FontFamily.PAPYRUS,

@@ -11,6 +11,7 @@ import 'package:client_leger/screens/rankings/rankings.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class CreateGame extends StatefulWidget {
   @override
@@ -18,8 +19,6 @@ class CreateGame extends StatefulWidget {
 }
 
 class _CreateGameState extends State<CreateGame> {
-  final String createGameTitle = 'Créer une nouvelle partie';
-  final double titleFontSize = 35.0;
   final String fontFamily = 'Papyrus';
 
   String get baseUrl => dotenv.env['SERVER_URL'] ?? 'http://localhost:3000/';
@@ -62,7 +61,7 @@ class _CreateGameState extends State<CreateGame> {
       }
     } catch (e) {
       setState(() {
-        _error = 'Erreur de chargement des parties';
+        _error = 'ERROR.LOADING_GAMES'.tr();
         _loading = false;
       });
     }
@@ -79,7 +78,7 @@ class _CreateGameState extends State<CreateGame> {
               child: Column(
                 children: [
                   AppHeader(
-                    title: createGameTitle,
+                    title: 'PAGE_HEADER.CREATE_GAME'.tr(),
                     onBack: () => Navigator.of(context).maybePop(),
                     onTapRankings: () {
                       Navigator.push(
@@ -138,7 +137,7 @@ class _CreateGameState extends State<CreateGame> {
             ElevatedButton(
               onPressed: _fetchGames,
               child: Text(
-                'Réessayer',
+                'ERROR.RETRY'.tr(),
                 style: TextStyle(fontFamily: fontFamily),
               ),
             ),
@@ -149,7 +148,7 @@ class _CreateGameState extends State<CreateGame> {
     if (_games.isEmpty) {
       return Center(
         child: Text(
-          'Aucune partie disponible',
+          'ERROR.NO_GAMES_AVAILABLE'.tr(),
           style: TextStyle(
             color: Colors.white,
             fontFamily: fontFamily,
@@ -163,7 +162,7 @@ class _CreateGameState extends State<CreateGame> {
       child: GridView.builder(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          mainAxisExtent: GameCard.cardSize, // Use cardSize from GameCard
+          mainAxisExtent: GameCard.cardSize,
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
         ),

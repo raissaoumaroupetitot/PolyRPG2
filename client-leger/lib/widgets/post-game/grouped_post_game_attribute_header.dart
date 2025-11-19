@@ -1,6 +1,7 @@
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/models/post_game_attribute.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class GroupedPostGameAttributeHeader extends StatefulWidget {
   final PostGameAttribute attribute;
@@ -56,7 +57,7 @@ class _GroupedPostGameAttributeHeaderState
                 ),
                 SizedBox(height: 4),
                 Text(
-                  widget.attribute.displayText,
+                  widget.attribute.displayText.tr(),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: isHovered ? palette.primary : palette.mainTextColor,

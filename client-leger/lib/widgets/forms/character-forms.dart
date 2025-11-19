@@ -12,6 +12,7 @@ import 'package:client_leger/services/authentification/auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class CharacterForms extends StatefulWidget {
   const CharacterForms({
@@ -177,9 +178,8 @@ class _CharacterFormsState extends State<CharacterForms> {
     if (widget.showAvailability && _entryFee > _balance) {
       AppDialogs.showInfo(
         context: context,
-        title: 'Fonds insuffisants',
-        message:
-            "Vous n'avez pas assez de fonds pour créer une partie avec ce prix d'entrée.",
+        title: 'JOIN_PAGE.ERRORS.INSUFFICIENT_FUNDS'.tr(),
+        message: 'GAME_CREATION.INSUFFICIENT_FUNDS'.tr(),
         barrierDismissible: false,
       );
       return;
@@ -333,7 +333,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                 if ((widget.entryFee ?? 0) > 0) ...[
                                   const SizedBox(height: 8),
                                   Text(
-                                    "Prix d'entrée : ${widget.entryFee}\$",
+                                    "${'GAME_CREATION.ENTRY_FEE'.tr()} : ${widget.entryFee}\$",
                                     style: const TextStyle(
                                       color: Colors.red,
                                       fontSize: 38,
@@ -345,11 +345,11 @@ class _CharacterFormsState extends State<CharacterForms> {
 
                                 if (widget.showAvailability) ...[
                                   const SizedBox(height: 8),
-                                  const Center(
+                                  Center(
                                     child: Text(
-                                      'Disponibilité',
+                                      'GAME_CREATION.AVAILABILITY'.tr(),
                                       textAlign: TextAlign.center,
-                                      style: TextStyle(
+                                      style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 15,
                                         fontFamily: 'Papyrus',
@@ -365,7 +365,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                         width: 200,
                                         height: 32,
                                         child: StatActionButton(
-                                          buttonText: 'Tout le monde',
+                                          buttonText: 'GAME_CREATION.EVERYONE'.tr(),
                                           minHeight: 32,
                                           selected: _availability == 'public',
                                           onPressed: () => setState(
@@ -379,7 +379,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                         width: 200,
                                         height: 32,
                                         child: StatActionButton(
-                                          buttonText: 'Amis seulement',
+                                          buttonText: 'GAME_CREATION.FRIENDS_ONLY'.tr(),
                                           minHeight: 32,
                                           selected: _availability == 'friends',
                                           onPressed: () => setState(
@@ -406,9 +406,9 @@ class _CharacterFormsState extends State<CharacterForms> {
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
-                                              const Text(
-                                                "Prix d'entrée",
-                                                style: TextStyle(
+                                              Text(
+                                                'GAME_CREATION.ENTRY_FEE'.tr(),
+                                                style: const TextStyle(
                                                   color: Colors.white,
                                                   fontSize: 15,
                                                   fontFamily: 'Papyrus',
@@ -473,12 +473,12 @@ class _CharacterFormsState extends State<CharacterForms> {
                                             ),
                                       ),
                                       if (_entryFee > _balance)
-                                        const Padding(
-                                          padding: EdgeInsets.only(top: 4),
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 4),
                                           child: Text(
-                                            "Vous n'avez pas assez de fonds pour créer une partie avec ce prix d'entrée",
+                                            'GAME_CREATION.INSUFFICIENT_FUNDS'.tr(),
                                             textAlign: TextAlign.center,
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                               color: Colors.red,
                                               fontSize: 15,
                                               fontFamily: 'Papyrus',
@@ -496,7 +496,7 @@ class _CharacterFormsState extends State<CharacterForms> {
                                 Padding(
                                   padding: const EdgeInsets.only(right: 25),
                                   child: AppPrimaryButton(
-                                    label: "Confirmer",
+                                    label: 'FOOTER.CONFIRM'.tr(),
                                     onPressed: () {
                                       validateAll(context);
                                     },
