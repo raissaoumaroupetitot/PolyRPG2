@@ -284,7 +284,7 @@ class _AvatarsTabState extends State<_AvatarsTab> {
                       return ShopCard(
                         imageUrl: _assetForAvatarName(a.name),
                         title: a.name,
-                        subtitle: 'SHOP_PAGE.CURRENCY'.tr(),
+                        subtitle: '${a.price} ${'SHOP_PAGE.CURRENCY'.tr()}',
                         useAsset: true,
                         imageScale: 1.0,
                         imageFlex: 3,
