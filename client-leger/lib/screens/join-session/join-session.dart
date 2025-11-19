@@ -140,7 +140,13 @@ class _JoinSessionState extends State<JoinSession> {
       context,
       MaterialPageRoute(builder: (_) => const _QrScannerPage()),
     );
-    if (!mounted || scanned == null) return;
+    if (!mounted) return;
+    if (scanned == null) {
+      if (widget.autoScanQr) {
+        Navigator.of(context).maybePop();
+      }
+      return;
+    }
     var code = scanned.trim();
     code = code.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
     // Validate that the QR contains a 4-digit access code
@@ -344,7 +350,8 @@ class _JoinSessionState extends State<JoinSession> {
                                         ),
                                         const SizedBox(width: 12),
                                         Tooltip(
-                                          message: 'WAITING_PAGE.SCAN_TO_JOIN'.tr(),
+                                          message: 'WAITING_PAGE.SCAN_TO_JOIN'
+                                              .tr(),
                                           child: ValueListenableBuilder<ThemePalette>(
                                             valueListenable:
                                                 ThemeConfig.palette,
