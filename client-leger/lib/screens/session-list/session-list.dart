@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:convert';
 import 'package:client_leger/screens/join-session/join-session.dart';
 import 'package:client_leger/models/waiting_room.dart';
 import 'package:client_leger/services/waiting/waiting_rooms_service.dart';
@@ -95,18 +96,28 @@ class _SessionListPageState extends State<SessionListPage> {
                                   ),
                                 );
                               }
-                              return ListView.separated(
-                                padding: const EdgeInsets.fromLTRB(
-                                  20,
-                                  8,
-                                  20,
-                                  8,
-                                ),
-                                itemCount: rooms.length,
-                                separatorBuilder: (_, __) =>
-                                    const SizedBox(height: 12),
-                                itemBuilder: (context, index) =>
-                                    _WaitingRoomCard(room: rooms[index]),
+                              return LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final cardWidth = constraints.maxWidth / 4;
+                                  return GridView.builder(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      20,
+                                      8,
+                                      20,
+                                      8,
+                                    ),
+                                    gridDelegate:
+                                        SliverGridDelegateWithMaxCrossAxisExtent(
+                                          maxCrossAxisExtent: cardWidth,
+                                          mainAxisSpacing: 12,
+                                          crossAxisSpacing: 12,
+                                          childAspectRatio: 0.7,
+                                        ),
+                                    itemCount: rooms.length,
+                                    itemBuilder: (context, index) =>
+                                        _WaitingRoomCard(room: rooms[index]),
+                                  );
+                                },
                               );
                             },
                           ),
@@ -114,12 +125,11 @@ class _SessionListPageState extends State<SessionListPage> {
                         LayoutBuilder(
                           builder: (context, constraints) {
                             const horizontalPadding = 20.0;
-                            const gap = 12.0;
+                            const gap = 100.0;
                             final totalWidth = constraints.maxWidth;
                             final available =
                                 totalWidth - (horizontalPadding * 2) - gap;
                             final btnWidth = math.min(320.0, available / 2);
-
                             return Padding(
                               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                               child: Row(
@@ -194,7 +204,36 @@ class _WaitingRoomCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget image;
-    if (room.gameImage.isEmpty) {
+    if (room.gameImage.startsWith('data:image')) {
+      final comma = room.gameImage.indexOf(',');
+      final base64Part = comma >= 0
+          ? room.gameImage.substring(comma + 1)
+          : room.gameImage;
+      try {
+        final bytes = base64Decode(base64Part);
+        image = ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.memory(
+            bytes,
+            height: 140,
+            width: double.infinity,
+            fit: BoxFit.cover,
+          ),
+        );
+      } catch (_) {
+        image = Container(
+          height: 140,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.white10,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white24),
+          ),
+          alignment: Alignment.center,
+          child: const Icon(Icons.image, color: Colors.white54),
+        );
+      }
+    } else if (room.gameImage.isEmpty) {
       image = Container(
         height: 140,
         width: double.infinity,
@@ -240,26 +279,70 @@ class _WaitingRoomCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           image,
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             room.gameName.isNotEmpty ? room.gameName : 'Partie sans nom',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: FontFamily.PAPYRUS,
-              fontSize: 22,
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
+              fontSize: 20,
+              color: Colors.lightBlue.shade200,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 10,
-            runSpacing: 6,
+          const SizedBox(height: 8),
+          Text(
+            room.roomId,
+            style: const TextStyle(
+              fontFamily: FontFamily.PAPYRUS,
+              fontSize: 26,
+              color: Colors.white,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.0,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Divider(color: Colors.white24),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _Chip(text: 'Mode: ${room.gameMode}'),
-              _Chip(text: 'Joueurs: ${room.playerCount}/${room.maxPlayers}'),
-              if (room.entryFee > 0) _Chip(text: 'Entrée: ${room.entryFee}'),
-              _Chip(text: _availabilityLabel(room.gameAvailability)),
+              _Info(
+                icon: Icons.meeting_room,
+                text: _statusLabel(room.gameStatus),
+              ),
+              _Info(text: '${room.gameDimension} x ${room.gameDimension}'),
             ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _Info(icon: Icons.map, text: _modeLabel(room.gameMode)),
+              _Info(
+                icon: Icons.public,
+                text: '${room.playerCount}/${room.maxPlayers} joueurs',
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _Info(icon: Icons.attach_money, text: '${room.entryFee}'),
+              _Info(
+                icon: Icons.lock_open,
+                text: _availabilityLabel(room.gameAvailability),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: AppPrimaryButton(
+              label: 'Rejoindre',
+              onPressed: () {},
+              height: 50,
+            ),
           ),
         ],
       ),
@@ -281,25 +364,44 @@ class _WaitingRoomCard extends StatelessWidget {
         return 'Inconnu';
     }
   }
+
+  static String _statusLabel(String s) {
+    switch (s.toLowerCase()) {
+      case 'lobby':
+        return 'lobby';
+      default:
+        return s;
+    }
+  }
+
+  static String _modeLabel(String s) {
+    switch (s.toLowerCase()) {
+      case 'classic':
+      case 'classique':
+        return 'Classique';
+      default:
+        return s.isEmpty ? '—' : s;
+    }
+  }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.text});
+class _Info extends StatelessWidget {
+  const _Info({this.icon, required this.text});
+  final IconData? icon;
   final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white12,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white24),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(color: Colors.white, fontSize: 12),
-      ),
+    final style = const TextStyle(color: Colors.white, fontSize: 14);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 16, color: Colors.white70),
+          const SizedBox(width: 6),
+        ],
+        Text(text, style: style),
+      ],
     );
   }
 }
