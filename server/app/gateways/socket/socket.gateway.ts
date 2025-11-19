@@ -753,7 +753,7 @@ export class SocketGateway
         decodedToken.uid
       );
 
-      if (!userAccount) {
+      if (!(userAccount && this.userService.hasUserSignedIn(decodedToken.uid))) {
         this.logger.warn(
           `Socket ${socket.id}: Utilisateur introuvable pour UID ${decodedToken.uid}`
         );

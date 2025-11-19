@@ -19,13 +19,19 @@
             placeholder="Pseudonyme"
             matInput
             formControlName="username"
-            maxlength="100"
+            minlength="3"
+            maxlength="20"
             required
           />
           @if(form.get('username')?.hasError('required')){
           <mat-error> Pseudonyme est requis </mat-error>}
+          @else if(form.get('username')?.hasError('minlength') &&
+          form.get('username')?.hasError('pattern')){
+          <mat-error> Minimum 3 caractères, sans contenir d’espaces  </mat-error>}
           @else if(form.get('username')?.hasError('pattern')){
           <mat-error> Pseudonyme ne doit pas contenir d’espaces. </mat-error>}
+          @else if(form.get('username')?.hasError('minlength')){
+          <mat-error> Minimum 3 caractères</mat-error>}
         </mat-form-field>
         <mat-form-field appearance="outline" class="field">
           <mat-label>Mot de passe</mat-label>
@@ -34,13 +40,19 @@
             matInput
             [type]="showPassword ? 'text' : 'password'"
             formControlName="password"
-            maxlength="100"
+            minlength="8"
+            maxlength="20"
             required
           />
-          @if(form.get('password')?.hasError('pattern')){
-          <mat-error>
-            Le mot de passe ne doit pas contenir d’espaces. </mat-error
-          >}
+         @if(form.get('password')?.hasError('required')){
+          <mat-error> Le mot de passe est requis </mat-error>}
+          @else if(form.get('password')?.hasError('minlength') &&
+          form.get('password')?.hasError('pattern')){
+          <mat-error> Minimum 8 caractères, sans contenir d’espaces </mat-error>}
+           @else if(form.get('password')?.hasError('pattern')){
+          <mat-error> Le mot de passe ne doit pas contenir d’espaces. </mat-error>}
+            @else if(form.get('password')?.hasError('minlength')){
+          <mat-error> Minimum 8 caractères </mat-error>}
         </mat-form-field>
         <div class="toggle-password">
           <mat-slide-toggle

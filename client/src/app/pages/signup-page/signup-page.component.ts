@@ -1,5 +1,4 @@
 import { CommonModule } from "@angular/common";
-import { HttpErrorResponse } from "@angular/common/http";
 import { Component, effect } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButtonModule } from "@angular/material/button";
@@ -96,28 +95,32 @@ export class SignupPageComponent {
     this.loading = true;
 
     const { email, password, username, avatarURL } = this.form.value;
+
     try {
       if (!avatarURL) {
         throw new Error("Avatar requis");
       }
-      // console.log("userAccountService : signUp");
-      await this.userAccountService
-        .signUp(email!, password!, username!, avatarURL!)
-        .then(() => {
-          this.router.navigate([PathRoute.Home]);
-          this.dialog.open(TemporaryDialogComponent, {
-            data: {
-              title: "Compte créé",
-              message: "Compte créé avec succès",
-              duration: 3000,
-            },
-          });
-        })
-        .catch((errorResponse: HttpErrorResponse) => {
-          this.error = errorResponse.error;
-        });
-    } catch (err: any) {
-      this.error = err?.message || "Erreur lors de la création du compte";
+
+      await this.userAccountService.signUp(
+        email!,
+        password!,
+        username!,
+        avatarURL!
+      );
+      await this.router.navigate([PathRoute.Home]);
+
+      this.dialog.open(TemporaryDialogComponent, {
+        data: {
+          title: "Compte créé",
+          message: "Compte créé avec succès",
+          duration: 3000,
+        },
+      });
+    } catch (errorResponse: any) {
+      this.error =
+        errorResponse.error ||
+        errorResponse.message ||
+        "Erreur lors de la création du compte";
     } finally {
       this.loading = false;
     }

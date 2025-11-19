@@ -1,5 +1,4 @@
 import { CommonModule } from "@angular/common";
-import { HttpErrorResponse } from "@angular/common/http";
 import { Component, effect } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButtonModule } from "@angular/material/button";
@@ -10,6 +9,7 @@ import { Router } from "@angular/router";
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 import { PathRoute } from "@common/interfaces/route";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+import { FireAuthService } from "@app/services/user-account/fire-auth/fire-auth.service";
 @Component({
   selector: "app-signin-page",
   standalone: true,
@@ -31,11 +31,11 @@ export class SigninPageComponent {
   constructor(
     private router: Router,
     private userAccountService: UserAccountService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private authService: FireAuthService
   ) {
     effect(() => {
-      const user = this.userAccountService.accountDetails();
-      if (user) {
+      if (this.userAccountService.isAuthenticated()) {
         this.router.navigate([PathRoute.Home]);
       }
     });
@@ -43,9 +43,24 @@ export class SigninPageComponent {
   loading = false;
   error = "";
   form = this.fb.group({
-    // email: ["", [Validators.required, Validators.email]],
-    username: ["", [Validators.required, Validators.pattern(/^\S*$/)]],
-    password: ["", [Validators.required, Validators.pattern(/^\S*$/)]],
+    password: [
+      "",
+      [
+        Validators.required,
+        Validators.minLength(8),
+        Validators.maxLength(20),
+        Validators.pattern(/^\S*$/),
+      ],
+    ],
+    username: [
+      "",
+      [
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(20),
+        Validators.pattern(/^\S*$/),
+      ],
+    ],
   });
 
   goToSignUp() {
@@ -56,20 +71,45 @@ export class SigninPageComponent {
     this.error = "";
     this.loading = true;
     const { username, password } = this.form.value;
-    // console.log("userAccountService : signIn");
+
     try {
-      await this.userAccountService
-        .signInWithUsernameAndPassword(username!, password!)
-        .then(() => {
-          this.router.navigate([PathRoute.Home]);
-        })
-        .catch((errorResponse: HttpErrorResponse) => {
-          this.error = errorResponse.error;
-          throw new Error(errorResponse.error);
-        })
-    } catch (error: any) {
-      this.error ||= "Pseudonyme ou mot de passe invalide ou incorrect";
+      await this.userAccountService.signInWithUsernameAndPassword(
+        username!,
+        password!
+      );
+    } catch (errorResponse: any) {
+      await this.authService.signOut();
+      this.error = this.parseSignInError(errorResponse);
+    } finally {
+      this.loading = false;
     }
-    this.loading = false;
+  }
+  private parseSignInError(error: any): string {
+    // Backend HTTP errors (from /infos endpoint)
+    if (error?.error) {
+      if (typeof error.error === "string") {
+        return error.error;
+      }
+    }
+
+    // Firebase authentication errors
+    if (error?.code) {
+      const firebaseErrors: Record<string, string> = {
+        "auth/invalid-credential": "Pseudonyme ou mot de passe incorrect",
+        "auth/wrong-password": "Mot de passe incorrect",
+        "auth/user-not-found": "Utilisateur introuvable",
+        "auth/too-many-requests": "Trop de tentatives. Réessayez plus tard",
+        "auth/network-request-failed": "Erreur réseau",
+      };
+      return firebaseErrors[error.code] || "Erreur d'authentification";
+    }
+
+    // Generic error message
+    if (error?.message) {
+      return error.message;
+    }
+
+    // Fallback
+    return "Pseudonyme ou mot de passe invalide ou incorrect";
   }
 }
