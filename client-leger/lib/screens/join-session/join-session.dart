@@ -21,11 +21,16 @@ import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
 
 class JoinSession extends StatefulWidget {
-  const JoinSession({Key? key, this.initialAccessCode, this.autoJoin = false})
-    : super(key: key);
+  const JoinSession({
+    Key? key,
+    this.initialAccessCode,
+    this.autoJoin = false,
+    this.autoScanQr = false,
+  }) : super(key: key);
 
   final String? initialAccessCode;
   final bool autoJoin;
+  final bool autoScanQr;
 
   @override
   State<JoinSession> createState() => _JoinSessionState();
@@ -85,6 +90,10 @@ class _JoinSessionState extends State<JoinSession> {
           if (mounted) _onJoinPressed();
         });
       }
+    } else if (widget.autoScanQr) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scanAndJoin();
+      });
     }
   }
 

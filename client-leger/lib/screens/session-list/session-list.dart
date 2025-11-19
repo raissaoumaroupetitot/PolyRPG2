@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:convert';
 import 'package:client_leger/screens/join-session/join-session.dart';
 import 'package:client_leger/models/waiting_room.dart';
@@ -144,67 +143,115 @@ class _SessionListPageState extends State<SessionListPage> {
                             },
                           ),
                         ),
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            const horizontalPadding = 20.0;
-                            const gap = 100.0;
-                            final totalWidth = constraints.maxWidth;
-                            final available =
-                                totalWidth - (horizontalPadding * 2) - gap;
-                            final btnWidth = math.min(320.0, available / 2);
-                            return Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  SizedBox(
-                                    width: btnWidth,
-                                    height: 60,
-                                    child: OutlinedButton(
-                                      onPressed: () =>
-                                          Navigator.of(context).maybePop(),
-                                      style: OutlinedButton.styleFrom(
-                                        side: const BorderSide(
-                                          color: Colors.white70,
-                                          width: 2,
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              ConstrainedBox(
+                                constraints: const BoxConstraints.tightFor(
+                                  width: 340,
+                                  height: 60,
+                                ),
+                                child: AppPrimaryButton(
+                                  label: 'Joindre avec un code',
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => const JoinSession(),
+                                      ),
+                                    );
+                                  },
+                                  height: 60,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Tooltip(
+                                message: 'Scanner le QR',
+                                child: ValueListenableBuilder<ThemePalette>(
+                                  valueListenable: ThemeConfig.palette,
+                                  builder: (context, palette, _) {
+                                    final borderRadius = BorderRadius.circular(
+                                      30,
+                                    );
+                                    final shadows = <BoxShadow>[
+                                      BoxShadow(
+                                        color: palette.primaryBoxShadow,
+                                        blurRadius: 10,
+                                        spreadRadius: 3,
+                                        offset: const Offset(0, 0),
+                                      ),
+                                      BoxShadow(
+                                        color: palette.secondaryDark.withValues(
+                                          alpha: 0.8,
                                         ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            100,
+                                        blurRadius: 12,
+                                        spreadRadius: 1,
+                                        offset: const Offset(0, 6),
+                                      ),
+                                      BoxShadow(
+                                        color: const Color(
+                                          0xFFFFFFF0,
+                                        ).withValues(alpha: 0.9),
+                                        blurRadius: 4,
+                                        spreadRadius: -4,
+                                        offset: const Offset(0, -3),
+                                      ),
+                                    ];
+
+                                    final decoration = BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: palette.primaryGradientColors,
+                                        stops: palette.primaryGradientStops,
+                                        begin: const Alignment(-1, 0),
+                                        end: const Alignment(1, 0),
+                                      ),
+                                      borderRadius: borderRadius,
+                                      border: Border.all(
+                                        color: palette.primaryLight,
+                                        width: 2.0,
+                                      ),
+                                      boxShadow: shadows,
+                                    );
+
+                                    return Material(
+                                      color: Colors.transparent,
+                                      borderRadius: borderRadius,
+                                      child: InkWell(
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) => const JoinSession(
+                                                autoScanQr: true,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        borderRadius: borderRadius,
+                                        splashColor: palette.invertedTextColor
+                                            .withValues(alpha: 0.16),
+                                        highlightColor: Colors.transparent,
+                                        child: Container(
+                                          decoration: decoration,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 12,
+                                          ),
+                                          child: Icon(
+                                            Icons.qr_code_scanner,
+                                            color: palette.invertedTextColor,
+                                            size: 28,
                                           ),
                                         ),
                                       ),
-                                      child: const Text(
-                                        'Retour',
-                                        style: TextStyle(
-                                          fontFamily: FontFamily.PAPYRUS,
-                                          fontSize: 22,
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 1.2,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: gap),
-                                  AppPrimaryButton(
-                                    label: 'Joindre avec un code',
-                                    onPressed: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => JoinSession(),
-                                        ),
-                                      );
-                                    },
-                                    width: btnWidth,
-                                    height: 60,
-                                  ),
-                                ],
+                                    );
+                                  },
+                                ),
                               ),
-                            );
-                          },
+                            ],
+                          ),
                         ),
                       ],
                     ),
