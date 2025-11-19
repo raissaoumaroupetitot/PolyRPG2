@@ -469,6 +469,7 @@ class _WaitingRoomCard extends StatelessWidget {
       case 'Public':
         return 'SESSION_LIST.AVAILABILITY.PUBLIC'.tr();
       case 'friendsOnly':
+      case 'friends-only':
       case 'FriendsOnly':
         return 'SESSION_LIST.AVAILABILITY.FRIENDS_ONLY'.tr();
       case 'private':
