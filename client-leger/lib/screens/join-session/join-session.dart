@@ -21,6 +21,12 @@ import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
 
 class JoinSession extends StatefulWidget {
+  const JoinSession({Key? key, this.initialAccessCode, this.autoJoin = false})
+    : super(key: key);
+
+  final String? initialAccessCode;
+  final bool autoJoin;
+
   @override
   State<JoinSession> createState() => _JoinSessionState();
 }
@@ -71,6 +77,15 @@ class _JoinSessionState extends State<JoinSession> {
         }
       } catch (_) {}
     });
+    final initial = widget.initialAccessCode?.trim();
+    if (initial != null && initial.isNotEmpty) {
+      codeController.text = initial;
+      if (widget.autoJoin) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _onJoinPressed();
+        });
+      }
+    }
   }
 
   @override

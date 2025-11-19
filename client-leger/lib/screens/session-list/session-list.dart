@@ -362,7 +362,17 @@ class _WaitingRoomCard extends StatelessWidget {
             width: double.infinity,
             child: AppPrimaryButton(
               label: 'Rejoindre',
-              onPressed: () {},
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => JoinSession(
+                      initialAccessCode: room.roomId,
+                      autoJoin: true,
+                    ),
+                  ),
+                );
+              },
               height: 40,
               fontSize: 20,
             ),
