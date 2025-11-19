@@ -288,7 +288,8 @@
     "OWNED": "Owned",
     "INSUFFICIENT_BALANCE": "Insufficient Balance",
     "BUY": "Buy",
-    "NO_BACKGROUNDS": "No backgrounds available"
+    "NO_BACKGROUNDS": "No backgrounds available",
+    "CURRENCY": "Drachmas"
   },
   "AVATAR_SELECTOR": {
     "IMAGE_UPLOAD_ERROR_TITLE": "Error: Image upload",

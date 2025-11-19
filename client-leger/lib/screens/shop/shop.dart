@@ -85,9 +85,9 @@ class _ShopPageState extends State<ShopPage> {
                                       fontSize: 18,
                                     ),
                                     tabs: [
-                                      Tab(text: 'SETTINGS_PAGE.TABS.VISUAL'.tr()),
-                                      Tab(text: 'SETTINGS_PAGE.TABS.ACCOUNT'.tr()),
-                                      Tab(text: 'SETTINGS_PAGE.TABS.STATS'.tr()),
+                                      Tab(text: 'SHOP_PAGE.AVATARS'.tr()),
+                                      Tab(text: 'SHOP_PAGE.BACKGROUNDS'.tr()),
+                                      Tab(text: 'SHOP_PAGE.THEMES'.tr()),
                                     ],
                                   );
                                 },
@@ -487,7 +487,7 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
                       return ShopCard(
                         imageUrl: assetPath,
                         title: translateKey(b.title),
-                        subtitle: 'SHOP_PAGE.CURRENCY'.tr(),
+                        subtitle: '${b.price} ${'SHOP_PAGE.CURRENCY'.tr()}',
                         useAsset: true,
                         imageFit: BoxFit.cover,
                         cornerRadius: 16,
@@ -758,11 +758,9 @@ class _ThemesTabState extends State<_ThemesTab> {
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      owned ? 'SHOP_PAGE.OWNED'.tr() : 'SHOP_PAGE.CURRENCY'.tr(),
+                                      '${t.price} ${'SHOP_PAGE.CURRENCY'.tr()}',
                                       style: TextStyle(
-                                        color: owned
-                                            ? const Color(0xFF66BB6A)
-                                            : Colors.white,
+                                        color: Colors.white,
                                         fontSize: 16,
                                         fontWeight: FontWeight.w700,
                                         fontFamily: 'Papyrus',
