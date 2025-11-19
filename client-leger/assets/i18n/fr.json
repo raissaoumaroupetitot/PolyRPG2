@@ -117,6 +117,7 @@
     "ERROR_INVALID_DESCRIPTION": "La description de la carte doit avoir une longueur entre 10 et 128 caractères et ne pas uniquement contenir des espaces."
   },
   "WAITING_PAGE": {
+    "TITLE": "Salle d'attente",
     "START_GAME": "Lancer une partie",
     "LOCK": "Vérrouiller la partie",
     "MAX_PLAYERS_CANT_UNLOCK": "La salle d'attente a atteint le nombre maximum de joueurs. Vous ne pouvez pas déverrouiller la partie.",
@@ -144,11 +145,15 @@
       "ROOM_NOT_FOUND": "La partie est inexistante",
       "ROOM_LOCKED": "La partie est verrouillée",
       "FRIENDS_ONLY_ACCESS": "Cette partie est réservée aux amis de l'hôte",
-      "INSUFFICIENT_FUNDS": "Fonds insuffisants pour entrer dans cette partie"
+      "INSUFFICIENT_FUNDS": "Fonds insuffisants pour entrer dans cette partie",
+      "HAS_BLOCKED_USERS_IN_ROOM": "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué.",
+      "BLOCKED_BY_USER_IN_ROOM": "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué."
     }
   },
   "CHAT": {
     "TITLE": "Messagerie",
+    "GENERAL": "Général",
+    "NO_MSG": "Aucun message",
     "UNFILTERED_JOURNAL": "Journal de jeu non filtré",
     "FILTERED_JOURNAL": "Journal de jeu filtré"
   },
@@ -241,7 +246,7 @@
     "USER_BLOCKED_TITLE": "Utilisateur bloqué",
     "USER_BLOCKED_MESSAGE": "{{username}} a été bloqué",
     "FRIEND_REQUEST_SENT_TITLE": "Demande envoyée",
-    "FRIEND_REQUEST_SENT_MESSAGE": "Vous avez envoyé une demande d'amis à {{username}}",
+    "FRIEND_REQUEST_SENT_MESSAGE": "Vous avez envoyé une demande d'amis",
     "FRIEND_REQUEST_ACCEPTED_TITLE": "Demande d'amis acceptée",
     "FRIEND_REQUEST_ACCEPTED_MESSAGE": "{{username}} est maintenant votre ami",
     "FRIEND_REQUEST_REJECTED_TITLE": "Demande d'amis refusée",
@@ -255,7 +260,18 @@
     "UNBLOCK": "Débloquer",
     "BLOCK_SUCCESS": "Utilisateur bloqué avec succès",
     "UNBLOCK_SUCCESS": "Utilisateur débloqué avec succès",
-    "BLOCKED_MESSAGE": "Un utilisateur vous a bloqué"
+    "BLOCKED_MESSAGE": "Un utilisateur vous a bloqué",
+    "ERRORS": {
+      "CANNOT_SEND_TO_YOURSELF": "Vous ne pouvez pas vous envoyer une demande d'ami.",
+      "SENDER_NOT_FOUND": "Expéditeur introuvable.",
+      "RECEIVER_NOT_FOUND": "Destinataire introuvable.",
+      "ALREADY_FRIENDS": "Vous êtes déjà amis.",
+      "CANNOT_SEND_TO_USER": "Vous ne pouvez pas envoyer une demande à cet utilisateur.",
+      "CANNOT_SEND_TO_BLOCKED": "Vous ne pouvez pas envoyer une demande à un utilisateur que vous avez bloqué.",
+      "REQUEST_ALREADY_SENT": "Demande d'ami déjà envoyée.",
+      "USER_ALREADY_SENT_REQUEST": "Cet utilisateur vous a déjà envoyé une demande d'ami.",
+      "CANNOT_SEND_REQUEST": "Impossible d'envoyer la demande d'ami."
+    }
   },
   "USER": {
     "LOG_OUT": "Déconnexion",
@@ -263,7 +279,9 @@
     "LOG_OUT_CANCEL": "Annuler",
     "LOG_OUT_CONFIRM": "Se déconnecter",
     "DELETE": "Supprimer le compte",
-    "DELETE_MESSAGE": "Voulez-vous vraiement supprimer ce compte? Cet action est irréversible."
+    "DELETE_MESSAGE": "Voulez-vous vraiement supprimer ce compte? Cet action est irréversible.",
+    "DELETE_FEEDBACK": "Votre compte a été supprimé avec succès.",
+    "DELETE_ERROR": "Échec de la suppression du compte"
   },
   "SHOP_PAGE": {
     "TITLE": "Boutique",
@@ -273,7 +291,8 @@
     "OWNED": "Possédé",
     "INSUFFICIENT_BALANCE": "Solde insuffisant",
     "BUY": "Acheter",
-    "NO_BACKGROUNDS": "Aucun fond d'écran disponible"
+    "NO_BACKGROUNDS": "Aucun fond d'écran disponible",
+    "CURRENCY": "Drachmas"
   },
   "AVATAR_SELECTOR": {
     "IMAGE_UPLOAD_ERROR_TITLE": "Erreur : Téléversement de l'image",

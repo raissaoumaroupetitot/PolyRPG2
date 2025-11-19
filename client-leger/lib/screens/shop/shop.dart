@@ -11,6 +11,7 @@ import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
 import 'package:client_leger/models/shop/shop_items.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
 
 class ShopPage extends StatefulWidget {
@@ -41,7 +42,7 @@ class _ShopPageState extends State<ShopPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   AppHeader(
-                    title: 'Boutique',
+                    title: 'SHOP_PAGE.TITLE'.tr(),
                     showShop: false,
                     onBack: () => Navigator.of(context).maybePop(),
                     onTapRankings: () {
@@ -83,10 +84,10 @@ class _ShopPageState extends State<ShopPage> {
                                       fontWeight: FontWeight.w700,
                                       fontSize: 18,
                                     ),
-                                    tabs: const [
-                                      Tab(text: "Icônes d'Avatar"),
-                                      Tab(text: "Fonds d'écran"),
-                                      Tab(text: 'Thèmes visuels'),
+                                    tabs: [
+                                      Tab(text: 'SETTINGS_PAGE.TABS.VISUAL'.tr()),
+                                      Tab(text: 'SETTINGS_PAGE.TABS.ACCOUNT'.tr()),
+                                      Tab(text: 'SETTINGS_PAGE.TABS.STATS'.tr()),
                                     ],
                                   );
                                 },
@@ -174,13 +175,13 @@ class _AvatarsTabState extends State<_AvatarsTab> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Achat réussi')));
+        ).showSnackBar(SnackBar(content: Text('SHOP_PAGE.PURCHASE_SUCCESS'.tr())));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Achat échoué: $e')));
+        ).showSnackBar(SnackBar(content: Text('SHOP_PAGE.PURCHASE_FAILED'.tr())));
       }
     } finally {
       if (mounted) setState(() => _purchasing.remove(filename));
@@ -198,7 +199,7 @@ class _AvatarsTabState extends State<_AvatarsTab> {
         if (snapshot.hasError) {
           return Center(
             child: Text(
-              'Erreur: ${snapshot.error}',
+              'SHOP_PAGE.ERROR'.tr(),
               style: const TextStyle(color: Colors.redAccent),
             ),
           );
@@ -242,7 +243,7 @@ class _AvatarsTabState extends State<_AvatarsTab> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text('Possédé'),
+                          child: Text('SHOP_PAGE.OWNED'.tr()),
                         );
                       } else if (!affordable) {
                         action = ElevatedButton(
@@ -257,7 +258,7 @@ class _AvatarsTabState extends State<_AvatarsTab> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text('Solde insuffisant'),
+                          child: Text('SHOP_PAGE.INSUFFICIENT_BALANCE'.tr()),
                         );
                       } else if (busy) {
                         action = const SizedBox(
@@ -273,7 +274,7 @@ class _AvatarsTabState extends State<_AvatarsTab> {
                         );
                       } else {
                         action = AppPrimaryButton(
-                          label: 'Acheter',
+                          label: 'SHOP_PAGE.BUY'.tr(),
                           height: 52,
                           width: double.infinity,
                           onPressed: () => _purchase(filename, a.price as int),
@@ -283,12 +284,12 @@ class _AvatarsTabState extends State<_AvatarsTab> {
                       return ShopCard(
                         imageUrl: _assetForAvatarName(a.name),
                         title: a.name,
-                        subtitle: '${a.price} drachma',
+                        subtitle: 'SHOP_PAGE.CURRENCY'.tr(),
                         useAsset: true,
                         imageScale: 1.0,
                         imageFlex: 3,
                         dimmed: owned,
-                        badgeText: owned ? 'Possédé' : null,
+                        badgeText: owned ? 'SHOP_PAGE.OWNED'.tr() : null,
                         badgeColor: const Color(0xFF2E7D32).withOpacity(0.55),
                         badgeTextColor: Colors.white,
                         centerAction: true,
@@ -363,7 +364,6 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
         filename,
         price,
       );
-      // Refresh balance from backend to reflect deduction
       final newBalance = await ServiceLocator.userAccount.getBalance();
       setState(() {
         _owned = updatedOwned.toSet();
@@ -372,17 +372,23 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Achat réussi')));
+        ).showSnackBar(SnackBar(content: Text('SHOP_PAGE.PURCHASE_SUCCESS'.tr())));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Achat échoué: $e')));
+        ).showSnackBar(SnackBar(content: Text('SHOP_PAGE.PURCHASE_FAILED'.tr())));
       }
     } finally {
       if (mounted) setState(() => _purchasing.remove(filename));
     }
+  }
+
+  String translateKey(dynamic value) {
+    if (value == null) return "";
+    final key = value.toString();
+    return key.tr();
   }
 
   @override
@@ -396,7 +402,7 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
         if (snapshot.hasError) {
           return Center(
             child: Text(
-              'Erreur: ${snapshot.error}',
+              'SHOP_PAGE.ERROR'.tr(),
               style: const TextStyle(color: Colors.redAccent),
             ),
           );
@@ -440,7 +446,7 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text('Possédé'),
+                          child: Text('SHOP_PAGE.OWNED'.tr()),
                         );
                       } else if (!affordable) {
                         action = ElevatedButton(
@@ -455,7 +461,7 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text('Solde insuffisant'),
+                          child: Text('SHOP_PAGE.INSUFFICIENT_BALANCE'.tr()),
                         );
                       } else if (busy) {
                         action = const SizedBox(
@@ -471,7 +477,7 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
                         );
                       } else {
                         action = AppPrimaryButton(
-                          label: 'Acheter',
+                          label: 'SHOP_PAGE.BUY'.tr(),
                           height: 52,
                           width: double.infinity,
                           onPressed: () => _purchase(filename, b.price as int),
@@ -480,15 +486,15 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
 
                       return ShopCard(
                         imageUrl: assetPath,
-                        title: b.title,
-                        subtitle: '${b.price} drachma',
+                        title: translateKey(b.title),
+                        subtitle: 'SHOP_PAGE.CURRENCY'.tr(),
                         useAsset: true,
                         imageFit: BoxFit.cover,
                         cornerRadius: 16,
                         imageAspectRatio: 2,
                         imageScale: 1.25,
                         dimmed: owned,
-                        badgeText: owned ? 'Possédé' : null,
+                        badgeText: owned ? 'SHOP_PAGE.OWNED'.tr() : null,
                         badgeColor: const Color(0xFF2E7D32).withOpacity(0.55),
                         badgeTextColor: Colors.white,
                         centerAction: true,
@@ -577,7 +583,6 @@ class _ThemesTabState extends State<_ThemesTab> {
       setState(() {
         _owned = updatedOwned.toSet();
         _balance = newBalance;
-        // reflect in items
         _items = _items.map((e) {
           if (e is ShopThemeItem && _themeIdentifierFor(e) == identifier) {
             return ShopThemeItem(
@@ -594,13 +599,13 @@ class _ThemesTabState extends State<_ThemesTab> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Achat réussi')));
+        ).showSnackBar(SnackBar(content: Text('SHOP_PAGE.PURCHASE_SUCCESS'.tr())));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Achat échoué: $e')));
+        ).showSnackBar(SnackBar(content: Text('SHOP_PAGE.PURCHASE_FAILED'.tr())));
       }
     } finally {
       if (mounted) setState(() => _purchasing.remove(identifier));
@@ -618,7 +623,7 @@ class _ThemesTabState extends State<_ThemesTab> {
         if (snapshot.hasError) {
           return Center(
             child: Text(
-              'Erreur: ${snapshot.error}',
+              'SHOP_PAGE.ERROR'.tr(),
               style: const TextStyle(color: Colors.redAccent),
             ),
           );
@@ -660,7 +665,7 @@ class _ThemesTabState extends State<_ThemesTab> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text('Possédé'),
+                          child: Text('SHOP_PAGE.OWNED'.tr()),
                         );
                       } else if (!affordable) {
                         action = ElevatedButton(
@@ -675,7 +680,7 @@ class _ThemesTabState extends State<_ThemesTab> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text('Solde insuffisant'),
+                          child: Text('SHOP_PAGE.INSUFFICIENT_BALANCE'.tr()),
                         );
                       } else if (busy) {
                         action = const SizedBox(
@@ -691,7 +696,7 @@ class _ThemesTabState extends State<_ThemesTab> {
                         );
                       } else {
                         action = AppPrimaryButton(
-                          label: 'Acheter',
+                          label: 'SHOP_PAGE.BUY'.tr(),
                           height: 52,
                           width: double.infinity,
                           onPressed: () => _purchase(identifier, t.price),
@@ -703,14 +708,13 @@ class _ThemesTabState extends State<_ThemesTab> {
                         opacity: owned ? 0.8 : 1.0,
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.6), // match cards
+                            color: Colors.black.withOpacity(0.6),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: Colors.white24),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // Preview area
                               ClipRRect(
                                 borderRadius: const BorderRadius.only(
                                   topLeft: Radius.circular(16),
@@ -733,7 +737,6 @@ class _ThemesTabState extends State<_ThemesTab> {
                                   ),
                                 ),
                               ),
-                              // Details and action
                               Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
@@ -743,7 +746,7 @@ class _ThemesTabState extends State<_ThemesTab> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      t.label,
+                                      t.label.tr(),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
@@ -755,7 +758,7 @@ class _ThemesTabState extends State<_ThemesTab> {
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      owned ? 'Possédé' : '${t.price} drachma',
+                                      owned ? 'SHOP_PAGE.OWNED'.tr() : 'SHOP_PAGE.CURRENCY'.tr(),
                                       style: TextStyle(
                                         color: owned
                                             ? const Color(0xFF66BB6A)

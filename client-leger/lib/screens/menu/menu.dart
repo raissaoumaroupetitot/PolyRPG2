@@ -16,8 +16,8 @@ import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/rankings/rankings.dart';
-import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -71,7 +71,7 @@ class _MenuPageState extends State<MenuPage> {
                 children: [
                   const SizedBox(height: 8),
                   AppHeader(
-                    title: 'Menu',
+                    title: '',
                     onBack: () {},
                     showBack: false,
                     onTapLogout: _handleSignOut,

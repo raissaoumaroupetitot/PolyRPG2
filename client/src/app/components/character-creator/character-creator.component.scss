@@ -1,6 +1,3 @@
-
-@use '@angular/material' as mat;
-
 .popup {
     position: relative;
     display: flex;
@@ -75,7 +72,7 @@
     align-items: center;
     flex-direction: column;
     width: 100%;
-    height: 25%;
+    height: 30%;
 }
 
 .arrows-container {
@@ -496,28 +493,6 @@ button {
     justify-content: center;
     align-items: center;
     color: rgb(255, 133, 133);
-}
-
-
-.custom-slide-toggle {
-  --mdc-switch-selected-track-color: var(--primary) !important;
-  --mdc-switch-selected-handle-color: var(--primary-dark) !important;
-  --mdc-switch-selected-focus-track-color: var(--primary) !important;
-  --mdc-switch-selected-focus-handle-color: var(--primary-dark) !important;
-  --mdc-switch-selected-hover-track-color: var(--primary) !important;
-  --mdc-switch-selected-hover-handle-color: var(--primary-dark) !important;
-  --mdc-switch-selected-pressed-track-color: var(--primary) !important;
-  --mdc-switch-selected-pressed-handle-color: var(--primary-dark) !important;
-  
-  /* Unselected (OFF) state */
-  --mdc-switch-unselected-track-color: var(--secondary-dark);
-  --mdc-switch-unselected-handle-color: var(--secondary-dark);
-  --mdc-switch-unselected-focus-track-color: var(--secondary-dark);
-  --mdc-switch-unselected-focus-handle-color: var(--secondary-dark);
-  --mdc-switch-unselected-hover-track-color: var(--secondary-dark);
-  --mdc-switch-unselected-hover-handle-color: var(--secondary-dark);
-  --mdc-switch-unselected-pressed-track-color: var(--secondary-dark);
-  --mdc-switch-unselected-pressed-handle-color: var(--secondary-dark);
 }
 
 ::-webkit-scrollbar {

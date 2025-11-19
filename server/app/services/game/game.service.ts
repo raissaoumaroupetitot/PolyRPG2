@@ -1,7 +1,6 @@
 import { Navigation } from "@app/classes/navigation/navigation";
 import { Stopwatch } from "@app/classes/stopwatch/stopwatch";
 import {
-  CHALLENGES,
   DEFAULT_ACTION_POINT,
   DEFAULT_ATTRIBUTE,
   DISCONNECTED_POSITION,
@@ -30,7 +29,6 @@ import {
   Avatar,
   Behavior,
   Player,
-  PlayerRecord,
   Position,
   Status,
 } from "@common/interfaces/player";
@@ -72,10 +70,12 @@ export class GameService {
       client.emit(connectionRes.event, connectionRes.errorType);
       return false;
     }
-    client.emit(connectionRes.event, room);
-    this.roomService.emitWaitingRoomsUpdate();
-    return true;
-  }
+
+        client.emit(connectionRes.event, room);
+        this.roomService.emitWaitingRoomsUpdate();
+        return true;
+      
+    }
 
   async handleJoinRoom(
     client: Socket,
@@ -116,64 +116,15 @@ export class GameService {
   handleCreatePlayer(room: Room, player: Player, socket: Socket) {
     const isAdmin = this.roomService.isPlayerAdmin(socket);
     const isBot = player.status === Status.Bot;
-
-    this.initializePlayer(player, socket, isAdmin, isBot);
-    this.setUniquePlayerName(player, socket);
-    room.listPlayers.push(player);
-
-    const takenAvatar = this.getAvatarByName(room, player.avatar);
-    takenAvatar.isTaken = true;
-
-    if (
-      !isBot &&
-      room.gameStatus === GameStatus.Started &&
-      room.dropInEnabled
-    ) {
-      this.handlePlayerDropIn(room, player, socket);
-    } else {
-      this.handleRegularPlayerJoin(room, socket, isAdmin);
-    }
-  }
-
-  private initializePlayer(
-    player: Player,
-    socket: Socket,
-    isAdmin: boolean,
-    isBot: boolean
-  ): void {
     if (!isBot) {
       player.id = socket.id;
       player.uid = socket.data.userId;
       player.status = isAdmin ? Status.Admin : player.status;
     }
-  }
-
-  private handlePlayerDropIn(room: Room, player: Player, socket: Socket): void {
-    console.log(room.listPlayers.find((p) => p.uid === socket.data.userId));
-    this.matchService.assignPlayerToAvailableSpawnPoint(socket);
-    this.updatePlayerRecordAfterDropIn(room, player, Date.now());
-    this.sortPlayersBySpeed(room);
-    room.navigation = new Navigation(
-      room.gameMap,
-      room.gameMap.itemPlacement,
-      room.listPlayers
-    );
-    this.emitPlayerDroppedInEventsToRoom(room);
-    if (player.status === Status.Disconnected)
-      this.emitEventToRoom(
-        room.roomId,
-        ServerToClientEvent.PlayerEliminated,
-        player
-      );
-    this.roomService.emitWaitingRoomsUpdate();
-    this.logger.log("Player dropped in successfully");
-  }
-
-  private handleRegularPlayerJoin(
-    room: Room,
-    socket: Socket,
-    isAdmin: boolean
-  ): void {
+    this.setUniquePlayerName(player, socket);
+    room.listPlayers.push(player);
+    const takenAvatar = this.getAvatarByName(room, player.avatar);
+    takenAvatar.isTaken = true;
     this.emitEventToRoom(room.roomId, ServerToClientEvent.UpdatedPlayer, room);
     socket.emit(ServerToClientEvent.IsPlayerAdmin, isAdmin);
   }
@@ -187,7 +138,7 @@ export class GameService {
   }
 
   getPlayerById(room: Room, socket: Socket) {
-    return room.listPlayers.find((player) => player.uid === socket.data.userId);
+    return room.listPlayers.find((player) => player.id === socket.id);
   }
 
   getServer() {
@@ -207,155 +158,46 @@ export class GameService {
   }
 
   async leavePlayerFromGame(roomId: string, socket: Socket) {
-    const room = this.getRoomById(roomId);
     const isAdmin = this.roomService.isPlayerAdmin(socket);
+    const room = this.getRoomById(roomId);
+    socket.emit(ServerToClientEvent.LeftRoom, isAdmin);
     const player = this.getPlayerById(room, socket);
 
     this.logger.debug(`client ${socket.id} left room ${roomId}`);
 
-    socket.emit(ServerToClientEvent.LeftRoom, isAdmin);
+    const uid = this.getUserId(socket);
 
-    await this.refundEntryFee(room, socket);
+    if (uid && room) {
+      await this.userService.adjustBalance(uid, room.entryFee);
+      const balance = await this.userService.getBalance(uid);
+      socket.emit(ServerToClientEvent.BalanceUpdated, { balance });
+    } else {
+      this.logger.warn(
+        `Cannot refund entry fee - uid: ${uid}, room found: ${!!room}`
+      );
+    }
 
     if (isAdmin) {
       await this.handleAdminDisconnection(room, socket);
     }
-
     if (room.gameStatus === GameStatus.Started) {
-      this.handlePlayerLeaveFromStartedGame(room, roomId, socket, player);
+      this.gameLogsService.sendPlayerLog(
+        roomId,
+        this.getServer(),
+        player,
+        LogType.GiveUp
+      );
+      console.log("GAME DURATION LEAVE");
+      console.log(room.stopwatch.getCurrentTimeInterval());
+      this.userStatisticsService.addGameDurationForPlayer(
+        player.uid,
+        room.stopwatch.getCurrentTimeInterval()
+      );
+
+      this.handleStartedGameDisconnection(room, socket, player);
     } else {
       this.removePlayerFromRoom(room, socket);
     }
-    this.roomService.emitWaitingRoomsUpdate();
-  }
-
-  private async refundEntryFee(room: Room, socket: Socket): Promise<void> {
-    const uid = this.getUserId(socket);
-
-    if (!uid || !room) {
-      this.logger.warn(
-        `Cannot refund entry fee - uid: ${uid}, room found: ${!!room}`
-      );
-      return;
-    }
-
-    await this.userService.adjustBalance(uid, room.entryFee);
-    const balance = await this.userService.getBalance(uid);
-    socket.emit(ServerToClientEvent.BalanceUpdated, { balance });
-  }
-
-  private handlePlayerLeaveFromStartedGame(
-    room: Room,
-    roomId: string,
-    socket: Socket,
-    player: Player
-  ): void {
-    this.gameLogsService.sendPlayerLog(
-      roomId,
-      this.getServer(),
-      player,
-      LogType.GiveUp
-    );
-    this.updatePlayerRecordAfterDropOut(room, player, Date.now());
-    this.handleStartedGameDisconnection(room, socket, player);
-  }
-
-  private updatePlayersRecordsAfterDropOut(
-    room: Room,
-    players: Player[],
-    dropOutTime: number
-  ): void {
-    players.forEach((player) =>
-      this.updatePlayerRecordAfterDropOut(room, player, dropOutTime)
-    );
-  }
-
-  private updatePlayerRecordAfterDropOut(
-    room: Room,
-    player: Player,
-    dropOutTime: number
-  ): void {
-    if (player.status === Status.Bot) {
-      return;
-    }
-
-    this.logger.debug(`Update player record after drop out ${player.uid}`);
-
-    const playerRecord = room.playersRecords?.get(player.uid);
-    if (!playerRecord) {
-      this.logger.warn(
-        `No player record found for ${player.uid} during drop out`
-      );
-      return;
-    }
-
-    playerRecord.uid = player.uid;
-    playerRecord.attributes = player.attributes;
-    playerRecord.postGameStats = player.postGameStats;
-    playerRecord.avatar = player.avatar;
-    playerRecord.status = player.status;
-    playerRecord.assignedChallenge = player.assignedChallenge;
-    playerRecord.dropOuts.push(dropOutTime);
-  }
-
-  private updatePlayersRecordsAfterDropIn(
-    room: Room,
-    players: Player[],
-    dropInTime: number
-  ): void {
-    players.forEach((player) =>
-      this.updatePlayerRecordAfterDropIn(room, player, dropInTime)
-    );
-  }
-
-  private updatePlayerRecordAfterDropIn(
-    room: Room,
-    player: Player,
-    dropInTime: number
-  ): void {
-    if (player.status === Status.Bot) {
-      return;
-    }
-
-    this.logger.debug(`Update player record after drop in ${player.uid}`);
-
-    if (!room.playersRecords) {
-      room.playersRecords = new Map();
-    }
-
-    let record: PlayerRecord = room.playersRecords?.get(player.uid);
-
-    if (!record) {
-      record = {
-        uid: player.uid,
-        attributes: player.attributes,
-        postGameStats: player.postGameStats,
-        name: player.name,
-        dropOuts: [],
-        dropIns: [],
-        avatar: player.avatar,
-        status: player.status,
-        assignedChallenge: player.assignedChallenge,
-      };
-    }
-
-    record.dropIns.push(dropInTime);
-    room.playersRecords.set(player.uid, record as PlayerRecord);
-
-    // Restore player state from record
-    if (player.status === Status.Disconnected) {
-      player.attributes = {
-        ...player.attributes,
-        currentHp: 0,
-        movementPointsLeft: 0,
-        actionPoints: 0,
-      };
-    }
-
-    record.attributes = player.attributes;
-    player.postGameStats = record.postGameStats;
-    player.status = record.status;
-    player.assignedChallenge = record.assignedChallenge;
   }
 
   selectedAvatar(room: Room, avatar: Avatar, socket: Socket) {
@@ -374,57 +216,35 @@ export class GameService {
   }
 
   toggleLockRoom(roomId: string, isLocked: boolean) {
-    const room = this.getRoomById(roomId);
-    room.isLocked = isLocked;
-    this.roomService.emitWaitingRoomsUpdate();
-  }
-
-  toggleDropInRoom(roomId: string, dropInEnabled: boolean) {
-    const room = this.getRoomById(roomId);
-    room.dropInEnabled = dropInEnabled;
-    this.emitEventToRoom(
-      roomId,
-      ServerToClientEvent.DropInEnableUpdated,
-      dropInEnabled
-    );
+    const game = this.getRoomById(roomId);
+    game.isLocked = isLocked;
     this.roomService.emitWaitingRoomsUpdate();
   }
 
   onStartGame(socket: Socket) {
     const room = this.roomService.getRoom(socket);
-
-    this.initializeGameState(room);
-    this.prepareGameMap(room, socket);
-    this.activateFirstPlayer(room);
-    this.emitStartGameEvents(room);
-    this.roomService.emitWaitingRoomsUpdate();
-  }
-
-  private initializeGameState(room: Room): void {
     this.initTileHistory(room);
     room.stopwatch = new Stopwatch();
     room.stopwatch.start();
-    room.gameStatus = GameStatus.Started;
-    this.sortPlayersBySpeed(room);
-  }
-
-  private prepareGameMap(room: Room, socket: Socket): void {
     room.navigation = new Navigation(
       room.gameMap,
       room.gameMap.itemPlacement,
       room.listPlayers
     );
     this.matchService.processMapObjects(socket);
-
-    if (!room.dropInEnabled) {
-      console.log("removeUnusedSpawnPoints");
-      room.navigation.removeUnusedSpawnPoints();
-    }
-  }
-
-  private activateFirstPlayer(room: Room): void {
+    room.gameStatus = GameStatus.Started;
+    this.sortPlayersBySpeed(room);
+    room.navigation.removeUnusedSpawnPoints();
     room.listPlayers[0].isActive = true;
-    this.updatePlayersRecordsAfterDropIn(room, room.listPlayers, Date.now());
+    const realPlayersUids = room.listPlayers
+      .filter((player) => player.status !== Status.Bot)
+      .map((player) => player.uid);
+    this.userStatisticsService.incrementNumOfPartiesPlayed(
+      realPlayersUids,
+      room.gameMap.mode === GameMode.Classic
+    );
+    this.emitStartGameEvents(room);
+    this.roomService.emitWaitingRoomsUpdate();
   }
 
   onStartTurn(room: Room) {
@@ -480,10 +300,7 @@ export class GameService {
 
   createBot(behavior: Behavior, client: Socket) {
     const room = this.roomService.getRoom(client);
-    baseBot.id =
-      "bot-" + (parseInt(baseBot.id.replace("bot-", ""), 10) + 1).toString();
-    baseBot.uid =
-      "bot-" + (parseInt(baseBot.uid.replace("bot-", ""), 10) + 1).toString();
+    baseBot.id = (parseInt(baseBot.id, 10) + 1).toString();
     let newBot = this.assignAvatarToBot(room, behavior);
     newBot = this.assignStatsToBot(newBot);
     newBot.collectedItems = [];
@@ -495,11 +312,9 @@ export class GameService {
   onKickBot(socket: Socket, botId: string) {
     const room = this.roomService.getRoom(socket);
     this.getServer().to(botId).emit(ServerToClientEvent.KickPlayer, botId);
-    const botPlayer = room.listPlayers.find((player) => player.uid === botId);
+    const botPlayer = room.listPlayers.find((player) => player.id === botId);
     botPlayer.avatar.isTaken = false;
-    room.listPlayers = room.listPlayers.filter(
-      (player) => player.uid !== botId
-    );
+    room.listPlayers = room.listPlayers.filter((player) => player.id !== botId);
     this.emitEventToRoom(room.roomId, ServerToClientEvent.UpdatedPlayer, room);
     this.updateAvatarsForAllClients(room.roomId);
   }
@@ -531,7 +346,7 @@ export class GameService {
 
   processTeleportation(room: Room, position: Position) {
     const player = this.getActivePlayer(room);
-    const playerId = player.uid;
+    const playerId = player.id;
     if (room.navigation.isTileValidTeleport(position.x, position.y)) {
       player.position = position;
       this.addUniqueTileToHistory(player.positionHistory, position);
@@ -575,83 +390,63 @@ export class GameService {
     infoSwap.client.emit(ServerToClientEvent.UpdatedInventory, activePlayer);
   }
 
-  async onEndGame(winner: Player, room: Room) {
+  onEndGame(winner: Player, room: Room) {
     room.gameStatus = GameStatus.Ended;
     room.stopwatch.stop();
     room.globalPostGameStats.gameDuration = room.stopwatch.getTime();
-
-    this.updatePlayersRecordsAfterDropOut(room, room.listPlayers, Date.now());
-
-    // DEBUT DEBUG
-    this.logger.debug(
-      `[onEndGame] playersRecords size: ${room.playersRecords?.size || 0}`
+    this.userStatisticsService.incrementNumOfPartiesWon(winner.uid);
+    const realPlayersUids = room.listPlayers
+      .filter((player) => player.status !== Status.Bot)
+      .map((player) => player.uid);
+    console.log("GAME DURATION END GAME");
+    console.log(room.stopwatch.getElapsedTime());
+    this.userStatisticsService.addGameDurationForPlayers(
+      realPlayersUids,
+      room.stopwatch.getElapsedTime()
     );
-    this.logger.debug(
-      `[onEndGame] playersRecords keys: ${Array.from(
-        room.playersRecords?.keys() || []
-      )}`
-    );
-    // FIN DEBUG
-    if (room.playersRecords && room.playersRecords?.size > 0) {
-      await this.userStatisticsService.updatePlayersStatsAfterGame(
-        room.playersRecords,
-        winner.uid,
-        room.gameMap.mode
-      );
-    } else {
-      this.logger.warn(
-        `[onEndGame] No players records to update for room ${room.roomId}`
-      );
-    }
     this.incrementChallengesCompletedForPlayers(room.listPlayers);
-    const roomToSend = {
-      ...room,
-      playersRecords: room.playersRecords
-        ? Object.fromEntries(room.playersRecords)
-        : undefined,
-    };
+
     this.emitEventToRoom(room.roomId, ServerToClientEvent.EndGame, {
       winner,
-      room: roomToSend,
+      room,
     });
     this.resetGlobalStats(room);
     this.stopGameTimers(room);
   }
 
   getTilesVisited(player: Player): number {
-    return new Set(player.positionHistory.map((pos) => `${pos.x},${pos.y}`))
-      .size;
+      return new Set(player.positionHistory.map(pos => `${pos.x},${pos.y}`)).size;
   }
 
   incrementChallengesCompletedForPlayers(players: Player[]) {
-    for (const player of players) {
-      if (this.isChallengeAchieved(player)) {
-        this.userStatisticsService.incrementChallengesCompleted(player.uid);
+      for (const player of players) {
+          if (this.isChallengeAchieved(player)) {
+              this.userStatisticsService.incrementChallengesCompleted(player.uid);
+          }
       }
-    }
   }
 
   private isChallengeAchieved(player: Player): boolean {
-    const { key, goal } = player.assignedChallenge;
-    const stats = player.postGameStats;
-
-    switch (key) {
-      case ChallengeKey.VisitedTiles:
-        return this.getTilesVisited(player) >= goal;
-      case ChallengeKey.Evasions:
-        return stats.evasions >= goal;
-      case ChallengeKey.Items:
-        return player.collectedItems.length >= goal;
-      case ChallengeKey.Wins:
-        return stats.victories >= goal;
-      case ChallengeKey.DoorsInteracted:
-        return stats.doorsInteracted >= goal;
-      default:
-        return false;
-    }
+      const { key, goal } = player.assignedChallenge;
+      const stats = player.postGameStats;
+      
+      switch (key) {
+          case ChallengeKey.VisitedTiles:
+              return this.getTilesVisited(player) >= goal;
+          case ChallengeKey.Evasions:
+              return stats.evasions >= goal;
+          case ChallengeKey.Items:
+              return player.collectedItems.length >= goal;
+          case ChallengeKey.Wins:
+              return stats.victories >= goal;
+          case ChallengeKey.DoorsInteracted:
+              return stats.doorsInteracted >= goal;
+          default:
+              return false;
+      }
   }
 
-  async forceEndGame(client: Socket) {
+  forceEndGame(client: Socket) {
     const room = this.roomService.getRoom(client);
     if (!room) return;
 
@@ -661,7 +456,7 @@ export class GameService {
 
     if (activePlayers.length === 1) {
       const winner = activePlayers[0];
-      await this.onEndGame(winner, room);
+      this.onEndGame(winner, room);
     }
   }
 
@@ -684,23 +479,18 @@ export class GameService {
     const player = this.getActivePlayer(room);
     this.initTileHistory(room);
     if (!Array.isArray(path)) {
-      if (path && typeof path === "object") {
+      if (path && typeof path === 'object') {
         path = [path];
       } else {
         console.warn("Invalid path received:", path);
         return;
       }
     }
-    const beforeMoveNumOfPlayers = room.listPlayers.length;
-    let hasNewPlayerJoined = false;
     for (const tile of path) {
       this.isMoving = true;
       player.position = tile;
-      hasNewPlayerJoined = beforeMoveNumOfPlayers < room.listPlayers.length;
-      if (
-        (await this.handleTileActions(room, client, player, tile)) ||
-        hasNewPlayerJoined
-      ) {
+
+      if (await this.handleTileActions(room, client, player, tile)) {
         break;
       }
     }
@@ -708,9 +498,7 @@ export class GameService {
   }
 
   placeItemsOnGround(room: Room, player: Player) {
-    const playerToDropItems = room.listPlayers.find(
-      (p) => p.uid === player.uid
-    );
+    const playerToDropItems = room.listPlayers.find((p) => p.id === player.id);
     if (playerToDropItems.inventory.length === 0) return;
     this.playerInventoryService.restoreInitialStats(playerToDropItems);
     for (const items of playerToDropItems.inventory) {
@@ -989,7 +777,6 @@ export class GameService {
       ServerToClientEvent.GameGridMapInfo,
       room
     );
-    this.onStartTurn(room);
     this.emitEventToRoom(
       room.roomId,
       ServerToClientEvent.ActivePlayer,
@@ -1002,53 +789,6 @@ export class GameService {
       reachability
     );
     this.checkActions(room);
-  }
-
-  private emitPlayerDroppedInEventsToRoom(room: Room) {
-    const activePlayer = this.getActivePlayer(room);
-    this.emitEventToRoom(room.roomId, ServerToClientEvent.MapInformation, room);
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.GameGridMapInfo,
-      room
-    );
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.ActivePlayer,
-      activePlayer
-    );
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.OtherPlayerTurn,
-      activePlayer.name
-    );
-    const reachability = room.navigation.findReachableTiles(activePlayer, room);
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.ReachableTiles,
-      reachability
-    );
-    this.checkActions(room);
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.UpdateObjects,
-      room.gameMap.itemPlacement
-    );
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.NewPlayerDroppedIn,
-      room
-    );
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.UpdatePlayerList,
-      room.listPlayers
-    );
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.UpdateVisual,
-      room.listPlayers
-    );
   }
 
   private connectPlayerToGame(roomId: string) {
@@ -1059,14 +799,8 @@ export class GameService {
     if (!this.roomService.isRoomActive(roomId)) {
       return { event: "joinError", errorType: "roomNotFound" };
     }
-    if (
-      (game.gameStatus === GameStatus.Lobby && game.isLocked) ||
-      (game.gameStatus === GameStatus.Started && !game.dropInEnabled)
-    ) {
+    if (game.isLocked) {
       return { event: "joinError", errorType: "roomLocked" };
-    }
-    if (game.gameMap.nbPlayers === game.listPlayers.length) {
-      return { event: "joinError", errorType: "roomFull" };
     }
     return { event: "joinedRoom" };
   }
@@ -1407,7 +1141,7 @@ export class GameService {
 
   private async refundAllPlayers(room: Room, adminSocket: Socket) {
     for (const player of room.listPlayers) {
-      if (player.uid === adminSocket.data.userId) {
+      if (player.id === adminSocket.id) {
         continue;
       }
 
@@ -1429,23 +1163,12 @@ export class GameService {
     player: Player
   ) {
     this.handlePlayerDisconnection(room, socket);
-    this.freeUpAvatar(room, socket);
-    this.updateAvatarsForAllClients(room.roomId);
-    room.listPlayers = room.listPlayers.filter((p) => p.uid !== player.uid);
-    this.sortPlayersBySpeed(room);
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.UpdatePlayerList,
-      room.listPlayers
-    );
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.UpdateVisual,
-      room.listPlayers
-    );
+    socket
+      .to(room.roomId)
+      .emit(ServerToClientEvent.UpdatePlayerList, room.listPlayers);
     const activePlayer = this.getActivePlayer(room);
     player.position = DISCONNECTED_POSITION;
-    if (activePlayer.uid !== player.uid) {
+    if (activePlayer.id !== player.id) {
       const reachability = room.navigation.findReachableTiles(
         activePlayer,
         room
@@ -1473,6 +1196,7 @@ export class GameService {
       ServerToClientEvent.PlayerDisconnected,
       disconnectedPlayer
     );
+    this.sortPlayersBySpeed(room);
   }
 
   private handleTurnAfterDisconnection(
@@ -1486,15 +1210,15 @@ export class GameService {
     }
   }
 
-  private removePlayerFromRoom(room: Room, socket: Socket) {
-    room.listPlayers = room.listPlayers.filter(
-      (player) => player.uid !== socket.data.userId
-    );
-    this.freeUpAvatar(room, socket);
-    this.updateAvatarsForAllClients(room.roomId);
-    this.roomService.leaveRoom(room.roomId, socket);
-    socket.to(room.roomId).emit(ServerToClientEvent.UpdatedPlayer, room);
-    this.roomService.emitWaitingRoomsUpdate();
+    private removePlayerFromRoom(room: Room, socket: Socket) {
+        room.listPlayers = room.listPlayers.filter(
+            (player) => player.id !== socket.id
+        );
+        this.freeUpAvatar(room, socket);
+        this.updateAvatarsForAllClients(room.roomId);
+        this.roomService.leaveRoom(room.roomId, socket);
+        socket.to(room.roomId).emit(ServerToClientEvent.UpdatedPlayer, room);
+      this.roomService.emitWaitingRoomsUpdate();
   }
 
   async validateAndJoinRoom(
@@ -1540,6 +1264,7 @@ export class GameService {
         return;
       }
     }
+
     this.logger.log("Entry Fee at join: " + room.entryFee);
     let userAccount;
     const uid = this.getUserId(client);
@@ -1610,63 +1335,5 @@ export class GameService {
 
   private getUserId(socket: Socket): string | null {
     return socket.data?.userId || null;
-  }
-
-  handleQuickElimination(room: Room, loser: Player) {
-    if (room.quickEliminationEnabled) {
-      if (loser.status === Status.Bot) this.handleBotElimination(room, loser);
-      else {
-        const loserSocket = this.getServer().sockets.sockets.get(loser.id);
-        this.handlePlayerElimination(room, loserSocket);
-      }
-      loser.position = DISCONNECTED_POSITION;
-      loser.attributes.currentHp = 0;
-      loser.attributes.movementPointsLeft = 0;
-      loser.attributes.speed = 0;
-    }
-  }
-  private handlePlayerElimination(room: Room, socket: Socket) {
-    const disconnectedPlayer = this.getPlayerById(room, socket);
-    this.placeItemsOnGround(room, disconnectedPlayer);
-    this.handleTurnAfterElimination(room, socket, disconnectedPlayer);
-    disconnectedPlayer.status = Status.Disconnected;
-
-    if (this.isLastPlayer(room)) {
-      this.emitEventToRoom(room.roomId, ServerToClientEvent.DrawGame);
-      return;
-    }
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.PlayerEliminated,
-      disconnectedPlayer
-    );
-  }
-
-  private handleTurnAfterElimination(
-    room: Room,
-    socket: Socket,
-    disconnectedPlayer: Player
-  ) {
-    if (this.isActivePlayer(socket)) {
-      disconnectedPlayer.status = Status.PendingDisconnection;
-      this.onTurnEnded(room);
-    }
-  }
-  private handleBotElimination(room: Room, bot: Player) {
-    if (bot.isActive) {
-      bot.status = Status.PendingDisconnection;
-      this.onTurnEnded(room);
-    }
-    bot.status = Status.Disconnected;
-
-    if (this.isLastPlayer(room)) {
-      this.emitEventToRoom(room.roomId, ServerToClientEvent.DrawGame);
-      return;
-    }
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.PlayerEliminated,
-      bot
-    );
   }
 }

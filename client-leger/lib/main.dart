@@ -81,15 +81,23 @@ Future<void> main() async {
     await ChatUnreadService.I.init();
   } catch (_) {}
 
+  try {
+    await ChatNotificationService.I.init();
+  } catch (_) {}
+  try {
+    await ChatUnreadService.I.init();
+  } catch (_) {}
+
   runApp(
     EasyLocalization(
       supportedLocales: const [
         Locale('en'),
         Locale('fr'),
+        Locale('zh'),
         // Add more locales as needed
       ],
       path: 'assets/i18n',
-      fallbackLocale: const Locale('en'),
+      fallbackLocale: const Locale('fr'),
       child: _App(binding: binding),
     ),
   );

@@ -5,7 +5,6 @@ import { defaultPostGameStats } from './mock-players';
 import { CHALLENGES } from '@app/constants';
 
 export const playerNavigation: Player = {
-    uid: '123',
     id: '123',
     attributes: {
         totalHp: 100,
@@ -34,7 +33,6 @@ export const playerNavigation: Player = {
 };
 
 export const playerItemSwap: Player = {
-    uid: '123',
     id: '123',
     attributes: {
         totalHp: 4,

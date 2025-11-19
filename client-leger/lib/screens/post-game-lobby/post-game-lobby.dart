@@ -19,6 +19,7 @@ import 'package:client_leger/widgets/post-game/player_statistics.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:flutter/foundation.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class PostGameLobby extends StatefulWidget {
   final VoidCallback? onQuit;
@@ -205,14 +206,14 @@ class _PostGameLobbyState extends State<PostGameLobby> {
       GlobalStat(
         id: 'game-duration',
         key: 'gameDuration',
-        displayText: 'Game Duration',
+        displayText: 'POST_GAME_LOBBY.STATS.GAME_LENGTH'.tr(),
         value: gameDuration,
       ),
-      GlobalStat(id: 'turns', key: 'turns', displayText: 'Turns', value: turns),
+      GlobalStat(id: 'turns', key: 'turns', displayText: 'POST_GAME_LOBBY.STATS.TURNS'.tr(), value: turns),
       GlobalStat(
         id: 'global-tiles-visited',
         key: 'globalTilesVisited',
-        displayText: 'Global Tiles Visited',
+        displayText: 'POST_GAME_LOBBY.STATS.GLOBAL_TILES_VISITED'.tr(),
         value: globalTilesVisitedPercentage >= 0
             ? '${globalTilesVisitedPercentage.toStringAsFixed(2)}%'
             : 'NA',
@@ -220,7 +221,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
       GlobalStat(
         id: 'doors-interacted',
         key: 'doorsInteracted',
-        displayText: 'Doors Interacted',
+        displayText: 'POST_GAME_LOBBY.STATS.PCT_DOORS_INTEREACTED'.tr(),
         value: doorsInteractedPercentage,
       ),
     ];
@@ -230,7 +231,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
         GlobalStat(
           id: 'flag-bearers',
           key: 'nbFlagBearers',
-          displayText: 'Flag Bearers',
+          displayText: 'POST_GAME_LOBBY.STATS.NB_FLAG_BEARERS'.tr(),
           value: nbFlagBearers,
         ),
       );
@@ -334,8 +335,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
               children: [
                 AppHeader(
                   title: _isFlagMode()
-                      ? "Post-Game Lobby: CTF"
-                      : "Post-Game Lobby: Classic",
+                      ? "${'POST_GAME_LOBBY.TITLE'.tr()}: ${'POST_GAME_LOBBY.CTF'.tr()}"
+                      : "${'POST_GAME_LOBBY.TITLE'.tr()}: ${'POST_GAME_LOBBY.CLASSIC'.tr()}",
                   showRankings: false,
                   onBack: () => Navigator.of(context).maybePop(),
                   onTapShop: () {
@@ -414,7 +415,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
 
   Widget _buildBalanceVariation(ThemePalette palette) {
     final variationText = _cachedBalanceVariation != null 
-        ? 'Reward: $_cachedBalanceVariation \$'
+        ? "${'POST_GAME_LOBBY.REWARD'.tr()}: $_cachedBalanceVariation\$"
         : 'Calculating reward...';
 
     return MouseRegion(
@@ -789,7 +790,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
           }),
         ),
         child: Text(
-          'QUIT',
+          'FOOTER.QUIT'.tr(),
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
