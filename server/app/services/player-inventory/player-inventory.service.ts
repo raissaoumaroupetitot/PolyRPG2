@@ -38,7 +38,7 @@ export class PlayerInventoryService {
             this.gameLogService.sendItemLog(info.player, room.roomId, info.server, itemPickedUp);
             room.gameMap.itemPlacement[info.player.position.x][info.player.position.y] = 0;
         }
-        const index = room.listPlayers.findIndex((players) => players.id === info.player.id);
+        const index = room.listPlayers.findIndex((players) => players.uid === info.player.uid);
         room.listPlayers[index].attributes = info.player.attributes;
         room.listPlayers[index].inventory = info.player.inventory;
 
@@ -64,7 +64,7 @@ export class PlayerInventoryService {
 
     updatePlayerAfterSwap(infoSwap: InfoSwap) {
         const room = this.roomService.getRoom(infoSwap.client);
-        const playerToUpdate = room.listPlayers.find((player) => player.id === infoSwap.client.id);
+        const playerToUpdate = room.listPlayers.find((player) => player.uid === infoSwap.client.data.userId);
         const newItem = this.getSwappedItem(infoSwap);
         this.handleItemEffectOnSwap(playerToUpdate, infoSwap);
         if (newItem > 0) {
@@ -72,7 +72,7 @@ export class PlayerInventoryService {
         }
 
         room.gameMap.itemPlacement[playerToUpdate.position.x][playerToUpdate.position.y] = infoSwap.droppedItem;
-        const index = room.listPlayers.findIndex((players) => players.id === playerToUpdate.id);
+        const index = room.listPlayers.findIndex((players) => players.uid === playerToUpdate.uid);
         room.listPlayers[index].attributes = playerToUpdate.attributes;
         room.listPlayers[index].inventory = playerToUpdate.inventory;
 

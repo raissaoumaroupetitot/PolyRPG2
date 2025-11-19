@@ -83,7 +83,7 @@ class WaitingHeader extends StatelessWidget {
         text,
         style: TextStyle(
           color: highlight ? Colors.amber : Colors.white,
-          fontSize: 20,
+          fontSize: 17,
           fontFamily: FontFamily.PAPYRUS,
           fontWeight: FontWeight.w600,
         ),
@@ -121,7 +121,7 @@ class WaitingHeader extends StatelessWidget {
           const Text(
             'Verrouiller la salle',
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 15,
               fontFamily: FontFamily.PAPYRUS,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -156,7 +156,7 @@ class WaitingHeader extends StatelessWidget {
                 'Ajouter bot',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 18,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                   fontFamily: FontFamily.PAPYRUS,
                 ),

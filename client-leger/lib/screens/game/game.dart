@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:client_leger/models/post_game_attribute.dart';
 import 'package:client_leger/screens/game/turn-actions.dart';
 import 'package:client_leger/screens/menu/menu.dart';
+import 'package:client_leger/screens/post-game-lobby/post-game-lobby.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:client_leger/widgets/post-game/end_game_winner_dialog.dart';
 import 'package:client_leger/widgets/time-turn-dialog/circular_timer_turn.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/screens/game/game-grid.dart';
@@ -29,6 +32,8 @@ class _GameState extends State<Game> {
   StreamSubscription? _isActivePlayerSub;
   StreamSubscription? _timeRemainingSub;
   StreamSubscription? _otherPlayerSub;
+  StreamSubscription? _endGameSub;
+  StreamSubscription? _forceEndGameSub;
 
   bool isActivePlayer = false;
   int? timeRemaining;
@@ -37,6 +42,7 @@ class _GameState extends State<Game> {
   void initState() {
     super.initState();
     _bindToGameRoomService();
+    _handleEndGame();
   }
 
   void _bindToGameRoomService() {
@@ -73,7 +79,36 @@ class _GameState extends State<Game> {
     _isActivePlayerSub?.cancel();
     _timeRemainingSub?.cancel();
     _otherPlayerSub?.cancel();
+    _endGameSub?.cancel();
+    _forceEndGameSub?.cancel();
     super.dispose();
+  }
+
+  void _handleEndGame() {
+    _endGameSub = widget.gameRoomService.endGame$.listen((endGameData) {
+      _showEndGameDialog(endGameData);
+    });
+  }
+
+  void _showEndGameDialog(Map<String, dynamic> endGameData) {
+    showEndGameWinnerDialog(
+      context,
+      endGameData: endGameData,
+      onClose: () => _navigateToPostGameLobby(endGameData),
+    );
+  }
+
+  void _navigateToPostGameLobby(Map<String, dynamic> endGameData) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PostGameLobby(
+          gameRoomService: widget.gameRoomService,
+          postGameAttributes:
+              getPlayerStatAttributes(),
+        ),
+      ),
+    );
   }
 
   @override
@@ -215,6 +250,7 @@ class _GameState extends State<Game> {
                                     ),
                                   ),
                                   actions: [
+                                    const SizedBox(height: 10),
                                     TextButton(
                                       onPressed: () =>
                                           Navigator.of(context).pop(true),
@@ -352,4 +388,29 @@ class _GameState extends State<Game> {
       ),
     );
   }
+}
+
+List<PostGameAttribute> getPlayerStatAttributes() {
+  return [
+    PostGameAttribute(id: '1', key: 'combats', displayText: 'Combats'),
+    PostGameAttribute(
+      id: '2',
+      key: 'wdl',
+      displayText: 'W/D/L',
+      isGrouped: true,
+      groupKeys: ['victories', 'draws', 'defeats'],
+    ),
+    PostGameAttribute(id: '5', key: 'damageDealt', displayText: 'Damage Dealt'),
+    PostGameAttribute(id: '6', key: 'damageTaken', displayText: 'Damage Taken'),
+    PostGameAttribute(
+      id: '7',
+      key: 'itemsObtained',
+      displayText: 'Items Obtained',
+    ),
+    PostGameAttribute(
+      id: '8',
+      key: 'tilesVisited',
+      displayText: 'Tiles Visited %',
+    ),
+  ];
 }

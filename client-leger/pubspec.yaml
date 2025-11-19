@@ -48,7 +48,9 @@ dependencies:
   cached_network_image: ^3.4.1
   flutter_cache_manager: ^3.4.1
   easy_localization: ^3.0.0
-  
+    audioplayers: ^5.2.1
+  flutter_local_notifications: ^17.0.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -107,6 +109,22 @@ flutter:
     - assets/images/dice/dice5.png
     - assets/images/dice/dice6.png
     - assets/i18n/
+    - assets/images/characters/Hestia.webp
+    - assets/images/characters/Zeus.webp
+    - assets/images/characters/Poseidon.webp
+    - assets/images/characters/Hephaestus.webp
+    - assets/images/characters/Hera.webp
+    - assets/images/characters/Athena.webp
+    - assets/images/characters/Apollo.webp
+    - assets/images/characters/Hermes.webp
+    - assets/images/characters/Artemis.webp
+    - assets/images/characters/Demeter.webp
+    - assets/images/characters/Persephone.webp
+    - assets/images/characters/Dionysus.webp
+    - assets/images/characters/Ares.webp
+    - assets/images/characters/Aphrodite.webp
+    - assets/images/characters/Hades.webp
+    - assets/sounds/
     - .env
   uses-material-design: true
 

@@ -66,7 +66,8 @@
     "ENTRY_FEE": "Entry Fee",
     "SELECT_BEFORE_CREATING_GAME": "Please select a map before creating a new game",
     "HIDDEN_GAME": "The selected map is hidden or doesn't exist",
-    "INSUFFICIENT_FUNDS" : "You do not have enough funds to create a game with this entry fee"
+    "INSUFFICIENT_FUNDS" : "You do not have enough funds to create a game with this entry fee",
+    "QUICK_ELIMINATION": "Quick Elimination"
   },
   "ATTRIBUTES": {
     "HEALTH": "Health",
@@ -83,6 +84,7 @@
   "WAITING_PAGE": {
     "START_GAME": "Start Game",
     "LOCK": "Lock Game",
+    "DROP_IN": "Enable Drop-in/Drop-Out",
     "MAX_PLAYERS_CANT_UNLOCK": "The waiting room has reached the maximum number of players. You cannot unlock the game.",
     "ADD_BOT": "Add Virtual Player",
     "SCAN_TO_JOIN": "Scan to join",
@@ -192,7 +194,7 @@
       "OPPONENT_TURN_START": "It's your opponent's turn"
     },
     "VICTORIES": "Win(s)",
-    "DISCONNECTED": "Disconnected",
+    "DISCONNECTED": "Eliminated",
     "LOGS": {
       "DEBUG_START": "Debug mode started.",
       "DEBUG_END": "Debug mode ended.",
@@ -206,7 +208,7 @@
       "NO_WINNER_COMBAT": "Combat ended with no winner between {{playerName}} and {{defenderName}}.",
       "START_COMBAT": "{{playerName}} and {{defenderName}} entered combat.",
       "ATTACK_FAIL": "{{playerName}} failed their attack.",
-      "ATTACK_SUCCESS": "{{playerName}} succeeded in their attack.",
+      "ATTACK_SUCCESS": "{{playerName}} succeeded in their attack with {{damage}} damage.",
       "END_GAME": "Game over: {{playerNames}}",
       "ITEM_PICKED_UP": "{{playerName}} picked up {{itemKey}}",
       "COMBAT_RESULT": "Attack result: {{attack}} + {{attackDice}} (dice) = {{attackTotal}}\nDefense result: {{defense}} + {{defenseDice}} (dice) = {{defenseTotal}}",

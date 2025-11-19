@@ -66,7 +66,8 @@
     "ENTRY_FEE": "Prix d'entrée",
     "SELECT_BEFORE_CREATING_GAME": "Veuillez sélectionner un jeu avant de créer la partie",
     "HIDDEN_GAME": "Le jeu sélectionné n'existe pas ou a été caché",
-    "INSUFFICIENT_FUNDS" : "Vous n'avez pas assez de fonds pour créer une partie avec ce prix d'entrée"
+    "INSUFFICIENT_FUNDS": "Vous n'avez pas assez de fonds pour créer une partie avec ce prix d'entrée",
+    "QUICK_ELIMINATION": "Élimination rapide"
   },
   "ATTRIBUTES": {
     "HEALTH": "Vie",
@@ -119,6 +120,7 @@
   "WAITING_PAGE": {
     "START_GAME": "Lancer une partie",
     "LOCK": "Vérrouiller la partie",
+    "DROP_IN": "Activer le Drop-in/Drop-Out",
     "MAX_PLAYERS_CANT_UNLOCK": "La salle d'attente a atteint le nombre maximum de joueurs. Vous ne pouvez pas déverrouiller la partie.",
     "ADD_BOT": "Ajouter un joueur virtuel",
     "SCAN_TO_JOIN": "Scannez pour rejoindre",
@@ -193,7 +195,7 @@
       "OPPONENT_TURN_START": "C'est le tour de votre adversaire"
     },
     "VICTORIES": "Victoire(s)",
-    "DISCONNECTED": "Déconnecté",
+    "DISCONNECTED": "Éliminé",
     "LOGS": {
       "DEBUG_START": "Début du mode débogage.",
       "DEBUG_END": "Fin du mode débogage.",
@@ -207,7 +209,7 @@
       "NO_WINNER_COMBAT": "Combat terminé sans gagnant entre {{playerName}} et {{defenderName}}.",
       "START_COMBAT": "{{playerName}} et {{defenderName}} sont entrés en combat.",
       "ATTACK_FAIL": "{{playerName}} a échoué son attaque.",
-      "ATTACK_SUCCESS": "{{playerName}} a réussi son attaque.",
+      "ATTACK_SUCCESS": "{{playerName}} a réussi son attaque avec {{damage}} de dommage.",
       "END_GAME": "Fin de partie : {{playerNames}}",
       "ITEM_PICKED_UP": "{{playerName}} a ramassé {{itemKey}}",
       "COMBAT_RESULT": "Résultat de l'attaque : {{attack}} + {{attackDice}} (dé) = {{attackTotal}}\nRésultat de la défense : {{defense}} + {{defenseDice}} (dé) = {{defenseTotal}}",
@@ -319,7 +321,7 @@
       },
       "PROFILE_PICTURE": {
         "TITLE": "Photo de profil",
-        "UPLOAD": "Télécharger une image"
+        "UPLOAD": "Téléverser une image"
       },
       "ACCOUNT_INFO": {
         "TITLE": "Informations de compte",

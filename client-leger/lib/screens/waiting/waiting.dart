@@ -345,7 +345,7 @@ class _WaitingPageState extends State<WaitingPage> {
   (double minW, double maxW) _cardWidthsForCount(int count) {
     double base;
     if (count <= 4) {
-      base = 250;
+      base = 230;
     } else if (count == 5) {
       base = 190;
     } else if (count == 6) {
@@ -483,20 +483,7 @@ class _WaitingPageState extends State<WaitingPage> {
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Left chat panel
-                              Flexible(
-                                flex: 2,
-                                child: SizedBox(
-                                  height: double.infinity,
-                                  child: WaitingChat(
-                                    roomCode: widget.roomCode,
-                                    username: _username,
-                                    compact: true,
-                                    reactionsGrid: true,
-                                    reactionsGridColumns: 2,
-                                  ),
-                                ),
-                              ),
+                              // Players area on the left
                               Expanded(
                                 flex: 7,
                                 child: Builder(
@@ -523,11 +510,25 @@ class _WaitingPageState extends State<WaitingPage> {
                                     // so it appears closer to the page center instead of too far right.
                                     return (_players.length == 1)
                                         ? Transform.translate(
-                                            offset: const Offset(-130, 0),
+                                            offset: const Offset(130, 0),
                                             child: row,
                                           )
                                         : row;
                                   },
+                                ),
+                              ),
+                              // Chat panel moved to the right
+                              Flexible(
+                                flex: 2,
+                                child: SizedBox(
+                                  height: double.infinity,
+                                  child: WaitingChat(
+                                    roomCode: widget.roomCode,
+                                    username: _username,
+                                    compact: true,
+                                    reactionsGrid: true,
+                                    reactionsGridColumns: 2,
+                                  ),
                                 ),
                               ),
                             ],

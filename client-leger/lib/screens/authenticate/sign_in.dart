@@ -1,6 +1,7 @@
 // import 'dart:io';
 
 import 'package:client_leger/screens/menu/menu.dart';
+import 'package:client_leger/services/chat/chat_unread_service.dart';
 import 'package:client_leger/services/forms/text_form_validtor.dart';
 import 'package:client_leger/services/singleton/service-locator.dart';
 import 'package:client_leger/services/user-account/user-account.dart';
@@ -216,6 +217,9 @@ class _SignInState extends State<SignIn> {
                                         password,
                                       );
                                       if (!mounted) return;
+                                      try {
+                                        await ChatUnreadService.I.init();
+                                      } catch (_) {}
                                       await AppMenuBackground.precache(context);
                                       if (!mounted) return;
                                       Navigator.pushReplacement(
