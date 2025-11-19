@@ -8,6 +8,10 @@ import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
+import 'package:client_leger/screens/settings/settings.dart';
+import 'package:client_leger/screens/shop/shop.dart';
+import 'package:client_leger/screens/rankings/rankings.dart';
 
 class SessionListPage extends StatefulWidget {
   const SessionListPage({super.key});
@@ -57,6 +61,24 @@ class _SessionListPageState extends State<SessionListPage> {
                   AppHeader(
                     title: 'Parties en attente',
                     onBack: () => Navigator.of(context).maybePop(),
+                    onTapRankings: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const RankingsPage()),
+                      );
+                    },
+                    onTapSettings: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SettingsPage()),
+                      );
+                    },
+                    onTapShop: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ShopPage()),
+                      );
+                    },
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.0),
@@ -270,7 +292,7 @@ class _WaitingRoomCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.35),
+        color: Colors.black.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white24, width: 1.5),
       ),
@@ -280,15 +302,20 @@ class _WaitingRoomCard extends StatelessWidget {
         children: [
           image,
           const SizedBox(height: 12),
-          Text(
-            room.gameName.isNotEmpty ? room.gameName : 'Partie sans nom',
-            style: TextStyle(
-              fontFamily: FontFamily.PAPYRUS,
-              fontSize: 24,
-              color: Colors.lightBlue.shade200,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.1,
-            ),
+          ValueListenableBuilder<ThemePalette>(
+            valueListenable: ThemeConfig.palette,
+            builder: (context, palette, _) {
+              return Text(
+                room.gameName.isNotEmpty ? room.gameName : 'Partie sans nom',
+                style: TextStyle(
+                  fontFamily: FontFamily.PAPYRUS,
+                  fontSize: 24,
+                  color: palette.primaryText,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.1,
+                ),
+              );
+            },
           ),
           const SizedBox(height: 8),
           Text(

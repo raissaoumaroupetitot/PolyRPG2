@@ -420,22 +420,6 @@ class _JoinSessionState extends State<JoinSession> {
                                     ),
                                   ),
                                   const SizedBox(height: 18),
-                                  SizedBox(
-                                    width: 320,
-                                    height: 50,
-                                    child: TextButton(
-                                      onPressed: () =>
-                                          Navigator.of(context).maybePop(),
-                                      child: const Text(
-                                        'Voir les parties en attente',
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          color: Colors.white,
-                                          decoration: TextDecoration.underline,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
                                 ],
                               ),
                             ),
