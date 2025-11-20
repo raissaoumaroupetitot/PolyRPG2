@@ -103,6 +103,7 @@ export class SocketGateway
 
   @SubscribeMessage(ClientToServerEvent.LeaveRoom)
   async handleLeaveRoom(client: Socket, roomId: string): Promise<void> {
+    this.logger.error(`Client ${client.id} is leaving room ${roomId}`);
     await this.gameService.leavePlayerFromGame(roomId, client);
   }
 

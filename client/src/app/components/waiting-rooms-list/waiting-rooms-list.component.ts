@@ -32,6 +32,7 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
   userOwnedAvatars: Avatar[] = [];
   currentRoomId: string = "";
   selectedGame: Game | null = null;
+  roomEntryFee: number = 0;
 
   public GameAvailability = GameAvailability;
   public GameStatus = GameStatus;
@@ -107,10 +108,12 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
             this.joinGameService.handleJoinLobbyAsSpectator();
           } else {
             this.isCharacterFormVisible = true;
+            this.roomEntryFee = roomInfo.entryFee ?? 0;
             this.availableAvatars = this.joinGameService.mergeAvatars(
               roomInfo.availableAvatars,
               this.userOwnedAvatars
             );
+            this.currentRoomId = roomInfo.roomId;
           }
         }
       }

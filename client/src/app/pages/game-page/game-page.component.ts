@@ -87,6 +87,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.mapName = this.gameCreationService.loadedMapName;
     this.mapDimensions = this.findMapDimensions();
     this.combatService.isInCombat = false;
+    this.combatService.isSpectator = this._isSpectator;
   }
 
   getUserId() {
@@ -173,6 +174,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
         this.socketCommunicationService.send(ClientToServerEvent.GetSpectatorStatus);
         this.socketCommunicationService.once<boolean>(ServerToClientEvent.SpectatorStatus, (isSpectator: boolean) => {
             this._isSpectator = isSpectator;
+            this.combatService.isSpectator = this._isSpectator;
         });
     }
 
@@ -203,8 +205,10 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.socketCommunicationService.on(
       ServerToClientEvent.PlayerEliminated,
-      (listPlayers: Player[]) => {
-        this.allPlayers = listPlayers;
+      (eliminatedPlayer: Player) => {
+        if (eliminatedPlayer.uid === this.gameService.getUserId()) {
+          this.combatService.isPlayerEliminated = true;
+        }
       }
     );
 

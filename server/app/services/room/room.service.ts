@@ -102,12 +102,16 @@ export class RoomService {
   async checkRoomAccess(
     client: Socket,
     roomId: string,
-    forceJoin: boolean = false
+    forceJoin: boolean = false,
+    isSpectator: boolean =false,
   ): Promise<RoomAccessResult> {
     const room = this.rooms.get(roomId);
 
     if (!room) {
       return { allowed: false, errorType: "roomNotFound" };
+    }
+    if(isSpectator){
+      return { allowed: true };
     }
 
     // Check friends-only access

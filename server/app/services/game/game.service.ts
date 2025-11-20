@@ -118,7 +118,6 @@ export class GameService {
   }
 
   private handlePlayerDropIn(room: Room, player: Player, socket: Socket): void {
-    console.log(room.listPlayers.find((p) => p.uid === socket.data.userId));
     this.matchService.assignPlayerToAvailableSpawnPoint(socket);
     this.updatePlayerRecordAfterDropIn(room, player, Date.now());
     this.sortPlayersBySpeed(room);
@@ -403,7 +402,6 @@ export class GameService {
     this.matchService.processMapObjects(socket);
 
     if (!room.dropInEnabled) {
-      console.log("removeUnusedSpawnPoints");
       room.navigation.removeUnusedSpawnPoints();
     }
   }
@@ -1305,8 +1303,6 @@ export class GameService {
     const realPlayers = room.listPlayers.filter(
       (player) => player.status !== Status.Disconnected
     );
-    console.log("realPlayers", realPlayers);
-    console.log("realPlayers.length", realPlayers.length);
     return realPlayers.length === SINGLE_PLAYER;
   }
 
@@ -1493,7 +1489,7 @@ export class GameService {
       disconnectedPlayer
     );
     if (this.isLastPlayer(room)) {
-      console.log("isLastPlayer", room.roomId);
+      this.logger.log("isLastPlayer", room.roomId);
       this.forceEndGame(room);
       return;
     }
@@ -1546,7 +1542,8 @@ export class GameService {
     const accessResult = await this.roomService.checkRoomAccess(
       client,
       roomId,
-      forceJoin
+      forceJoin,
+      isSpectator
     );
 
     if (!accessResult.allowed) {
@@ -1670,6 +1667,21 @@ export class GameService {
       loser.attributes.currentHp = 0;
       loser.attributes.movementPointsLeft = 0;
       loser.attributes.speed = 0;
+      this.emitEventToRoom(
+        room.roomId,
+        ServerToClientEvent.UpdateAllPlayers,
+        room.listPlayers
+      );
+        this.emitEventToRoom(
+          room.roomId,
+          ServerToClientEvent.UpdateVisual,
+          room.listPlayers
+        );
+         this.emitEventToRoom(
+           room.roomId,
+           ServerToClientEvent.UpdatePlayerList,
+           room.listPlayers
+         );
     }
   }
   private handlePlayerElimination(room: Room, socket: Socket) {
