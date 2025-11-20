@@ -41,7 +41,7 @@
       "UNBLOCK_USER": "解除屏蔽用户?"
     },
     "MESSAGE": {
-      "NOT_ENOUGH_PLAYERS": "至少需要 {{min}} 名玩家才能开始游戏",
+  "NOT_ENOUGH_PLAYERS": "至少需要 {min} 名玩家才能开始游戏",
       "CONFIRM_START_GAME": "你确定要开始游戏吗?",
       "ROOM_LOCKED": "你必须锁定房间才能开始游戏",
       "QUIT_GAME": "你想退出游戏吗?",
