@@ -4,6 +4,7 @@ import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 Future<void> performLogoutFlow(BuildContext context) async {
   final confirmed =
@@ -61,7 +62,7 @@ Future<void> performLogoutFlow(BuildContext context) async {
                               ),
                             ),
                             child: Text(
-                              'Déconnexion',
+                              'USER.LOG_OUT'.tr(),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: palette.invertedTextColor,
@@ -76,7 +77,7 @@ Future<void> performLogoutFlow(BuildContext context) async {
                           Padding(
                             padding: EdgeInsets.fromLTRB(24, 22, 24, 10),
                             child: Text(
-                              'Voulez-vous vraiment vous déconnecter?',
+                              'USER.LOG_OUT_MESSAGE'.tr(),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: palette.mainTextColor,
@@ -108,8 +109,8 @@ Future<void> performLogoutFlow(BuildContext context) async {
                                     ),
                                   ),
                                   onPressed: () => Navigator.of(ctx).pop(false),
-                                  child: const Text(
-                                    'Annuler',
+                                  child: Text(
+                                    'FOOTER.CANCEL'.tr(),
                                     style: TextStyle(
                                       fontFamily: FontFamily.PAPYRUS,
                                       fontWeight: FontWeight.w700,
@@ -131,8 +132,8 @@ Future<void> performLogoutFlow(BuildContext context) async {
                                     ),
                                   ),
                                   onPressed: () => Navigator.of(ctx).pop(true),
-                                  child: const Text(
-                                    'Se déconnecter',
+                                  child: Text(
+                                    'USER.LOG_OUT_CONFIRM'.tr(),
                                     style: TextStyle(
                                       fontFamily: FontFamily.PAPYRUS,
                                       fontWeight: FontWeight.w700,

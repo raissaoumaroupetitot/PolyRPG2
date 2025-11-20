@@ -1,5 +1,6 @@
 import 'package:client_leger/screens/authenticate/authenticate.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:client_leger/services/chat/chat_unread_service.dart';
 import 'package:client_leger/services/chat/chat_notification_service.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -12,7 +13,11 @@ Future<void> main() async {
   binding.deferFirstFrame();
 
   // Run independent tasks in parallel
-  await Future.wait([Firebase.initializeApp(), dotenv.load(fileName: ".env")]);
+  await Future.wait([
+    Firebase.initializeApp(),
+    dotenv.load(fileName: ".env"),
+    EasyLocalization.ensureInitialized(),
+  ]);
 
   // Lock to landscape
   SystemChrome.setPreferredOrientations([
@@ -27,7 +32,26 @@ Future<void> main() async {
     await ChatUnreadService.I.init();
   } catch (_) {}
 
-  runApp(_App(binding: binding));
+  try {
+    await ChatNotificationService.I.init();
+  } catch (_) {}
+  try {
+    await ChatUnreadService.I.init();
+  } catch (_) {}
+
+  runApp(
+    EasyLocalization(
+      supportedLocales: const [
+        Locale('en'),
+        Locale('fr'),
+        Locale('zh'),
+        // Add more locales as needed
+      ],
+      path: 'assets/i18n',
+      fallbackLocale: const Locale('fr'),
+      child: _App(binding: binding),
+    ),
+  );
 }
 
 class _App extends StatefulWidget {
@@ -50,6 +74,13 @@ class _AppState extends State<_App> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      MaterialApp(debugShowCheckedModeBanner: false, home: Authenticate());
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      localizationsDelegates: context.localizationDelegates,
+      supportedLocales: context.supportedLocales,
+      locale: context.locale,
+      home: Authenticate(),
+    );
+  }
 }

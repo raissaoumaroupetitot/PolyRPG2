@@ -19,16 +19,25 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class JoinSession extends StatefulWidget {
+  const JoinSession({
+    Key? key,
+    this.initialAccessCode,
+    this.autoJoin = false,
+    this.autoScanQr = false,
+  }) : super(key: key);
+
+  final String? initialAccessCode;
+  final bool autoJoin;
+  final bool autoScanQr;
+
   @override
   State<JoinSession> createState() => _JoinSessionState();
 }
 
 class _JoinSessionState extends State<JoinSession> {
-  final String joinSessionTitle = 'Joindre une partie';
-  final String buttonText = 'Joindre';
-  final String enterCodeText = 'Entrez le code de la partie';
   final double titleFontSize = 35.0;
   final double textFontSize = 25.0;
   final double centerHeight = 320;
@@ -59,7 +68,7 @@ class _JoinSessionState extends State<JoinSession> {
         final String suffix = count > 1 ? 's' : '';
         final bool confirm = await AppDialogs.showConfirm(
           context: context,
-          title: 'Utilisateur bloqué détecté',
+          title: 'FRIENDS.USER_BLOCKED_TITLE'.tr(),
           message:
               "Il y a $count joueur$suffix que vous avez bloqué dans cette partie.\nVoulez-vous quand même rejoindre cette partie ?",
         );
@@ -71,6 +80,19 @@ class _JoinSessionState extends State<JoinSession> {
         }
       } catch (_) {}
     });
+    final initial = widget.initialAccessCode?.trim();
+    if (initial != null && initial.isNotEmpty) {
+      codeController.text = initial;
+      if (widget.autoJoin) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _onJoinPressed();
+        });
+      }
+    } else if (widget.autoScanQr) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scanAndJoin();
+      });
+    }
   }
 
   @override
@@ -118,7 +140,13 @@ class _JoinSessionState extends State<JoinSession> {
       context,
       MaterialPageRoute(builder: (_) => const _QrScannerPage()),
     );
-    if (!mounted || scanned == null) return;
+    if (!mounted) return;
+    if (scanned == null) {
+      if (widget.autoScanQr) {
+        Navigator.of(context).maybePop();
+      }
+      return;
+    }
     var code = scanned.trim();
     code = code.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
     // Validate that the QR contains a 4-digit access code
@@ -225,7 +253,7 @@ class _JoinSessionState extends State<JoinSession> {
         // Show unified OK-only dialog instead of a toast
         AppDialogs.showInfo(
           context: context,
-          title: 'Impossible de rejoindre',
+          title: 'JOIN_PAGE.ERRORS.ROOM_NOT_FOUND'.tr(),
           message: message,
           barrierDismissible: true,
         );
@@ -244,7 +272,7 @@ class _JoinSessionState extends State<JoinSession> {
               child: Column(
                 children: [
                   AppHeader(
-                    title: joinSessionTitle,
+                    title: 'PAGE_HEADER.JOIN_GAME'.tr(),
                     onBack: () => Navigator.of(context).maybePop(),
                     onTapRankings: () {
                       Navigator.push(
@@ -294,7 +322,7 @@ class _JoinSessionState extends State<JoinSession> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    enterCodeText,
+                                    'JOIN_PAGE.ENTER_CODE'.tr(),
                                     style: TextStyle(
                                       fontSize: textFontSize,
                                       fontFamily: FontFamily.PAPYRUS,
@@ -315,14 +343,15 @@ class _JoinSessionState extends State<JoinSession> {
                                                 height: 60,
                                               ),
                                           child: AppPrimaryButton(
-                                            label: buttonText,
+                                            label: 'JOIN_PAGE.JOIN'.tr(),
                                             onPressed: _onJoinPressed,
                                             height: 60,
                                           ),
                                         ),
                                         const SizedBox(width: 12),
                                         Tooltip(
-                                          message: 'Scanner le QR',
+                                          message: 'WAITING_PAGE.SCAN_TO_JOIN'
+                                              .tr(),
                                           child: ValueListenableBuilder<ThemePalette>(
                                             valueListenable:
                                                 ThemeConfig.palette,
@@ -404,6 +433,7 @@ class _JoinSessionState extends State<JoinSession> {
                                       ],
                                     ),
                                   ),
+                                  const SizedBox(height: 18),
                                 ],
                               ),
                             ),
@@ -461,7 +491,7 @@ class _QrScannerPageState extends State<_QrScannerPage> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: const Text('Scanner le code QR'),
+        title: Text('WAITING_PAGE.SCAN_TO_JOIN'.tr()),
         actions: [
           IconButton(
             icon: const Icon(Icons.flash_on),

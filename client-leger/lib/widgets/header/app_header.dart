@@ -3,6 +3,7 @@ import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:client_leger/widgets/currency/balance_pill.dart';
 import 'package:client_leger/widgets/profile/user_profile_summary.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class AppHeader extends StatelessWidget {
   final String title;
@@ -97,28 +98,28 @@ class AppHeader extends StatelessWidget {
               if (showRankings)
                 _iconPill(
                   icon: Icons.emoji_events,
-                  tooltip: 'Classements',
+                  tooltip: 'LEADERBOARDS_PAGE.TITLE'.tr(),
                   onTap: onTapRankings,
                 ),
               if (showRankings) const SizedBox(width: 10),
               if (showShop)
                 _iconPill(
                   icon: Icons.store_mall_directory,
-                  tooltip: 'Boutique',
+                  tooltip: 'SHOP_PAGE.TITLE'.tr(),
                   onTap: onTapShop,
                 ),
               if (showShop) const SizedBox(width: 10),
               if (showSettings)
                 _iconPill(
                   icon: Icons.settings,
-                  tooltip: 'Paramètres',
+                  tooltip: 'SETTINGS_PAGE.TITLE'.tr(),
                   onTap: onTapSettings,
                 ),
               if (showSettings) const SizedBox(width: 10),
               if (showLogout)
                 _iconPill(
                   icon: Icons.logout,
-                  tooltip: 'Déconnexion',
+                  tooltip: 'USER.LOG_OUT'.tr(),
                   onTap: onTapLogout ?? (() => performLogoutFlow(context)),
                 ),
             ],

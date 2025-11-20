@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class AppDialogs {
   static Future<void> showInfo({
     required BuildContext context,
     required String title,
     required String message,
-    String okLabel = 'OK',
+    String okLabel = 'FOOTER.CONFIRM',
     bool barrierDismissible = false,
     VoidCallback? onOk,
   }) async {
@@ -113,7 +114,7 @@ class AppDialogs {
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                           child: AppPrimaryButton(
                             height: 52,
-                            label: okLabel,
+                            label: okLabel.tr(),
                             fontSize: 17,
                             onPressed: () {
                               Navigator.of(ctx).pop();
@@ -137,8 +138,8 @@ class AppDialogs {
     required BuildContext context,
     required String title,
     required String message,
-    String cancelLabel = 'Annuler',
-    String okLabel = 'OK',
+    String cancelLabel = 'FOOTER.CANCEL',
+    String okLabel = 'FOOTER.CONFIRM',
     bool barrierDismissible = true,
   }) async {
     final result = await showDialog<bool>(
@@ -246,7 +247,7 @@ class AppDialogs {
                                 child: TextButton(
                                   onPressed: () => Navigator.of(ctx).pop(false),
                                   child: Text(
-                                    cancelLabel,
+                                    cancelLabel.tr(),
                                     style: TextStyle(
                                       color: palette.mainTextColor.withValues(
                                         alpha: 0.85,
@@ -262,7 +263,7 @@ class AppDialogs {
                               Expanded(
                                 child: AppPrimaryButton(
                                   height: 52,
-                                  label: okLabel,
+                                  label: okLabel.tr(),
                                   fontSize: 17,
                                   onPressed: () => Navigator.of(ctx).pop(true),
                                 ),
