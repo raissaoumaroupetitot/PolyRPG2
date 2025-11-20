@@ -38,7 +38,8 @@ export class CombatService {
   evasionsActivePlayer: number[];
   evasionsOpponent: number[];
   canAttackOrEvade: boolean = false;
-
+  isSpectator: boolean = false;
+  isPlayerEliminated: boolean = false;
   private attackResult: CombatResult;
   private defenseResult: CombatResult;
 
@@ -88,7 +89,7 @@ export class CombatService {
 
     this.socketCommunicationService.on(
       ServerToClientEvent.AttackSuccess,
-      (data:{attacker: Player, damage: number}) => {
+      (data: { attacker: Player; damage: number }) => {
         this.onAttackSuccess(data.attacker, data.damage);
       }
     );
@@ -297,6 +298,13 @@ export class CombatService {
   }
 
   setTurnMessage() {
+    if (this.isSpectator || this.isPlayerEliminated) {
+      this.turnMessage = this.translateService.instant(
+        "GAME.COMBAT.VIEWER_TURN_START_MESSAGE",
+        { attackerName: this.attacker.name }
+      );
+      return;
+    }
     this.turnMessage = this.isCurrentTurn()
       ? this.translateService.instant("GAME.COMBAT.YOUR_TURN_START")
       : this.translateService.instant("GAME.COMBAT.OPPONENT_TURN_START");

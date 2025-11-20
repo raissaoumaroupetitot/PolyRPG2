@@ -312,4 +312,49 @@ class ShopService {
         .where((s) => s.isNotEmpty)
         .toList();
   }
+
+    Future<String?> getSelectedLanguage() async {
+    try {
+      final token = await auth.getToken(forceRefresh: false);
+      final response = await http.get(
+        Uri.parse('$serverBaseUrl/api/user/language/selected'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return data['selectedLanguage'] as String?;
+      } else {
+        throw Exception('Failed to get selected language: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error getting selected language: $e');
+      rethrow;
+    }
+  }
+
+  // Set selected language on server
+  Future<void> setSelectedLanguage(String language) async {
+    try {
+      final token = await auth.getToken(forceRefresh: false);
+      final response = await http.post(
+        Uri.parse('$serverBaseUrl/api/user/language/select'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'language': language}),
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception('Failed to set language: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error setting selected language: $e');
+      rethrow;
+    }
+  }
 }

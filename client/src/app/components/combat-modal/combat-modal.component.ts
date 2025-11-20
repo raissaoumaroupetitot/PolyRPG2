@@ -36,6 +36,11 @@ export class CombatModalComponent implements OnInit, OnDestroy {
         private socketCommunicationService: SocketCommunicationService,
     ) {}
 
+    isPlayerInCombat(): boolean {
+        const currentPlayerId = this.socketCommunicationService.socket.id;
+        return this.activePlayer?.id === currentPlayerId || this.opponent?.id === currentPlayerId;
+    }
+
     ngOnInit() {
         this.activePlayer = this.combatService.activePlayer;
         this.opponent = this.combatService.opponent;

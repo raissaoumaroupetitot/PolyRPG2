@@ -55,14 +55,18 @@ export class JoinGameComponent implements OnInit {
     this.availableAvatars = this.userOwnedAvatars;
   }
 
-    joinGame(accessCode: string) {
+    joinGame(accessCode: string, isSpectator: boolean = false) {
         this.submitForm = true;
         this.errorMessage = '';
-        this.joinGameService.handleJoinGame(accessCode, (roomInfo: Room | null, message: string) => {
+        this.joinGameService.handleJoinGame(accessCode, isSpectator, (roomInfo: Room | null, message: string) => {
             if (roomInfo) {
-                this.isCharacterFormVisible = true;
-                this.roomEntryFee = roomInfo.entryFee ?? 0;
-                this.availableAvatars = this.joinGameService.mergeAvatars(roomInfo.availableAvatars, this.userOwnedAvatars);
+                if (isSpectator) {
+                    this.joinGameService.handleJoinLobbyAsSpectator();
+                } else {
+                    this.isCharacterFormVisible = true;
+                    this.roomEntryFee = roomInfo.entryFee ?? 0;
+                    this.availableAvatars = this.joinGameService.mergeAvatars(roomInfo.availableAvatars, this.userOwnedAvatars);
+                }
             } else {
                 this.errorMessage = message;
             }

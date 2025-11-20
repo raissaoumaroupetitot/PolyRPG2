@@ -69,6 +69,11 @@ export class UserStatisticsService {
     }
   }
   private async incrementStat(uid: string, fieldToUpdate: string) {
+    if (!uid || uid.trim() === '') {
+      console.warn(`Skipping increment for ${fieldToUpdate}: Invalid or empty UID`);
+      return;
+    }
+    
     try {
       const docRef = this.firebaseAdmin
         .firestore()

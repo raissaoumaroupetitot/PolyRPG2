@@ -63,6 +63,7 @@ describe('CombatService', () => {
             getFightTimer: jest.fn().mockReturnValue({
                 resetTimer: jest.fn(),
                 stopTimer: jest.fn(),
+                getTimeRemaining: jest.fn().mockReturnValue(FIGHT_TIME),
             }),
         } as unknown as jest.Mocked<GameService>;
 
@@ -572,7 +573,7 @@ describe('CombatService', () => {
         service['continuePlayerTurn'] = jest.fn();
         service['addToPostGameStats'] = jest.fn();
 
-        service['handleEvasionSuccess'](room);
+        service['handleEvasionSuccess'](room, 'evaderId');
 
         expect(service['emitToCombatPlayers']).toHaveBeenCalled();
         expect(service['continuePlayerTurn']).toHaveBeenCalledWith(room);
@@ -1045,5 +1046,46 @@ describe('CombatService', () => {
         mockGameService.emitEventToRoom = jest.fn();
         service['emitEventToRoom'](room.roomId, ServerToClientEvent.ActivePlayer);
         expect(mockGameService.emitEventToRoom).toHaveBeenCalled();
+    });
+
+    describe('syncWithCombat', () => {
+        it('should emit combat data when combat is active', () => {
+            const spectator = { emit: jest.fn() } as unknown as Socket;
+            const fightTimerMock = {
+                resetTimer: jest.fn(),
+                stopTimer: jest.fn(),
+                getTimeRemaining: jest.fn().mockReturnValue(FIGHT_TIME),
+            } as unknown as Timer;
+            mockGameService.getFightTimer = jest.fn().mockReturnValue(fightTimerMock);
+
+            combatInfos.room = room;
+            combatInfos.combatPlayers = combatPlayers;
+            room.listPlayers = [
+                { ...combatPlayers.attacker, isActive: true } as Player,
+                combatPlayers.defender,
+            ];
+            service.combatInfos.set(room.roomId, combatInfos);
+
+            service.syncWithCombat(room.roomId, spectator);
+
+            expect(spectator.emit).toHaveBeenCalledWith(
+                ServerToClientEvent.StartFight,
+                expect.objectContaining({ combatPlayers }),
+            );
+            expect(spectator.emit).toHaveBeenCalledWith(ServerToClientEvent.CombatInProgress);
+            expect(spectator.emit).toHaveBeenCalledWith(
+                ServerToClientEvent.CombatTime,
+                FIGHT_TIME,
+            );
+        });
+
+        it('should not emit when no combat info exists', () => {
+            const spectator = { emit: jest.fn() } as unknown as Socket;
+            service.combatInfos.delete(room.roomId);
+
+            service.syncWithCombat(room.roomId, spectator);
+
+            expect(spectator.emit).not.toHaveBeenCalled();
+        });
     });
 });

@@ -68,23 +68,27 @@
         </div>
     </div>
     <div class="bottom-section">
-        <div class="evasion-container">
-            <div>
-                <p class="action-text">{{ 'GAME.COMBAT.EVADE' | translate }}</p>
-                <div [class.disabled]="!canEvade()" class="button-outer end-outer" (click)="triggerEvade()">
-                    <div class="evade-button"></div>
+        @if (isPlayerInCombat()) {
+            <div class="evasion-container">
+                <div>
+                    <p class="action-text">{{ 'GAME.COMBAT.EVADE' | translate }}</p>
+                    <div [class.disabled]="!canEvade()" class="button-outer end-outer" (click)="triggerEvade()">
+                        <div class="evade-button"></div>
+                    </div>
                 </div>
             </div>
-        </div>
+        }
         <!-- TODO: SHOULD I COMMENT LOGS?-->
         <div class="display">
             <div class="display-text">{{ combatService.combatStatus }}</div>
         </div>
-        <div>
-            <p class="action-text">{{ 'GAME.COMBAT.ATTACK' | translate }}</p>
-            <div [class.disabled]="!canAttack()" class="button-outer end-outer" (click)="triggerAttack()">
-                <div class="attack-button"></div>
+        @if (isPlayerInCombat()) {
+            <div>
+                <p class="action-text">{{ 'GAME.COMBAT.ATTACK' | translate }}</p>
+                <div [class.disabled]="!canAttack()" class="button-outer end-outer" (click)="triggerAttack()">
+                    <div class="attack-button"></div>
+                </div>
             </div>
-        </div>
+        }
     </div>
 </div>

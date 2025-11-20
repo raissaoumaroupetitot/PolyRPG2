@@ -15,4 +15,5 @@ export interface WaitingRoom {
   quickEliminationEnabled: boolean;
   adminId: string;
   gameStatus: GameStatus;
+  canJoin:Boolean;
 }

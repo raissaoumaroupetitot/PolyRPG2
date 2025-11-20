@@ -138,6 +138,7 @@
     "JOIN_PAGE": {
         "ENTER_CODE": "게임 코드 입력",
         "JOIN": "참가",
+        "SPECTATE": "관전",
         "ERRORS": {
             "INVALID_FORMAT": "코드는 4자리 숫자여야 합니다",
             "ROOM_NOT_FOUND": "게임이 존재하지 않습니다",
@@ -153,6 +154,8 @@
     },
     "GAME": {
         "QUIT_GAME": "게임 포기",
+        "STOP_SPECTATING": "관전을 중단",
+        "SPECTATOR_MODE": "관전자 모드",
         "PLAYERS": "플레이어",
         "TURN_START_WARNING": "당신의 턴이 시작됩니다",
         "TURN_OF": "턴:",

@@ -48,7 +48,6 @@ export enum ClientToServerEvent {
   GetAdminFriends = "getAdminFriends",
 
   UpdateUserBalance = "updateUserBalance",
-  ForceEndGame = "forceEndGame",
   BlockUser = "blockUser",
   UnblockUser = "unblockUser",
   GetBlockedUsers = "getBlockedUsers",
@@ -61,6 +60,7 @@ export enum ClientToServerEvent {
   GetEveryUser = "getEveryUser",
   ChangeDropInEnabled = "ChangeDropInEnabled",
   RejoinGame = "RejoinGame",
+  GetSpectatorStatus = "getSpectatorStatus",
 }
 
 export enum ServerToClientEvent {
@@ -82,7 +82,6 @@ export enum ServerToClientEvent {
   DefaultCombatWin = "defaultCombatWin",
   DoorAround = "doorAround",
   DoorClicked = "doorClicked",
-  DrawGame = "drawGame",
   EndGame = "endGame",
   EndMovement = "endMovement",
   ErrorMessage = "errorMessage",
@@ -169,4 +168,5 @@ export enum ServerToClientEvent {
   DropInEnableUpdated = "DropInEnableUpdated",
   IsRoomDropInEnabled = "IsRoomDropInEnabled",
   PlayerEliminated = "PlayerEliminated",
+  SpectatorStatus = "spectatorStatus",
 }

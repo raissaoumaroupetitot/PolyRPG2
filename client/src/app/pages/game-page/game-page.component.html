@@ -9,18 +9,25 @@
             [isHeaderHidden]="true"
         />
     </div>
-    <div class="left-container">
-        <div class="player-bar">
-            <app-player-info-inventory
-                class="player-bar"
-                [playerId]="getUserId()"
-                [activePlayer]="activePlayer">
-            </app-player-info-inventory>
+    @if (isSpectator()) {
+        <div class="spectator-indicator">
+            <span class="flashing-text">{{ 'GAME.SPECTATOR_MODE' | translate }}</span>
         </div>
+    }
+    <div class="left-container">
+        @if (!isSpectator()) {
+            <div class="player-bar">
+                <app-player-info-inventory
+                    class="player-bar"
+                    [playerId]="getUserId()"
+                    [activePlayer]="activePlayer">
+                </app-player-info-inventory>
+            </div>
+        }
 
         @if(!isChannelsBarOpen){
             <div class="chat">
-                <app-chat-box [isToggleable]="false"></app-chat-box>
+                <app-chat-box [isToggleable]="false" [isSpectator]="isSpectator()"></app-chat-box>
             </div>
         } @else {
             <div class="timer-container">
@@ -38,7 +45,11 @@
         }
 
         <div class="quit" (click)="handleExit()">
-            <p>{{ 'GAME.QUIT_GAME' | translate }}</p>
+            @if (isSpectator()) {
+                <p>{{ 'GAME.STOP_SPECTATING' | translate }}</p>
+            } @else {
+                <p>{{ 'GAME.QUIT_GAME' | translate }}</p>
+            }
         </div>
     </div>
 
@@ -100,52 +111,58 @@
                 #turnTimer>
             </app-timer>
         </div>
-        <div class="challenge-card">
-            @if (getCurrentPlayer(); as currentPlayer) {
-                <app-challenge-card
-                    [challenge]="currentPlayer.assignedChallenge"
-                    [currentValue]="getChallengeValue(currentPlayer)"
-                ></app-challenge-card>
-            }
-        </div>
+        @if (!isSpectator()) {
+            <div class="challenge-card">
+                @if (getCurrentPlayer(); as currentPlayer) {
+                    <app-challenge-card
+                        [challenge]="currentPlayer.assignedChallenge"
+                        [currentValue]="getChallengeValue(currentPlayer)"
+                    ></app-challenge-card>
+                }
+            </div>
+        }
+        
+        @if (allPlayers.length > 0) {
+            <div class="players">
+                @for (player of allPlayers; track player.uid;){
+                    <app-ingame-players-sidebar [sidebarPlayer]="player"></app-ingame-players-sidebar>
+                }
+            </div>
+        }
 
-        <div class="players">
-            @for (player of allPlayers; track player.uid;){
-                <app-ingame-players-sidebar [sidebarPlayer]="player"></app-ingame-players-sidebar>
-            }
-        </div>
+        @if (!isSpectator()) {
+            <div class="action-container">
+                <div class="center-button">
+                    <p class="action-text">{{ 'GAME.ACTIONS.DOOR' | translate }}</p>
+                    <div
+                        class="button-outer action-outer"
+                        [class.selected]="isActionDoorSelected()"
+                        [class.disabled]="!isActivePlayer || isTurnStartShowed || !doorAround || !hasActionPoints()"
+                        (click)="toggleActionDoorSelected()">
+                        <div class="action-button door-button"></div>
+                    </div>
+                </div>
 
-        <div class="action-container">
-            <div class="center-button">
-                <p class="action-text">{{ 'GAME.ACTIONS.DOOR' | translate }}</p>
-                <div
-                    class="button-outer action-outer"
-                    [class.selected]="isActionDoorSelected()"
-                    [class.disabled]="!isActivePlayer || isTurnStartShowed || !doorAround || !hasActionPoints()"
-                    (click)="toggleActionDoorSelected()">
-                    <div class="action-button door-button"></div>
+                <div class="center-button">
+                    <p class="action-text">{{ 'GAME.ACTIONS.ATTACK' | translate }}</p>
+                    <div
+                        class="button-outer action-outer"
+                        [class.selected]="isActionCombatSelected()"
+                        [class.disabled]="!isActivePlayer || isTurnStartShowed || !attackAround || !hasActionPoints()"
+                        (click)="toggleActionCombatSelected()">
+                        <div class="action-button attack-button"></div>
+                    </div>
+                </div>
+
+                <div class="center-button">
+                    <p class="action-text">{{ 'GAME.ACTIONS.END_TURN' | translate }}</p>
+                    <div
+                        class="button-outer end-outer"
+                        [class.disabled]="!isActivePlayer || isTurnStartShowed || isCombatStarted()">
+                        <div class="end-turn-button-inner" (click)="onEndTurn()"></div>
+                    </div>
                 </div>
             </div>
-
-            <div class="center-button">
-                <p class="action-text">{{ 'GAME.ACTIONS.ATTACK' | translate }}</p>
-                <div
-                    class="button-outer action-outer"
-                    [class.selected]="isActionCombatSelected()"
-                    [class.disabled]="!isActivePlayer || isTurnStartShowed || !attackAround || !hasActionPoints()"
-                    (click)="toggleActionCombatSelected()">
-                    <div class="action-button attack-button"></div>
-                </div>
-            </div>
-
-            <div class="center-button">
-                <p class="action-text">{{ 'GAME.ACTIONS.END_TURN' | translate }}</p>
-                <div
-                    class="button-outer end-outer"
-                    [class.disabled]="!isActivePlayer || isTurnStartShowed || isCombatStarted()">
-                    <div class="end-turn-button-inner" (click)="onEndTurn()"></div>
-                </div>
-            </div>
-        </div>
+        }
     </div>
 </div>

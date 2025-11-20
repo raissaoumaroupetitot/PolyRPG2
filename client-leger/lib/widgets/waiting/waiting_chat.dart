@@ -7,6 +7,7 @@ import 'package:client_leger/services/chat/chat_service.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/services/chat/chat_unread_service.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class WaitingChat extends StatefulWidget {
   const WaitingChat({
@@ -286,8 +287,8 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   }
 
   String _channelDisplayLabel(String value) {
-    if (value.toLowerCase() == 'global') return 'Général';
-    return 'Salle d’attente';
+    if (value.toLowerCase() == 'global') return 'CHAT.GENERAL';
+    return 'WAITING_PAGE.TITLE';
   }
 
   void _startShakeListener() {
@@ -383,16 +384,16 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                     if (widget.showHeader) ...[
                       Row(
                         children: [
-                          Text(
-                            'Clavardage',
-                            style: TextStyle(
-                              fontFamily: FontFamily.PAPYRUS,
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
+                          // Text(
+                          //   'Clavardage',
+                          //   style: TextStyle(
+                          //     fontFamily: FontFamily.PAPYRUS,
+                          //     color: Colors.white,
+                          //     fontSize: 22,
+                          //     fontWeight: FontWeight.w700,
+                          //     decoration: TextDecoration.underline,
+                          //   ),
+                          // ),
                           const SizedBox(width: 15),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 9),
@@ -429,7 +430,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                                         return DropdownMenuItem<String>(
                                           value: value,
                                           child: Text(
-                                            _channelDisplayLabel(value),
+                                            _channelDisplayLabel(value).tr(),
                                           ),
                                         );
                                       }).toList(),
@@ -475,8 +476,8 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                                           color: Colors.white70,
                                         ),
                                       )
-                                    : const Text(
-                                        'Aucun message',
+                                    : Text(
+                                        'CHAT.NO_MSG'.tr(),
                                         style: TextStyle(
                                           color: Colors.white70,
                                           fontFamily: FontFamily.PAPYRUS,
@@ -613,7 +614,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                             textInputAction: TextInputAction.send,
                             maxLength: 200,
                             decoration: InputDecoration(
-                              hintText: 'Écrire un message...',
+                              hintText: 'CHAT.TITLE'.tr(),
                               hintStyle: TextStyle(
                                 color: palette.primary,
                                 fontFamily: FontFamily.PAPYRUS,

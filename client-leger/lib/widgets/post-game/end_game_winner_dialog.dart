@@ -1,6 +1,7 @@
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class EndGameWinnerDialog extends StatelessWidget {
   final Map<String, dynamic> endGameData;
@@ -48,7 +49,7 @@ class EndGameWinnerDialog extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    "Fin de la partie",
+                    "DIALOG.TITLE.END_GAME".tr(),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Papyrus',
@@ -70,7 +71,7 @@ class EndGameWinnerDialog extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(80, 24, 80, 24),
                   child: Text(
-                    "Le gagnant est: ${endGameData['winner']?['name'] ?? 'Inconnu'}",
+                    "DIALOG.MESSAGE.WINNER_ANNOUNCED".tr(namedArgs: {'winner': endGameData['winner']?['name'] ?? 'Inconnu'}),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Papyrus',
@@ -168,7 +169,7 @@ class EndGameWinnerDialog extends StatelessWidget {
                           }),
                         ),
                         child: Text(
-                          "Fermer",
+                          "DIALOG.CLOSE".tr(),
                           style: TextStyle(
                             fontFamily: 'Papyrus',
                             fontWeight: FontWeight.w900,

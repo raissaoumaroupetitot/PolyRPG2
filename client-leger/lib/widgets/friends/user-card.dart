@@ -2,6 +2,7 @@ import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class UserCard extends StatelessWidget {
   final String username;
@@ -97,7 +98,7 @@ class UserCard extends StatelessWidget {
                   ),
                 if (this.onUnblock != null)
                   IconButton(
-                    tooltip: 'Débloquer',
+                    tooltip: 'FRIENDS.UNBLOCK'.tr(),
                     icon: const Icon(
                       Icons.lock_open_rounded,
                       color: Colors.white,

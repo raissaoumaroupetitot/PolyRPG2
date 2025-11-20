@@ -2,12 +2,13 @@ import { Injectable } from "@angular/core";
 import { MatDialog } from "@angular/material/dialog";
 import { Router } from "@angular/router";
 import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
-import { GameCreationService } from "@app/services/game-creation/game-creation.service";
-import { MapEditorService } from "@app/services/map-editor/map-editor.service";
+import { GameCreationService } from '@app/services/game-creation/game-creation.service';
+import { MapEditorService } from '@app/services/map-editor/map-editor.service';
 import { GameService } from "@app/services/sockets/game/game.service";
 import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
 import { Avatar, Player } from "@common/interfaces/player";
 import { Room, GameAvailability, GameStatus } from "@common/interfaces/room";
+import { Game } from '@common/interfaces/game';
 import { PathRoute } from "@common/interfaces/route";
 import {
   ClientToServerEvent,
@@ -39,6 +40,8 @@ export class JoinGameService {
       "blockedByUserInRoom",
       "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué",
     ],
+        ['gameStarted', 'La partie a déjà commencé'],
+        ['gameNotStarted', 'La partie n\'a pas encore commencé']
   ]);
 
   constructor(
@@ -103,29 +106,44 @@ export class JoinGameService {
     );
   }
 
-  handleJoinGame(
-    accessCode: string,
-    callback: (roomInfo: Room | null, message: string) => void
-  ) {
-    this.socketCommunicationService.send(
-      ClientToServerEvent.JoinRoom,
-      accessCode
-    );
-    this.socketCommunicationService.on<Room>(
-      ServerToClientEvent.JoinedRoom,
-      (roomInfo: Room) => {
-        this.onJoinGame(roomInfo);
-        callback(roomInfo, "");
-      }
-    );
-    this.socketCommunicationService.on(
-      ServerToClientEvent.JoinError,
-      (res: string) => {
-        const errorMessage = this.getErrorMessage(res) ?? "";
-        callback(null, errorMessage);
-      }
-    );
-  }
+    handleJoinGame(accessCode: string, isSpectator: boolean, callback: (roomInfo: Room | null, message: string) => void) {
+        //clean listeners
+        this.socketCommunicationService.off(ServerToClientEvent.JoinedRoom);
+        this.socketCommunicationService.off(ServerToClientEvent.JoinError);
+        
+        this.socketCommunicationService.send(ClientToServerEvent.JoinRoom, { roomId: accessCode, isSpectator: isSpectator });
+        this.socketCommunicationService.once<Room>(ServerToClientEvent.JoinedRoom, (roomInfo: Room) => {
+            this.onJoinGame(roomInfo);
+            callback(roomInfo, '');
+        });
+        this.socketCommunicationService.once(ServerToClientEvent.JoinError, (res: string) => {
+            const errorMessage = this.getErrorMessage(res) ?? '';
+            callback(null, errorMessage);
+        });
+    }
+
+    handleJoinLobbyAsSpectator() {
+        this.socketCommunicationService.once<Room>(
+            ServerToClientEvent.ObtainRoomInfo, 
+            (room: Room) => {
+                this.loadMap(room.gameMap);
+                this.router.navigate([PathRoute.GamePage], { 
+                    queryParams: { roomCode: room.roomId, isSpectator: true } 
+                });
+            }
+        );
+        this.socketCommunicationService.send(ClientToServerEvent.GetRoom);
+    }
+
+    private loadMap(game: Game) {
+        this.gameCreationService.isModifiable = false;
+        this.mapEditorService.setMapToEdit(game);
+        this.gameCreationService.setSelectedSize(this.gameCreationService.convertMapDimension(game));
+        this.gameCreationService.isNewGame = false;
+        this.gameCreationService.loadedTiles = game.tiles;
+        this.gameCreationService.loadedObjects = game.itemPlacement;
+        this.gameCreationService.loadedMapName = game.name;
+    }
 
   private handleBlockedUsersWarning(blockedUsers: string[], roomId: string) {
     const count = blockedUsers.length;

@@ -1,6 +1,7 @@
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/models/post_game_attribute.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class PostGameAttributeHeader extends StatefulWidget {
   final PostGameAttribute attribute;
@@ -44,7 +45,7 @@ class _PostGameAttributeHeaderState extends State<PostGameAttributeHeader> {
                   _buildSortIcon(palette),
                   SizedBox(height: 8),
                   Text(
-                    widget.attribute.displayText,
+                    widget.attribute.displayText.tr(),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color:

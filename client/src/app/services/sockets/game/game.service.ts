@@ -205,39 +205,26 @@ export class GameService {
     });
   }
 
-  handleLastRemainingPlayer() {
-    this.socketCommunicationService.on(ServerToClientEvent.DrawGame, () => {
-      console.log("YOU WINNNNN");
-      this.socketCommunicationService.send(ClientToServerEvent.ForceEndGame);
-    });
-  }
 
   handleEndGame() {
-    this.socketCommunicationService.once(
-      ServerToClientEvent.EndGame,
-      (data: { winner: Player; room: Room }) => {
-        this.removeGamePageListeners();
-        this.postGameService.transferRoomStats(data.room);
-        this.openDialog({
-          title: DialogTitle.EndGame,
-          messages: [
-            this.translateService.instant("DIALOG.MESSAGE.WINNER_ANNOUNCED", {
-              winner: data.winner.name,
-            }),
-          ],
-          options: [DialogOptions.Close],
-          confirm: false,
-          image: data.winner.avatar?.src,
-        }).subscribe((result) => {
-          if (result.action === DialogResult.Close) {
-            this.router.navigate([PathRoute.PostGame], {
-              queryParams: { roomCode: data.room.roomId },
-            });
-          }
+      this.socketCommunicationService.once(ServerToClientEvent.EndGame, (data: { winner: Player; room: Room }) => {
+          this.removeGamePageListeners();
+          this.postGameService.transferRoomStats(data.room);
+          this.openDialog({
+              title: DialogTitle.EndGame,
+              messages: [this.translateService.instant('DIALOG.MESSAGE.WINNER_ANNOUNCED', {
+                  winner: data.winner?.name || 'Unknown',
+              })],
+              options: [DialogOptions.Close],
+              confirm: false,
+              image: data.winner?.avatar?.src,
+          }).subscribe((result) => {
+              if (result.action === DialogResult.Close) {
+                  this.router.navigate([PathRoute.PostGame], { queryParams: { roomCode: data.room.roomId } });
+              }
+          });
         });
-      }
-    );
-  }
+    }
 
   handleRoomDeleted() {
     this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
@@ -402,34 +389,28 @@ export class GameService {
     return !!(currentPlayer && admin && currentPlayer.uid === admin.uid);
   }
 
-  removeGamePageListeners() {
-    this.socketCommunicationService.off(ServerToClientEvent.ActivePlayer);
-    this.socketCommunicationService.off(ServerToClientEvent.AttackAround);
-    this.socketCommunicationService.off(
-      ServerToClientEvent.BeforeStartTurnTimer
-    );
-    this.socketCommunicationService.off(ServerToClientEvent.CombatEnd);
-    this.socketCommunicationService.off(ServerToClientEvent.DebugMode);
-    this.socketCommunicationService.off(ServerToClientEvent.DrawGame);
-    this.socketCommunicationService.off(ServerToClientEvent.DoorAround);
-    this.socketCommunicationService.off(ServerToClientEvent.DoorClicked);
-    this.socketCommunicationService.off(ServerToClientEvent.EndGame);
-    this.socketCommunicationService.off(ServerToClientEvent.EvasionSuccess);
-    this.socketCommunicationService.off(
-      ServerToClientEvent.OpenItemSwitchModal
-    );
-    this.socketCommunicationService.off(ServerToClientEvent.StartedTurnTimer);
-    this.socketCommunicationService.off(ServerToClientEvent.StartFight);
-    this.socketCommunicationService.off(ServerToClientEvent.TurnEnded);
-    this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
-  }
+    removeGamePageListeners() {
+        this.socketCommunicationService.off(ServerToClientEvent.ActivePlayer);
+        this.socketCommunicationService.off(ServerToClientEvent.AttackAround);
+        this.socketCommunicationService.off(ServerToClientEvent.BeforeStartTurnTimer);
+        this.socketCommunicationService.off(ServerToClientEvent.CombatEnd);
+        this.socketCommunicationService.off(ServerToClientEvent.DebugMode);
+        this.socketCommunicationService.off(ServerToClientEvent.DoorAround);
+        this.socketCommunicationService.off(ServerToClientEvent.DoorClicked);
+        this.socketCommunicationService.off(ServerToClientEvent.EndGame);
+        this.socketCommunicationService.off(ServerToClientEvent.EvasionSuccess);
+        this.socketCommunicationService.off(ServerToClientEvent.OpenItemSwitchModal);
+        this.socketCommunicationService.off(ServerToClientEvent.StartedTurnTimer);
+        this.socketCommunicationService.off(ServerToClientEvent.StartFight);
+        this.socketCommunicationService.off(ServerToClientEvent.TurnEnded);
+        this.socketCommunicationService.off(ServerToClientEvent.RoomDeleted);
+    }
 
-  addGamePageListeners() {
-    this.handleEndGame();
-    this.handleOpenItemSwitchModal();
-    this.handleLastRemainingPlayer();
-    this.handlePlayerFell();
-  }
+    addGamePageListeners() {
+        this.handleEndGame();
+        this.handleOpenItemSwitchModal();
+        this.handlePlayerFell();
+    }
 
   toggleActionDoorSelected() {
     this.isActionDoorSelected = !this.isActionDoorSelected;

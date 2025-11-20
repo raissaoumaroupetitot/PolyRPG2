@@ -82,16 +82,18 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.JoinRoom)
   async handleJoinRoom(
     client: Socket,
-    payload: { roomId: string; forceJoin?: boolean }
+    payload: { roomId: string; forceJoin?: boolean; isSpectator?: boolean }
   ): Promise<void> {
     try {
       const roomId = typeof payload === "string" ? payload : payload.roomId;
       const forceJoin = typeof payload === "object" ? payload.forceJoin : false;
+      const isSpectator = typeof payload === "object" ? payload.isSpectator : false;
       this.gameService.validateAndJoinRoom(
         client,
         roomId,
-        this.server,
-        forceJoin
+        forceJoin,
+        isSpectator,
+        this.server
       );
     } catch (error) {
       client.emit(ServerToClientEvent.JoinError, "serverError");
@@ -101,11 +103,13 @@ export class SocketGateway
 
   @SubscribeMessage(ClientToServerEvent.LeaveRoom)
   async handleLeaveRoom(client: Socket, roomId: string): Promise<void> {
+    this.logger.error(`Client ${client.id} is leaving room ${roomId}`);
     await this.gameService.leavePlayerFromGame(roomId, client);
   }
 
   @SubscribeMessage(ClientToServerEvent.ChangeLockRoom)
   handleLockRoom(client: Socket, isLocked: boolean) {
+    if (this.blockSpectator(client)) return;
     const roomId = this.roomService.getRoomId(client);
     this.gameService.toggleLockRoom(roomId, isLocked);
   }
@@ -130,8 +134,15 @@ export class SocketGateway
     client.emit(ServerToClientEvent.WaitingRoomsUpdated, waitingRooms);
   }
 
+  @SubscribeMessage(ClientToServerEvent.GetSpectatorStatus)
+  handleGetSpectatorStatus(client: Socket) {
+    const isSpectator = this.gameService.isSpectator(client);
+    client.emit(ServerToClientEvent.SpectatorStatus, isSpectator);
+  }
+
   @SubscribeMessage(ClientToServerEvent.CreatePlayer)
   handleCreatePlayer(client: Socket, player: Player) {
+    if (this.blockSpectator(client)) return;
     const room = this.roomService.getRoom(client);
     this.gameService.handleCreatePlayer(room, player, client);
     this.logger.debug(
@@ -141,29 +152,34 @@ export class SocketGateway
 
   @SubscribeMessage(ClientToServerEvent.CreateBot)
   handleCreateBot(client: Socket, behavior: Behavior) {
+    if (this.blockSpectator(client)) return;
     this.gameService.createBot(behavior, client);
   }
 
   @SubscribeMessage(ClientToServerEvent.SelectCharacter)
   handleSelectCharacter(client: Socket, avatar: Avatar) {
+    if (this.blockSpectator(client)) return;
     const room = this.roomService.getRoom(client);
     this.gameService.selectedAvatar(room, avatar, client);
   }
 
   @SubscribeMessage(ClientToServerEvent.KickPlayer)
   handleKickPlayer(client: Socket, playerId: string) {
+    if (this.blockSpectator(client)) return;
     this.gameService.onKickPlayer(client, playerId);
     this.logger.debug(`client ${playerId} was kicked out of room`);
   }
 
   @SubscribeMessage(ClientToServerEvent.KickBot)
   handleKickBot(client: Socket, botId: string) {
+    if (this.blockSpectator(client)) return;
     this.gameService.onKickBot(client, botId);
     this.logger.debug(`bot ${botId} was kicked out of room`);
   }
 
   @SubscribeMessage(ClientToServerEvent.StartGame)
   handleStartGame(client: Socket) {
+    if (this.blockSpectator(client)) return;
     this.gameService.onStartGame(client);
   }
 
@@ -181,6 +197,7 @@ export class SocketGateway
 
   @SubscribeMessage(ClientToServerEvent.AttackPlayer)
   handleAttackPlayer(client: Socket) {
+    if (this.blockSpectator(client)) return;
     const room = this.roomService.getRoom(client);
     this.combatService.attackPlayer(room);
   }
@@ -190,6 +207,7 @@ export class SocketGateway
     client: Socket,
     { inventoryToUndo, newInventory, droppedItem }
   ) {
+    if (this.blockSpectator(client)) return;
     this.gameService.startItemSwap({
       server: this.server,
       client,
@@ -201,12 +219,14 @@ export class SocketGateway
 
   @SubscribeMessage(ClientToServerEvent.EvadeCombat)
   handleEvadeCombat(client: Socket, evaderId: string) {
+    if (this.blockSpectator(client)) return;
     const room = this.roomService.getRoom(client);
     this.combatService.evadingPlayer(room, evaderId);
   }
 
   @SubscribeMessage(ClientToServerEvent.EndTurn)
   handleEndTurn(client: Socket) {
+    if (this.blockSpectator(client)) return;
     const room = this.roomService.getRoom(client);
     this.gameService.onTurnEnded(room);
     this.logger.debug(`client ${client.id} turn is over`);
@@ -225,28 +245,33 @@ export class SocketGateway
 
   @SubscribeMessage(ClientToServerEvent.DebugMode)
   handleDebugMode(client: Socket, debugMode: boolean) {
+    if (this.blockSpectator(client)) return;
     this.gameService.handleDebugMode(debugMode, client);
   }
 
   @SubscribeMessage(ClientToServerEvent.PlayerNavigation)
   handlePlayerNavigation(client: Socket, path: Position[]) {
+    if (this.blockSpectator(client)) return;
     const room = this.roomService.getRoom(client);
     this.gameService.processNavigation(room, path, client);
   }
 
   @SubscribeMessage(ClientToServerEvent.TeleportPlayer)
   handleTeleportPlayer(client: Socket, position: Position) {
+    if (this.blockSpectator(client)) return;
     const room = this.roomService.getRoom(client);
     this.gameService.processTeleportation(room, position);
   }
 
   @SubscribeMessage(ClientToServerEvent.DoorAction)
   handleDoorAction(client: Socket, doorActionData: ActionData) {
+    if (this.blockSpectator(client)) return;
     this.gameService.handleDoor(client, doorActionData);
   }
 
   @SubscribeMessage(ClientToServerEvent.CombatAction)
   handleCombatAction(client: Socket, combatActionData: ActionData) {
+    if (this.blockSpectator(client)) return;
     const room = this.roomService.getRoom(client);
     this.combatService.startFight(room, combatActionData);
   }
@@ -542,7 +567,17 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.GetRoom)
   handleGetRoom(client: Socket) {
     const room = this.roomService.getRoom(client);
-    this.server.to(room.roomId).emit(ServerToClientEvent.ObtainRoomInfo, room);
+    if (!room) return;
+    client.emit(ServerToClientEvent.ObtainRoomInfo, room);
+    client.emit(ServerToClientEvent.MapInformation, room);
+    client.emit(ServerToClientEvent.GameGridMapInfo, room);
+    
+    const activePlayer = room.listPlayers.find(p => p.isActive);
+    if (activePlayer) {
+      client.emit(ServerToClientEvent.ActivePlayer, activePlayer);
+    }
+    
+    this.combatService.syncWithCombat(room.roomId, client);
   }
 
   @SubscribeMessage(ClientToServerEvent.GetAllUsers)
@@ -664,6 +699,14 @@ export class SocketGateway
     this.privateRoomService.setServer(this.server);
   }
 
+  private blockSpectator(client: Socket): boolean {
+    if (this.gameService.isSpectator(client)) {
+      this.logger.warn(`Spectator ${client.id} attempted restricted action`);
+      return true;
+    }
+    return false;
+  }
+
   @SubscribeMessage(ClientToServerEvent.UpdateUserBalance)
   async handleUpdateUserBalance(
     client: Socket,
@@ -689,11 +732,6 @@ export class SocketGateway
     } catch (error) {
       return { success: false, error: error.message };
     }
-  }
-
-  @SubscribeMessage(ClientToServerEvent.ForceEndGame)
-  async handleForceEndGame(client: Socket) {
-    await this.gameService.forceEndGame(client);
   }
 
   async handleConnection(client: Socket) {

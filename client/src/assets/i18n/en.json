@@ -140,6 +140,7 @@
   "JOIN_PAGE": {
     "ENTER_CODE": "Please enter room code",
     "JOIN": "Join",
+    "SPECTATE": "Spectate",
     "ERRORS": {
       "INVALID_FORMAT": "The code must consist of 4 digits",
       "ROOM_NOT_FOUND": "The game does not exist",
@@ -155,6 +156,8 @@
   },
   "GAME": {
     "QUIT_GAME": "Quit Game",
+    "STOP_SPECTATING": "Stop spectating",
+    "SPECTATOR_MODE": "Spectator mode",
     "PLAYERS": "Players",
     "TURN_START_WARNING": "Your turn starts in",
     "TURN_OF": "The turn of",
@@ -191,7 +194,8 @@
       "ATTACK": "Attack",
       "EVADE": "Flee",
       "YOUR_TURN_START": "It's your turn",
-      "OPPONENT_TURN_START": "It's your opponent's turn"
+      "OPPONENT_TURN_START": "It's your opponent's turn",
+      "VIEWER_TURN_START_MESSAGE": "It's {{attackerName}}'s turn"
     },
     "VICTORIES": "Win(s)",
     "DISCONNECTED": "Eliminated",
@@ -597,5 +601,8 @@
     "PROGRESS": "Progress",
     "ALL": "All Challenges",
     "GOAL": "Goal"
+  },
+  "WAITING_ROOMS": {
+    "GAME_STARTED": "onGoing..."
   }
 }

@@ -13,6 +13,7 @@ import 'package:client_leger/screens/game/game-grid.dart';
 import 'package:client_leger/screens/game/timer.dart';
 import 'package:client_leger/screens/game/player-info-inventory.dart';
 import 'package:client_leger/screens/game/ingame-player-sidebar.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class Game extends StatefulWidget {
   final Map<String, dynamic>? room;
@@ -388,25 +389,25 @@ class _GameState extends State<Game> {
 
 List<PostGameAttribute> getPlayerStatAttributes() {
   return [
-    PostGameAttribute(id: '1', key: 'combats', displayText: 'Combats'),
+    PostGameAttribute(id: '1', key: 'combats', displayText: 'POST_GAME_LOBBY.STATS.COMBATS'),
     PostGameAttribute(
       id: '2',
       key: 'wdl',
-      displayText: 'W/D/L',
+      displayText: 'POST_GAME_LOBBY.STATS.VICTORIES',
       isGrouped: true,
       groupKeys: ['victories', 'draws', 'defeats'],
     ),
-    PostGameAttribute(id: '5', key: 'damageDealt', displayText: 'Damage Dealt'),
-    PostGameAttribute(id: '6', key: 'damageTaken', displayText: 'Damage Taken'),
+    PostGameAttribute(id: '5', key: 'damageDealt', displayText: 'POST_GAME_LOBBY.STATS.DMG_DEALT'),
+    PostGameAttribute(id: '6', key: 'damageTaken', displayText: 'POST_GAME_LOBBY.STATS.DMG_TAKEN'),
     PostGameAttribute(
       id: '7',
       key: 'itemsObtained',
-      displayText: 'Items Obtained',
+      displayText: 'POST_GAME_LOBBY.STATS.DMG_TAKEN',
     ),
     PostGameAttribute(
       id: '8',
       key: 'tilesVisited',
-      displayText: 'Tiles Visited %',
+      displayText: 'POST_GAME_LOBBY.STATS.PCT_TILES_VISITED',
     ),
   ];
 }
