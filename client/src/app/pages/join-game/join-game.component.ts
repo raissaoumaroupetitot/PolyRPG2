@@ -14,11 +14,17 @@ import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events'
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
-    selector: 'app-join-game',
-    standalone: true,
-    imports: [FormsModule, CharacterCreatorComponent, RouterLink, HeaderComponent, TranslateModule],
-    templateUrl: './join-game.component.html',
-    styleUrl: './join-game.component.scss',
+  selector: "app-join-game",
+  standalone: true,
+  imports: [
+    FormsModule,
+    CharacterCreatorComponent,
+    RouterLink,
+    HeaderComponent,
+    TranslateModule,
+  ],
+  templateUrl: "./join-game.component.html",
+  styleUrl: "./join-game.component.scss",
 })
 export class JoinGameComponent implements OnInit {
     accessCode: string;
@@ -44,36 +50,46 @@ export class JoinGameComponent implements OnInit {
         this.selectedGame = this.gameService.selectedGame;
     }
 
-    async ngOnInit(): Promise<void> {
-        this.userOwnedAvatars = await this.avatarsPurchaseService.loadAvatars();
-        this.availableAvatars = this.userOwnedAvatars;
-    }
+  async ngOnInit(): Promise<void> {
+    this.userOwnedAvatars = await this.avatarsPurchaseService.loadAvatars();
+    this.availableAvatars = this.userOwnedAvatars;
+  }
 
-    joinGame(accessCode: string) {
+    joinGame(accessCode: string, isSpectator: boolean = false) {
         this.submitForm = true;
         this.errorMessage = '';
-        this.joinGameService.handleJoinGame(accessCode, (roomInfo: Room | null, message: string) => {
+        this.joinGameService.handleJoinGame(accessCode, isSpectator, (roomInfo: Room | null, message: string) => {
             if (roomInfo) {
-                this.isCharacterFormVisible = true;
-                this.roomEntryFee = roomInfo.entryFee ?? 0;
-                this.availableAvatars = this.joinGameService.mergeAvatars(roomInfo.availableAvatars, this.userOwnedAvatars);
+                if (isSpectator) {
+                    this.joinGameService.handleJoinLobbyAsSpectator();
+                } else {
+                    this.isCharacterFormVisible = true;
+                    this.roomEntryFee = roomInfo.entryFee ?? 0;
+                    this.availableAvatars = this.joinGameService.mergeAvatars(roomInfo.availableAvatars, this.userOwnedAvatars);
+                }
             } else {
                 this.errorMessage = message;
             }
         });
     }
 
-    joinLobby(event: { player: Player; availability: GameAvailability }) {
-        this.joinGameService.joinLobby(event.player);
-    }
+  joinLobby(event: { player: Player; availability: GameAvailability }) {
+    this.joinGameService.joinLobby(event.player);
+  }
 
-    selectedAvatar(avatar: Avatar) {
-        this.socketCommunicationService.send(ClientToServerEvent.SelectCharacter, avatar);
-    }
+  selectedAvatar(avatar: Avatar) {
+    this.socketCommunicationService.send(
+      ClientToServerEvent.SelectCharacter,
+      avatar
+    );
+  }
 
-    leaveGame(roomCode: string) {
-        this.isCharacterFormVisible = false;
-        this.socketCommunicationService.send(ClientToServerEvent.LeaveRoom, roomCode);
-        this.accessCode = '';
-    }
+  leaveGame(roomCode: string) {
+    this.isCharacterFormVisible = false;
+    this.socketCommunicationService.send(
+      ClientToServerEvent.LeaveRoom,
+      roomCode
+    );
+    this.accessCode = "";
+  }
 }

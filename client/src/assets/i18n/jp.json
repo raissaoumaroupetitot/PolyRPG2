@@ -130,6 +130,7 @@
     "JOIN_PAGE": {
         "ENTER_CODE": "ゲームコードを入力",
         "JOIN": "参加",
+        "SPECTATE": "観戦",
         "ERRORS": {
             "INVALID_FORMAT": "コードは4桁の数字で構成される必要があります",
             "ROOM_NOT_FOUND": "ゲームが存在しません",
@@ -145,6 +146,8 @@
     },
     "GAME": {
         "QUIT_GAME": "ゲームを放棄",
+        "STOP_SPECTATING": "観戦をやめる",
+        "SPECTATOR_MODE": "観戦モード",
         "PLAYERS": "プレイヤー",
         "TURN_START_WARNING": "あなたのターンが始まります",
         "TURN_OF": "のターン",

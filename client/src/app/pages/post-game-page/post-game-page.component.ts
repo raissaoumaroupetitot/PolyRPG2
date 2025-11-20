@@ -15,6 +15,7 @@ import { UserAccountService } from "@app/services/user-account/user-account/user
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { Player } from "@common/interfaces/player";
 import { ChallengeKey } from "@common/interfaces/challenges";
+import { ClientToServerEvent, ServerToClientEvent } from "@common/socket.events";
 
 @Component({
     selector: "app-post-game-page",
@@ -39,6 +40,7 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
     winnerPrize: number = WINNER_PRIZE;
     loserPrize: number = LOSER_PRIZE;
     showBalanceBreakdown: boolean = false;
+    private _isSpectator: boolean = false;
     
     constructor(
         private socketCommunicationService: SocketCommunicationService,
@@ -58,7 +60,7 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
     }
 
     get balanceUpdate(): number {
-        return this.balanceVariation;
+        return this.isSpectator() ? 0 : this.balanceVariation;
     }
 
     get isFriendsBarOpen(): boolean {
@@ -67,7 +69,17 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         this.postGameService.computeStats();
-        this.computeBalanceVariation();
+        this.checkSpectatorStatus();
+    }
+
+    checkSpectatorStatus() {
+        this.socketCommunicationService.send(ClientToServerEvent.GetSpectatorStatus);
+        this.socketCommunicationService.once<boolean>(ServerToClientEvent.SpectatorStatus, (isSpectator: boolean) => {
+            this._isSpectator = isSpectator;
+            if (!isSpectator) {
+                this.computeBalanceVariation();
+            }
+        });
     }
 
     getTilesVisited(player: Player): number {
@@ -75,6 +87,9 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
     }
 
     rewardChallenge(): number {
+        if (this.isSpectator()) {
+            return 0;
+        }
         const player = this.getCurrentPlayer();
         const { reward } = player.assignedChallenge;
         
@@ -146,6 +161,10 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
 
     getSocketId() {
         return this.socketCommunicationService.socket?.id;
+    }
+
+    isSpectator(): boolean {
+        return this._isSpectator;
     }
 
     getPlayers() {

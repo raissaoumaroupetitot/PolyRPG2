@@ -12,7 +12,7 @@ export enum Theme {
   McDonalds = 'mcdonalds',
   Magenta = 'magenta',
   Sapphire = 'sapphire',
-  SapphireCrimson = 'sapphire-crimson',
+  SapphireCrimson = 'crimson-sapphire',
   VerdantAmethyst = 'verdant-amethyst',
 
   DarkFlat = 'dark-flat',

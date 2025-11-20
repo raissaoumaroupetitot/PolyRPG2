@@ -130,6 +130,7 @@
     "JOIN_PAGE": {
         "ENTER_CODE": "Spielcode eingeben",
         "JOIN": "Beitreten",
+        "SPECTATE": "Zusehen",
         "ERRORS": {
             "INVALID_FORMAT": "Der Code muss aus 4 Ziffern bestehen",
             "ROOM_NOT_FOUND": "Das Spiel existiert nicht",
@@ -145,6 +146,8 @@
     },
     "GAME": {
         "QUIT_GAME": "Spiel aufgeben",
+        "STOP_SPECTATING": "Beobachtung beenden",
+        "SPECTATOR_MODE": "Zuschauermodus",
         "PLAYERS": "Spieler",
         "TURN_START_WARNING": "Ihr Zug beginnt in",
         "TURN_OF": "Der Zug von",

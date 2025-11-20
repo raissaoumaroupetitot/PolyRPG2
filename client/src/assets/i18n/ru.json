@@ -132,6 +132,7 @@
     "JOIN_PAGE": {
         "ENTER_CODE": "Введите код игры",
         "JOIN": "Присоединиться",
+        "SPECTATE": "Наблюдать",
         "ERRORS": {
             "INVALID_FORMAT": "Код должен состоять из 4 цифр",
             "ROOM_NOT_FOUND": "Игра не существует",
@@ -147,6 +148,8 @@
     },
     "GAME": {
         "QUIT_GAME": "Покинуть игру",
+        "STOP_SPECTATING": "Прекратить наблюдение",
+        "SPECTATOR_MODE": "Режим наблюдения",
         "PLAYERS": "Игроки",
         "TURN_START_WARNING": "Ваш ход начнется через",
         "TURN_OF": "Ход игрока",

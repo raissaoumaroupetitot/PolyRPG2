@@ -20,7 +20,14 @@
                 <div class="empty">.</div>
                 }
             </div>
-            <button class="join-game" (click)="joinGame(accessCode)">{{'JOIN_PAGE.JOIN' | translate}}</button>
+            <div class="join-actions">
+                <button class="join-game" (click)="joinGame(accessCode)">
+                    {{'JOIN_PAGE.JOIN' | translate}}
+                </button>
+                <button class="spectate-game" (click)="joinGame(accessCode, true)">
+                    {{'JOIN_PAGE.SPECTATE' | translate}}
+                </button>
+            </div>
         </div>
         <div>
         <button class="button" routerLink="/home">{{'FOOTER.RETURN' | translate}}</button>

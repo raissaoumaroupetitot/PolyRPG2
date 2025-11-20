@@ -13,11 +13,11 @@ export class AppComponent implements OnInit {
   constructor(private translate: TranslateService) {}
 
   ngOnInit() {
-    this.translate.setFallbackLang('fr');
+    this.translate.setFallbackLang('en');
     
     const savedLang = localStorage.getItem('language') || 
                     this.translate.getBrowserLang() || 
-                    'fr';
+                    'en';
     
     this.translate.use(savedLang);
   }
