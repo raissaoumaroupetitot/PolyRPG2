@@ -285,7 +285,7 @@ class _WaitingRoomCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           child: Image.memory(
             bytes,
-            height: 220,
+            height: 175,
             width: double.infinity,
             fit: BoxFit.cover,
           ),
