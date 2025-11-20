@@ -34,13 +34,14 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
     _listAllPlayersSub = widget.gameRoomService.listPlayers$.listen((
       allPlayers,
     ) {
-      if (mounted)
-        setState(() {
-          listAllPlayersDynamic = allPlayers;
-          localPlayer = getLocalPlayer(listAllPlayersDynamic);
-          movementPoints = localPlayer?.attributes.movementPointsLeft;
-          maxHealth = localPlayer?.attributes.totalHp;
-        });
+      if (!mounted) return;
+
+      setState(() {
+        listAllPlayersDynamic = allPlayers;
+        localPlayer = getLocalPlayer(allPlayers);
+        movementPoints = localPlayer?.attributes.movementPointsLeft;
+        maxHealth = localPlayer?.attributes.totalHp;
+      });
     });
 
     _activePlayerSub = widget.gameRoomService.activePlayer$.listen((
@@ -150,67 +151,66 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                       margin: const EdgeInsets.only(bottom: 8),
                       width: double.infinity,
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Stack(
-                            children: [
-                              Container(
-                                width: 150,
-                                height: 20,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey.shade300,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 1,
+                          SizedBox(
+                            width: 150,
+                            height: 20,
+                            child: Stack(
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey.shade300,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 1,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Container(
-                                height: 20,
-                                width: 150 * healthPercentage,
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    begin: Alignment.centerLeft,
-                                    end: Alignment.centerRight,
-                                    stops: [0.0, 0.33, 0.67, 1.0],
-                                    colors: [
-                                      Color.fromRGBO(51, 16, 16, 1),
-                                      Color.fromRGBO(93, 20, 20, 1),
-                                      Color.fromRGBO(142, 24, 24, 1),
-                                      Color.fromRGBO(175, 16, 16, 1),
-                                    ],
+
+                                Container(
+                                  width:
+                                      150 * (healthPercentage.clamp(0.0, 1.0)),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.centerLeft,
+                                      end: Alignment.centerRight,
+                                      stops: [0.0, 0.33, 0.67, 1.0],
+                                      colors: [
+                                        Color.fromRGBO(51, 16, 16, 1),
+                                        Color.fromRGBO(93, 20, 20, 1),
+                                        Color.fromRGBO(142, 24, 24, 1),
+                                        Color.fromRGBO(175, 16, 16, 1),
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 1,
+                                    ),
                                   ),
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 1,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                          Positioned.fill(
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 8),
-                                child: Text(
-                                  "$maxHealth/$maxHealth",
-                                  style: const TextStyle(
-                                    color: Color.fromRGBO(255, 245, 194, 1.0),
-                                    fontSize: 16,
-                                    fontFamily: 'Papyrus',
-                                    fontWeight: FontWeight.bold,
-                                    shadows: [
-                                      Shadow(
-                                        blurRadius: 2.0,
-                                        color: Colors.black,
-                                        offset: Offset(1.0, 1.0),
-                                      ),
-                                    ],
-                                  ),
+
+                          const SizedBox(width: 8),
+
+                          Text(
+                            "${maxHealth ?? 0}/${maxHealth ?? 0}",
+                            style: const TextStyle(
+                              color: Color.fromRGBO(255, 245, 194, 1.0),
+                              fontSize: 16,
+                              fontFamily: 'Papyrus',
+                              fontWeight: FontWeight.bold,
+                              shadows: [
+                                Shadow(
+                                  blurRadius: 2.0,
+                                  color: Colors.black,
+                                  offset: Offset(1.0, 1.0),
                                 ),
-                              ),
+                              ],
                             ),
                           ),
                         ],

@@ -80,7 +80,6 @@ class _CombatStatsBarState extends State<CombatStatsBar>
   Widget build(BuildContext context) {
     final currentHp = _getCurrentHp();
     final totalHp = _getTotalHp();
-    print("CombatStatsBar rebuilt with HP = ${_getCurrentHp()}");
     final hpPercentage = totalHp > 0 ? currentHp / totalHp : 0.0;
 
     return Container(

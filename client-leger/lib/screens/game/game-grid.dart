@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:client_leger/interfaces/game-objects.dart';
+import 'package:client_leger/interfaces/item-swap.dart';
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/interfaces/position.dart';
 import 'package:client_leger/screens/game/combat-modal.dart';
@@ -10,6 +12,7 @@ import 'package:client_leger/utils/constants/item-info/item-info.dart'
 import 'package:client_leger/utils/constants/tile-info/tile-info.dart'
     show gameTiles;
 import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
+import 'package:client_leger/widgets/dialogs/app_swap_item_dialog.dart';
 import 'package:flutter/material.dart';
 
 class GameGrid extends StatefulWidget {
@@ -34,6 +37,7 @@ class _GameGridState extends State<GameGrid> {
   StreamSubscription? _pathSub;
   StreamSubscription? _isMovingSub;
   StreamSubscription? _itemPlacementsSub;
+  StreamSubscription? _itemSwapInfoSub;
   StreamSubscription? _activePlayerSub;
   StreamSubscription? _toggleDoorSub;
   StreamSubscription? _isActionDoorToggledSub;
@@ -56,10 +60,13 @@ class _GameGridState extends State<GameGrid> {
   // A update isActionSelected
   int? timeRemaining;
   List<dynamic>? itemPlacements;
+  ItemSwapEvent? itemSwapEvent;
   Player? activePlayer;
   bool isActionDoorSelected = false;
   bool isActionAttackSelected = false;
   bool isInCombat = false;
+  late final Map<String, GameObject> gameObjectByImage;
+
   // bool _combatModalAlreadyOpened = false;
 
   bool _combatDialogOpen = false;
@@ -98,9 +105,71 @@ class _GameGridState extends State<GameGrid> {
     }
   }
 
+  GameObject getGameObjectFromImage(String path) => gameObjectByImage[path]!;
+
+  GameObject? findDroppedItem(
+    List<GameObject> oldInventory,
+    List<GameObject> newInventory,
+    GameObject foundItem,
+  ) {
+    final isFoundInNewInv = newInventory.any((item) => item.id == foundItem.id);
+
+    if (!isFoundInNewInv) {
+      return foundItem;
+    }
+
+    for (final oldItem in oldInventory) {
+      final stillExists = newInventory.any((item) => item.id == oldItem.id);
+      if (!stillExists) {
+        return oldItem;
+      }
+    }
+
+    return null;
+  }
+
+  void showTestSwapDialog(Player activePlayer, GameObject foundItem) async {
+    if (activePlayer.inventory.length != 2) return;
+    final inv0 = activePlayer.inventory[0]["image"] as String;
+    final inv1 = activePlayer.inventory[1]["image"] as String;
+    final oldInventory = activePlayer.inventory
+        .map<GameObject>((item) => GameObject.fromJson(item))
+        .toList();
+    final listInventoryImages = await AppSwapItemDialog.show(
+      context: context,
+      bigItemImage: foundItem.image,
+      inventoryImages: [inv0, inv1],
+    );
+
+    if (listInventoryImages == null) {
+      return;
+    }
+
+    List<GameObject> newInventoryFromDialog = listInventoryImages
+        .map((img) => getGameObjectFromImage(img))
+        .toList();
+
+    final droppedItem = findDroppedItem(
+      oldInventory,
+      newInventoryFromDialog,
+      foundItem,
+    );
+
+    if (droppedItem == null) return;
+
+    widget.gameRoomService.socket.emit("itemSwapped", {
+      "inventoryToUndo": oldInventory.map((item) => item.toJson()).toList(),
+      "newInventory": newInventoryFromDialog
+          .map((item) => item.toJson())
+          .toList(),
+      "droppedItem": droppedItem.id,
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    gameObjectByImage = {for (var g in gameItems) g.image: g};
     _bindToGameRoomService();
   }
 
@@ -168,9 +237,6 @@ class _GameGridState extends State<GameGrid> {
     ) {
       if (mounted) {
         setState(() {
-          this.isActivePlayer = widget.gameRoomService.isActivePlayer(
-            activePlayer,
-          );
           this.activePlayer = activePlayer;
         });
       }
@@ -217,6 +283,18 @@ class _GameGridState extends State<GameGrid> {
         setState(() {
           widget.room?["gameMap"]["itemPlacement"] = itemPlacements;
         });
+      }
+    });
+
+    _itemSwapInfoSub = widget.gameRoomService.itemSwapModal$.listen((
+      itemSwapModal,
+    ) {
+      if (itemSwapModal != null) {
+        itemSwapEvent = itemSwapModal;
+        showTestSwapDialog(
+          itemSwapEvent!.activePlayer,
+          itemSwapEvent!.foundItem,
+        );
       }
     });
 
@@ -323,6 +401,7 @@ class _GameGridState extends State<GameGrid> {
     _doorsTargetSub?.cancel();
     _playerAroundTargetSub?.cancel();
     _isCombatToggledSub?.cancel();
+    _itemSwapInfoSub?.cancel();
     _isInCombatSub?.cancel();
     _combatUiEventsSub?.cancel();
     widget.gameRoomService.dispose();
@@ -441,7 +520,6 @@ class _GameGridState extends State<GameGrid> {
                     height: 50,
                   ),
                 ),
-              // boolean crash quelque part mannque un isActionSelected ?
               if (isInPath(row, col) && isActivePlayer && timeRemaining == 0)
                 Container(
                   width: 16,

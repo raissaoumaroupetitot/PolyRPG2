@@ -1,12 +1,16 @@
 import 'dart:async';
 
+import 'package:client_leger/interfaces/action-data.dart';
 import 'package:client_leger/interfaces/attributes.dart';
+import 'package:client_leger/interfaces/game-objects.dart';
+import 'package:client_leger/interfaces/item-swap.dart';
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/interfaces/position.dart';
 import 'package:client_leger/interfaces/start-fight.dart';
 import 'package:client_leger/services/combat/combat.dart';
 
 import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/utils/constants/item-info/item-info.dart';
 import 'package:client_leger/utils/enums/tile-type.dart';
 import 'package:rxdart/subjects.dart';
 
@@ -21,7 +25,8 @@ class GameRoomService {
   CombatService? combatService;
 
   final _roomCtrl = StreamController<Map<String, dynamic>?>.broadcast();
-  final _itemsPlacementCtrl = StreamController<List<dynamic>>.broadcast();
+  final BehaviorSubject<List<dynamic>> _itemsPlacementCtrl =
+      BehaviorSubject<List<dynamic>>();
   final BehaviorSubject<List<dynamic>> _tilesGridCtrl =
       BehaviorSubject<List<dynamic>>();
   final BehaviorSubject<List<Position>> _reachableTilesCtrl =
@@ -42,6 +47,8 @@ class GameRoomService {
   final BehaviorSubject<bool> _doorAroundCtrl = BehaviorSubject<bool>();
   final BehaviorSubject<bool> _isActionDoorToggledCtrl =
       BehaviorSubject<bool>.seeded(false);
+  final BehaviorSubject<ItemSwapEvent?> _itemSwapModalCtrl =
+      BehaviorSubject<ItemSwapEvent?>.seeded(null);
 
   final _otherPlayerTurnCtrl = StreamController<String>.broadcast();
   final _endGameController = StreamController<Map<String, dynamic>>.broadcast();
@@ -52,11 +59,14 @@ class GameRoomService {
   final BehaviorSubject<List<Player>?> _listPlayerCtrl =
       BehaviorSubject<List<Player>?>();
   final _isActivePlayerCtrl = BehaviorSubject<bool>();
+  Stream<ItemSwapEvent?> get itemSwapModal$ => _itemSwapModalCtrl.stream;
 
   // COMBAT BEHAVIOR SUBJECT
   final BehaviorSubject<bool> _attackAroundCtrl = BehaviorSubject<bool>();
   final BehaviorSubject<List<Player>> _playerAroundCtrl =
       BehaviorSubject<List<Player>>.seeded([]);
+  final BehaviorSubject<bool> _combatInProgressCtrl =
+      BehaviorSubject<bool>.seeded(false);
   final BehaviorSubject<bool> _isActionAttackToggledCtrl =
       BehaviorSubject<bool>.seeded(false);
   final BehaviorSubject<bool> _isInCombatCtrl = BehaviorSubject<bool>.seeded(
@@ -95,6 +105,7 @@ class GameRoomService {
   Stream<bool> get isInCombat$ => _isInCombatCtrl.stream;
   Stream<Player?> get actualPlayerCombat$ => _firstCombatPlayerCtrl.stream;
   Stream<Player?> get opponentPlayer$ => _opponentPlayerCtrl.stream;
+  Stream<bool> get combatInProgress$ => _combatInProgressCtrl.stream;
 
   String otherPlayerName = "";
   Map<String, dynamic>? currentRoom;
@@ -168,6 +179,34 @@ class GameRoomService {
         }
       });
 
+      socket.on("openItemSwitchModal", (data) {
+        final playerWithItemToSwitch = Map<String, dynamic>.from(data);
+
+        final int foundItemId = playerWithItemToSwitch["foundItem"];
+
+        final notFoundItemNumber = -10000;
+        final GameObject foundObject = gameItems.firstWhere(
+          (obj) => obj.id == foundItemId,
+          orElse: () => GameObject(
+            id: notFoundItemNumber,
+            name: "UNKNOWN",
+            image: "",
+            description: "",
+          ),
+        );
+
+        if (foundObject.id == notFoundItemNumber) {
+          return;
+        }
+
+        _itemSwapModalCtrl.add(
+          ItemSwapEvent(
+            activePlayer: Player.fromJson(data["activePlayer"]),
+            foundItem: foundObject,
+          ),
+        );
+      });
+
       socket.on("reachableTiles", (allReachableTiles) {
         final tiles = (allReachableTiles as List)
             .map((tileJson) => Position.fromJson(tileJson))
@@ -215,6 +254,21 @@ class GameRoomService {
         }
       });
 
+      socket.on("botNavigation", (rawPath) {
+        if (rawPath is List) {
+          final path = rawPath
+              .map((p) => Position.fromJson(Map<String, dynamic>.from(p)))
+              .toList();
+
+          if (path.isNotEmpty) {
+            socket.emit(
+              "playerNavigation",
+              path.map((p) => p.toJson()).toList(),
+            );
+          }
+        }
+      });
+
       socket.on("endMovement", (_) {
         isMoving = false;
         _isMovingCtrl.add(isMoving);
@@ -254,6 +308,17 @@ class GameRoomService {
         }
       });
 
+      socket.on("botAttack", (raw) {
+        if (raw is Map<String, dynamic>) {
+          final data = ActionData.fromJson(Map<String, dynamic>.from(raw));
+
+          if (_activePlayerCtrl.hasValue &&
+              _activePlayerCtrl.value.uid == data.player.uid) {
+            socket.emit("combatAction", data.toJson());
+          }
+        }
+      });
+
       socket.on("startFight", (startFightData) {
         final fightData = StartFightData.fromJson(
           Map<String, dynamic>.from(startFightData),
@@ -282,12 +347,40 @@ class GameRoomService {
             if (currentPoints > 0) {
               final newPoints = currentPoints - 1;
               player.attributes.actionPoints = newPoints;
-              // combatService!.activePlayer.attributes.actionPoints = newPoints; A ENLEVER ?
               _activePlayerCtrl.add(player);
             }
           }
           _isActionAttackToggledCtrl.add(false);
           // _firstCombatPlayerCtrl.add()
+        }
+      });
+
+      socket.on("combatInProgress", (data) {
+        _combatInProgressCtrl.add(true);
+      });
+
+      socket.on("combatOver", (data) {
+        _combatInProgressCtrl.add(false);
+      });
+
+      socket.on("updateObjectsAfterCombat", (raw) {
+        if (raw is Map<String, dynamic>) {
+          final data = Map<String, dynamic>.from(raw);
+
+          final List<List<int>> newGrid = (data["newGrid"] as List)
+              .map((row) => List<int>.from(row))
+              .toList();
+
+          final pos = Position.fromJson(data["position"]);
+
+          _itemsPlacementCtrl.add(newGrid);
+
+          // Not necessary, maybe only for wall item
+          final currentGrid = List<List<int>>.from(_tilesGridCtrl.value);
+
+          currentGrid[pos.x][pos.y] = newGrid[pos.x][pos.y];
+
+          _tilesGridCtrl.add(currentGrid);
         }
       });
     });
@@ -492,7 +585,15 @@ class GameRoomService {
     socket.off("doorAround");
     socket.off("doorClicked");
     socket.off("attackAround");
+    socket.off("botAttack");
+    socket.off("botNavigation");
     socket.off("startFight");
+    socket.off("updateObjectsAfterCombat");
+    socket.off("openItemSwitchModal");
+    socket.off("drawGame");
+    socket.off("endGame");
+    socket.off("combatInProgress");
+    socket.off("combatOver");
 
     isMoving = false;
     isDoorAround = false;
@@ -512,10 +613,12 @@ class GameRoomService {
     _otherPlayerTurnCtrl.close();
     _positionActivePlayerCtrl.close();
     _itemsPlacementCtrl.close();
+    _itemSwapModalCtrl.close();
     _endGameController.close();
     _tilesGridCtrl.close();
     _isActionDoorToggledCtrl.close();
     _doorsTargetCtrl.close();
     _attackAroundCtrl.close();
+    _combatInProgressCtrl.close();
   }
 }

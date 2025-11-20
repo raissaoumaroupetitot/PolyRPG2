@@ -5,6 +5,7 @@ import 'package:client_leger/screens/game/turn-actions.dart';
 import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/screens/post-game-lobby/post-game-lobby.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:client_leger/widgets/combat/combat-in-progress.dart';
 import 'package:client_leger/widgets/post-game/end_game_winner_dialog.dart';
 import 'package:client_leger/widgets/time-turn-dialog/circular_timer_turn.dart';
 import 'package:flutter/material.dart';
@@ -349,10 +350,24 @@ class _GameState extends State<Game> {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    CircularTimerWidget(
-                      totalTimeInSeconds: 30,
-                      gameRoomService: widget.gameRoomService,
+                    StreamBuilder<bool>(
+                      stream: widget.gameRoomService.combatInProgress$,
+                      initialData: false,
+                      builder: (context, snapshot) {
+                        final combatActive = snapshot.data ?? false;
+
+                        return AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          child: combatActive
+                              ? const CombatInProgressIndicator()
+                              : CircularTimerWidget(
+                                  totalTimeInSeconds: 30,
+                                  gameRoomService: widget.gameRoomService,
+                                ),
+                        );
+                      },
                     ),
+
                     IngamePlayerSidebar(
                       gameRoomService: widget.gameRoomService,
                     ),
