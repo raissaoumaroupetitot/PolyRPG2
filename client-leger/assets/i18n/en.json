@@ -41,7 +41,7 @@
       "UNBLOCK_USER": "Unblock user?"
     },
     "MESSAGE": {
-      "NOT_ENOUGH_PLAYERS": "At least {{min}} players are required to start the game",
+      "NOT_ENOUGH_PLAYERS": "At least {min} players are required to start the game",
       "CONFIRM_START_GAME": "Are you sure you want to start the game?",
       "ROOM_LOCKED": "You must lock the room to start the game",
       "QUIT_GAME": "Do you want to quit the game?",
@@ -54,9 +54,9 @@
       "ADD_BOT_WHEN_LOCKED": "Unlock the waiting room before adding a virtual player",
       "QUIT_POST_GAME_LOBBY": "You would leave the end game page",
       "QUIT_MESSAGE_LOST_CHANGES": "All unsaved changes will be lost, are you sure you want to leave this page?",
-      "WINNER_ANNOUNCED": "The winner is {{winner}}",
+      "WINNER_ANNOUNCED": "The winner is {winner}",
       "CANCELED_MATCH": "The game has been canceled. You will be redirected to the main menu.",
-      "UNBLOCK_USER": "Do you want to unblock {{username}}?"
+      "UNBLOCK_USER": "Do you want to unblock {username}?"
     }
   },
   "GAME_CREATION": {
@@ -139,6 +139,7 @@
   "JOIN_PAGE": {
     "ENTER_CODE": "Enter game code",
     "JOIN": "Join",
+    "JOIN_CODE": "Join with code",
     "ERRORS": {
       "INVALID_FORMAT": "The code must be composed of 4 digits",
       "ROOM_NOT_FOUND": "The game does not exist",
@@ -155,6 +156,27 @@
     "NO_MSG": "No message yet",
     "UNFILTERED_JOURNAL": "Unfiltered Game Log",
     "FILTERED_JOURNAL": "Filtered Game Log"
+  },
+  "SESSION_LIST": {
+    "TITLE": "Games in waiting room",
+    "NO_SESSIONS": "No games at the moment",
+    "SCAN_QR_TOOLTIP": "Scan QR",
+    "NO_NAME": "Untitled game",
+    "DROP_IN_ENABLED": "Enabled",
+    "DROP_IN_DISABLED": "Disabled",
+    "AVAILABILITY": {
+      "PUBLIC": "Public",
+      "FRIENDS_ONLY": "Friends only",
+      "PRIVATE": "Private",
+      "UNKNOWN": "Unknown"
+    },
+    "MODE": {
+      "CLASSIC": "Classic",
+      "CTF": "CTF"
+    },
+    "GRID_DIMENSIONS": "{width} x {height}",
+    "PLAYERS_COUNT": "{current}/{max} players",
+    "JOIN": "Join"
   },
   "GAME": {
     "QUIT_GAME": "Quit Game",
@@ -201,20 +223,20 @@
     "LOGS": {
       "DEBUG_START": "Debug mode started.",
       "DEBUG_END": "Debug mode ended.",
-      "START_TURN": "Player {{playerName}}'s turn has started.",
-      "GIVE_UP": "{{playerName}} has abandoned the game.",
-      "OPEN_DOOR": "{{playerName}} opened a door.",
-      "CLOSE_DOOR": "{{playerName}} closed a door.",
-      "WIN_COMBAT": "{{playerName}} won the combat. The combat is over!",
-      "EVADE_COMBAT_FAIL": "{{playerName}} failed to escape.",
-      "EVADE_COMBAT_SUCCESS": "{{playerName}} successfully escaped.",
-      "NO_WINNER_COMBAT": "Combat ended with no winner between {{playerName}} and {{defenderName}}.",
-      "START_COMBAT": "{{playerName}} and {{defenderName}} entered combat.",
-      "ATTACK_FAIL": "{{playerName}} failed their attack.",
-      "ATTACK_SUCCESS": "{{playerName}} succeeded in their attack.",
-      "END_GAME": "Game over: {{playerNames}}",
-      "ITEM_PICKED_UP": "{{playerName}} picked up {{itemKey}}",
-      "COMBAT_RESULT": "Attack result: {{attack}} + {{attackDice}} (dice) = {{attackTotal}}\nDefense result: {{defense}} + {{defenseDice}} (dice) = {{defenseTotal}}",
+      "START_TURN": "Player {playerName}'s turn has started.",
+      "GIVE_UP": "{playerName} has abandoned the game.",
+      "OPEN_DOOR": "{playerName} opened a door.",
+      "CLOSE_DOOR": "{playerName} closed a door.",
+      "WIN_COMBAT": "{playerName} won the combat. The combat is over!",
+      "EVADE_COMBAT_FAIL": "{playerName} failed to escape.",
+      "EVADE_COMBAT_SUCCESS": "{playerName} successfully escaped.",
+      "NO_WINNER_COMBAT": "Combat ended with no winner between {playerName} and {defenderName}.",
+      "START_COMBAT": "{playerName} and {defenderName} entered combat.",
+      "ATTACK_FAIL": "{playerName} failed their attack.",
+      "ATTACK_SUCCESS": "{playerName} succeeded in their attack.",
+      "END_GAME": "Game over: {playerNames}",
+      "ITEM_PICKED_UP": "{playerName} picked up {itemKey}",
+      "COMBAT_RESULT": "Attack result: {attack} + {attackDice} (dice) = {attackTotal}\nDefense result: {defense} + {defenseDice} (dice) = {defenseTotal}",
       "UNKNOWN": "Unknown log message."
     },
     "CREATED_BY": "created by"
@@ -234,25 +256,25 @@
     "NO_FRIENDS": "You have no friends",
     "NO_FRIEND_REQUESTS": "You have no friend requests",
     "REMOVE_FRIEND_TITLE": "Remove Friend",
-    "REMOVE_FRIEND_MESSAGE": "Do you want to remove {{username}} from your friends list?",
+    "REMOVE_FRIEND_MESSAGE": "Do you want to remove {username} from your friends list?",
     "REMOVE_FRIEND_CANCEL": "Cancel",
     "REMOVE_FRIEND_CONFIRM": "Remove Friend",
     "BLOCK_USER_TITLE": "Block User",
-    "BLOCK_USER_MESSAGE_FRIEND": "Block {{username}}? This will also remove them from your friends.",
-    "BLOCK_USER_MESSAGE_OTHER": "Block {{username}}?",
+    "BLOCK_USER_MESSAGE_FRIEND": "Block {username}? This will also remove them from your friends.",
+    "BLOCK_USER_MESSAGE_OTHER": "Block {username}?",
     "BLOCK_USER_CANCEL": "Cancel",
     "BLOCK_USER_CONFIRM": "Block User",
     "USER_BLOCKED_TITLE": "User Blocked",
-    "USER_BLOCKED_MESSAGE": "{{username}} has been blocked",
+    "USER_BLOCKED_MESSAGE": "{username} has been blocked",
     "FRIEND_REQUEST_SENT_TITLE": "Request Sent",
     "FRIEND_REQUEST_SENT_MESSAGE": "You sent a friend request",
     "FRIEND_REQUEST_ACCEPTED_TITLE": "Friend Request Accepted",
-    "FRIEND_REQUEST_ACCEPTED_MESSAGE": "{{username}} is now your friend",
+    "FRIEND_REQUEST_ACCEPTED_MESSAGE": "{username} is now your friend",
     "FRIEND_REQUEST_REJECTED_TITLE": "Friend Request Rejected",
-    "FRIEND_REQUEST_REJECTED_MESSAGE": "You rejected the friend request from {{username}}",
-    "NOTIF_REQUEST_RECEIVED": "{{username}} sent you a friend request",
-    "NOTIF_REQUEST_ACCEPTED": "{{username}} accepted your friend request",
-    "NOTIF_REMOVED": "{{username}} removed you from their friends",
+    "FRIEND_REQUEST_REJECTED_MESSAGE": "You rejected the friend request from {username}",
+    "NOTIF_REQUEST_RECEIVED": "{username} sent you a friend request",
+    "NOTIF_REQUEST_ACCEPTED": "{username} accepted your friend request",
+    "NOTIF_REMOVED": "{username} removed you from their friends",
     "CLOSE": "Close",
     "BLOCKED_USERS": "Blocked Users",
     "NO_BLOCKED_USERS": "You haven't blocked any users",

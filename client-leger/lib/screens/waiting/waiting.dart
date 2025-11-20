@@ -182,7 +182,8 @@ class _WaitingPageState extends State<WaitingPage> {
                       children: [
                         Expanded(
                           child: optionCard(
-                            title: 'WAITING_PAGE.BOT_PROFILES.DEFENSIVE.TITLE'.tr(),
+                            title: 'WAITING_PAGE.BOT_PROFILES.DEFENSIVE.TITLE'
+                                .tr(),
                             asset: 'assets/images/objects/helm-of-darkness.jpg',
                             description:
                                 '${'WAITING_PAGE.BOT_PROFILES.DEFENSIVE.DESCRIPTION_1'.tr()}\n${'WAITING_PAGE.BOT_PROFILES.DEFENSIVE.DESCRIPTION_2'.tr()}',
@@ -193,7 +194,8 @@ class _WaitingPageState extends State<WaitingPage> {
                         const SizedBox(width: 16),
                         Expanded(
                           child: optionCard(
-                            title: 'WAITING_PAGE.BOT_PROFILES.AGGRESSIVE.TITLE'.tr(),
+                            title: 'WAITING_PAGE.BOT_PROFILES.AGGRESSIVE.TITLE'
+                                .tr(),
                             asset: 'assets/images/objects/zeus-lightning.jpg',
                             description:
                                 '${'WAITING_PAGE.BOT_PROFILES.AGGRESSIVE.DESCRIPTION_1'.tr()}\n${'WAITING_PAGE.BOT_PROFILES.AGGRESSIVE.DESCRIPTION_2'.tr()}',
@@ -466,8 +468,10 @@ class _WaitingPageState extends State<WaitingPage> {
                             if (!ok) {
                               await AppDialogs.showInfo(
                                 context: context,
-                                title: 'WAITING_PAGE.MAX_PLAYERS_CANT_UNLOCK'.tr(),
-                                message: 'WAITING_PAGE.MAX_PLAYERS_CANT_UNLOCK'.tr(),
+                                title: 'WAITING_PAGE.MAX_PLAYERS_CANT_UNLOCK'
+                                    .tr(),
+                                message: 'WAITING_PAGE.MAX_PLAYERS_CANT_UNLOCK'
+                                    .tr(),
                                 barrierDismissible: false,
                               );
                             }
@@ -542,7 +546,9 @@ class _WaitingPageState extends State<WaitingPage> {
                                     AppDialogs.showInfo(
                                       context: context,
                                       title: 'DIALOG.TITLE.START_GAME'.tr(),
-                                      message: 'DIALOG.MESSAGE.NOT_ENOUGH_PLAYERS'.tr(args: ['2']),
+                                      message:
+                                          'DIALOG.MESSAGE.NOT_ENOUGH_PLAYERS'
+                                              .tr(namedArgs: {'min': '2'}),
                                       barrierDismissible: false,
                                     );
                                     return;
@@ -551,7 +557,8 @@ class _WaitingPageState extends State<WaitingPage> {
                                     AppDialogs.showInfo(
                                       context: context,
                                       title: 'DIALOG.TITLE.START_GAME'.tr(),
-                                      message: 'DIALOG.MESSAGE.ROOM_LOCKED'.tr(),
+                                      message: 'DIALOG.MESSAGE.ROOM_LOCKED'
+                                          .tr(),
                                       barrierDismissible: false,
                                     );
                                     return;

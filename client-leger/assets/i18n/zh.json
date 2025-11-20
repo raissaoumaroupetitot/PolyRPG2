@@ -41,7 +41,7 @@
       "UNBLOCK_USER": "解除屏蔽用户?"
     },
     "MESSAGE": {
-      "NOT_ENOUGH_PLAYERS": "至少需要 {{min}} 名玩家才能开始游戏",
+  "NOT_ENOUGH_PLAYERS": "至少需要 {min} 名玩家才能开始游戏",
       "CONFIRM_START_GAME": "你确定要开始游戏吗?",
       "ROOM_LOCKED": "你必须锁定房间才能开始游戏",
       "QUIT_GAME": "你想退出游戏吗?",
@@ -134,6 +134,7 @@
   "JOIN_PAGE": {
     "ENTER_CODE": "请输入房间代码",
     "JOIN": "加入",
+    "JOIN_CODE": "使用代码加入",
     "ERRORS": {
       "INVALID_FORMAT": "代码必须由4位数字组成",
       "ROOM_NOT_FOUND": "游戏不存在",
@@ -150,6 +151,27 @@
     "NO_MSG": "暂无消息",
     "UNFILTERED_JOURNAL": "未过滤游戏日志",
     "FILTERED_JOURNAL": "已过滤游戏日志"
+  },
+  "SESSION_LIST": {
+    "TITLE": "等待中的房间",
+    "NO_SESSIONS": "目前没有房间",
+    "SCAN_QR_TOOLTIP": "扫描二维码",
+    "NO_NAME": "未命名游戏",
+    "DROP_IN_ENABLED": "已启用",
+    "DROP_IN_DISABLED": "已禁用",
+    "AVAILABILITY": {
+      "PUBLIC": "公开",
+      "FRIENDS_ONLY": "仅限好友",
+      "PRIVATE": "私人",
+      "UNKNOWN": "未知"
+    },
+    "MODE": {
+      "CLASSIC": "经典",
+      "CTF": "夺旗"
+    },
+    "GRID_DIMENSIONS": "{{width}} x {{height}}",
+    "PLAYERS_COUNT": "{{current}}/{{max}} 玩家",
+    "JOIN": "加入"
   },
   "GAME": {
     "QUIT_GAME": "退出游戏",

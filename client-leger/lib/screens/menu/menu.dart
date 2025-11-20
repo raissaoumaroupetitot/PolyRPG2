@@ -1,16 +1,14 @@
-import 'package:client_leger/screens/post-game-lobby/post-game-lobby.dart';
+// Imports intentionally minimized; ServiceLocator not required here anymore.
 import 'package:client_leger/services/singleton/service-locator.dart';
-import 'package:client_leger/widgets/buttons/build-action-button.dart';
-import 'package:client_leger/widgets/friends/friends-channel.dart';
-import 'package:client_leger/widgets/menu/menu_overlay_panel.dart';
 import 'package:client_leger/widgets/menu/team_credits_footer.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/images/background_manager.dart';
 import 'package:client_leger/widgets/buttons/menu-action-button.dart';
 import 'package:client_leger/screens/create-game/create-game.dart';
+import 'package:client_leger/screens/session-list/session-list.dart';
+// ignore: unused_import
 import 'package:client_leger/screens/join-session/join-session.dart';
 
-import 'package:client_leger/screens/authenticate/authenticate.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/screens/shop/shop.dart';
@@ -52,9 +50,10 @@ class _MenuPageState extends State<MenuPage> {
 
   Future<void> _loadUserLanguage() async {
     try {
-      final shopService = _shop; // Create instance or get from service locator if you have one
+      final shopService =
+          _shop; // Create instance or get from service locator if you have one
       final selectedLang = await shopService.getSelectedLanguage();
-      
+
       if (mounted && selectedLang != null) {
         await context.setLocale(Locale(selectedLang));
       }
@@ -154,7 +153,8 @@ class _MenuPageState extends State<MenuPage> {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) => JoinSession(),
+                                          builder: (context) =>
+                                              const SessionListPage(),
                                         ),
                                       );
                                     },
