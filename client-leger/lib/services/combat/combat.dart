@@ -215,7 +215,13 @@ class CombatService {
       socket.on("updateStats", (data) {
         if (data is Map<String, dynamic>) {
           final parsed = Map<String, dynamic>.from(data);
-          final combatPlayers = CombatPlayers.fromJson(parsed);
+          final attacker = parsed["attacker"] ?? parsed["winner"];
+          final defender = parsed["defender"] ?? parsed["loser"];
+
+          final combatPlayers = CombatPlayers(
+            attacker: Player.fromJson(attacker),
+            defender: Player.fromJson(defender),
+          );
 
           if (isAttacker(activePlayer)) {
             activePlayer.attributes.attack =

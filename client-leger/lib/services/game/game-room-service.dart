@@ -123,6 +123,19 @@ class GameRoomService {
           findFirstActifPlayerName(allPlayers);
         }
         onBeforeStartTurn();
+        if (data["gameMap"]?["tiles"] != null) {
+          final tiles = (data["gameMap"]["tiles"] as List)
+              .map((row) => List<int>.from(row))
+              .toList();
+          _tilesGridCtrl.add(tiles);
+        }
+
+        if (data["gameMap"]?["itemPlacement"] != null) {
+          final items = (data["gameMap"]["itemPlacement"] as List)
+              .map((row) => List<int>.from(row))
+              .toList();
+          _itemsPlacementCtrl.add(items);
+        }
       });
       socket.on("updateAllPlayers", (data) {
         final allPlayers = _parsePlayerList(data);
@@ -371,16 +384,7 @@ class GameRoomService {
               .map((row) => List<int>.from(row))
               .toList();
 
-          final pos = Position.fromJson(data["position"]);
-
           _itemsPlacementCtrl.add(newGrid);
-
-          // Not necessary, maybe only for wall item
-          final currentGrid = List<List<int>>.from(_tilesGridCtrl.value);
-
-          currentGrid[pos.x][pos.y] = newGrid[pos.x][pos.y];
-
-          _tilesGridCtrl.add(currentGrid);
         }
       });
     });
