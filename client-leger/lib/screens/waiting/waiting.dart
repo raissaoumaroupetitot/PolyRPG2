@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:client_leger/screens/game/game.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
+import 'package:client_leger/widgets/challenge-card/challenge-card.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
@@ -487,7 +489,22 @@ class _WaitingPageState extends State<WaitingPage> {
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Players area on the left
+                              // Chat panel moved to the LEFT
+                              Flexible(
+                                flex: 2,
+                                child: SizedBox(
+                                  height: double.infinity,
+                                  child: WaitingChat(
+                                    roomCode: widget.roomCode,
+                                    username: _username,
+                                    compact: true,
+                                    reactionsGrid: true,
+                                    reactionsGridColumns: 2,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              // Players area in the middle/right
                               Expanded(
                                 flex: 7,
                                 child: Builder(
@@ -510,33 +527,28 @@ class _WaitingPageState extends State<WaitingPage> {
                                         );
                                       },
                                     );
-                                    // If there is only one player, gently nudge the card left
-                                    // so it appears closer to the page center instead of too far right.
+                                    // If there is only one player, adjust positioning
                                     return (_players.length == 1)
                                         ? Transform.translate(
-                                            offset: const Offset(130, 0),
+                                            offset: const Offset(-50, 0),
                                             child: row,
                                           )
                                         : row;
                                   },
                                 ),
                               ),
-                              // Chat panel moved to the right
-                              Flexible(
-                                flex: 2,
-                                child: SizedBox(
-                                  height: double.infinity,
-                                  child: WaitingChat(
-                                    roomCode: widget.roomCode,
-                                    username: _username,
-                                    compact: true,
-                                    reactionsGrid: true,
-                                    reactionsGridColumns: 2,
-                                  ),
-                                ),
-                              ),
                             ],
                           ),
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: ChallengeCard(
+                              challenge: ChallengesConstants
+                                  .challenges[0],
+                              currentValue: 0,
+                            ),
+                          ),
+                          // Admin controls (start button) remain at bottom center
                           if (_isAdmin)
                             Align(
                               alignment: Alignment.bottomCenter,
