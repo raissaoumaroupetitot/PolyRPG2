@@ -142,20 +142,18 @@ class _TurnActionsState extends State<TurnActions> {
                   ]
                 : [],
           ),
-          child: ClipOval(
-            child: TurnAction(
-              actionText: 'Porte',
-              enabled:
-                  isPlayerActive &&
-                  !isDisabledBecauseOfPopup &&
-                  isDoorAround &&
-                  hasActionPoints,
-              imagePath: 'assets/images/icones/door-button.jpg',
-              onTap: () {
-                if (!isPlayerActive) return;
-                widget.gameRoomService.toggleActionDoorSelected();
-              },
-            ),
+          child: TurnAction(
+            actionText: 'Porte',
+            enabled:
+                isPlayerActive &&
+                !isDisabledBecauseOfPopup &&
+                isDoorAround &&
+                hasActionPoints,
+            imagePath: 'assets/images/icones/door-button.jpg',
+            onTap: () {
+              if (!isPlayerActive) return;
+              widget.gameRoomService.toggleActionDoorSelected();
+            },
           ),
         ),
 
@@ -177,20 +175,18 @@ class _TurnActionsState extends State<TurnActions> {
                   ]
                 : [],
           ),
-          child: ClipOval(
-            child: TurnAction(
-              actionText: 'Attaquer',
-              imagePath: 'assets/images/icones/action.png',
-              enabled:
-                  isPlayerActive &&
-                  !isDisabledBecauseOfPopup &&
-                  isPlayerAround &&
-                  hasActionPoints,
-              onTap: () {
-                if (!isPlayerActive) return;
-                widget.gameRoomService.toggleActionCombatSelected();
-              },
-            ),
+          child: TurnAction(
+            actionText: 'Attaquer',
+            imagePath: 'assets/images/icones/action.png',
+            enabled:
+                isPlayerActive &&
+                !isDisabledBecauseOfPopup &&
+                isPlayerAround &&
+                hasActionPoints,
+            onTap: () {
+              if (!isPlayerActive) return;
+              widget.gameRoomService.toggleActionCombatSelected();
+            },
           ),
         ),
         const SizedBox(width: 10),
