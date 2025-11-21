@@ -34,15 +34,9 @@ class ChallengeCard extends StatelessWidget {
                 : LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      palette.secondaryVeryDark,
-                      palette.secondaryDark,
-                    ],
+                    colors: [palette.secondaryVeryDark, palette.secondaryDark],
                   ),
-            border: Border.all(
-              color: palette.primary,
-              width: 2,
-            ),
+            border: Border.all(color: palette.primary, width: 2),
             borderRadius: BorderRadius.circular(8),
             boxShadow: [
               BoxShadow(
@@ -91,7 +85,7 @@ class ChallengeCard extends StatelessWidget {
                   ],
                 ),
               ),
-              
+
               // Body
               Padding(
                 padding: EdgeInsets.all(8),
@@ -100,7 +94,9 @@ class ChallengeCard extends StatelessWidget {
                   children: [
                     // Description
                     Text(
-                      challenge.description.tr(namedArgs: {'goal': challenge.goal.toString()}),
+                      challenge.description.tr(
+                        namedArgs: {'goal': challenge.goal.toString()},
+                      ),
                       style: TextStyle(
                         color: palette.secondaryText,
                         fontFamily: FontFamily.PAPYRUS,
@@ -110,7 +106,7 @@ class ChallengeCard extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 1.6),
-                    
+
                     // Progress section
                     Column(
                       children: [
@@ -138,51 +134,31 @@ class ChallengeCard extends StatelessWidget {
                           ],
                         ),
                         SizedBox(height: 3.2),
-                        
+
                         // Progress bar
                         Container(
-                          height: 3.2,
+                          height: 8,
                           decoration: BoxDecoration(
                             color: palette.secondaryVeryDark,
-                            borderRadius: BorderRadius.circular(1.6),
+                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                              color: palette.primaryVeryDark,
+                              color: palette.secondary,
                               width: 2,
                             ),
                           ),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(4.8),
-                            child: Stack(
-                              children: [
-                                FractionallySizedBox(
-                                  widthFactor: progressPercentage,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: palette.primaryGradientColors,
-                                        stops: palette.primaryGradientStops,
-                                      ),
-                                    ),
-                                    child: Stack(
-                                      children: [
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              begin: Alignment.topCenter,
-                                              end: Alignment.bottomCenter,
-                                              colors: [
-                                                Colors.white.withOpacity(0.3),
-                                                Colors.transparent,
-                                              ],
-                                              stops: [0.0, 0.5],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                            borderRadius: BorderRadius.circular(4),
+                            child: Align(
+                              alignment: Alignment
+                                  .centerLeft, 
+                              child: FractionallySizedBox(
+                                widthFactor: progressPercentage,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: palette.primary,
                                   ),
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
@@ -198,31 +174,3 @@ class ChallengeCard extends StatelessWidget {
     );
   }
 }
-
-// Example usage
-// class ChallengeCardExample extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     final challenge = Challenge(
-//       id: '1',
-//       key: 'lala',
-//       title: 'First Steps',
-//       description: 'Complete your first {goal} tasks',
-//       goal: 10,
-//       reward: 100,
-//     );
-
-//     return Scaffold(
-//       backgroundColor: Color(0xFF0f0f1e),
-//       body: Center(
-//         child: ChallengeCard(
-//           challenge: challenge,
-//           currentValue: 7,
-//           onInfoPressed: () {
-//             print('Info button pressed');
-//           },
-//         ),
-//       ),
-//     );
-//   }
-// }

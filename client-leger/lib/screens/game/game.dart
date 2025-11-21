@@ -108,13 +108,11 @@ class _GameState extends State<Game> {
       MaterialPageRoute(
         builder: (context) => PostGameLobby(
           gameRoomService: widget.gameRoomService,
-          postGameAttributes:
-              getPlayerStatAttributes(),
+          postGameAttributes: getPlayerStatAttributes(),
         ),
       ),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -380,13 +378,42 @@ class _GameState extends State<Game> {
                     StreamBuilder<List<Player>?>(
                       stream: widget.gameRoomService.listPlayers$,
                       builder: (context, snapshot) {
-                        final localPlayer = widget.gameRoomService.getLocalPlayer();
-                        final challenge = localPlayer?.assignedChallenge ?? 
-                                        ChallengesConstants.challenges[0];
-                        
+                        final localPlayer = widget.gameRoomService
+                            .getLocalPlayer();
+                        final challenge =
+                            localPlayer?.assignedChallenge ??
+                            ChallengesConstants.challenges[0];
+                        int currentValue = 0;
+
+                        switch (challenge.id) {
+                          case 0:
+                            currentValue =
+                                localPlayer?.positionHistory.toSet().length ??
+                                0;
+                            break;
+                          case 1:
+                            currentValue =
+                                localPlayer?.postGameStats?["evasions"] ?? 0;
+                            break;
+                          case 2:
+                            currentValue =
+                                localPlayer?.collectedItems.length ?? 0;
+                            break;
+                          case 3:
+                            currentValue =
+                                localPlayer?.postGameStats?["victories"] ?? 0;
+                            break;
+                          case 4:
+                            currentValue =
+                                676767; // TODO: Replace with actual door interaction count
+                            break;
+                          default:
+                            currentValue = 0;
+                        }
+
                         return ChallengeCard(
                           challenge: challenge,
-                          currentValue: 1,
+                          currentValue: currentValue,
                         );
                       },
                     ),
@@ -410,7 +437,11 @@ class _GameState extends State<Game> {
 
 List<PostGameAttribute> getPlayerStatAttributes() {
   return [
-    PostGameAttribute(id: '1', key: 'combats', displayText: 'POST_GAME_LOBBY.STATS.COMBATS'),
+    PostGameAttribute(
+      id: '1',
+      key: 'combats',
+      displayText: 'POST_GAME_LOBBY.STATS.COMBATS',
+    ),
     PostGameAttribute(
       id: '2',
       key: 'wdl',
@@ -418,8 +449,16 @@ List<PostGameAttribute> getPlayerStatAttributes() {
       isGrouped: true,
       groupKeys: ['victories', 'draws', 'defeats'],
     ),
-    PostGameAttribute(id: '5', key: 'damageDealt', displayText: 'POST_GAME_LOBBY.STATS.DMG_DEALT'),
-    PostGameAttribute(id: '6', key: 'damageTaken', displayText: 'POST_GAME_LOBBY.STATS.DMG_TAKEN'),
+    PostGameAttribute(
+      id: '5',
+      key: 'damageDealt',
+      displayText: 'POST_GAME_LOBBY.STATS.DMG_DEALT',
+    ),
+    PostGameAttribute(
+      id: '6',
+      key: 'damageTaken',
+      displayText: 'POST_GAME_LOBBY.STATS.DMG_TAKEN',
+    ),
     PostGameAttribute(
       id: '7',
       key: 'itemsObtained',
