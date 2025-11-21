@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/models/post_game_attribute.dart';
 import 'package:client_leger/screens/game/turn-actions.dart';
 import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/screens/post-game-lobby/post-game-lobby.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
+import 'package:client_leger/widgets/challenge-card/challenge-card.dart';
 import 'package:client_leger/widgets/post-game/end_game_winner_dialog.dart';
 import 'package:client_leger/widgets/time-turn-dialog/circular_timer_turn.dart';
 import 'package:flutter/material.dart';
@@ -111,6 +114,7 @@ class _GameState extends State<Game> {
       ),
     );
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -372,6 +376,19 @@ class _GameState extends State<Game> {
                     CircularTimerWidget(
                       totalTimeInSeconds: 30,
                       gameRoomService: widget.gameRoomService,
+                    ),
+                    StreamBuilder<List<Player>?>(
+                      stream: widget.gameRoomService.listPlayers$,
+                      builder: (context, snapshot) {
+                        final localPlayer = widget.gameRoomService.getLocalPlayer();
+                        final challenge = localPlayer?.assignedChallenge ?? 
+                                        ChallengesConstants.challenges[0];
+                        
+                        return ChallengeCard(
+                          challenge: challenge,
+                          currentValue: 1,
+                        );
+                      },
                     ),
                     IngamePlayerSidebar(
                       gameRoomService: widget.gameRoomService,

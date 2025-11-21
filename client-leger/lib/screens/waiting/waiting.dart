@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:client_leger/models/challenge.dart';
 import 'package:client_leger/screens/game/game.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
@@ -363,6 +364,15 @@ class _WaitingPageState extends State<WaitingPage> {
     return (minW, maxW);
   }
 
+  Challenge? getChallenge() {
+    for (final player in _players) {
+      if (player.id == SocketService.I.id) {
+        return player.assignedChallenge;
+      }
+    }
+    return ChallengesConstants.challenges[0];
+  }
+
   @override
   void dispose() {
     // Cancel subscriptions
@@ -538,13 +548,12 @@ class _WaitingPageState extends State<WaitingPage> {
                                 ),
                               ),
                             ],
-                          ),
+                          ), 
                           Positioned(
                             bottom: 0,
                             right: 0,
                             child: ChallengeCard(
-                              challenge: ChallengesConstants
-                                  .challenges[0],
+                              challenge: getChallenge() ?? ChallengesConstants.challenges[0],
                               currentValue: 0,
                             ),
                           ),

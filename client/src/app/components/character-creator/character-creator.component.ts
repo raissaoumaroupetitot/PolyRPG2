@@ -211,16 +211,6 @@ export class CharacterCreatorComponent implements OnInit, OnDestroy {
     this.attributes = this.attributesService.getAttributes();
   }
 
-  // TODO: temporary
-  showPossibleChallenges(): Challenge[] {
-    if (!this.selectedGame) {
-      return [];
-    }
-    const doors = this.tileService.findTotalDoors(this.selectedGame.tiles);
-    const challenges = doors > 0 ? CHALLENGES : CHALLENGES.slice(0, -1);
-    return challenges;
-  }
-
   assignRandomChallenge(): Challenge {
     const doors = this.tileService.findTotalDoors(
       this.selectedGame?.tiles || [[]]

@@ -14,6 +14,36 @@ class Challenge {
     required this.goal,
     required this.reward,
   });
+
+  factory Challenge.fromJson(Map<String, dynamic> json) {
+    return Challenge(
+      id: json['id'] as int,
+      key: _parseKey(json['key']),
+      title: json['title'] as String,
+      description: json['description'] as String,
+      goal: json['goal'] as int,
+      reward: json['reward'] as int,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'key': key.value,
+      'title': title,
+      'description': description,
+      'goal': goal,
+      'reward': reward,
+    };
+  }
+
+  static ChallengeKey _parseKey(dynamic keyValue) {
+    final keyStr = keyValue.toString();
+    return ChallengeKey.values.firstWhere(
+      (e) => e.value == keyStr,
+      orElse: () => ChallengeKey.visitedTiles,
+    );
+  }
 }
 
 enum ChallengeKey {

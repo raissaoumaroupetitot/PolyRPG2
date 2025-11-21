@@ -1,3 +1,4 @@
+import 'package:client_leger/services/challenge/challenge_service.dart';
 import 'package:client_leger/services/feedback/feedback_service.dart';
 import 'package:client_leger/services/join_game/join_game_service.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
@@ -226,6 +227,7 @@ class _JoinSessionState extends State<JoinSession> {
                 isBot: false,
                 status: 'regular-player',
                 behavior: 'sentient',
+                assignedChallenge: ChallengeService.assignRandomChallenge()
               );
 
               if (context.mounted) {

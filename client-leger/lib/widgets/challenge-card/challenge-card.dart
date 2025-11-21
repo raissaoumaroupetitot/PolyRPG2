@@ -22,7 +22,7 @@ class ChallengeCard extends StatelessWidget {
       valueListenable: ThemeConfig.palette,
       builder: (context, palette, _) {
         return Container(
-          width: 288, // 18rem * 16px
+          width: 288,
           decoration: BoxDecoration(
             gradient: palette.backgroundGradientColors != null
                 ? LinearGradient(
