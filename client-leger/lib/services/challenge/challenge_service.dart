@@ -27,10 +27,9 @@ class ChallengeService {
         return victories > goal ? goal : victories;
 
       case 4:
-        // TODO: Replace with actual door interaction count
-        final doorCount = 0; // player?.postGameStats?["doorsInteracted"] ?? 0;
+        final doorsInteracted = player?.postGameStats?["doorsInteracted"] ?? 0;
         final goal = challenge?.goal ?? 0;
-        return doorCount > goal ? goal : doorCount;
+        return doorsInteracted > goal ? goal : doorsInteracted;
 
       default:
         return 0;

@@ -47,9 +47,9 @@ class ChallengesConstants {
   final fakeChallenge = Challenge(
       id: 5,
       key: ChallengeKey.doorsInteracted,
-      title: "Fake challenge",
-      description: "This is a fake challenge",
+      title: "-",
+      description: "-",
       goal: 1,
-      reward: 50,
+      reward: 0,
   );
 }

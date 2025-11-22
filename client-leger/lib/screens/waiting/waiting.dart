@@ -336,8 +336,12 @@ class _WaitingPageState extends State<WaitingPage> {
     );
     _service.initialize();
     _bindToService();
-    //_service.requestRoomInfo();
-    _service.join(); // ???
+
+    Future.delayed(const Duration(milliseconds: 100), () {
+        if (mounted) {
+          _service.requestRoomInfo();
+        }
+    });
   }
 
   Future<void> _initializeUsername() async {
