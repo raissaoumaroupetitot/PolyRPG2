@@ -278,6 +278,12 @@ class CombatService {
     CombatPlayers combatPlayers,
     bool isActivePlayerAttacker,
   ) {
+    combatPlayers.attacker.attributes.currentHp =
+        combatPlayers.attacker.attributes.totalHp;
+
+    combatPlayers.defender.attributes.currentHp =
+        combatPlayers.defender.attributes.totalHp;
+
     activePlayer = isActivePlayerAttacker
         ? combatPlayers.attacker
         : combatPlayers.defender;
@@ -336,7 +342,8 @@ class CombatService {
   }
 
   void resetPlayerHp(Player p1, Player p2) {
-    // Reset HP logic if needed
+    p1.attributes.currentHp = p1.attributes.totalHp;
+    p2.attributes.currentHp = p2.attributes.totalHp;
   }
 
   bool isCurrentTurn() {
