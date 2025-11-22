@@ -3,6 +3,7 @@ import { ChatService } from '@app/services/chat/chat.service';
 import { RoomService } from '@app/services/room/room.service';
 import { PrivateRoomService } from '@app/services/private-room/private-room.service';
 import { GameService } from '@app/services/game/game.service';
+import { UserService } from '@app/services/user/user.service';
 import { ServerToClientEvent } from '@common/socket.events';
 import { MessageType } from '@common/interfaces/message-type';
 import { Injectable, forwardRef, Inject } from '@nestjs/common';
@@ -16,6 +17,7 @@ export class MessageService {
         private privateRoomService: PrivateRoomService,
         @Inject(forwardRef(() => GameService))
         private gameService: GameService,
+        private userService: UserService,
     ) {}
 
     async onMessageReceived(client: Socket, server: Server, message: IMessage) {
@@ -24,12 +26,23 @@ export class MessageService {
             return;
         }
 
-        const authenticatedUsername = client.data.username;
+        const storedUsername = client.data.username;
         const authenticatedUserId = client.data.userId;
 
-        if (!authenticatedUsername || !authenticatedUserId) {
+        if (!authenticatedUserId) {
             client.emit(ServerToClientEvent.ErrorMessage, 'Informations utilisateur manquantes');
             return;
+        }
+
+        const resolvedUsername = await this.resolveUsername(authenticatedUserId, storedUsername);
+
+        if (!resolvedUsername) {
+            client.emit(ServerToClientEvent.ErrorMessage, "Impossible d'identifier l'utilisateur");
+            return;
+        }
+
+        if (storedUsername !== resolvedUsername) {
+            client.data.username = resolvedUsername;
         }
 
         const serverTimestamp = new Date();
@@ -40,7 +53,7 @@ export class MessageService {
                 processedMessage = {
                     ...message,
                     roomId: 'global',
-                    username: authenticatedUsername,
+                    username: resolvedUsername,
                     senderUid: authenticatedUserId,
                     timestamp: serverTimestamp,
                 };
@@ -61,7 +74,7 @@ export class MessageService {
                 processedMessage = {
                     ...message,
                     roomId: message.roomId,
-                    username: authenticatedUsername,
+                    username: resolvedUsername,
                     senderUid: authenticatedUserId,
                     timestamp: serverTimestamp,
                 };
@@ -80,7 +93,7 @@ export class MessageService {
                 processedMessage = {
                     ...message,
                     roomId: room.roomId,
-                    username: authenticatedUsername,
+                    username: resolvedUsername,
                     senderUid: authenticatedUserId,
                     timestamp: serverTimestamp,
                 };
@@ -99,7 +112,7 @@ export class MessageService {
                 processedMessage = {
                     ...message,
                     roomId: room.roomId,
-                    username: authenticatedUsername,
+                    username: resolvedUsername,
                     senderUid: authenticatedUserId,
                     timestamp: serverTimestamp,
                 };
@@ -217,5 +230,18 @@ export class MessageService {
                 `Échec de l’envoi du message ${message.type}: ${error.message}`,
             );
         }
+    }
+
+    private async resolveUsername(userId: string, fallback?: string | null): Promise<string | null> {
+        try {
+            const userAccount = await this.userService.getUserAccount(userId);
+            if (userAccount?.username) {
+                return userAccount.username;
+            }
+        } catch {
+            // Ignore errors and fall back to the cached username
+        }
+
+        return fallback ?? null;
     }
 }
