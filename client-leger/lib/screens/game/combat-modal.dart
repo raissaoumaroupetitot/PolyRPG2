@@ -8,19 +8,17 @@ import 'package:client_leger/widgets/combat/circular_timer_turn.dart';
 import 'package:client_leger/widgets/combat/dice.dart';
 
 class CombatModalWidget extends StatefulWidget {
-  final Player activePlayer;
-  final Player opponent;
   final VoidCallback onClose;
   final Function() onAttack;
   final Function() onEvade;
-  
+  final CombatService combatService;
+
   const CombatModalWidget({
     Key? key,
-    required this.activePlayer,
-    required this.opponent,
     required this.onClose,
     required this.onAttack,
     required this.onEvade,
+    required this.combatService,
   }) : super(key: key);
 
   @override
@@ -28,55 +26,78 @@ class CombatModalWidget extends StatefulWidget {
 }
 
 class _CombatModalWidgetState extends State<CombatModalWidget> {
+  // late final Player activePlayer;
+  // late final Player opponent;
   late CombatService _combatService;
-  late StreamSubscription _combatSubscription;
-  int combatTurnTime = 30;
-  
+  late StreamSubscription _combatTimeRemainingSub;
+  // String turnMessage = "";
+  int combatTurnTime = 5; // OU DYNAMIC ET VALEUR VIDE A VOIR
+
+  StreamSubscription? _combatResultSub;
+
+  StreamSubscription? _combatStatusSub;
+  StreamSubscription? _opponentSub;
+
   @override
   void initState() {
     super.initState();
-    _combatService = CombatService(
-      activePlayer: widget.activePlayer,
-      opponent: widget.opponent,
-    );
-    _combatService.initSocketListeners();
-    
-    _combatSubscription = _combatService.combatTurnTimeStream.listen((time) {
+    _combatService = widget.combatService;
+    _combatTimeRemainingSub = _combatService.combatTurnTimeStream.listen((
+      time,
+    ) {
+      if (mounted) {
+        setState(() {
+          combatTurnTime = time;
+        });
+      }
+    });
+
+    _combatService.opponent$.listen((_) {
+      if (mounted) setState(() {});
+    });
+
+    _combatService.turnMessage$.listen((_) {
+      if (mounted) setState(() {});
+    });
+
+    _combatResultSub = _combatService.combatResultDetails$.listen((
+      combatResult,
+    ) {
+      if (!mounted || combatResult == null) return;
+
       setState(() {
-        combatTurnTime = time;
+        final isActivePlayerAttacker = _combatService.isAttacker(
+          _combatService.activePlayer,
+        );
+
+        if (isActivePlayerAttacker) {
+          _combatService.activePlayerResult = combatResult.attackValues;
+          _combatService.opponentResult = combatResult.defenseValues;
+        } else {
+          _combatService.activePlayerResult = combatResult.defenseValues;
+          _combatService.opponentResult = combatResult.attackValues;
+        }
       });
     });
+
+    _combatService.canAttackOrEvade$.listen((_) {
+      if (mounted) setState(() {});
+    });
+
+    _combatService.activePlayerInCombat$.listen((_) {
+      if (mounted) setState(() {});
+    });
   }
-  
+
   @override
   void dispose() {
     _combatService.removeListeners();
-    _combatSubscription.cancel();
+    _combatTimeRemainingSub.cancel();
+    _combatResultSub?.cancel();
+    _combatStatusSub?.cancel();
+    _opponentSub?.cancel();
+
     super.dispose();
-  }
-  
-  bool canEvade() {
-    return _combatService.isCurrentTurn() && 
-           _combatService.evasionLeft() && 
-           _combatService.canAttackOrEvade;
-  }
-  
-  bool canAttack() {
-    return _combatService.isCurrentTurn() && _combatService.canAttackOrEvade;
-  }
-  
-  void triggerAttack() {
-    if (_combatService.canAttackOrEvade) {
-      widget.onAttack();
-    }
-    _combatService.canAttackOrEvade = false;
-  }
-  
-  void triggerEvade() {
-    if (_combatService.canAttackOrEvade) {
-      widget.onEvade();
-    }
-    _combatService.canAttackOrEvade = false;
   }
 
   String _getAvatarUrl(dynamic avatar) {
@@ -89,17 +110,13 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    
+
     return Container(
       width: size.width * 0.8,
       height: size.height * 0.9,
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            Color(0xFF121211),
-            Color(0xFF282424),
-            Color(0xFF514c3e),
-          ],
+          colors: [Color(0xFF121211), Color(0xFF282424), Color(0xFF514c3e)],
           stops: [0.0, 0.5, 1.0],
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
@@ -111,46 +128,37 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
           Column(
             children: [
               // Top Section (20%)
-              Expanded(
-                flex: 20,
-                child: _buildTopSection(),
-              ),
+              Expanded(flex: 20, child: _buildTopSection()),
               // Middle Section (50%)
-              Expanded(
-                flex: 50,
-                child: _buildMiddleSection(),
-              ),
+              Expanded(flex: 50, child: _buildMiddleSection()),
               // Bottom Section (30%)
-              Expanded(
-                flex: 30,
-                child: _buildBottomSection(),
-              ),
+              Expanded(flex: 30, child: _buildBottomSection()),
             ],
           ),
           // Turn Message Overlay
           _buildTurnMessage(),
           // Close Button
-          Positioned(
-            top: 10,
-            right: 10,
-            child: IconButton(
-              icon: Icon(Icons.close, color: Colors.white, size: 24),
-              onPressed: widget.onClose,
-            ),
-          ),
+          // Positioned(
+          //   top: 10,
+          //   right: 10,
+          //   child: IconButton(
+          //     icon: Icon(Icons.close, color: Colors.white, size: 24),
+          //     onPressed: widget.onClose,
+          //   ),
+          // ),
         ],
       ),
     );
   }
-  
+
   Widget _buildTurnMessage() {
     return Positioned(
-      top: MediaQuery.of(context).size.height * 0.225,
+      top: MediaQuery.of(context).size.height * 0.155,
       left: 0,
       right: 0,
       child: Center(
         child: Container(
-          width: MediaQuery.of(context).size.width * 0.45,
+          width: MediaQuery.of(context).size.width * 0.37,
           height: MediaQuery.of(context).size.height * 0.1,
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -173,11 +181,11 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
           ),
           child: Center(
             child: Text(
-              _combatService.turnMessage,
+              _combatService.turnMessage ?? "",
               style: TextStyle(
-                fontFamily: 'Franklin Gothic',
+                fontFamily: 'Franklin Gothic Medium ',
                 fontWeight: FontWeight.bold,
-                fontSize: 36,
+                fontSize: 24,
                 color: Colors.black,
               ),
               textAlign: TextAlign.center,
@@ -187,7 +195,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
       ),
     );
   }
-  
+
   Widget _buildTopSection() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -202,10 +210,11 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
         ),
         Expanded(
           flex: 20,
-          child: CircularTimerTurn(
+          child: CircularTimerTurnCombat(
             timeRemaining: combatTurnTime,
             isCurrentPlayer: true,
-            activePlayerName: _combatService.isAttacker(_combatService.activePlayer)
+            activePlayerName:
+                _combatService.isAttacker(_combatService.activePlayer)
                 ? _combatService.activePlayer.name
                 : _combatService.opponent.name,
           ),
@@ -221,7 +230,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
       ],
     );
   }
-  
+
   Widget _buildMiddleSection() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -232,12 +241,8 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
           isActive: _combatService.isAttacker(_combatService.activePlayer),
           isLeft: true,
         ),
-        _buildDiceSection(
-          _combatService.activePlayerResult,
-        ),
-        _buildDiceSection(
-          _combatService.opponentResult,
-        ),
+        _buildDiceSection(_combatService.activePlayerResult),
+        _buildDiceSection(_combatService.opponentResult),
         _buildPlayerSection(
           _combatService.opponent,
           _combatService.evasionsOpponent,
@@ -247,8 +252,13 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
       ],
     );
   }
-  
-  Widget _buildPlayerSection(Player player, List<bool> evasions, {required bool isActive, required bool isLeft}) {
+
+  Widget _buildPlayerSection(
+    Player player,
+    List<bool> evasions, {
+    required bool isActive,
+    required bool isLeft,
+  }) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -270,15 +280,19 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
         SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: evasions.map((e) => Container(
-            width: 100,
-            height: 8,
-            margin: EdgeInsets.symmetric(horizontal: 2),
-            decoration: BoxDecoration(
-              color: Color(0xFFFFF990),
-              borderRadius: BorderRadius.circular(48),
-            ),
-          )).toList(),
+          children: evasions
+              .map(
+                (e) => Container(
+                  width: 100,
+                  height: 8,
+                  margin: EdgeInsets.symmetric(horizontal: 2),
+                  decoration: BoxDecoration(
+                    color: Color(0xFFFFF990),
+                    borderRadius: BorderRadius.circular(48),
+                  ),
+                ),
+              )
+              .toList(),
         ),
         SizedBox(height: 8),
         Text(
@@ -293,7 +307,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
       ],
     );
   }
-  
+
   Widget _buildDiceSection(CombatResult result) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.325,
@@ -301,14 +315,9 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: 144,
-            height: 80,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22.4),
-              color: Color(0xFF3E3737),
-            ),
-            child: Center(
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 20, right: 30),
               child: Text(
                 '${result.total}',
                 style: TextStyle(
@@ -320,13 +329,14 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
               ),
             ),
           ),
-          SizedBox(height: 16),
+
+          SizedBox(height: 30),
           DiceWidget(value: result.diceValue),
         ],
       ),
     );
   }
-  
+
   Widget _buildBottomSection() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -334,11 +344,13 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
         _buildActionButton(
           label: 'EVADE',
           imagePath: 'assets/images/icones/evade.png',
-          onPressed: triggerEvade,
-          isEnabled: canEvade(),
+          onPressed: () {
+            _combatService.triggerEvade();
+          },
+          isEnabled: _combatService.canEvade(),
         ),
         Container(
-          width: MediaQuery.of(context).size.width * 0.25,
+          width: MediaQuery.of(context).size.width * 0.38,
           height: MediaQuery.of(context).size.height * 0.12,
           decoration: BoxDecoration(
             border: Border.all(color: Color(0xFFFFF990), width: 1.6),
@@ -359,13 +371,15 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
         _buildActionButton(
           label: 'ATTACK',
           imagePath: 'assets/images/icones/action.png',
-          onPressed: triggerAttack,
-          isEnabled: canAttack(),
+          onPressed: () {
+            _combatService.triggerAttack();
+          },
+          isEnabled: _combatService.canAttack(),
         ),
       ],
     );
   }
-  
+
   Widget _buildActionButton({
     required String label,
     required String imagePath,

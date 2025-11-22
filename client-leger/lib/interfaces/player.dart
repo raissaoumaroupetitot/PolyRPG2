@@ -1,10 +1,11 @@
+import 'package:client_leger/interfaces/attributes.dart';
 import 'package:client_leger/interfaces/position.dart';
 import 'package:client_leger/models/challenge.dart';
 
 class Player {
   String id;
   String? uid;
-  dynamic attributes;
+  Attributes attributes;
   dynamic avatar;
   bool isActive;
   String name;
@@ -21,7 +22,7 @@ class Player {
   Player({
     required this.id,
     this.uid,
-    this.attributes,
+    required this.attributes,
     this.avatar,
     required this.isActive,
     required this.name,
@@ -40,7 +41,9 @@ class Player {
     return Player(
       id: json['id'] ?? '',
       uid: json['uid'],
-      attributes: json['attributes'] ?? {},
+      attributes: Attributes.fromJson(
+        Map<String, dynamic>.from(json['attributes']),
+      ),
       avatar: json['avatar'] ?? {},
       isActive: json['isActive'] ?? false,
       name: json['name'] ?? '',
@@ -62,7 +65,7 @@ class Player {
     return {
       'id': id,
       'uid': uid,
-      'attributes': attributes,
+      'attributes': attributes.toJson(),
       'avatar': avatar,
       'isActive': isActive,
       'name': name,

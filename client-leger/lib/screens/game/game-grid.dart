@@ -1,12 +1,18 @@
 import 'dart:async';
 
+import 'package:client_leger/interfaces/game-objects.dart';
+import 'package:client_leger/interfaces/item-swap.dart';
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/interfaces/position.dart';
+import 'package:client_leger/screens/game/combat-modal.dart';
+import 'package:client_leger/services/combat/combat.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:client_leger/utils/constants/item-info/item-info.dart'
     show gameItems;
 import 'package:client_leger/utils/constants/tile-info/tile-info.dart'
     show gameTiles;
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
+import 'package:client_leger/widgets/dialogs/app_swap_item_dialog.dart';
 import 'package:flutter/material.dart';
 
 class GameGrid extends StatefulWidget {
@@ -31,22 +37,50 @@ class _GameGridState extends State<GameGrid> {
   StreamSubscription? _pathSub;
   StreamSubscription? _isMovingSub;
   StreamSubscription? _itemPlacementsSub;
+  StreamSubscription? _itemSwapInfoSub;
+  StreamSubscription? _activePlayerSub;
+  StreamSubscription? _toggleDoorSub;
+  StreamSubscription? _isActionDoorToggledSub;
+  StreamSubscription? _isCombatToggledSub;
+  StreamSubscription? _doorsTargetSub;
+  // COMBAT SUB
+  StreamSubscription? _playerAroundTargetSub;
+  StreamSubscription? _isInCombatSub;
+  StreamSubscription? _combatUiEventsSub;
 
   Position? activePlayerPosition;
   Position? lastTappedTile;
   List<Player>? allPlayers;
+  List<Player>? playerTargets;
   List<Position>? reachableTiles;
+  List<Position>? doorsTarget;
   List<Position>? path;
   bool isActivePlayer = false;
   bool isMoving = false;
   // A update isActionSelected
-  bool isActionSelected = false;
   int? timeRemaining;
   List<dynamic>? itemPlacements;
+  ItemSwapEvent? itemSwapEvent;
+  Player? activePlayer;
+  bool isActionDoorSelected = false;
+  bool isActionAttackSelected = false;
+  bool isInCombat = false;
+  late final Map<String, GameObject> gameObjectByImage;
 
-  isReachableTile(int row, int col) {
-    if (reachableTiles == null) return false;
-    return reachableTiles!.any((tile) => tile.x == row && tile.y == col);
+  // bool _combatModalAlreadyOpened = false;
+
+  bool _combatDialogOpen = false;
+  late CombatService combatService;
+
+  // Déplacer ces méthodes dans un service adaptée !
+
+  bool isReachableTile(List<Position>? reachableTiles, int row, int col) {
+    return widget.gameRoomService.isReachableTile(reachableTiles, row, col);
+  }
+
+  bool isDoorTargetTile(int row, int col) {
+    if (doorsTarget == null) return false;
+    return doorsTarget!.any((pos) => pos.x == row && pos.y == col);
   }
 
   bool isInPath(int row, int col) {
@@ -54,13 +88,141 @@ class _GameGridState extends State<GameGrid> {
     return path!.any((pos) => pos.x == row && pos.y == col);
   }
 
+  bool isPlayerTarget(int row, int col) {
+    if (playerTargets == null) return false;
+    return playerTargets!.any(
+      (player) => player.position.x == row && player.position.y == col,
+    );
+  }
+
+  bool isTarget(int row, int col) {
+    if (isActionDoorSelected) {
+      return isDoorTargetTile(row, col);
+    } else if (isActionAttackSelected) {
+      return isPlayerTarget(row, col);
+    } else {
+      return false;
+    }
+  }
+
+  GameObject getGameObjectFromImage(String path) => gameObjectByImage[path]!;
+
+  GameObject? findDroppedItem(
+    List<GameObject> oldInventory,
+    List<GameObject> newInventory,
+    GameObject foundItem,
+  ) {
+    final isFoundInNewInv = newInventory.any((item) => item.id == foundItem.id);
+
+    if (!isFoundInNewInv) {
+      return foundItem;
+    }
+
+    for (final oldItem in oldInventory) {
+      final stillExists = newInventory.any((item) => item.id == oldItem.id);
+      if (!stillExists) {
+        return oldItem;
+      }
+    }
+
+    return null;
+  }
+
+  void showTestSwapDialog(Player activePlayer, GameObject foundItem) async {
+    if (activePlayer.inventory.length != 2) return;
+    final inv0 = activePlayer.inventory[0]["image"] as String;
+    final inv1 = activePlayer.inventory[1]["image"] as String;
+    final oldInventory = activePlayer.inventory
+        .map<GameObject>((item) => GameObject.fromJson(item))
+        .toList();
+    final listInventoryImages = await AppSwapItemDialog.show(
+      context: context,
+      bigItemImage: foundItem.image,
+      inventoryImages: [inv0, inv1],
+    );
+
+    if (listInventoryImages == null) {
+      return;
+    }
+
+    List<GameObject> newInventoryFromDialog = listInventoryImages
+        .map((img) => getGameObjectFromImage(img))
+        .toList();
+
+    final droppedItem = findDroppedItem(
+      oldInventory,
+      newInventoryFromDialog,
+      foundItem,
+    );
+
+    if (droppedItem == null) return;
+
+    widget.gameRoomService.socket.emit("itemSwapped", {
+      "inventoryToUndo": oldInventory.map((item) => item.toJson()).toList(),
+      "newInventory": newInventoryFromDialog
+          .map((item) => item.toJson())
+          .toList(),
+      "droppedItem": droppedItem.id,
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    gameObjectByImage = {for (var g in gameItems) g.image: g};
     _bindToGameRoomService();
   }
 
   void _bindToGameRoomService() {
+    _playerAroundTargetSub = widget.gameRoomService.playerAroundTargets$.listen(
+      (playersAround) {
+        if (mounted)
+          setState(() {
+            playerTargets = playersAround;
+          });
+      },
+    );
+
+    _doorsTargetSub = widget.gameRoomService.doorsTarget$.listen((targetDoors) {
+      if (mounted)
+        setState(() {
+          doorsTarget = targetDoors;
+        });
+    });
+
+    _isActionDoorToggledSub = widget.gameRoomService.isDoorToggled$.listen((
+      isDoorToggled,
+    ) {
+      if (mounted) {
+        setState(() {
+          isActionDoorSelected = widget.gameRoomService.isDoorActionSelected();
+          if (isActionDoorSelected) isActionAttackSelected = false;
+        });
+      }
+    });
+
+    _isCombatToggledSub = widget.gameRoomService.isActionAttackToggled$.listen((
+      isAttackToggled,
+    ) {
+      if (mounted) {
+        setState(() {
+          isActionAttackSelected = widget.gameRoomService
+              .isCombatActionSelected();
+          if (isActionAttackSelected) isActionDoorSelected = false;
+        });
+      }
+    });
+
+    _isInCombatSub = widget.gameRoomService.isInCombat$.listen((isInBattle) {
+      if (mounted) {
+        if (isInBattle == true) {
+          _showCombatModal();
+        }
+
+        setState(() => isInCombat = isInBattle);
+      }
+    });
+
     _isActivePlayerSub = widget.gameRoomService.isActivePlayer$.listen((
       isPlayerActive,
     ) {
@@ -68,6 +230,16 @@ class _GameGridState extends State<GameGrid> {
         setState(() {
           isActivePlayer = isPlayerActive;
         });
+    });
+
+    _activePlayerSub = widget.gameRoomService.activePlayer$.listen((
+      activePlayer,
+    ) {
+      if (mounted) {
+        setState(() {
+          this.activePlayer = activePlayer;
+        });
+      }
     });
 
     _timeRemainingSub = widget.gameRoomService.timeBeforeTurn$.listen((
@@ -114,6 +286,26 @@ class _GameGridState extends State<GameGrid> {
       }
     });
 
+    _itemSwapInfoSub = widget.gameRoomService.itemSwapModal$.listen((
+      itemSwapModal,
+    ) {
+      if (itemSwapModal != null) {
+        itemSwapEvent = itemSwapModal;
+        showTestSwapDialog(
+          itemSwapEvent!.activePlayer,
+          itemSwapEvent!.foundItem,
+        );
+      }
+    });
+
+    _toggleDoorSub = widget.gameRoomService.tilesGrid$.listen((tilesGrid) {
+      if (mounted) {
+        setState(() {
+          widget.room?["gameMap"]["tiles"] = tilesGrid;
+        });
+      }
+    });
+
     _listAllPlayersSub = widget.gameRoomService.listPlayers$.listen((
       listAllPlayers,
     ) {
@@ -122,6 +314,52 @@ class _GameGridState extends State<GameGrid> {
           allPlayers = listAllPlayers;
         });
     });
+  }
+
+  void _showCombatModal() {
+    final combat = widget.gameRoomService.combatService;
+    if (combat == null) return;
+
+    if (_combatDialogOpen) return;
+    _combatDialogOpen = true;
+
+    _combatUiEventsSub?.cancel();
+    _combatUiEventsSub = combat.uiEvents.listen((event) async {
+      if (event.title != null) {
+        AppDialogs.showInfo(
+          context: context,
+          title: event.title!,
+          message: event.message!,
+          durationMs: event.durationMs,
+          showOkButton: event.showOkButton,
+        );
+      }
+
+      if (event.closeModal == true) {
+        await Future.delayed(Duration(milliseconds: event.durationMs));
+
+        if (mounted && Navigator.of(context, rootNavigator: true).canPop()) {
+          Navigator.of(context, rootNavigator: true).pop();
+        }
+        _combatDialogOpen = false;
+      }
+    });
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black.withOpacity(0.7),
+      builder: (BuildContext context) {
+        return Center(
+          child: CombatModalWidget(
+            onClose: () => Navigator.of(context, rootNavigator: true).pop(),
+            onAttack: () => combat.triggerAttack(),
+            onEvade: () => combat.triggerEvade(),
+            combatService: combat,
+          ),
+        );
+      },
+    );
   }
 
   void sendNavigation() {
@@ -135,6 +373,19 @@ class _GameGridState extends State<GameGrid> {
     }
   }
 
+  bool handleTileClick(int row, int col, List<dynamic> tiles) {
+    if (activePlayer == null) return false;
+    if (!widget.gameRoomService.handleTileClick(
+      Position(x: row, y: col),
+      activePlayer!,
+      tiles,
+    )) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
   @override
   void dispose() {
     _reachableTilesSub?.cancel();
@@ -144,6 +395,16 @@ class _GameGridState extends State<GameGrid> {
     _pathSub?.cancel();
     _timeRemainingSub?.cancel();
     _itemPlacementsSub?.cancel();
+    _activePlayerSub?.cancel();
+    _toggleDoorSub?.cancel();
+    _isActionDoorToggledSub?.cancel();
+    _doorsTargetSub?.cancel();
+    _playerAroundTargetSub?.cancel();
+    _isCombatToggledSub?.cancel();
+    _itemSwapInfoSub?.cancel();
+    _isInCombatSub?.cancel();
+    _combatUiEventsSub?.cancel();
+    widget.gameRoomService.dispose();
     super.dispose();
   }
 
@@ -197,7 +458,10 @@ class _GameGridState extends State<GameGrid> {
 
         return GestureDetector(
           onTap: () {
-            if (isReachableTile(row, col) && timeRemaining == 0) {
+            final bool shouldContinue = handleTileClick(row, col, tiles);
+            if (shouldContinue) return;
+            if (isReachableTile(reachableTiles, row, col) &&
+                timeRemaining == 0) {
               if (lastTappedTile != null &&
                   lastTappedTile!.x == tappedTile.x &&
                   lastTappedTile!.y == tappedTile.y) {
@@ -214,6 +478,7 @@ class _GameGridState extends State<GameGrid> {
               });
             }
           },
+
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -222,13 +487,21 @@ class _GameGridState extends State<GameGrid> {
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => const Icon(Icons.block),
               ),
-              if (isReachableTile(row, col) &&
+              if (isReachableTile(reachableTiles, row, col) &&
                   isActivePlayer &&
-                  !isActionSelected &&
+                  !(isActionDoorSelected || isActionAttackSelected) &&
                   timeRemaining == 0)
                 Positioned.fill(
                   child: Container(color: Color.fromRGBO(88, 255, 166, 0.2)),
                 ),
+              if ((isActionDoorSelected || isActionAttackSelected) &&
+                  isTarget(row, col) &&
+                  isActivePlayer &&
+                  timeRemaining == 0)
+                Positioned.fill(
+                  child: Container(color: Color.fromRGBO(88, 255, 166, 0.2)),
+                ),
+
               if (objectImage != null)
                 ClipOval(
                   child: Image.asset(
@@ -247,10 +520,7 @@ class _GameGridState extends State<GameGrid> {
                     height: 50,
                   ),
                 ),
-              if (isInPath(row, col) &&
-                  isActivePlayer &&
-                  !isActionSelected &&
-                  timeRemaining == 0)
+              if (isInPath(row, col) && isActivePlayer && timeRemaining == 0)
                 Container(
                   width: 16,
                   height: 16,

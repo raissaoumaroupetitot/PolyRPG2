@@ -135,6 +135,7 @@ export class CombatService {
 
   private manageCombatPlayerDisconnection(client: Socket, room: Room) {
     const winner = this.getOpponent(client);
+        this.consumeCombatAction(room);
     this.resetCombatState(room);
     if (!this.hasValidActivePlayers(room)) return;
     this.logService.sendPlayerLog(
@@ -278,51 +279,48 @@ export class CombatService {
     return { attackValues, defenseValues };
   }
 
-    private handleEvasionSuccess(room: Room, evaderId: string) {
-        const combatInfos = this.combatInfos.get(room.roomId);
-        if (!combatInfos) {
-            return;
-        }
-        const combatPlayers = combatInfos.combatPlayers;
-        this.logService.sendCombatActionLog(
-            room.roomId,
-            this.getServer(),
-            combatPlayers,
-            LogType.EvadeCombatSuccess
-        );
-        this.logService.sendGlobalCombatLog(
-            room.roomId,
-            this.getServer(),
-            combatPlayers,
-            LogType.NoWinnerCombat
-        );
-        this.emitToCombatPlayers(
-            combatPlayers,
-            ServerToClientEvent.EvasionSuccess,
-            {
-                listPlayers: room.listPlayers,
-                player: combatPlayers.attacker,
-            },
-            room.roomId
-        );
-        this.addEvadeToPostGameStats(evaderId, room);
-        this.addToPostGameStats(
-            room,
-            combatPlayers,
-            PlayerStatType.Draws,
-            PlayerStatType.Draws
-        );
-        this.addToPostGameStats(
-            room,
-            combatPlayers,
-            PlayerStatType.Combats,
-            PlayerStatType.Combats
-        );
-        this.emitEventToRoom(room.roomId, ServerToClientEvent.CombatOver);
-        this.continuePlayerTurn(room);
-        this.resetCombatState(room);
-        this.combatInfos.delete(room.roomId);
-    }
+  private handleEvasionSuccess(room: Room, evaderId: string) {
+        this.consumeCombatAction(room); 
+    const combatInfos = this.combatInfos.get(room.roomId);
+    const combatPlayers = combatInfos.combatPlayers;
+    this.logService.sendCombatActionLog(
+      room.roomId,
+      this.getServer(),
+      combatPlayers,
+      LogType.EvadeCombatSuccess
+    );
+    this.logService.sendGlobalCombatLog(
+      room.roomId,
+      this.getServer(),
+      combatPlayers,
+      LogType.NoWinnerCombat
+    );
+    this.emitToCombatPlayers(
+      combatPlayers,
+      ServerToClientEvent.EvasionSuccess,
+      {
+        listPlayers: room.listPlayers,
+        player: combatPlayers.attacker,
+      }
+    );
+    this.addEvadeToPostGameStats(evaderId, room);
+    this.addToPostGameStats(
+      room,
+      combatPlayers,
+      PlayerStatType.Draws,
+      PlayerStatType.Draws
+    );
+    this.addToPostGameStats(
+      room,
+      combatPlayers,
+      PlayerStatType.Combats,
+      PlayerStatType.Combats
+    );
+    this.emitEventToRoom(room.roomId, ServerToClientEvent.CombatOver);
+    this.continuePlayerTurn(room);
+    this.resetCombatState(room);
+    this.combatInfos.delete(room.roomId);
+  }
 
   private handleCombatWon(winner: Player, room: Room) {
     const combatInfos = this.combatInfos.get(room.roomId);
@@ -665,6 +663,7 @@ export class CombatService {
 
   private checkCombatOutcome(room: Room, combatPlayers: CombatPlayers) {
     const { attacker, defender } = combatPlayers;
+        this.consumeCombatAction(room);
     if (defender.attributes.currentHp <= 0) {
       this.managePlayerDeath(room, attacker, defender);
       return;
@@ -855,16 +854,30 @@ export class CombatService {
       : combatPlayers.attacker;
   }
 
-  private handlePlayerOnIce(
-    player: Player,
-    tiles: number[][],
-    listPlayers: Player[]
-  ) {
-    const playerInRoom = listPlayers.find((p) => p.id === player.id);
-    const { x, y } = playerInRoom.position;
-    if (tiles[x][y] === TileType.Ice) {
-      player.attributes.attack -= ICE_TILE_PENALTY_VALUE;
-      player.attributes.defense -= ICE_TILE_PENALTY_VALUE;
+    private handlePlayerOnIce(
+        player: Player,
+        tiles: number[][],
+        listPlayers: Player[]
+    ) {
+        const playerInRoom = listPlayers.find((p) => p.id === player.id);
+        const { x, y } = playerInRoom.position;
+        if (tiles[x][y] === TileType.Ice) {
+            player.attributes.attack -= ICE_TILE_PENALTY_VALUE;
+            player.attributes.defense -= ICE_TILE_PENALTY_VALUE;
+        }
     }
-  }
+
+    private consumeCombatAction(room: Room) {
+        const activePlayer = this.gameService.getActivePlayer(room);
+    
+        if (activePlayer.attributes.actionPoints > 0)
+            activePlayer.attributes.actionPoints--;
+    
+        this.emitEventToRoom(
+            room.roomId,
+            ServerToClientEvent.UpdateAllPlayers,
+            room.listPlayers
+        );
+    }
+    
 }
