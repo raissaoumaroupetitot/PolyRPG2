@@ -14,7 +14,9 @@ class ChallengeService {
   }) {
     final Random _random = Random();
     final doors = findTotalDoors(tiles ?? [[]]);
-    final maxIndex = doors > 0 ? ChallengesConstants.challenges.length : ChallengesConstants.challenges.length - 1;
+    final maxIndex = doors > 0
+        ? ChallengesConstants.challenges.length
+        : ChallengesConstants.challenges.length - 1;
     final randomIndex = _random.nextInt(maxIndex);
 
     // Create a copy of the challenge
@@ -37,7 +39,10 @@ class ChallengeService {
   }
 
   /// Gets challenge scaling configuration based on challenge index and dimension
-  static ChallengeScaling? _getChallengeScaling(int challengeIndex, int? dimension) {
+  static ChallengeScaling? _getChallengeScaling(
+    int challengeIndex,
+    int? dimension,
+  ) {
     if (dimension == null) return null;
 
     // Scaling map for different challenges and map sizes
@@ -63,7 +68,10 @@ class ChallengeService {
   }
 
   /// Counts tiles that match a given condition
-  static int countTiles(bool Function(int tile) condition, List<List<int>> grid) {
+  static int countTiles(
+    bool Function(int tile) condition,
+    List<List<int>> grid,
+  ) {
     int count = 0;
     for (final row in grid) {
       for (final tile in row) {
@@ -109,8 +117,12 @@ class ChallengeService {
       default:
         return 0;
     }
-}
-  
+  }
+
+  static bool isChallengeSuccess(Player? player) {
+    if (player?.assignedChallenge == null) return false;
+    return getChallengeValue(player) >= (player?.assignedChallenge?.goal ?? 1);
+  }
 }
 
 /// Helper class to store challenge scaling parameters
@@ -118,8 +130,5 @@ class ChallengeScaling {
   final int? goal;
   final int? reward;
 
-  const ChallengeScaling({
-    this.goal,
-    this.reward,
-  });
+  const ChallengeScaling({this.goal, this.reward});
 }

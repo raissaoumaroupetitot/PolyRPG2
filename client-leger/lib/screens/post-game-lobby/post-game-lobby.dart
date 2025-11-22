@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/screens/menu/menu.dart';
+import 'package:client_leger/services/challenge/challenge_service.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/services/user-account/user-account.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
@@ -287,6 +288,23 @@ class _PostGameLobbyState extends State<PostGameLobby> {
     }
   }
 
+  int getChallengePrize(String id){
+    try {
+      final player = allPlayers.firstWhere(
+        (player) => player.id == id,
+        orElse: () => throw Exception('Player not found'),
+      );
+      return ChallengeService.isChallengeSuccess(player) 
+          ? (player.assignedChallenge?.reward ?? 0) 
+          : 0;
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error in getChallengePrize for id $id: $e');
+      }
+      return 0;
+    }
+  }
+
   int? _computeBalanceVariation() {
     if (currentPlayerId == null || allPlayers.isEmpty) {
       return null;
@@ -297,8 +315,9 @@ class _PostGameLobbyState extends State<PostGameLobby> {
       final isCurrentPlayerWinner = isWinner(playerId);
       final basePrize = isCurrentPlayerWinner ? 100 : 20;
       final poolShare = calculatePoolShare(isCurrentPlayerWinner);
+      final challengePrize = getChallengePrize(playerId);
 
-      return basePrize + poolShare;
+      return basePrize + poolShare + challengePrize;
     } catch (e) {
       if (kDebugMode) {
         print('Error computing balance variation: $e');
@@ -306,6 +325,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
       return null;
     }
   }
+
+
 
   int calculatePoolShare(bool isWinner) {
     final entryFee = currentRoom?["entryFee"] ?? 0;
