@@ -499,6 +499,7 @@ class GameRoomService {
           id: '',
           isActive: false,
           name: '',
+          attributes: Attributes.empty(),
           inventory: [],
           position: Position(x: 0, y: 0),
           positionHistory: [],
