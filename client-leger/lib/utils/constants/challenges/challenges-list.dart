@@ -1,7 +1,5 @@
 import 'package:client_leger/models/challenge.dart';
 
-
-
 class ChallengesConstants {
   static List<Challenge> challenges = [
     Challenge(

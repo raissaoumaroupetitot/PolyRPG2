@@ -3,6 +3,7 @@ import 'package:client_leger/services/feedback/feedback_service.dart';
 import 'package:client_leger/services/join_game/join_game_service.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/models/lobby_player.dart';
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/buttons/game-code-button.dart';
 import 'package:client_leger/widgets/forms/character-forms.dart';
@@ -227,7 +228,7 @@ class _JoinSessionState extends State<JoinSession> {
                 isBot: false,
                 status: 'regular-player',
                 behavior: 'sentient',
-                assignedChallenge: ChallengeService.assignRandomChallenge()
+                assignedChallenge: ChallengesConstants().fakeChallenge
               );
 
               if (context.mounted) {

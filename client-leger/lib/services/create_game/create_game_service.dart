@@ -4,6 +4,8 @@ import 'package:client_leger/services/join_game/join_game_service.dart'
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'dart:async';
 
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
+
 class CreateRoomResult {
   final String roomId;
   final List<Map<String, dynamic>> availableAvatars;
@@ -119,7 +121,7 @@ class CreateGameService {
       'positionHistory': <dynamic>[],
       'spawnPosition': {'x': -1, 'y': -1},
       'behavior': 'sentient',
-      'assignedChallenge': ChallengeService.assignRandomChallenge()
+      'assignedChallenge': ChallengesConstants().fakeChallenge
     };
   }
 }

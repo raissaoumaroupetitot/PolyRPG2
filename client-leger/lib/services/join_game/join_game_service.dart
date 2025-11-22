@@ -1,5 +1,6 @@
 import 'package:client_leger/services/challenge/challenge_service.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -200,8 +201,7 @@ class JoinGameService {
       'spawnPosition': {'x': -1, 'y': -1},
       'behavior': 'sentient',
       'collectedItems': <dynamic>[],
-      // TODO: TEMPORARY
-      'assignedChallenge': ChallengeService.assignRandomChallenge()
+      'assignedChallenge': ChallengesConstants().fakeChallenge
     };
   }
 

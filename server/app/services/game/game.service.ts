@@ -43,6 +43,7 @@ import { Logger } from "@nestjs/common/services/logger.service";
 import { UserService } from "@app/services/user/user.service";
 import { UserStatisticsService } from "@app/services/user-statistics/user-statistics.service";
 import { ChallengeKey } from "@common/interfaces/challenges";
+import { ChallengeService } from "../challenge/challenge.service";
 
 /* eslint-disable max-lines */
 @Injectable()
@@ -60,7 +61,8 @@ export class GameService {
     private matchService: MatchService,
     private botService: BotService,
     private userService: UserService,
-    private userStatisticsService: UserStatisticsService
+    private userStatisticsService: UserStatisticsService,
+    private challengeService: ChallengeService
   ) {}
 
   handleJoinGame(client: Socket, roomId: string, isSpectator: boolean): boolean {
@@ -86,7 +88,7 @@ export class GameService {
     const isAdmin = this.roomService.isPlayerAdmin(socket);
     const isBot = player.status === Status.Bot;
 
-    this.initializePlayer(player, socket, isAdmin, isBot);
+    this.initializePlayer(room, player, socket, isAdmin, isBot);
     this.setUniquePlayerName(player, socket);
     room.listPlayers.push(player);
 
@@ -105,6 +107,7 @@ export class GameService {
   }
 
   private initializePlayer(
+    room: Room,
     player: Player,
     socket: Socket,
     isAdmin: boolean,
@@ -115,6 +118,11 @@ export class GameService {
       player.uid = socket.data.userId;
       player.status = isAdmin ? Status.Admin : player.status;
     }
+
+    player.assignedChallenge = this.challengeService.assignRandomChallenge(
+      room.gameMap.tiles,
+      room.gameMap.dimension
+    );
   }
 
   private handlePlayerDropIn(room: Room, player: Player, socket: Socket): void {
