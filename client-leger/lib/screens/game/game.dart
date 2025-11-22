@@ -6,6 +6,7 @@ import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/screens/post-game-lobby/post-game-lobby.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:client_leger/widgets/combat/combat-in-progress.dart';
+import 'package:client_leger/widgets/dialogs/generic-two-buttons-dialog.dart';
 import 'package:client_leger/widgets/post-game/end_game_winner_dialog.dart';
 import 'package:client_leger/widgets/time-turn-dialog/circular_timer_turn.dart';
 import 'package:flutter/material.dart';
@@ -195,84 +196,12 @@ class _GameState extends State<Game> {
                             // final players =
                             //     widget.gameRoomService.lastKnownPlayers;
 
-                            final result = await showDialog<bool>(
+                            final result = await showGenericConfirmationDialog(
                               context: context,
-                              builder: (context) {
-                                return AlertDialog(
-                                  backgroundColor: const Color.fromRGBO(
-                                    30,
-                                    30,
-                                    30,
-                                    0.9,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(15),
-                                  ),
-                                  title: const Text(
-                                    "Abandonner la partie",
-                                    style: TextStyle(
-                                      fontFamily: 'Papyrus',
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 20,
-                                      color: Color.fromRGBO(255, 245, 220, 1),
-                                      shadows: [
-                                        Shadow(
-                                          blurRadius: 3.0,
-                                          color: Color.fromRGBO(0, 0, 0, 0.8),
-                                          offset: Offset(1.0, 1.0),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  content: const Text(
-                                    "Voulez-vous quitter la partie ?",
-                                    style: TextStyle(
-                                      fontFamily: 'Papyrus',
-                                      fontSize: 16,
-                                      color: Color.fromRGBO(255, 255, 255, 0.9),
-                                    ),
-                                  ),
-                                  actions: [
-                                    const SizedBox(height: 10),
-                                    TextButton(
-                                      onPressed: () =>
-                                          Navigator.of(context).pop(true),
-                                      child: const Text(
-                                        "Quitter",
-                                        style: TextStyle(
-                                          fontFamily: 'Papyrus',
-                                          fontWeight: FontWeight.bold,
-                                          color: Color.fromRGBO(
-                                            222,
-                                            207,
-                                            129,
-                                            1,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    TextButton(
-                                      onPressed: () =>
-                                          Navigator.of(context).pop(false),
-                                      child: const Text(
-                                        "Rester",
-                                        style: TextStyle(
-                                          fontFamily: 'Papyrus',
-                                          fontWeight: FontWeight.bold,
-                                          color: Color.fromRGBO(
-                                            222,
-                                            207,
-                                            129,
-                                            1,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 25),
-                                  ],
-                                );
-                              },
+                              title: "Abandonner la partie",
+                              message: "Voulez-vous quitter la partie ?",
+                              confirmText: "Quitter",
+                              cancelText: "Rester",
                             );
 
                             // TODO: RAJOUTER SI LE PLAYER EST ADMIN COMME LOURD
@@ -389,7 +318,11 @@ class _GameState extends State<Game> {
 
 List<PostGameAttribute> getPlayerStatAttributes() {
   return [
-    PostGameAttribute(id: '1', key: 'combats', displayText: 'POST_GAME_LOBBY.STATS.COMBATS'),
+    PostGameAttribute(
+      id: '1',
+      key: 'combats',
+      displayText: 'POST_GAME_LOBBY.STATS.COMBATS',
+    ),
     PostGameAttribute(
       id: '2',
       key: 'wdl',
@@ -397,8 +330,16 @@ List<PostGameAttribute> getPlayerStatAttributes() {
       isGrouped: true,
       groupKeys: ['victories', 'draws', 'defeats'],
     ),
-    PostGameAttribute(id: '5', key: 'damageDealt', displayText: 'POST_GAME_LOBBY.STATS.DMG_DEALT'),
-    PostGameAttribute(id: '6', key: 'damageTaken', displayText: 'POST_GAME_LOBBY.STATS.DMG_TAKEN'),
+    PostGameAttribute(
+      id: '5',
+      key: 'damageDealt',
+      displayText: 'POST_GAME_LOBBY.STATS.DMG_DEALT',
+    ),
+    PostGameAttribute(
+      id: '6',
+      key: 'damageTaken',
+      displayText: 'POST_GAME_LOBBY.STATS.DMG_TAKEN',
+    ),
     PostGameAttribute(
       id: '7',
       key: 'itemsObtained',
