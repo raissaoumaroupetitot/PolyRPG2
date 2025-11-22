@@ -545,7 +545,7 @@ class _WaitingPageState extends State<WaitingPage> {
                                     // If there is only one player, adjust positioning
                                     return (_players.length == 1)
                                         ? Transform.translate(
-                                            offset: const Offset(-50, 0),
+                                            offset: const Offset(-145, 0),
                                             child: row,
                                           )
                                         : row;
