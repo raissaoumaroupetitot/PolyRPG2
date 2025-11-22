@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:client_leger/interfaces/attributes.dart';
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/interfaces/position.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
@@ -25,17 +26,22 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
   List<Player>? listAllPlayersDynamic;
   Player? localPlayer;
   int? movementPoints;
+  int? currentHealth;
+  int? maxHealth;
+  // double? healthPercentage;
 
   void _bindToGameRoomService() {
     _listAllPlayersSub = widget.gameRoomService.listPlayers$.listen((
       allPlayers,
     ) {
-      if (mounted)
-        setState(() {
-          listAllPlayersDynamic = allPlayers;
-          localPlayer = getLocalPlayer(listAllPlayersDynamic);
-          movementPoints = localPlayer?.attributes["movementPointsLeft"];
-        });
+      if (!mounted) return;
+
+      setState(() {
+        listAllPlayersDynamic = allPlayers;
+        localPlayer = getLocalPlayer(allPlayers);
+        movementPoints = localPlayer?.attributes.movementPointsLeft;
+        maxHealth = localPlayer?.attributes.totalHp;
+      });
     });
 
     _activePlayerSub = widget.gameRoomService.activePlayer$.listen((
@@ -43,11 +49,10 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
     ) {
       if (mounted) {
         setState(() {
-          if (localPlayer?.name == activePlayer["name"]) {
-            localPlayer?.attributes = activePlayer["attributes"];
-            localPlayer?.inventory = activePlayer["inventory"];
-            localPlayer?.attributes["currentHp"] =
-                activePlayer["attributes"]["totalHp"];
+          if (localPlayer?.name == activePlayer.name) {
+            localPlayer?.attributes = activePlayer.attributes;
+            localPlayer?.inventory = activePlayer.inventory;
+            localPlayer?.attributes.currentHp = activePlayer.attributes.totalHp;
           }
         });
       }
@@ -62,7 +67,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
           .map((p) => Player.fromJson(Map<String, dynamic>.from(p)))
           .toList();
       localPlayer = getLocalPlayer(listAllPlayersStatic);
-      movementPoints = localPlayer?.attributes["speed"];
+      movementPoints = localPlayer?.attributes.speed;
     }
     _bindToGameRoomService();
   }
@@ -85,6 +90,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
         id: '',
         isActive: false,
         name: '',
+        attributes: Attributes.empty(),
         inventory: [],
         position: Position(x: 0, y: 0),
         positionHistory: [],
@@ -94,13 +100,18 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
     );
   }
 
+  bool isD4Attack(Player? localPlayer) {
+    return localPlayer?.attributes.atkDiceMax == 4;
+  }
+
+  bool isD4Defense(Player? localPlayer) {
+    return localPlayer?.attributes.defDiceMax == 4;
+  }
+
   @override
   Widget build(BuildContext context) {
-    int currentHealth = 3;
-    int maxHealth = 4;
-    double healthPercentage = currentHealth / maxHealth;
-    // bool isD4Attack = true;
-    int actionPoints = 1;
+    double healthPercentage = 1;
+    int actionPoints = localPlayer?.attributes.actionPoints ?? 0;
     return Container(
       margin: const EdgeInsets.all(10),
       child: Column(
@@ -140,67 +151,66 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                       margin: const EdgeInsets.only(bottom: 8),
                       width: double.infinity,
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Stack(
-                            children: [
-                              Container(
-                                width: 150,
-                                height: 20,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey.shade300,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 1,
+                          SizedBox(
+                            width: 150,
+                            height: 20,
+                            child: Stack(
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey.shade300,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 1,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Container(
-                                height: 20,
-                                width: 150 * healthPercentage,
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    begin: Alignment.centerLeft,
-                                    end: Alignment.centerRight,
-                                    stops: [0.0, 0.33, 0.67, 1.0],
-                                    colors: [
-                                      Color.fromRGBO(51, 16, 16, 1),
-                                      Color.fromRGBO(93, 20, 20, 1),
-                                      Color.fromRGBO(142, 24, 24, 1),
-                                      Color.fromRGBO(175, 16, 16, 1),
-                                    ],
+
+                                Container(
+                                  width:
+                                      150 * (healthPercentage.clamp(0.0, 1.0)),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.centerLeft,
+                                      end: Alignment.centerRight,
+                                      stops: [0.0, 0.33, 0.67, 1.0],
+                                      colors: [
+                                        Color.fromRGBO(51, 16, 16, 1),
+                                        Color.fromRGBO(93, 20, 20, 1),
+                                        Color.fromRGBO(142, 24, 24, 1),
+                                        Color.fromRGBO(175, 16, 16, 1),
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 1,
+                                    ),
                                   ),
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 1,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                          Positioned.fill(
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 8),
-                                child: Text(
-                                  "$currentHealth/$maxHealth",
-                                  style: const TextStyle(
-                                    color: Color.fromRGBO(255, 245, 194, 1.0),
-                                    fontSize: 16,
-                                    fontFamily: 'Papyrus',
-                                    fontWeight: FontWeight.bold,
-                                    shadows: [
-                                      Shadow(
-                                        blurRadius: 2.0,
-                                        color: Colors.black,
-                                        offset: Offset(1.0, 1.0),
-                                      ),
-                                    ],
-                                  ),
+
+                          const SizedBox(width: 8),
+
+                          Text(
+                            "${maxHealth ?? 0}/${maxHealth ?? 0}",
+                            style: const TextStyle(
+                              color: Color.fromRGBO(255, 245, 194, 1.0),
+                              fontSize: 16,
+                              fontFamily: 'Papyrus',
+                              fontWeight: FontWeight.bold,
+                              shadows: [
+                                Shadow(
+                                  blurRadius: 2.0,
+                                  color: Colors.black,
+                                  offset: Offset(1.0, 1.0),
                                 ),
-                              ),
+                              ],
                             ),
                           ),
                         ],
@@ -208,8 +218,8 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                     ),
                     Container(
                       margin: const EdgeInsets.only(left: 16),
-                      child: const Text(
-                        "Rap: 6",
+                      child: Text(
+                        "Rap: ${localPlayer?.attributes.speed}",
                         style: TextStyle(
                           color: Color.fromRGBO(255, 245, 194, 1.0),
                           fontSize: 16,
@@ -224,8 +234,8 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                       children: [
                         Container(
                           margin: const EdgeInsets.only(left: 16),
-                          child: const Text(
-                            "Att: 4",
+                          child: Text(
+                            "Att: ${localPlayer?.attributes.attack}",
                             style: TextStyle(
                               color: Color.fromRGBO(255, 245, 194, 1.0),
                               fontSize: 16,
@@ -235,9 +245,9 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                           ),
                         ),
                         Image.asset(
-                          // isD4Attack ?
-                          'assets/images/icones/D4.png',
-                          // : 'assets/images/icones/D6.png',
+                          isD4Attack(localPlayer)
+                              ? 'assets/images/icones/D4.png'
+                              : 'assets/images/icones/D6.png',
                           width: 20,
                           height: 20,
                           fit: BoxFit.cover,
@@ -249,8 +259,8 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                       children: [
                         Container(
                           margin: const EdgeInsets.only(left: 16),
-                          child: const Text(
-                            "Def: 4",
+                          child: Text(
+                            "Def: ${localPlayer?.attributes.defense}",
                             style: TextStyle(
                               color: Color.fromRGBO(255, 245, 194, 1.0),
                               fontSize: 16,
@@ -260,9 +270,9 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                           ),
                         ),
                         Image.asset(
-                          // isD4Attack?
-                          'assets/images/icones/D6.png',
-                          // : 'assets/images/icones/D4.png',
+                          isD4Defense(localPlayer)
+                              ? 'assets/images/icones/D4.png'
+                              : 'assets/images/icones/D6.png',
                           width: 20,
                           height: 20,
                           fit: BoxFit.cover,

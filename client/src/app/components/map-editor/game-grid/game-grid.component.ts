@@ -144,11 +144,11 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
       }
     );
 
-    this.socketCommunicationService.on(ServerToClientEvent.CombatEnd, () => {
-      if (this.activePlayer) {
-        this.activePlayer.attributes.actionPoints--;
-      }
-    });
+    // this.socketCommunicationService.on(ServerToClientEvent.CombatEnd, () => {
+    //   if (this.activePlayer) {
+    //     this.activePlayer.attributes.actionPoints--;
+    //   }
+    // });
 
     this.socketCommunicationService.on(
       ServerToClientEvent.PlayerDisconnected,

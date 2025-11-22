@@ -5,7 +5,7 @@ class CombatStatsBar extends StatefulWidget {
   final Player player;
   final bool isOnRightSide;
   final bool isDamaged;
-  
+
   const CombatStatsBar({
     Key? key,
     required this.player,
@@ -17,7 +17,8 @@ class CombatStatsBar extends StatefulWidget {
   State<CombatStatsBar> createState() => _CombatStatsBarState();
 }
 
-class _CombatStatsBarState extends State<CombatStatsBar> with SingleTickerProviderStateMixin {
+class _CombatStatsBarState extends State<CombatStatsBar>
+    with SingleTickerProviderStateMixin {
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
 
@@ -48,59 +49,31 @@ class _CombatStatsBarState extends State<CombatStatsBar> with SingleTickerProvid
   }
 
   int _getCurrentHp() {
-    if (widget.player.attributes == null) return 100;
-    if (widget.player.attributes is Map) {
-      return widget.player.attributes['currentHp'] ?? 100;
-    }
-    return 100;
+    return widget.player.attributes.currentHp;
   }
 
   int _getTotalHp() {
-    if (widget.player.attributes == null) return 4;
-    if (widget.player.attributes is Map) {
-      return widget.player.attributes['totalHp'] ?? 4;
-    }
-    return 100;
+    return widget.player.attributes.totalHp;
   }
 
   int _getSpeed() {
-    if (widget.player.attributes == null) return 0;
-    if (widget.player.attributes is Map) {
-      return widget.player.attributes['speed'] ?? 0;
-    }
-    return 0;
+    return widget.player.attributes.speed;
   }
 
   int _getAttack() {
-    if (widget.player.attributes == null) return 0;
-    if (widget.player.attributes is Map) {
-      return widget.player.attributes['attack'] ?? 0;
-    }
-    return 0;
+    return widget.player.attributes.attack;
   }
 
   int _getDefense() {
-    if (widget.player.attributes == null) return 0;
-    if (widget.player.attributes is Map) {
-      return widget.player.attributes['defense'] ?? 0;
-    }
-    return 0;
+    return widget.player.attributes.defense;
   }
 
   int _getAtkDiceMax() {
-    if (widget.player.attributes == null) return 4;
-    if (widget.player.attributes is Map) {
-      return widget.player.attributes['atkDiceMax'] ?? 4;
-    }
-    return 4;
+    return widget.player.attributes.atkDiceMax;
   }
 
   int _getDefDiceMax() {
-    if (widget.player.attributes == null) return 4;
-    if (widget.player.attributes is Map) {
-      return widget.player.attributes['defDiceMax'] ?? 4;
-    }
-    return 4;
+    return widget.player.attributes.defDiceMax;
   }
 
   @override
@@ -113,8 +86,8 @@ class _CombatStatsBarState extends State<CombatStatsBar> with SingleTickerProvid
       padding: EdgeInsets.all(16),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: widget.isOnRightSide 
-            ? CrossAxisAlignment.end 
+        crossAxisAlignment: widget.isOnRightSide
+            ? CrossAxisAlignment.end
             : CrossAxisAlignment.start,
         children: [
           // Player Name
@@ -128,17 +101,19 @@ class _CombatStatsBarState extends State<CombatStatsBar> with SingleTickerProvid
             ),
             child: Text(
               widget.player.name,
-              textAlign: widget.isOnRightSide ? TextAlign.right : TextAlign.left,
+              textAlign: widget.isOnRightSide
+                  ? TextAlign.right
+                  : TextAlign.left,
             ),
           ),
           SizedBox(height: 8),
-          
+
           // HP Bar Container
           Row(
-            mainAxisAlignment: widget.isOnRightSide 
-                ? MainAxisAlignment.end 
+            mainAxisAlignment: widget.isOnRightSide
+                ? MainAxisAlignment.end
                 : MainAxisAlignment.start,
-            children: widget.isOnRightSide 
+            children: widget.isOnRightSide
                 ? [
                     _buildHpValue(currentHp, totalHp),
                     SizedBox(width: 8),
@@ -151,11 +126,11 @@ class _CombatStatsBarState extends State<CombatStatsBar> with SingleTickerProvid
                   ],
           ),
           SizedBox(height: 4),
-          
+
           // Stats Row
           Row(
-            mainAxisAlignment: widget.isOnRightSide 
-                ? MainAxisAlignment.end 
+            mainAxisAlignment: widget.isOnRightSide
+                ? MainAxisAlignment.end
                 : MainAxisAlignment.start,
             children: [
               _buildStatText('Rap : ${_getSpeed()}'),
@@ -182,8 +157,8 @@ class _CombatStatsBarState extends State<CombatStatsBar> with SingleTickerProvid
           scale: widget.isDamaged ? _pulseAnimation.value : 1.0,
           child: Transform(
             alignment: Alignment.center,
-            transform: widget.isOnRightSide 
-                ? Matrix4.rotationY(3.14159) 
+            transform: widget.isOnRightSide
+                ? Matrix4.rotationY(3.14159)
                 : Matrix4.identity(),
             child: Container(
               width: 250,
@@ -255,7 +230,7 @@ class _CombatStatsBarState extends State<CombatStatsBar> with SingleTickerProvid
 
   Widget _buildDiceIcon(int diceMax) {
     return Image.asset(
-      diceMax == 4 
+      diceMax == 4
           ? 'assets/images/icones/D4.png'
           : 'assets/images/icones/D6.png',
       width: 22.4,
