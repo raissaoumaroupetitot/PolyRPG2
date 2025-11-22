@@ -260,27 +260,29 @@ class _PostGameLobbyState extends State<PostGameLobby> {
         ? "${'POST_GAME_LOBBY.REWARD'.tr()}: $_cachedBalanceVariation\$"
         : 'Calculating reward...';
 
-    return MouseRegion(
-      onEnter: (_) => setState(() => showBalanceBreakdown = true),
-      onExit: (_) => setState(() => showBalanceBreakdown = false),
-      child: Container(
-        margin: EdgeInsets.only(left: 20, right: 20),
-        padding: EdgeInsets.all(12),
-        width: 312,
-        decoration: BoxDecoration(
-          color: showBalanceBreakdown 
-              ? palette.secondary 
-              : palette.secondaryDark,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Text(
-          variationText,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: palette.mainTextColor,
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            fontFamily: 'Papyrus',
+    return GestureDetector(
+      onTap: () => setState(() => showBalanceBreakdown = !showBalanceBreakdown),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: Container(
+          margin: EdgeInsets.only(left: 20, right: 20),
+          padding: EdgeInsets.all(12),
+          width: 312,
+          decoration: BoxDecoration(
+            color: showBalanceBreakdown 
+                ? palette.secondary 
+                : palette.secondaryDark,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(
+            variationText,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: palette.mainTextColor,
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'Papyrus',
+            ),
           ),
         ),
       ),
