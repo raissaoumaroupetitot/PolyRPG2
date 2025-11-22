@@ -5,6 +5,7 @@ import 'package:client_leger/models/post_game_attribute.dart';
 import 'package:client_leger/screens/game/turn-actions.dart';
 import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/screens/post-game-lobby/post-game-lobby.dart';
+import 'package:client_leger/services/challenge/challenge_service.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
 import 'package:client_leger/widgets/challenge-card/challenge-card.dart';
@@ -382,34 +383,8 @@ class _GameState extends State<Game> {
                             .getLocalPlayer();
                         final challenge =
                             localPlayer?.assignedChallenge ??
-                            ChallengesConstants.challenges[0];
-                        int currentValue = 0;
-
-                        switch (challenge.id) {
-                          case 0:
-                            currentValue =
-                                localPlayer?.positionHistory.toSet().length ??
-                                0;
-                            break;
-                          case 1:
-                            currentValue =
-                                localPlayer?.postGameStats?["evasions"] ?? 0;
-                            break;
-                          case 2:
-                            currentValue =
-                                localPlayer?.collectedItems.length ?? 0;
-                            break;
-                          case 3:
-                            currentValue =
-                                localPlayer?.postGameStats?["victories"] ?? 0;
-                            break;
-                          case 4:
-                            currentValue =
-                                676767; // TODO: Replace with actual door interaction count
-                            break;
-                          default:
-                            currentValue = 0;
-                        }
+                            ChallengesConstants().fakeChallenge;
+                        final currentValue = ChallengeService.getChallengeValue(localPlayer);
 
                         return ChallengeCard(
                           challenge: challenge,

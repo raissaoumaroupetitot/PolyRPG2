@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/models/challenge.dart';
 import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
 
@@ -73,6 +74,43 @@ class ChallengeService {
     }
     return count;
   }
+
+  static int getChallengeValue(Player? player) {
+    final challenge = player?.assignedChallenge;
+    final challengeId = challenge?.id;
+
+    switch (challengeId) {
+      case 0:
+        final uniquePositions = player?.positionHistory.toSet().length ?? 0;
+        final goal = challenge?.goal ?? 0;
+        return uniquePositions > goal ? goal : uniquePositions;
+
+      case 1:
+        final evasions = player?.postGameStats?["evasions"] ?? 0;
+        final goal = challenge?.goal ?? 0;
+        return evasions > goal ? goal : evasions;
+
+      case 2:
+        final itemsCount = player?.collectedItems.length ?? 0;
+        final goal = challenge?.goal ?? 0;
+        return itemsCount > goal ? goal : itemsCount;
+
+      case 3:
+        final victories = player?.postGameStats?["victories"] ?? 0;
+        final goal = challenge?.goal ?? 0;
+        return victories > goal ? goal : victories;
+
+      case 4:
+        // TODO: Replace with actual door interaction count
+        final doorCount = 0; // player?.postGameStats?["doorsInteracted"] ?? 0;
+        final goal = challenge?.goal ?? 0;
+        return doorCount > goal ? goal : doorCount;
+
+      default:
+        return 0;
+    }
+}
+  
 }
 
 /// Helper class to store challenge scaling parameters

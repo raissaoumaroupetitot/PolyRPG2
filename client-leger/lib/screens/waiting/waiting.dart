@@ -370,7 +370,7 @@ class _WaitingPageState extends State<WaitingPage> {
         return player.assignedChallenge;
       }
     }
-    return ChallengesConstants.challenges[0];
+    return ChallengesConstants().fakeChallenge;
   }
 
   @override
@@ -553,7 +553,7 @@ class _WaitingPageState extends State<WaitingPage> {
                             bottom: 0,
                             right: 0,
                             child: ChallengeCard(
-                              challenge: getChallenge() ?? ChallengesConstants.challenges[0],
+                              challenge: getChallenge() ?? ChallengesConstants().fakeChallenge,
                               currentValue: 0,
                             ),
                           ),

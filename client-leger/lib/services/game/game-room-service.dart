@@ -246,7 +246,7 @@ class GameRoomService {
           positionHistory: [],
           collectedItems: [],
           spawnPosition: Position(x: 0, y: 0),
-          assignedChallenge: ChallengesConstants.challenges[0]
+          assignedChallenge: ChallengesConstants().fakeChallenge
         ),
       );
     } catch (e) {
