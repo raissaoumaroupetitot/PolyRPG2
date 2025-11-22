@@ -27,6 +27,7 @@ export class MessageService {
         }
 
         const storedUsername = client.data.username;
+        const storedAvatarURL = client.data.avatarURL;
         const authenticatedUserId = client.data.userId;
 
         if (!authenticatedUserId) {
@@ -34,7 +35,10 @@ export class MessageService {
             return;
         }
 
-        const resolvedUsername = await this.resolveUsername(authenticatedUserId, storedUsername);
+        const { username: resolvedUsername, avatarURL: resolvedAvatarURL } = await this.resolveUserIdentity(
+            authenticatedUserId,
+            { username: storedUsername, avatarURL: storedAvatarURL }
+        );
 
         if (!resolvedUsername) {
             client.emit(ServerToClientEvent.ErrorMessage, "Impossible d'identifier l'utilisateur");
@@ -43,6 +47,10 @@ export class MessageService {
 
         if (storedUsername !== resolvedUsername) {
             client.data.username = resolvedUsername;
+        }
+
+        if (storedAvatarURL !== resolvedAvatarURL) {
+            client.data.avatarURL = resolvedAvatarURL;
         }
 
         const serverTimestamp = new Date();
@@ -54,6 +62,7 @@ export class MessageService {
                     ...message,
                     roomId: 'global',
                     username: resolvedUsername,
+                    avatarURL: resolvedAvatarURL ?? undefined,
                     senderUid: authenticatedUserId,
                     timestamp: serverTimestamp,
                 };
@@ -75,6 +84,7 @@ export class MessageService {
                     ...message,
                     roomId: message.roomId,
                     username: resolvedUsername,
+                    avatarURL: resolvedAvatarURL ?? undefined,
                     senderUid: authenticatedUserId,
                     timestamp: serverTimestamp,
                 };
@@ -94,6 +104,7 @@ export class MessageService {
                     ...message,
                     roomId: room.roomId,
                     username: resolvedUsername,
+                    avatarURL: resolvedAvatarURL ?? undefined,
                     senderUid: authenticatedUserId,
                     timestamp: serverTimestamp,
                 };
@@ -113,6 +124,7 @@ export class MessageService {
                     ...message,
                     roomId: room.roomId,
                     username: resolvedUsername,
+                    avatarURL: resolvedAvatarURL ?? undefined,
                     senderUid: authenticatedUserId,
                     timestamp: serverTimestamp,
                 };
@@ -136,6 +148,7 @@ export class MessageService {
             const normalized = {
                 message: savedMessage.message,
                 username: savedMessage.username,
+                avatarURL: savedMessage.avatarURL,
                 senderUid: savedMessage.senderUid,
                 timestamp: savedMessage.timestamp,
                 roomId: message.roomId,
@@ -232,16 +245,25 @@ export class MessageService {
         }
     }
 
-    private async resolveUsername(userId: string, fallback?: string | null): Promise<string | null> {
+    private async resolveUserIdentity(
+        userId: string,
+        fallback?: { username?: string | null; avatarURL?: string | null }
+    ): Promise<{ username: string | null; avatarURL: string | null }> {
         try {
             const userAccount = await this.userService.getUserAccount(userId);
-            if (userAccount?.username) {
-                return userAccount.username;
+            if (userAccount) {
+                return {
+                    username: userAccount.username ?? fallback?.username ?? null,
+                    avatarURL: userAccount.avatarURL ?? fallback?.avatarURL ?? null,
+                };
             }
         } catch {
-            // Ignore errors and fall back to the cached username
+            // Ignore errors and fall back to the cached identity
         }
 
-        return fallback ?? null;
+        return {
+            username: fallback?.username ?? null,
+            avatarURL: fallback?.avatarURL ?? null,
+        };
     }
 }

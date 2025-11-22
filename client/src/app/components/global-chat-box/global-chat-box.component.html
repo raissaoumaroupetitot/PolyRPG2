@@ -2,7 +2,12 @@
     <div class="chat-box">
         <div class="past-messages" #messageContainer (scroll)="onScroll()">
             @for(message of messages; track message.id;){
-            <app-chat-message [timestamp]="message.timestamp" [username]="message.username" [message]="message.message"> </app-chat-message>
+            <app-chat-message
+                [timestamp]="message.timestamp"
+                [username]="message.username"
+                [avatarUrl]="message.avatarURL"
+                [message]="message.message">
+            </app-chat-message>
             }
         </div>
         <div class="input-container chat-active">
