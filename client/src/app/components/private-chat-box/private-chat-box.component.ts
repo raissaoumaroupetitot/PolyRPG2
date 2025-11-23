@@ -42,6 +42,7 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
     roomPartnerUid?: string;
     private routeSub: Subscription;
     private isAtBottom = true;
+    private typingUsers = new Set<string>();
     currentTypingUser: string | null = null;
     typingTimeout: any;
 
@@ -131,19 +132,20 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
             if (!payload) return;
             if (payload.type !== MessageType.PRIVATE) return;
             if (payload.roomId !== this.roomCode) return;
+
             const isFriend = this.userAccountService.friends
                 .some(f => f.uid === payload.uid);
-
             if (!isFriend) return;
 
             const isTyping = this.chatService.isUserTyping(payload.uid);
 
             if (isTyping) {
-                const user = this.userAccountService.getUserByUid(payload.uid);
-                this.currentTypingUser = user?.username ?? "";
+                this.typingUsers.add(payload.uid);
             } else {
-                this.currentTypingUser = null;
+                this.typingUsers.delete(payload.uid);
             }
+
+            this.updateTypingIndicator();
         });
 
         this.chatType = "Messagerie";
@@ -219,6 +221,25 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
         this.typingTimeout = setTimeout(() => {
             this.chatService.sendStopTyping(this.roomCode ?? undefined, MessageType.PRIVATE);
         }, 1000);
+    }
+
+    private updateTypingIndicator() {
+        const users = Array.from(this.typingUsers).map(
+            uid => this.userAccountService.getUserByUid(uid)?.username ?? "Quelqu’un"
+        );
+
+        if (users.length === 0) {
+            this.currentTypingUser = null;
+        } 
+        else if (users.length === 1) {
+            this.currentTypingUser = `${users[0]} ...`;
+        } 
+        else if (users.length === 2) {
+            this.currentTypingUser = `${users[0]} et ${users[1]} ...`;
+        }
+        else {
+            this.currentTypingUser = `${users[0]}, ${users[1]} et ${users.length - 2} autres ...`;
+        }
     }
 }
 

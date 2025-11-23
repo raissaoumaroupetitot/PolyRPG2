@@ -25,6 +25,7 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
     newMessage: string = '';
     private messageSubscription: Subscription;
     private isAtBottom = true;
+    private typingUsers = new Set<string>();
     currentTypingUser: string | null = null; 
     typingTimeout: any; 
 
@@ -39,10 +40,6 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
     async ngOnInit() {
         await this.socketService.connect();
         this.userAccountService.getEveryUser();
-        const sub = this.userAccountService.everyUser$.subscribe(() => {
-            sub.unsubscribe(); 
-            this.activateTypingListener(); 
-        });
         this.loadGlobalMessages();
         
         this.messageSubscription = new Subscription();
@@ -60,31 +57,19 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
         });
         
         this.chatService.typingStatusChanged$.subscribe((payload) => {
-            if (!payload) return; 
+            if (!payload) return;
+            if (payload.type !== MessageType.GLOBAL) return;
 
-            if (payload.type !== MessageType.GLOBAL) return; 
-
-            const uid = payload.uid; 
-            const isFriend = this.userAccountService.friends.some(
-                (f) => f.uid === uid
-            ); 
+            const uid = payload.uid;
+            const isFriend = this.userAccountService.friends.some(f => f.uid === uid);
             if (!isFriend) return;
 
-            const isTyping = this.chatService.isUserTyping(uid); 
+            const isTyping = this.chatService.isUserTyping(uid);
 
-            if (isTyping) { 
-                const user = this.userAccountService.getUserByUid(uid); 
-                this.currentTypingUser = user?.username ?? ''; 
-            } else {
-                const user = this.userAccountService.getUserByUid(uid); 
-                if (
-                    user &&
-                    this.currentTypingUser && 
-                    this.currentTypingUser === user.username
-                ) {
-                    this.currentTypingUser = null; 
-                }
-            }
+            if (isTyping) this.typingUsers.add(uid);
+            else this.typingUsers.delete(uid);
+
+            this.updateTypingIndicator();
         });
     }
 
@@ -147,27 +132,6 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
             this.chatService.sendStopTyping('global', MessageType.GLOBAL);
         }, 1000);
     }
-
-    private activateTypingListener() {
-        this.chatService.typingStatusChanged$.subscribe((payload) => {
-            if (!payload) return;
-            if (payload.type !== MessageType.GLOBAL) return;
-
-            const uid = payload.uid;
-
-            const isFriend = this.userAccountService.friends.some(f => f.uid === uid);
-            if (!isFriend) return;
-
-            const isTyping = this.chatService.isUserTyping(uid);
-
-            if (isTyping) {
-                const user = this.userAccountService.getUserByUid(uid);
-                this.currentTypingUser = user?.username ?? null;
-            } else {
-                this.currentTypingUser = null;
-            }
-        });
-    }
         
     onFocus() {
         this.chatFocusChange.emit(true);
@@ -175,6 +139,24 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
 
     onBlur() {
         this.chatFocusChange.emit(false);
+    }
+
+    private updateTypingIndicator() {
+        const users = Array.from(this.typingUsers)
+            .map(uid => this.userAccountService.getUserByUid(uid)?.username ?? "Quelqu’un");
+
+        if (users.length === 0) {
+            this.currentTypingUser = null;
+        }
+        else if (users.length === 1) {
+            this.currentTypingUser = `${users[0]} ...`;
+        }
+        else if (users.length === 2) {
+            this.currentTypingUser = `${users[0]} et ${users[1]} ...`;
+        }
+        else {
+            this.currentTypingUser = `${users[0]}, ${users[1]} et ${users.length - 2} autres ...`;
+        }
     }
 
 }
