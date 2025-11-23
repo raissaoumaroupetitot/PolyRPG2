@@ -724,6 +724,12 @@ export class SocketGateway
       socket.data.avatarURL = userAccount.avatarURL;
       socket.data.isAuthenticated = true;
       this.userService.addActiveUser(decodedToken.uid);
+      const friends = await this.userService.getFriends(decodedToken.uid); 
+      const onlineMap = this.userService.getOnlineStatus(
+        friends.map(f => f.uid)
+      ); 
+      socket.emit(ServerToClientEvent.OnlineFriends, onlineMap);
+      
       await this.friendService.notifyFriendsAboutStatus(
         this.server,
         decodedToken.uid,

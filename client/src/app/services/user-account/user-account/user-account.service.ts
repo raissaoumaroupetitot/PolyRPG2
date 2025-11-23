@@ -119,17 +119,22 @@ export class UserAccountService {
   }
 
   private updateFriendListOnlineStatus(uid: string, isOnline: boolean) {
-    const updatedFriends = this.friends.map(f => 
+    const updatedFriends = this.friends.map(f =>
       f.uid === uid ? { ...f, isOnline } : f
     );
-
     this.friendsSource.next(updatedFriends);
+
+    const updatedEveryUser = this.everyUser.map(u =>
+      u.uid === uid ? { ...u, isOnline } : u
+    );
+    this.everyUserSource.next(updatedEveryUser);
 
     this.friendStatusChangedSource.next({
       friendUid: uid,
       isOnline
     });
   }
+
 
 
   constructor(
@@ -175,9 +180,10 @@ export class UserAccountService {
     this._searchResults = [];
   }
 
-  isUserOnline(uid: string): boolean {
-    const val = this.friendStatuses.get(uid) === true;
-    return val;
+  isUserOnline(uidOrUser: string | UserAccount): boolean {
+    const uid = typeof uidOrUser === 'string' ? uidOrUser : uidOrUser.uid;
+    const raw = this.friendStatuses.get(uid);
+    return raw === true;
   }
 
   get searchResults(): UserAccount[] {
@@ -226,9 +232,13 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.OnlineFriends,
-      (data: { friends: UserAccount[] }) => {
-        // console.log('Received online friends response:', data.friends);
-        this.onlineFriendsSource.next(data.friends);
+      (data: Record<string, boolean>) => {
+
+        Object.entries(data).forEach(([uid, isOnline]) => {
+          this.friendStatuses.set(uid, isOnline);
+        });
+
+        this.refreshOnlineFriends();
       }
     );
 
@@ -365,7 +375,17 @@ export class UserAccountService {
     this.socketService.on(
       ServerToClientEvent.UserConnected,
       (data: { uid: string }) => {
+        console.log(
+          "%c[SOCKET] UserConnected RECEIVED",
+          "color:#00FF00; font-weight:bold",
+          data
+        );
         this.friendStatuses.set(data.uid, true);
+        console.log(
+          "%c[Map after UserConnected]",
+          "color:#22ff88",
+          [...this.friendStatuses.entries()]
+        );
         this.updateFriendListOnlineStatus(data.uid, true);
       }
     );
@@ -373,7 +393,17 @@ export class UserAccountService {
     this.socketService.on(
       ServerToClientEvent.UserDisconnected,
       (data: { uid: string }) => {
+        console.log(
+          "%c[SOCKET] UserDisconnected RECEIVED",
+          "color:#FF3333; font-weight:bold",
+          data
+        );
         this.friendStatuses.set(data.uid, false);
+        console.log(
+          "%c[Map after UserDisconnected]",
+          "color:#ff6666",
+          [...this.friendStatuses.entries()]
+        );
         this.updateFriendListOnlineStatus(data.uid, false);
       }
     );
@@ -777,15 +807,46 @@ export class UserAccountService {
   }
 
   refreshOnlineFriends() {
+    console.log(
+      "%c[refreshOnlineFriends] TRIGGERED",
+      "color:#00e0ff; font-size:14px; font-weight:bold"
+    );
+
+    console.log(
+      "%cFriends BEFORE:",
+      "color:orange",
+      this.friends
+    );
+
+    console.log(
+      "%cfriendStatuses map:",
+      "color:#ff8800",
+      [...this.friendStatuses.entries()]
+    );
+
     const updated = this.friends.map(f => ({
       ...f,
       online: this.friendStatuses.get(f.uid) ?? false
     }));
 
+    console.log(
+      "%cFriends AFTER:",
+      "color:#33ff33",
+      updated
+    );
+
     this.friendsSource.next(updated);
 
     const onlyOnline = updated.filter(f => f.online === true);
+
+    console.log(
+      "%cOnline friends computed:",
+      "color:#00ff99",
+      onlyOnline
+    );
+
     this.onlineFriendsSource.next(onlyOnline);
   }
+
 
 }

@@ -1,40 +1,46 @@
-@if(userListType === 'friends'){
-<div class="friends-list">
-    @if(users.length === 0){
-        <div class="no-friends-text">{{ 'FRIENDS.NO_FRIENDS' | translate }}</div>
+@if (userListType === 'friends') {
+  <div class="friends-list">
+    @if (users.length === 0) {
+      <div class="no-friends-text">
+        {{ 'FRIENDS.NO_FRIENDS' | translate }}
+      </div>
     }
-    @for(friend of users; track friend.uid){
-        <div class="friend">
-            <div 
-                class="status-dot"
-                [class.online]="isUserOnline(friend)"
-                [class.offline]="!isUserOnline(friend)">
-            </div>
+    @for (friend of users; track friend.uid) {
+      <div class="friend">
+        <div class="avatar-wrapper">
+          <img
+            [src]="friend?.avatarURL"
+            alt="{{ friend?.username || 'User' }}"
+          />
 
-            <img [src]="friend?.avatarURL" alt="{{ friend?.username || 'User' }}" />
-
-            <span class="username">
-                {{ friend?.username || 'Unknown User' }}
-            </span>
-
-            <lucide-icon
-                (click)="unfriendPlayer(friend); $event.stopPropagation()"
-                class="action-icon"
-                [img]="UserRoundMinus"
-                stroke="white"
-                title="Remove friend"
-            ></lucide-icon>
-
-            <lucide-icon
-                (click)="blockPlayer(true, friend); $event.stopPropagation()"
-                class="action-icon"
-                [img]="Ban"
-                stroke="white"
-                title="Block user"
-            ></lucide-icon>
+          <div
+            class="status-dot"
+            [style.backgroundColor]="isUserOnline(friend) ? '#39c64a' : '#ff0000'"
+          ></div>
         </div>
-        }
-</div>
+
+        <span class="username">
+          {{ friend?.username || 'Unknown User' }}
+        </span>
+
+        <lucide-icon
+          (click)="unfriendPlayer(friend); $event.stopPropagation()"
+          class="action-icon"
+          [img]="UserRoundMinus"
+          stroke="white"
+          title="Remove friend"
+        ></lucide-icon>
+
+        <lucide-icon
+          (click)="blockPlayer(true, friend); $event.stopPropagation()"
+          class="action-icon"
+          [img]="Ban"
+          stroke="white"
+          title="Block user"
+        ></lucide-icon>
+      </div>
+    }
+  </div>
 }
 @else if(userListType === 'searchResults'){
 <div class="search-results">

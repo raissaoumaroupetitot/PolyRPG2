@@ -73,7 +73,7 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
 
             if (isTyping) { 
                 const user = this.userAccountService.getUserByUid(uid); 
-                this.currentTypingUser = user?.username ?? 'Utilisateur'; 
+                this.currentTypingUser = user?.username ?? ''; 
             } else {
                 const user = this.userAccountService.getUserByUid(uid); 
                 if (

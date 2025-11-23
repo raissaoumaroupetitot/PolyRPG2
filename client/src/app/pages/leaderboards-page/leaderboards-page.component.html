@@ -91,9 +91,7 @@
                     @for(user of users; track user.uid; let i = $index){
                     <tr class="user-row" 
                         [class.top-rank]="user.uid === getCurrentUid()" 
-                        [class.blocked]="isUserBlocked(user.uid) || isUserBlockedByAnother(user.uid)"
-                        [class.friend-online]="isFriend(user.uid) && userService.isUserOnline(user.uid)"
-                        [class.friend-offline]="isFriend(user.uid) && !userService.isUserOnline(user.uid)">
+                        [class.blocked]="isUserBlocked(user.uid) || isUserBlockedByAnother(user.uid)">
                         <td class="rank-col">
                             <span
                             class="rank-badge"
@@ -114,8 +112,18 @@
                                 <span>{{ 'LEADERBOARDS_PAGE.BLOCKED_ME' | translate }}</span>
                             }
                             @else {
+                                <div class="avatar-wrapper">
+                                    <img
+                                        [src]="user.avatarURL"
+                                        alt="Avatar"
+                                    />
 
-                                <img [src]="user.avatarURL" alt="Avatar" class="avatar-img" />
+                                    <div 
+                                        *ngIf="isFriend(user.uid)"
+                                        class="status-dot"
+                                        [ngClass]="userService.isUserOnline(user.uid) ? 'online' : 'offline'">
+                                    </div>
+                                </div>
 
                                 <div class="username-wrapper">
                                     <span class="username">{{ user.username }}</span>

@@ -140,7 +140,7 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
 
             if (isTyping) {
                 const user = this.userAccountService.getUserByUid(payload.uid);
-                this.currentTypingUser = user?.username ?? "Utilisateur";
+                this.currentTypingUser = user?.username ?? "";
             } else {
                 this.currentTypingUser = null;
             }

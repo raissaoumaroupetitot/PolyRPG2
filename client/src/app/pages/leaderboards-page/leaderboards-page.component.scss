@@ -449,18 +449,26 @@
     background: transparent;
 }
 
-.leaderboard-table tbody tr.friend-online {
-    background: linear-gradient(
-        90deg,
-        rgba(57, 198, 74, 0.20),
-        transparent
-    );
-}
+.avatar-wrapper {
+    position: relative;
+    width: 2.5rem;
+    height: 2.5rem;
 
-.leaderboard-table tbody tr.friend-offline {
-    background: linear-gradient(
-        90deg,
-        rgba(200, 0, 0, 0.35),
-        transparent
-    );
+    img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .status-dot {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        transform: translate(30%, 20%);
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 50%;
+        border: 0.125rem solid var(--primary-very-dark);
+    }
 }

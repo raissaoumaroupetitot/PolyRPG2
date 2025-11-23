@@ -131,7 +131,7 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
             const isTyping = this.chatService.isUserTyping(payload.uid);
             if (isTyping) {
                 const user = this.userAccountService.getUserByUid(payload.uid);
-                this.currentTypingUser = user?.username ?? "Ami";
+                this.currentTypingUser = user?.username ?? "";
             } else {
                 this.currentTypingUser = null;
             }

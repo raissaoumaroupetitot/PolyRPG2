@@ -199,7 +199,6 @@ export class UserListComponent implements OnInit {
     }
 
     isUserOnline(user: UserAccount): boolean {
-        const v = this.userAccountService.isUserOnline(user.uid);
-        return v;
+        return this.userAccountService.isUserOnline(user);
     }
 }
