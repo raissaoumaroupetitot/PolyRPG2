@@ -1,7 +1,10 @@
+import 'package:client_leger/services/challenge/challenge_service.dart';
 import 'package:client_leger/services/join_game/join_game_service.dart'
     show Player;
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'dart:async';
+
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
 
 class CreateRoomResult {
   final String roomId;
@@ -51,7 +54,7 @@ class CreateGameService {
     SocketService.I.emit('selectCharacter', avatarObj);
   }
 
-  void createPlayer(Player player) {
+  void createPlayer(Player player, Map<String, dynamic> game) {
     final payload = _buildCreatePlayerPayload(player);
     SocketService.I.emit('createPlayer', payload);
   }
@@ -118,15 +121,7 @@ class CreateGameService {
       'positionHistory': <dynamic>[],
       'spawnPosition': {'x': -1, 'y': -1},
       'behavior': 'sentient',
-      // TODO: TEMPORARY
-      'assignedChallenge': {
-        'id': 0,
-        'key': 'explorer',
-        'title': "CHALLENGES.EXPLORER.TITLE",
-        'description': "CHALLENGES.EXPLORER.DESCRIPTION",
-        'goal': 5,
-        'reward': 50,
-      }
+      'assignedChallenge': ChallengesConstants().fakeChallenge
     };
   }
 }
