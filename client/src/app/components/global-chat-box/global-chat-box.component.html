@@ -10,13 +10,6 @@
         </div>
 
         <div class="input-container chat-active">
-            <img
-                src="../../../assets/images/icones/send-horizontal.png"
-                class="send-icon"
-                alt="send"
-                (click)="sendMessage()"
-            />
-
             <label for="chatInput"></label>
             <input
                 type="text"
@@ -29,6 +22,13 @@
                 maxlength="200"
                 (focus)="onFocus()"
                 (blur)="onBlur()"
+            />
+
+            <img
+                src="../../../assets/images/icones/send-horizontal.png"
+                class="send-icon"
+                alt="send"
+                (click)="sendMessage()"
             />
         </div>
     </div>
