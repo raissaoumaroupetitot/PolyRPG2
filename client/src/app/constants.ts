@@ -661,3 +661,12 @@ export const CHALLENGES: Challenge[] = [
     reward: 50,
   },
 ];
+
+export const MOCK_CHALLENGE: Challenge = {
+    id: 5,
+    key: ChallengeKey.DoorsInteracted,
+    title: "Mock Challenge",
+    description: "This is a mock challenge",
+    goal: -1,
+    reward: -1,
+}

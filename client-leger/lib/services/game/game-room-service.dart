@@ -10,6 +10,7 @@ import 'package:client_leger/interfaces/start-fight.dart';
 import 'package:client_leger/services/combat/combat.dart';
 
 import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
 import 'package:client_leger/utils/constants/item-info/item-info.dart';
 import 'package:client_leger/utils/enums/tile-type.dart';
 import 'package:rxdart/subjects.dart';
@@ -481,6 +482,35 @@ class GameRoomService {
       }).toList();
     }
     return null;
+  }
+
+  Player? getLocalPlayer() {
+    String? socketId = socket.id;
+    if (socketId == null) return null;
+
+    // Get the current value from the BehaviorSubject
+    List<Player>? players = _listPlayerCtrl.valueOrNull;
+    if (players == null || players.isEmpty) return null;
+
+    try {
+      return players.firstWhere(
+        (player) => player.id == socketId,
+        orElse: () => Player(
+          id: '',
+          isActive: false,
+          name: '',
+          attributes: Attributes.empty(),
+          inventory: [],
+          position: Position(x: 0, y: 0),
+          positionHistory: [],
+          collectedItems: [],
+          spawnPosition: Position(x: 0, y: 0),
+          assignedChallenge: ChallengesConstants().fakeChallenge
+        ),
+      );
+    } catch (e) {
+      return null;
+    }
   }
 
   bool canOpenDoor(Player player) {
