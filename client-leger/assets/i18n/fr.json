@@ -624,23 +624,23 @@
   "CHALLENGES": {
     "EXPLORER": {
       "TITLE": "Explorateur",
-      "DESCRIPTION": "Visitez au moins {{goal}} tuiles"
+      "DESCRIPTION": "Visitez au moins {goal} tuiles"
     },
     "STRATEGIC_RETREAT": {
       "TITLE": "Retraite stratégique",
-      "DESCRIPTION": "Évitez avec succès au moins {{goal}} duel de combat"
+      "DESCRIPTION": "Évitez avec succès au moins {goal} duel de combat"
     },
     "RELIC_HUNTER": {
       "TITLE": "Chasseur de reliques",
-      "DESCRIPTION": "Ramassez au moins {{goal}} objet"
+      "DESCRIPTION": "Ramassez au moins {goal} objet"
     },
     "SPILLED_BLOOD": {
       "TITLE": "Sang versé",
-      "DESCRIPTION": "Remportez au moins {{goal}} duel de combat"
+      "DESCRIPTION": "Remportez au moins {goal} duel de combat"
     },
     "DOOR_MASTER": {
       "TITLE": "Maître des portes",
-      "DESCRIPTION": "Interagissez avec au moins {{goal}} porte"
+      "DESCRIPTION": "Interagissez avec au moins {goal} porte"
     },
     "REWARD": "Récompense",
     "PROGRESS": "Progression",

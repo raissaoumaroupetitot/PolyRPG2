@@ -1,3 +1,5 @@
+import 'package:client_leger/services/challenge/challenge_service.dart';
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
 import 'package:client_leger/widgets/forms/character-forms.dart';
 import 'package:client_leger/screens/waiting/waiting.dart';
 import 'package:client_leger/services/create_game/create_game_service.dart';
@@ -127,6 +129,7 @@ class GameCard extends StatelessWidget {
                   isBot: false,
                   status: 'admin',
                   behavior: 'sentient',
+                  assignedChallenge: ChallengesConstants().fakeChallenge
                 );
                 Navigator.push(
                   context,

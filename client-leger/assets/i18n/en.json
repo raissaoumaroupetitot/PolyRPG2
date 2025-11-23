@@ -48,7 +48,7 @@
       "KICKED_OUT": "The administrator has decided to remove you from the game. You will be redirected to the home page.",
       "DRAW_GAME": "All players have abandoned. You will be redirected to the home page.",
       "FELL": "You slipped on the ice. Your turn is over.",
-      "END_FIGHT": "The fight is over. The winner of the fight is {{winner}}",
+      "END_FIGHT": "The fight is over. The winner of the fight is {winner}",
       "DEFAULT_FIGHT_WIN": "The opponent abandoned the game. You win the fight by default.",
       "MAX_PLAYERS": "You cannot add more virtual players",
       "ADD_BOT_WHEN_LOCKED": "Unlock the waiting room before adding a virtual player",
@@ -121,8 +121,8 @@
     "REDIRECT_MESSAGE": "You will be redirected to the administration page",
 
     "ERROR_DUPLICATE_NAME": "A map with the same name already exists.",
-    "ERROR_TOO_MANY_OBJECTS": "There are too many objects on this map. {{current}} objects instead of {{max}}.",
-    "ERROR_TOO_FEW_OBJECTS": "There are not enough objects on the map. The minimum is {{min}}, but there are currently {{current}}.",
+    "ERROR_TOO_MANY_OBJECTS": "There are too many objects on this map. {current} objects instead of {max}.",
+    "ERROR_TOO_FEW_OBJECTS": "There are not enough objects on the map. The minimum is {min}, but there are currently {current}.",
 
     "ERROR_INVALID_DOOR": "At least one door is invalid.",
     "ERROR_INVALID_DOOR_DETAILS": "Each door must be placed between two walls on one axis and between two terrain tiles on the other.",
@@ -624,23 +624,23 @@
   "CHALLENGES": {
     "EXPLORER": {
       "TITLE": "Explorer",
-      "DESCRIPTION": "Visit at least {{goal}} tiles"
+      "DESCRIPTION": "Visit at least {goal} tiles"
     },
     "STRATEGIC_RETREAT": {
       "TITLE": "Strategic Retreat",
-      "DESCRIPTION": "Successfully evade from at least {{goal}} combat duel"
+      "DESCRIPTION": "Successfully evade from at least {goal} combat duel"
     },
     "RELIC_HUNTER": {
       "TITLE": "Relic Hunter",
-      "DESCRIPTION": "Pick up at least {{goal}} item"
+      "DESCRIPTION": "Pick up at least {goal} item"
     },
     "SPILLED_BLOOD": {
       "TITLE": "Spilled Blood",
-      "DESCRIPTION": "Win at least {{goal}} combat duel"
+      "DESCRIPTION": "Win at least {goal} combat duel"
     },
     "DOOR_MASTER": {
       "TITLE": "Door Master",
-      "DESCRIPTION": "Interact with at least {{goal}} door"
+      "DESCRIPTION": "Interact with at least {goal} door"
     },
     "REWARD": "Reward",
     "PROGRESS": "Progress",
