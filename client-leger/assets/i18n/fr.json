@@ -346,6 +346,12 @@
       "ACCOUNT_UPDATED_MESSAGE": "Compte mis à jour avec succes"
     },
     "SECTIONS": {
+      "APP_ICON": {
+        "TITLE": "Icône de l'application",
+        "DEFAULT": "Casque spartiate",
+        "TRIDENT": "Trident de Poséidon",
+        "LIGHTNING": "Foudre de Zeus"
+      },
       "BACKGROUND": {
         "TITLE": "Fonds d'écran",
         "SUBTITLE": "Sélectionnez un fond d'écran parmi vos fonds possédés",
