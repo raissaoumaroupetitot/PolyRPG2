@@ -67,6 +67,7 @@ export class ChatService {
                 timestamp: backendMessage.timestamp || new Date(),
                 senderUid: backendMessage.senderUid || 'Inconnu',
                 roomId: backendMessage.roomId ?? undefined,
+                avatarURL: backendMessage.avatarURL ?? null,
             };
             callback(formattedMessage, backendMessage.type);
         });
@@ -121,6 +122,7 @@ export class ChatService {
                         timestamp: backendMessage.timestamp,
                         senderUid: backendMessage.senderUid || 'Inconnu',
                         roomId: (backendMessage as any).roomId ?? undefined,
+                        avatarURL: (backendMessage as any).avatarURL ?? null,
                         type,
                     }));
             })
