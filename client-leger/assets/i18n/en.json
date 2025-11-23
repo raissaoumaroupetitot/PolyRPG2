@@ -345,6 +345,12 @@
       "ACCOUNT_UPDATED_MESSAGE": "Account successfully updated"
     },
     "SECTIONS": {
+      "APP_ICON": {
+        "TITLE": "App Icon",
+        "DEFAULT": "Spartan Helmet",
+        "TRIDENT": "Poseidon's Trident",
+        "LIGHTNING": "Zeus' Lightning Bolt"
+      },
       "BACKGROUND": {
         "TITLE": "Background",
         "SUBTITLE": "Select a background from your owned ones",
