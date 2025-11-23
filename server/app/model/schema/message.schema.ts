@@ -10,6 +10,9 @@ export class Message extends Document {
     @Prop({ type: String, required: true })
     username: string;
 
+    @Prop({ type: String, required: false })
+    avatarURL?: string;
+
     @Prop({ type: String, required: true })
     message: string;
 
