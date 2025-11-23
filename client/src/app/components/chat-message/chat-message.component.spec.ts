@@ -19,4 +19,24 @@ describe('ChatMessageComponent', () => {
     it('should create', () => {
         expect(component).toBeTruthy();
     });
+
+    it('should use provided avatar url when available', () => {
+        const customUrl = 'https://example.com/avatar.png';
+        component.avatarUrl = customUrl;
+        fixture.detectChanges();
+
+        expect(component.avatarSrc).toBe(customUrl);
+    });
+
+    it('should fallback to default avatar when loading fails', () => {
+        const brokenUrl = 'https://example.com/missing.png';
+        const fallback = (component as any).defaultAvatar;
+        component.avatarUrl = brokenUrl;
+        const img = { src: brokenUrl } as HTMLImageElement;
+
+        component.handleAvatarError({ target: img } as unknown as Event);
+
+        expect(component.avatarSrc).toBe(fallback);
+        expect(img.src).toBe(fallback);
+    });
 });
