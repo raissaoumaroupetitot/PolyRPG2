@@ -1,15 +1,15 @@
-import { IMessage } from "@app/interfaces/message.interface";
-import { CombatService } from "@app/services/combat/combat.service";
-import { GameService } from "@app/services/game/game.service";
-import { MessageService } from "@app/services/message/message.service";
-import { RoomService } from "@app/services/room/room.service";
-import { UserService } from "@app/services/user/user.service";
+import {IMessage} from "@app/interfaces/message.interface";
+import {CombatService} from "@app/services/combat/combat.service";
+import {GameService} from "@app/services/game/game.service";
+import {MessageService} from "@app/services/message/message.service";
+import {RoomService} from "@app/services/room/room.service";
+import {UserService} from "@app/services/user/user.service";
 import {
   PrivateRoomService,
   CreatePrivateRoomDto,
   JoinPrivateRoomDto,
 } from "@app/services/private-room/private-room.service";
-import { Game } from "@common/interfaces/game";
+import {Game} from "@common/interfaces/game";
 import {
   Avatar,
   Behavior,
@@ -17,12 +17,9 @@ import {
   Position,
   Status,
 } from "@common/interfaces/player";
-import { ActionData } from "@common/interfaces/socket-data.interface";
-import {
-  ClientToServerEvent,
-  ServerToClientEvent,
-} from "@common/socket.events";
-import { Injectable, Logger, OnModuleInit, Inject } from "@nestjs/common";
+import {ActionData} from "@common/interfaces/socket-data.interface";
+import {ClientToServerEvent, ServerToClientEvent} from "@common/socket.events";
+import {Injectable, Logger, OnModuleInit, Inject} from "@nestjs/common";
 import {
   OnGatewayConnection,
   OnGatewayDisconnect,
@@ -30,14 +27,14 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from "@nestjs/websockets";
-import { Server, Socket } from "socket.io";
+import {Server, Socket} from "socket.io";
 import * as admin from "firebase-admin";
-import { GameAvailability, GameStatus, Room } from "@common/interfaces/room";
-import { FriendService } from "@app/services/friend/friend.service";
-import { ConnectedSocket, MessageBody } from "@nestjs/websockets/decorators";
-import { UserStatisticsService } from "@app/services/user-statistics/user-statistics.service";
+import {GameAvailability, GameStatus, Room} from "@common/interfaces/room";
+import {FriendService} from "@app/services/friend/friend.service";
+import {ConnectedSocket, MessageBody} from "@nestjs/websockets/decorators";
+import {UserStatisticsService} from "@app/services/user-statistics/user-statistics.service";
 
-@WebSocketGateway({ cors: { origin: "*" } })
+@WebSocketGateway({cors: {origin: "*"}})
 @Injectable()
 export class SocketGateway
   implements OnGatewayConnection, OnGatewayDisconnect, OnModuleInit
@@ -82,12 +79,13 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.JoinRoom)
   async handleJoinRoom(
     client: Socket,
-    payload: { roomId: string; forceJoin?: boolean; isSpectator?: boolean }
+    payload: {roomId: string; forceJoin?: boolean; isSpectator?: boolean}
   ): Promise<void> {
     try {
       const roomId = typeof payload === "string" ? payload : payload.roomId;
       const forceJoin = typeof payload === "object" ? payload.forceJoin : false;
-      const isSpectator = typeof payload === "object" ? payload.isSpectator : false;
+      const isSpectator =
+        typeof payload === "object" ? payload.isSpectator : false;
       this.gameService.validateAndJoinRoom(
         client,
         roomId,
@@ -205,7 +203,7 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.ItemSwapped)
   handleItemSwapped(
     client: Socket,
-    { inventoryToUndo, newInventory, droppedItem }
+    {inventoryToUndo, newInventory, droppedItem}
   ) {
     if (this.blockSpectator(client)) return;
     this.gameService.startItemSwap({
@@ -277,7 +275,7 @@ export class SocketGateway
   }
 
   @SubscribeMessage(ClientToServerEvent.CreatePrivateRoom)
-  async handleCreatePrivateRoom(client: Socket, { name }: { name: string }) {
+  async handleCreatePrivateRoom(client: Socket, {name}: {name: string}) {
     try {
       if (!this.isAuthenticated(client)) {
         client.emit(
@@ -323,7 +321,7 @@ export class SocketGateway
   }
 
   @SubscribeMessage(ClientToServerEvent.JoinPrivateRoom)
-  async handleJoinPrivateRoom(client: Socket, { roomId }: { roomId: string }) {
+  async handleJoinPrivateRoom(client: Socket, {roomId}: {roomId: string}) {
     try {
       if (!this.isAuthenticated(client)) {
         client.emit(
@@ -365,7 +363,7 @@ export class SocketGateway
         this.server,
         roomId,
         ServerToClientEvent.PrivateRoomUpdated,
-        { room, newMember: { userId, username } },
+        {room, newMember: {userId, username}},
         userId
       );
 
@@ -451,7 +449,7 @@ export class SocketGateway
   }
 
   @SubscribeMessage(ClientToServerEvent.LeavePrivateRoom)
-  async handleLeavePrivateRoom(client: Socket, { roomId }: { roomId: string }) {
+  async handleLeavePrivateRoom(client: Socket, {roomId}: {roomId: string}) {
     try {
       if (!this.isAuthenticated(client)) {
         client.emit(
@@ -486,7 +484,7 @@ export class SocketGateway
           this.server,
           roomId,
           ServerToClientEvent.PrivateRoomUpdated,
-          { room: result.room, leftUserId: userId }
+          {room: result.room, leftUserId: userId}
         );
       }
 
@@ -505,10 +503,7 @@ export class SocketGateway
   }
 
   @SubscribeMessage(ClientToServerEvent.DeletePrivateRoom)
-  async handleDeletePrivateRoom(
-    client: Socket,
-    { roomId }: { roomId: string }
-  ) {
+  async handleDeletePrivateRoom(client: Socket, {roomId}: {roomId: string}) {
     try {
       if (!this.isAuthenticated(client)) {
         client.emit(
@@ -571,12 +566,12 @@ export class SocketGateway
     client.emit(ServerToClientEvent.ObtainRoomInfo, room);
     client.emit(ServerToClientEvent.MapInformation, room);
     client.emit(ServerToClientEvent.GameGridMapInfo, room);
-    
-    const activePlayer = room.listPlayers.find(p => p.isActive);
+
+    const activePlayer = room.listPlayers.find((p) => p.isActive);
     if (activePlayer) {
       client.emit(ServerToClientEvent.ActivePlayer, activePlayer);
     }
-    
+
     this.combatService.syncWithCombat(room.roomId, client);
   }
 
@@ -600,7 +595,7 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.SendFriendRequest)
   handleSendFriendRequest(
     client: Socket,
-    { receiverUid }: { receiverUid: string }
+    {receiverUid}: {receiverUid: string}
   ) {
     this.friendService.sendFriendRequest(client, this.server, receiverUid);
   }
@@ -608,7 +603,7 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.AcceptFriendRequest)
   handleAcceptFriendRequest(
     client: Socket,
-    { requesterUid }: { requesterUid: string }
+    {requesterUid}: {requesterUid: string}
   ) {
     this.friendService.acceptFriendRequest(client, this.server, requesterUid);
   }
@@ -616,7 +611,7 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.RejectFriendRequest)
   handleRejectFriendRequest(
     client: Socket,
-    { requesterUid }: { requesterUid: string }
+    {requesterUid}: {requesterUid: string}
   ) {
     this.friendService.rejectFriendRequest(client, this.server, requesterUid);
   }
@@ -632,12 +627,12 @@ export class SocketGateway
   }
 
   @SubscribeMessage(ClientToServerEvent.RemoveFriend)
-  handleRemoveFriend(client: Socket, { friendUid }: { friendUid: string }) {
+  handleRemoveFriend(client: Socket, {friendUid}: {friendUid: string}) {
     this.friendService.removeFriend(client, this.server, friendUid);
   }
 
   @SubscribeMessage(ClientToServerEvent.SearchUsers)
-  handleSearchUsers(client: Socket, { username }: { username: string }) {
+  handleSearchUsers(client: Socket, {username}: {username: string}) {
     this.friendService.searchUsers(client, username);
   }
 
@@ -649,7 +644,7 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.BlockUser)
   handleBlockUser(
     @ConnectedSocket() client: Socket,
-    @MessageBody() data: { blockedUid: string }
+    @MessageBody() data: {blockedUid: string}
   ) {
     this.friendService.blockUser(client, this.server, data.blockedUid);
   }
@@ -657,7 +652,7 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.UnblockUser)
   handleUnblockUser(
     @ConnectedSocket() client: Socket,
-    @MessageBody() data: { blockedUid: string }
+    @MessageBody() data: {blockedUid: string}
   ) {
     this.friendService.unblockUser(client, this.server, data.blockedUid);
   }
@@ -710,12 +705,12 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.UpdateUserBalance)
   async handleUpdateUserBalance(
     client: Socket,
-    payload: { amount: number; addToLifetimeEarnings: boolean }
+    payload: {amount: number; addToLifetimeEarnings: boolean}
   ) {
     try {
       const uid = this.getUserId(client);
       if (!uid) {
-        return { success: false, error: "User not authenticated" };
+        return {success: false, error: "User not authenticated"};
       }
 
       await this.userService.updateUserBalance(
@@ -728,9 +723,9 @@ export class SocketGateway
         balance: payload.amount,
       });
 
-      return { success: true, balance: payload.amount };
+      return {success: true, balance: payload.amount};
     } catch (error) {
-      return { success: false, error: error.message };
+      return {success: false, error: error.message};
     }
   }
 
@@ -759,18 +754,54 @@ export class SocketGateway
   handleDisconnect(client: Socket) {
     const room = this.roomService.getRoom(client);
     if (this.isAuthenticated(client)) {
-      this.userService.removeActiveUser(client.data.userId);
+      const userId = client.data.userId;
+
+      // Check if user has any other active sockets connected
+      const userSockets = this.getUserSockets(userId);
+      const remainingSockets = userSockets.filter(
+        (socket) => socket.id !== client.id && socket.connected
+      );
+
+      // Only remove active user if this is their last socket
+      if (remainingSockets.length === 0) {
+        this.userService.removeActiveUser(userId);
+        this.logger.log(
+          `User ${client.data.username} fully disconnected - all sockets closed`
+        );
+      } else {
+        this.logger.log(
+          `User ${client.data.username} still has ${remainingSockets.length} active socket(s)`
+        );
+      }
     }
+
     if (!room) {
       this.logger.log(
         `Client disconnected but was not in a room: ${client.id}`
       );
       return;
     }
+
     this.combatService.handleDisconnectedPlayer(client, room);
     this.logger.log(`Client disconnected: ${client.id}`);
 
     this.roomService.emitWaitingRoomsUpdate();
+  }
+
+  // Helper method to get all sockets for a user
+  private getUserSockets(userId: string): Socket[] {
+    const sockets: Socket[] = [];
+
+    // Get all connected sockets from the server
+    const connectedSockets = this.server.sockets.sockets;
+
+    connectedSockets.forEach((socket) => {
+      if (socket.data.userId === userId) {
+        sockets.push(socket);
+      }
+    });
+
+    return sockets;
   }
 
   private async authenticateSocket(socket: Socket): Promise<boolean> {
@@ -791,7 +822,7 @@ export class SocketGateway
         decodedToken.uid
       );
 
-      if (!(userAccount && this.userService.hasUserSignedIn(decodedToken.uid))) {
+      if (!userAccount) {
         this.logger.warn(
           `Socket ${socket.id}: Utilisateur introuvable pour UID ${decodedToken.uid}`
         );
@@ -832,11 +863,11 @@ export class SocketGateway
   // Helper method to update socket client data from HTTP endpoint
   modifyClientData(
     userId: string,
-    data: { username: string; avatarURL: string; email: string }
+    data: {username: string; avatarURL: string; email: string}
   ) {
     const socket = this.getSocketByUid(userId);
     if (socket) {
-      socket.data = { ...socket.data, ...data };
+      socket.data = {...socket.data, ...data};
     }
   }
 }
