@@ -7,55 +7,63 @@ import 'dart:async';
 class SocketService {
   SocketService._();
   static final SocketService I = SocketService._();
-
+  bool _isConnecting = false;
   IO.Socket? _socket;
-
   Future<void> connect() async {
-    if (_socket != null && _socket!.connected) return;
-
-    final raw = dotenv.env['SERVER_URL'] ?? 'http://localhost:3000';
-    final uri = Uri.parse(raw);
-    final origin =
-        '${uri.scheme}://${uri.host}${uri.hasPort ? ':${uri.port}' : ''}';
-    final path = (uri.path.isEmpty || uri.path == '/')
-        ? '/socket.io'
-        : uri.path;
-
-    String? token;
-    try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        token = await user.getIdToken();
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print("[SocketService] Impossible de récupérer le token: $e");
-      }
+    if ((_socket != null && _socket!.connected) || _isConnecting) return;
+    if (_socket != null) {
+      _socket!.disconnect();
     }
+    _isConnecting = true;
+    try {
+      final raw = dotenv.env['SERVER_URL'] ?? 'http://localhost:3000';
+      final uri = Uri.parse(raw);
+      final origin =
+          '${uri.scheme}://${uri.host}${uri.hasPort ? ':${uri.port}' : ''}';
+      final path = (uri.path.isEmpty || uri.path == '/')
+          ? '/socket.io'
+          : uri.path;
 
-    final opts = IO.OptionBuilder()
-        .setTransports(['websocket', 'polling'])
-        .setPath(path)
-        .enableForceNew()
-        .setAuth({'token': token})
-        .build();
+      String? token;
+      try {
+        final user = FirebaseAuth.instance.currentUser;
+        if (user != null) {
+          token = await user.getIdToken();
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          print("[SocketService] Impossible de récupérer le token: $e");
+        }
+      }
 
-    _socket = IO.io(origin, opts);
-    _socket!.connect();
+      final opts = IO.OptionBuilder()
+          .setTransports(['websocket', 'polling'])
+          .setPath(path)
+          .enableForceNew()
+          .setAuth({'token': token})
+          .build();
 
-    final c = Completer<void>();
+      _socket = IO.io(origin, opts);
+      _socket!.connect();
 
-    _socket!.on('connect', (_) {
-      _log('Socket connected');
-      if (!c.isCompleted) c.complete();
-    });
+      final c = Completer<void>();
 
-    _socket!.on('connect_error', (err) {
-      _log('connect_error: $err');
-      if (!c.isCompleted) c.completeError(err);
-    });
+      _socket!.on('connect', (_) {
+        _log('Socket connected');
+        if (!c.isCompleted) c.complete();
+      });
 
-    return c.future;
+      _socket!.on('connect_error', (err) {
+        _log('connect_error: $err');
+        if (!c.isCompleted) c.completeError(err);
+      });
+
+      return c.future;
+    } catch (e) {
+      throw Exception(e);
+    } finally {
+      _isConnecting = false;
+    }
   }
 
   void disconnect() {
