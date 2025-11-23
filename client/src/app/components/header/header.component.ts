@@ -39,7 +39,7 @@ export class HeaderComponent {
     readonly LogOut = LogOut;
 
     photoURL = () =>
-        this.accountDetails?.avatarURL || "assets/default-avatar.png";
+        this.accountDetails?.avatarURL || "./assets/images/icones/missing-avatar.png";
 
     username = () => this.accountDetails?.username || "John Smith";
 
