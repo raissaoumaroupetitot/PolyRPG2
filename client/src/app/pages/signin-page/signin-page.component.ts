@@ -1,15 +1,15 @@
-import { CommonModule } from "@angular/common";
-import { Component, effect } from "@angular/core";
-import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
-import { MatButtonModule } from "@angular/material/button";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatInputModule } from "@angular/material/input";
-import { MatSlideToggleModule } from "@angular/material/slide-toggle";
-import { Router } from "@angular/router";
-import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
-import { PathRoute } from "@common/interfaces/route";
-import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
-import { FireAuthService } from "@app/services/user-account/fire-auth/fire-auth.service";
+import {CommonModule} from "@angular/common";
+import {Component, effect} from "@angular/core";
+import {FormBuilder, ReactiveFormsModule, Validators} from "@angular/forms";
+import {MatButtonModule} from "@angular/material/button";
+import {MatFormFieldModule} from "@angular/material/form-field";
+import {MatInputModule} from "@angular/material/input";
+import {MatSlideToggleModule} from "@angular/material/slide-toggle";
+import {Router} from "@angular/router";
+import {UserAccountService} from "@app/services/user-account/user-account/user-account.service";
+import {PathRoute} from "@common/interfaces/route";
+import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
+import {FireAuthService} from "@app/services/user-account/fire-auth/fire-auth.service";
 @Component({
   selector: "app-signin-page",
   standalone: true,
@@ -70,7 +70,7 @@ export class SigninPageComponent {
   async onSubmit() {
     this.error = "";
     this.loading = true;
-    const { username, password } = this.form.value;
+    const {username, password} = this.form.value;
 
     try {
       await this.userAccountService.signInWithUsernameAndPassword(
@@ -95,13 +95,22 @@ export class SigninPageComponent {
     // Firebase authentication errors
     if (error?.code) {
       const firebaseErrors: Record<string, string> = {
-        "auth/invalid-credential": "Pseudonyme ou mot de passe incorrect",
-        "auth/wrong-password": "Mot de passe incorrect",
-        "auth/user-not-found": "Utilisateur introuvable",
-        "auth/too-many-requests": "Trop de tentatives. Réessayez plus tard",
-        "auth/network-request-failed": "Erreur réseau",
+        "wrong-password": "Mot de passe incorrect",
+        "user-not-found": "Utilisateur introuvable",
+        "too-many-requests": "Trop de tentatives. Réessayez plus tard",
+        "network-request-failed": "Erreur réseau",
+        "invalid-credential": "Mot de passe incorrect",
       };
-      return firebaseErrors[error.code] || "Erreur d'authentification";
+      let errorMessage;
+      Object.keys(firebaseErrors).forEach((key) => {
+        if (error.code.includes(key)) {
+          errorMessage = firebaseErrors[key];
+          return;
+        }
+      });
+      if (errorMessage) {
+        return errorMessage;
+      }
     }
 
     // Generic error message
