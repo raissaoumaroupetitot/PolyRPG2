@@ -18,6 +18,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:client_leger/screens/authenticate/authenticate.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -38,81 +40,94 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ThemedBackground(
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppHeader(
-                title: 'Paramètres',
-                showSettings: false,
-                onBack: () => Navigator.of(context).maybePop(),
-                onTapRankings: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const RankingsPage()),
-                  );
-                },
-                onTapShop: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ShopPage()),
-                  );
-                },
-                onTapLogout: () => performLogoutFlow(context),
-              ),
-              const Divider(color: Colors.white, height: 16, thickness: 1),
-              const SizedBox(height: 8),
-              Expanded(
-                child: DefaultTabController(
-                  length: 3,
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: ValueListenableBuilder<ThemePalette>(
-                            valueListenable: ThemeConfig.palette,
-                            builder: (context, palette, _) {
-                              return TabBar(
-                                isScrollable: true,
-                                indicatorColor: palette.primary,
-                                labelColor: palette.primary,
-                                unselectedLabelColor: palette.mainTextColor
-                                    .withOpacity(0.7),
-                                labelStyle: const TextStyle(
-                                  fontFamily: FontFamily.PAPYRUS,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 20,
-                                ),
-                                tabs: const [
-                                  Tab(text: 'Visuel et Langues'),
-                                  Tab(text: 'Édition de compte'),
-                                  Tab(text: 'Statistiques du compte'),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: TabBarView(
-                          children: [
-                            _VisualAndLanguageTab(shop: _shop),
-                            _AccountEditTab(shop: _shop),
-                            const _StatisticsTab(),
-                          ],
-                        ),
-                      ),
-                    ],
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          ThemedBackground(
+            child: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppHeader(
+                    title: 'SETTINGS_PAGE.TITLE'.tr(),
+                    showSettings: false,
+                    onBack: () => Navigator.of(context).maybePop(),
+                    onTapRankings: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const RankingsPage()),
+                      );
+                    },
+                    onTapShop: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ShopPage()),
+                      );
+                    },
+                    onTapLogout: () => performLogoutFlow(context),
                   ),
-                ),
+                  const Divider(color: Colors.white, height: 16, thickness: 1),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: DefaultTabController(
+                      length: 3,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: ValueListenableBuilder<ThemePalette>(
+                                valueListenable: ThemeConfig.palette,
+                                builder: (context, palette, _) {
+                                  return TabBar(
+                                    key: ValueKey(context.locale),
+                                    isScrollable: true,
+                                    indicatorColor: palette.primary,
+                                    labelColor: palette.primary,
+                                    unselectedLabelColor: palette.mainTextColor
+                                        .withOpacity(0.7),
+                                    labelStyle: const TextStyle(
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 20,
+                                    ),
+                                    tabs: [
+                                      Tab(
+                                        text: 'SETTINGS_PAGE.TABS.VISUAL'.tr(),
+                                      ),
+                                      Tab(
+                                        text: 'SETTINGS_PAGE.TABS.ACCOUNT'.tr(),
+                                      ),
+                                      Tab(
+                                        text: 'SETTINGS_PAGE.TABS.STATS'.tr(),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Expanded(
+                            child: TabBarView(
+                              children: [
+                                _VisualAndLanguageTab(shop: _shop),
+                                _AccountEditTab(shop: _shop),
+                                const _StatisticsTab(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          const ChatFriendsOverlay(),
+        ],
       ),
     );
   }
@@ -241,7 +256,6 @@ class _StatisticsTabState extends State<_StatisticsTab> {
       };
       SocketService.I.on('connect', _onConnect!);
 
-      // We need to wait a bit before fetching the user statistics.
       Future.delayed(const Duration(milliseconds: 50), () {
         if (mounted && _loading && !_didRetry) {
           _didRetry = true;
@@ -327,7 +341,7 @@ class _StatisticsTabState extends State<_StatisticsTab> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _SectionTitle('Statistiques du compte'),
+              _SectionTitle('SETTINGS_PAGE.TABS.STATS'.tr()),
               const SizedBox(height: 12),
               GridView(
                 shrinkWrap: true,
@@ -348,7 +362,7 @@ class _StatisticsTabState extends State<_StatisticsTab> {
                         Row(
                           children: [
                             Text(
-                              'Parties classiques jouées',
+                              'SETTINGS_PAGE.SECTIONS.STATS.GAMES_CLASSIC'.tr(),
                               style: labelStyle,
                             ),
                             const SizedBox(width: 6),
@@ -370,7 +384,10 @@ class _StatisticsTabState extends State<_StatisticsTab> {
                       children: [
                         Row(
                           children: [
-                            Text('Parties CTF jouées', style: labelStyle),
+                            Text(
+                              'SETTINGS_PAGE.SECTIONS.STATS.GAMES_CTF'.tr(),
+                              style: labelStyle,
+                            ),
                             const SizedBox(width: 6),
                             Text('🚩', style: labelStyle),
                           ],
@@ -390,7 +407,10 @@ class _StatisticsTabState extends State<_StatisticsTab> {
                       children: [
                         Row(
                           children: [
-                            Text('Parties gagnées', style: labelStyle),
+                            Text(
+                              'SETTINGS_PAGE.SECTIONS.STATS.GAMES_WON'.tr(),
+                              style: labelStyle,
+                            ),
                             const SizedBox(width: 6),
                             Text('🏆', style: labelStyle),
                           ],
@@ -407,7 +427,10 @@ class _StatisticsTabState extends State<_StatisticsTab> {
                       children: [
                         Row(
                           children: [
-                            Text('Durée moyenne', style: labelStyle),
+                            Text(
+                              'SETTINGS_PAGE.SECTIONS.STATS.AVG_GAME_TIME'.tr(),
+                              style: labelStyle,
+                            ),
                             const SizedBox(width: 6),
                             Text('⏳', style: labelStyle),
                           ],
@@ -439,16 +462,109 @@ class _VisualAndLanguageTab extends StatefulWidget {
 }
 
 class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
+  static const MethodChannel _iconChannel = MethodChannel('dynamic_icon');
+  String _selectedIcon = 'default';
+  bool _iconLoading = false;
   String _language = 'fr';
   String? _tempSelectedBackgroundFile;
   Future<_ThemesData>? _themesFuture;
-  String? _selectedThemeLocal; // local override to reflect immediate selection
+  String? _selectedThemeLocal;
+  bool _isLoadingLanguage = false;
 
   @override
   void initState() {
     super.initState();
     _tempSelectedBackgroundFile = AppMenuBackground.currentFilename;
     _themesFuture = _fetchOwnedThemesAndSelected();
+    _loadSelectedLanguage();
+    _loadCurrentIcon();
+  }
+
+  Future<void> _loadSelectedLanguage() async {
+    try {
+      final selectedLang = await widget.shop.getSelectedLanguage();
+      if (mounted) {
+        setState(() {
+          _language = selectedLang ?? 'fr';
+        });
+        await context.setLocale(Locale(_language));
+      }
+    } catch (e) {
+      print('Error loading selected language: $e');
+    }
+  }
+
+  Future<void> _loadCurrentIcon() async {
+    try {
+      final icon = await _iconChannel.invokeMethod<String>('getCurrentIcon');
+      if (mounted && icon != null) {
+        setState(() {
+          _selectedIcon = icon;
+        });
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _changeAppIcon(String iconName) async {
+    if (_iconLoading) return;
+
+    setState(() => _iconLoading = true);
+
+    try {
+      await _iconChannel.invokeMethod('changeIcon', {'iconName': iconName});
+      if (mounted) {
+        setState(() => _selectedIcon = iconName);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to change icon: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _iconLoading = false);
+      }
+    }
+  }
+
+  Future<void> _changeLanguage(String newLanguage) async {
+    setState(() => _isLoadingLanguage = true);
+
+    try {
+      await widget.shop.setSelectedLanguage(newLanguage);
+
+      setState(() {
+        _language = newLanguage;
+        _isLoadingLanguage = false;
+      });
+
+      if (mounted) {
+        await context.setLocale(Locale(newLanguage));
+      }
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('SETTINGS_PAGE.SECTIONS.LANGUAGE.CHANGED'.tr()),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      setState(() => _isLoadingLanguage = false);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   String _assetForBackgroundUrl(String url) {
@@ -497,11 +613,17 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Impossible d\'appliquer le thème: $e'),
+          content: Text('SETTINGS_PAGE.DIALOG.CHANGE_THEME_FAILED'.tr()),
           behavior: SnackBarBehavior.floating,
         ),
       );
     }
+  }
+
+  String translateKey(dynamic value) {
+    if (value == null) return "";
+    final key = value.toString();
+    return key.tr();
   }
 
   @override
@@ -510,7 +632,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
       padding: const EdgeInsets.all(16.0),
       child: ListView(
         children: [
-          const _SectionTitle('Langue'),
+          _SectionTitle('SETTINGS_PAGE.SECTIONS.LANGUAGE.TITLE'.tr()),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -523,16 +645,20 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                 items: const [
                   DropdownMenuItem(value: 'fr', child: Text('Français')),
                   DropdownMenuItem(value: 'en', child: Text('English')),
+                  DropdownMenuItem(value: 'zh', child: Text('中文')),
                 ],
-                onChanged: (v) => setState(() => _language = v ?? 'fr'),
+                onChanged: (v) {
+                  if (v != null && v != _language) {
+                    _changeLanguage(v);
+                  }
+                },
               ),
               const SizedBox(width: 16),
             ],
           ),
           const SizedBox(height: 24),
 
-          // Backgrounds
-          const _SectionTitle("Fonds d'écran"),
+          _SectionTitle("SETTINGS_PAGE.SECTIONS.BACKGROUND.TITLE".tr()),
           const SizedBox(height: 8),
           FutureBuilder(
             future: _loadOwnedBackgroundItems(),
@@ -549,7 +675,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
               final items = snapshot.data!;
               if (items.isEmpty) {
                 return Text(
-                  "Vous ne possédez aucun fond d'écran. Visitez la boutique pour en acheter!",
+                  "SETTINGS_PAGE.SECTIONS.BACKGROUND.NO_BACKGROUNDS".tr(),
                   style: TextStyle(color: Colors.white70),
                 );
               }
@@ -608,7 +734,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    b.title,
+                                    translateKey(b.title),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -618,7 +744,8 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Cliquer pour appliquer',
+                                    'SETTINGS_PAGE.SECTIONS.BACKGROUND.APPLY'
+                                        .tr(),
                                     style: TextStyle(
                                       color: isSelected
                                           ? palette.primary
@@ -642,7 +769,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
           ),
 
           const SizedBox(height: 24),
-          const _SectionTitle('Thème'),
+          _SectionTitle('SETTINGS_PAGE.SECTIONS.THEME.TITLE'.tr()),
           const SizedBox(height: 8),
           const SizedBox(height: 12),
           FutureBuilder<_ThemesData>(
@@ -653,28 +780,17 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
               }
               if (snapshot.hasError) {
                 return Text(
-                  'Erreur lors du chargement des thèmes: ${snapshot.error}',
+                  'SETTINGS_PAGE.DIALOG.LOAD_THEMES_FAILED'.tr(),
                   style: const TextStyle(color: Colors.redAccent),
                 );
               }
               final data =
                   snapshot.data ?? const _ThemesData(owned: [], selected: null);
-              final known = ThemeConfig.availableThemeNames;
-              final owned = data.owned
-                  .map((t) => t.trim())
-                  .where((t) => t.isNotEmpty)
-                  .map((t) {
-                    final idx = known.indexWhere(
-                      (k) => k.toLowerCase() == t.toLowerCase(),
-                    );
-                    return idx >= 0 ? known[idx] : '';
-                  })
-                  .where((t) => t.isNotEmpty)
-                  .toList();
+              final owned = data.owned.toList();
 
               if (owned.isEmpty) {
-                return const Text(
-                  "Vous ne possédez aucun thème. Visitez la boutique pour en acheter!",
+                return Text(
+                  "SETTINGS_PAGE.SECTIONS.THEME.NO_THEME".tr(),
                   style: TextStyle(color: Colors.white70),
                 );
               }
@@ -700,16 +816,19 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                           (selectedCanonical != null &&
                           themeName.toLowerCase() ==
                               selectedCanonical.toLowerCase());
-                      final label = themeName.isNotEmpty
-                          ? themeName.substring(0, 1).toUpperCase() +
-                                themeName.substring(1)
-                          : 'Thème';
+
+                      // Translate the theme name using the THEME.THEMENAME key
+                      final label = ("THEME." + themeName.toUpperCase())
+                          .replaceAll('-', '_')
+                          .tr();
+
                       return ValueListenableBuilder<ThemePalette>(
                         valueListenable: ThemeConfig.palette,
                         builder: (context, palette, _) {
                           List<Color> previewColors;
+                          // FIX: Pass the full theme key to previewPaletteForName
                           final pal = ThemeConfig.previewPaletteForName(
-                            themeName,
+                            themeName, // This already contains 'THEME.XXX' format
                           );
                           if (pal != null) {
                             previewColors = [
@@ -804,6 +923,103 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
             },
           ),
           const SizedBox(height: 60),
+          // -------------------------
+          // App Icon Section (3 icons)
+          // -------------------------
+          const SizedBox(height: 24),
+          _SectionTitle("SETTINGS_PAGE.SECTIONS.APP_ICON.TITLE".tr()),
+          const SizedBox(height: 12),
+
+          ValueListenableBuilder<ThemePalette>(
+            valueListenable: ThemeConfig.palette,
+            builder: (context, palette, _) {
+              final isDefault = _selectedIcon == 'default';
+              final isAlt = _selectedIcon == 'alt';
+              final isAlt2 = _selectedIcon == 'alt2';
+
+              Widget buildIconTile({
+                required String label,
+                required String iconName,
+                required String assetPath,
+                required bool selected,
+              }) {
+                return SizedBox(
+                  width: 240, // fixed width → prevents stretching
+                  child: InkWell(
+                    onTap: _iconLoading ? null : () => _changeAppIcon(iconName),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: selected ? palette.primary : Colors.white24,
+                          width: 2,
+                        ),
+                        color: palette.secondaryVeryDark.withOpacity(0.55),
+                      ),
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            height: 72,
+                            width: 72,
+                            child: Image.asset(assetPath, fit: BoxFit.contain),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            label,
+                            style: TextStyle(
+                              color: selected
+                                  ? palette.primary
+                                  : palette.mainTextColor,
+                              fontFamily: FontFamily.PAPYRUS,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              return Wrap(
+                alignment: WrapAlignment.start, // aligns nicely under the title
+                spacing: 16, // horizontal spacing
+                runSpacing: 16, // vertical spacing
+                children: [
+                  buildIconTile(
+                    label: "SETTINGS_PAGE.SECTIONS.APP_ICON.DEFAULT".tr(),
+                    iconName: "default",
+                    assetPath: 'assets/app_icons/default.png',
+                    selected: isDefault,
+                  ),
+
+                  buildIconTile(
+                    label: "SETTINGS_PAGE.SECTIONS.APP_ICON.TRIDENT".tr(),
+                    iconName: "alt",
+                    assetPath: 'assets/app_icons/alt.png',
+                    selected: isAlt,
+                  ),
+
+                  buildIconTile(
+                    label: "SETTINGS_PAGE.SECTIONS.APP_ICON.LIGHTNING".tr(),
+                    iconName: "alt2",
+                    assetPath: 'assets/app_icons/alt2.png',
+                    selected: isAlt2,
+                  ),
+                ],
+              );
+            },
+          ),
+
+          const SizedBox(height: 16),
+
+          if (_iconLoading)
+            const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+
+          if (_iconLoading)
+            const Center(child: CircularProgressIndicator(strokeWidth: 2)),
         ],
       ),
     );
@@ -835,8 +1051,8 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
       await widget.shop.selectBackgroundByFilename(filename);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Fond d\'écran appliqué'),
+        SnackBar(
+          content: Text('SETTINGS_PAGE.SECTIONS.THEME.CHANGED'.tr()),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -844,7 +1060,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Impossible d\'enregistrer le fond: $e'),
+          content: Text('SETTINGS_PAGE.DIALOG.SELECT_BACKGROUND_FAILED'.tr()),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -887,7 +1103,7 @@ class _AccountEditTab extends StatefulWidget {
 class _AccountEditTabState extends State<_AccountEditTab> {
   late final List<String> _defaultAvatars;
   List<String> _availableAvatars = [];
-  String? _initialAvatar; // current from profile
+  String? _initialAvatar;
   String? _selectedAvatar;
   final TextEditingController _usernameCtrl = TextEditingController();
   final TextEditingController _emailCtrl = TextEditingController();
@@ -1023,7 +1239,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
 
       if (!mounted) return;
       setState(() {
-        _selectedAvatar = url; // live preview updates via network image
+        _selectedAvatar = url;
       });
 
       if (!mounted) return;
@@ -1031,7 +1247,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Échec de la capture / téléversement: $e'),
+          content: Text('AVATAR_SELECTOR.IMAGE_UPLOAD_ERROR_TITLE'.tr()),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -1044,13 +1260,13 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     final v = value.trim();
     String? err;
     if (v.isEmpty) {
-      err = "Adresse e-mail requise";
+      err = "SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL_REQUIRED".tr();
     } else if (v.length > 100) {
-      err = "L'e-mail doit contenir au plus 100 caractères";
+      err = "SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL_TOO_LONG".tr();
     } else {
       final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
       if (!emailRegex.hasMatch(v)) {
-        err = "Format d'e-mail invalide.";
+        err = "SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL_INVALID".tr();
       }
     }
     setState(() => _emailError = err);
@@ -1060,9 +1276,9 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     final v = value.trim();
     String? err;
     if (v.isEmpty) {
-      err = "Nom d'utilisateur requis";
+      err = "SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME_REQUIRED".tr();
     } else if (v.length < 3 || v.length > 20) {
-      err = "Le nom d'utilisateur doit contenir entre 3 et 20 caractères";
+      err = "SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME_LENGTH".tr();
     }
     setState(() => _usernameError = err);
   }
@@ -1087,7 +1303,6 @@ class _AccountEditTabState extends State<_AccountEditTab> {
   }
 
   Future<void> _save() async {
-    // Close the keyboard when the save button is pressed
     FocusScope.of(context).unfocus(disposition: UnfocusDisposition.scope);
     FocusScope.of(context).requestFocus(_blankFocus);
 
@@ -1106,8 +1321,8 @@ class _AccountEditTabState extends State<_AccountEditTab> {
         _initialEmail = _emailCtrl.text.trim();
       });
       await _showInfoDialog(
-        title: 'Compte mis à jour',
-        message: 'Compte mis à jour avec succès',
+        title: 'SETTINGS_PAGE.DIALOG.ACCOUNT_UPDATED_TITLE'.tr(),
+        message: 'SETTINGS_PAGE.DIALOG.ACCOUNT_UPDATED_MESSAGE'.tr(),
       );
       if (mounted) {
         FocusScope.of(context).requestFocus(_blankFocus);
@@ -1115,8 +1330,8 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     } catch (e) {
       if (!mounted) return;
       await _showInfoDialog(
-        title: 'Erreur',
-        message: "Échec de la mise à jour du compte: $e",
+        title: 'SETTINGS_PAGE.DIALOG.ERROR_TITLE'.tr(),
+        message: 'SETTINGS_PAGE.DIALOG.ERROR_UPDATE_ACCOUNT'.tr(),
       );
       if (mounted) {
         FocusScope.of(context).requestFocus(_blankFocus);
@@ -1134,14 +1349,12 @@ class _AccountEditTabState extends State<_AccountEditTab> {
   }
 
   Future<void> _deleteAccount() async {
-    // Confirm deletion
     final confirmed = await AppDialogs.showConfirm(
       context: context,
-      title: 'Supprimer le compte',
-      message:
-          'Voulez-vous vraiment supprimer ce compte? Cette action est irréversible.',
-      okLabel: 'Supprimer',
-      cancelLabel: 'Annuler',
+      title: 'USER.DELETE'.tr(),
+      message: 'USER.DELETE_MESSAGE'.tr(),
+      okLabel: 'SETTINGS_PAGE.DIALOG.DELETE_ACCOUNT_TITLE'.tr(),
+      cancelLabel: 'FOOTER.CANCEL'.tr(),
     );
     if (!confirmed) return;
 
@@ -1149,8 +1362,8 @@ class _AccountEditTabState extends State<_AccountEditTab> {
       await ServiceLocator.userAccount.deleteUserAccount();
       if (!mounted) return;
       await _showInfoDialog(
-        title: 'Compte supprimé',
-        message: 'Votre compte a été supprimé avec succès.',
+        title: 'USER.DELETE_MESSAGE'.tr(),
+        message: 'USER.DELETE_FEEDBACK'.tr(),
       );
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
@@ -1160,8 +1373,8 @@ class _AccountEditTabState extends State<_AccountEditTab> {
     } catch (e) {
       if (!mounted) return;
       await _showInfoDialog(
-        title: 'Erreur',
-        message: 'Échec de la suppression du compte: $e',
+        title: 'SETTINGS_PAGE.DIALOG.ERROR_TITLE'.tr(),
+        message: 'SETTINGS_PAGE.DIALOG.DELETE_ERROR'.tr(),
       );
     }
   }
@@ -1183,10 +1396,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
         _emailError == null &&
         _usernameError == null;
 
-    // Reserve enough space in the scroll view so content is never hidden by the
-    // bottom action area. Include SafeArea bottom padding too.
-    const double bottomActionHeight =
-        120.0; // Increased to allow room for reset icon row if needed.
+    const double bottomActionHeight = 120.0;
     final double bottomSafePadding = MediaQuery.of(context).padding.bottom;
     final double bottomReserved = bottomActionHeight + bottomSafePadding + 8;
     return Focus(
@@ -1202,7 +1412,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _SectionTitle('Informations de compte'),
+                _SectionTitle('SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.TITLE'.tr()),
                 const SizedBox(height: 8),
                 ValueListenableBuilder<ThemePalette>(
                   valueListenable: ThemeConfig.palette,
@@ -1211,7 +1421,8 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                       controller: _emailCtrl,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        labelText: 'Adresse e-mail',
+                        labelText: 'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.EMAIL'
+                            .tr(),
                         labelStyle: const TextStyle(color: Colors.white70),
                         enabledBorder: const UnderlineInputBorder(
                           borderSide: BorderSide(color: Colors.white24),
@@ -1233,7 +1444,8 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                     return TextField(
                       controller: _usernameCtrl,
                       decoration: InputDecoration(
-                        labelText: "Nom d'utilisateur",
+                        labelText:
+                            'SETTINGS_PAGE.SECTIONS.ACCOUNT_INFO.USERNAME'.tr(),
                         labelStyle: const TextStyle(color: Colors.white70),
                         enabledBorder: const UnderlineInputBorder(
                           borderSide: BorderSide(color: Colors.white24),
@@ -1291,7 +1503,10 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                                 : _captureAndUploadAvatar,
                             icon: const Icon(Icons.photo_camera),
                             label: Text(
-                              _uploadingAvatar ? 'Envoi…' : 'Prendre une photo',
+                              _uploadingAvatar
+                                  ? 'Envoi…'
+                                  : 'SETTINGS_PAGE.SECTIONS.PROFILE_PICTURE.UPLOAD'
+                                        .tr(),
                             ),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: palette.primary,
@@ -1312,7 +1527,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                   },
                 ),
 
-                const _SectionTitle('Avatar'),
+                _SectionTitle('Avatar'),
                 LayoutBuilder(
                   builder: (context, constraints) {
                     int columns = 6;
@@ -1382,7 +1597,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'Zone dangereuse',
+                        'SETTINGS_PAGE.SECTIONS.DANGER_ZONE.TITLE'.tr(),
                         style: TextStyle(
                           color: Colors.redAccent,
                           fontSize: 16,
@@ -1406,7 +1621,10 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                             ),
                           ),
                           icon: const Icon(Icons.delete_outline),
-                          label: const Text('Supprimer le compte'),
+                          label: Text(
+                            'SETTINGS_PAGE.SECTIONS.DANGER_ZONE.DELETE_ACCOUNT'
+                                .tr(),
+                          ),
                         ),
                       ),
                     ],
@@ -1415,7 +1633,6 @@ class _AccountEditTabState extends State<_AccountEditTab> {
               ],
             ),
           ),
-          // Bottom-anchored save button area (with an opaque background so info doesn't show through)
           Positioned(
             left: 0,
             right: 0,
@@ -1424,9 +1641,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
               top: false,
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(
-                    alpha: 0.40,
-                  ), // less transparent so content underneath isn't distracting
+                  color: Colors.black.withValues(alpha: 0.40),
                   border: const Border(
                     top: BorderSide(color: Colors.white24, width: 1),
                   ),
@@ -1450,7 +1665,7 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Tooltip(
-                                  message: 'Annuler les modifications',
+                                  message: 'SETTINGS_PAGE.DISCARD_BUTTON'.tr(),
                                   child: IconButton(
                                     onPressed: (_hasChanges && !_saving)
                                         ? _restoreOriginalState
@@ -1483,10 +1698,13 @@ class _AccountEditTabState extends State<_AccountEditTab> {
                                                 fontFamily: FontFamily.PAPYRUS,
                                               ),
                                             ),
-                                            child: const Text('Sauvegarder'),
+                                            child: Text(
+                                              'SETTINGS_PAGE.SAVE_BUTTON'.tr(),
+                                            ),
                                           )
                                         : AppPrimaryButton(
-                                            label: 'Sauvegarder',
+                                            label: 'SETTINGS_PAGE.SAVE_BUTTON'
+                                                .tr(),
                                             height: 56,
                                             width: double.infinity,
                                             onPressed: _saving ? () {} : _save,

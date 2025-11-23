@@ -1,38 +1,42 @@
 /* eslint max-lines: ["off"] */
 /* eslint-disable  @typescript-eslint/no-non-null-assertion */
 import {
-    Component,
-    ElementRef,
-    EventEmitter,
-    HostListener,
-    inject,
-    Input,
-    model,
-    OnChanges,
-    OnDestroy,
-    OnInit,
-    Output,
-    SimpleChanges,
-    ViewChild,
-} from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { SimpleDialogComponent } from '@app/components/simple-dialog/simple-dialog.component';
-import { TilePlayerInfoComponent } from '@app/components/tile-player-info/tile-player-info.component';
-import { MapPosition } from '@app/interfaces/map-position';
-import { GameCreationService } from '@app/services/game-creation/game-creation.service';
-import { GameObjectService } from '@app/services/game-object/game-object.service';
-import { GameTileInfoService } from '@app/services/game-tile-info/game-tile-info.service';
-import { MapValidatorService } from '@app/services/map-validator/map-validator.service';
-import { NavigationService } from '@app/services/navigation/navigation.service';
-import { GameService } from '@app/services/sockets/game/game.service';
-import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
-import { TileService } from '@app/services/tile/tile.service';
-import { ToolService } from '@app/services/tool/tool.service';
-import { ObjectType } from '@common/constants';
-import { Player, Position } from '@common/interfaces/player';
-import { Room } from '@common/interfaces/room';
-import { ActionData } from '@common/interfaces/socket-data.interface';
-import { ClientToServerEvent, ServerToClientEvent } from '@common/socket.events';
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostListener,
+  inject,
+  Input,
+  model,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild,
+} from "@angular/core";
+import { MatDialog } from "@angular/material/dialog";
+import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
+import { TilePlayerInfoComponent } from "@app/components/tile-player-info/tile-player-info.component";
+import { MapPosition } from "@app/interfaces/map-position";
+import { GameCreationService } from "@app/services/game-creation/game-creation.service";
+import { GameObjectService } from "@app/services/game-object/game-object.service";
+import { GameTileInfoService } from "@app/services/game-tile-info/game-tile-info.service";
+import { MapValidatorService } from "@app/services/map-validator/map-validator.service";
+import { NavigationService } from "@app/services/navigation/navigation.service";
+import { GameService } from "@app/services/sockets/game/game.service";
+import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
+import { TileService } from "@app/services/tile/tile.service";
+import { ToolService } from "@app/services/tool/tool.service";
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { ObjectType } from "@common/constants";
+import { Player, Position } from "@common/interfaces/player";
+import { Room } from "@common/interfaces/room";
+import { ActionData } from "@common/interfaces/socket-data.interface";
+import {
+  ClientToServerEvent,
+  ServerToClientEvent,
+} from "@common/socket.events";
 @Component({
   selector: "app-game-grid",
   standalone: true,
@@ -84,7 +88,8 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
     private gameObjectService: GameObjectService,
     private gameCreationService: GameCreationService,
     private gameTileInfoService: GameTileInfoService,
-    private dialog:MatDialog
+    private dialog: MatDialog,
+    private userAccountService: UserAccountService
   ) {}
 
   @HostListener("document:click", ["$event"])
@@ -139,17 +144,26 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
       }
     );
 
-    this.socketCommunicationService.on(ServerToClientEvent.CombatEnd, () => {
-      if (this.activePlayer) {
-        this.activePlayer.attributes.actionPoints--;
-      }
-    });
+    // this.socketCommunicationService.on(ServerToClientEvent.CombatEnd, () => {
+    //   if (this.activePlayer) {
+    //     this.activePlayer.attributes.actionPoints--;
+    //   }
+    // });
 
     this.socketCommunicationService.on(
       ServerToClientEvent.PlayerDisconnected,
       (disconnectedPlayer: Player) => {
         this.gameCreationService.isModifiable = false;
         this.navigationService.removePlayer(disconnectedPlayer);
+      }
+    );
+
+    this.socketCommunicationService.on(
+      ServerToClientEvent.PlayerEliminated,
+      (eliminatedPlayer: Player) => {
+        this.gameCreationService.isModifiable = false;
+        this.navigationService.removePlayer(eliminatedPlayer);
+        this.navigationService.reachableTiles = [];
       }
     );
 
@@ -171,7 +185,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
     this.socketCommunicationService.on(
       ServerToClientEvent.BotAttack,
       (actionData: ActionData) => {
-        if (this.activePlayer?.id === actionData.player.id) {
+        if (this.activePlayer?.uid === actionData.player.uid) {
           this.socketCommunicationService.send(
             ClientToServerEvent.CombatAction,
             actionData
@@ -214,6 +228,14 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
         this.sendBotPathToServer();
       }
     );
+
+    this.socketCommunicationService.on(
+      ServerToClientEvent.NewPlayerDroppedIn,
+      (room: Room) => {
+        this.navigationService.initialize(room, this.objectsArray);
+        this.displayPortraitOnSpawnPoints(room.listPlayers);
+      }
+    );
   }
 
   initObjectsListeners() {
@@ -248,7 +270,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
 
   handleTeleport(position: Position, playerId: string) {
     const playerToTeleport = this.navigationService.players.find(
-      (player) => player.id === playerId
+      (player) => player.uid === playerId
     );
     if (playerToTeleport) {
       this.navigateToTile(position);
@@ -256,7 +278,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   handleRespawnPlayer(oldPosition: Position, respawningPlayer: Player) {
-    if (this.activePlayer?.id === respawningPlayer.id) {
+    if (this.activePlayer?.uid === respawningPlayer.uid) {
       this.navigateToTile(respawningPlayer.position);
     } else {
       this.respawnPlayer(oldPosition, respawningPlayer);
@@ -274,8 +296,11 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
 
   handleActivePlayer(activePlayer: Player) {
     this.isActivePlayer =
-      activePlayer.id === this.socketCommunicationService.socket.id;
+      activePlayer.uid === this.userAccountService.accountDetails().uid;
     this.activePlayer = activePlayer;
+    if (!this.activePlayer) {
+      this.navigationService.reachableTiles = [];
+    }
   }
 
   getTileImage(col: number) {
@@ -315,11 +340,11 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
           oldMapName: this.oldMapName,
           isNewMap: this.gameCreationService.isNewGame,
         });
-        if (!this.mapValidatorService.validMap) {
+      if (!this.mapValidatorService.validMap) {
         this.isLoading.set(false);
         this.openDialog(errorMessages, dialogTitle);
-        }
       }
+    }
     this.sendInfoToMapCreationPage();
   }
   private openDialog(errorMessages: string[], title: string) {

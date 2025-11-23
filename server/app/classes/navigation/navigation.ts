@@ -79,6 +79,10 @@ export class Navigation {
 
     hasHandleDoorAction(row: number, col: number, player: Player) {
         if (this.isNeighbor(row, col, player) && this.isTileDoor({ x: row, y: col })) {
+            const doorPosition = { x: row, y: col };
+            if (this.hasPlayerOnTile(doorPosition, this.players)) {
+                return false; 
+            }
             this.gameMap.tiles[row][col] = this.toggleDoorState(this.gameMap.tiles[row][col]);
             return true;
         }

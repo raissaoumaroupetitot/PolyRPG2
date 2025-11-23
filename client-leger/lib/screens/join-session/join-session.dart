@@ -1,7 +1,9 @@
+import 'package:client_leger/services/challenge/challenge_service.dart';
 import 'package:client_leger/services/feedback/feedback_service.dart';
 import 'package:client_leger/services/join_game/join_game_service.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/models/lobby_player.dart';
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/buttons/game-code-button.dart';
 import 'package:client_leger/widgets/forms/character-forms.dart';
@@ -18,16 +20,26 @@ import 'package:client_leger/widgets/theme/app_primary_button.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
+import 'package:client_leger/widgets/common/chat_friends_overlay.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class JoinSession extends StatefulWidget {
+  const JoinSession({
+    Key? key,
+    this.initialAccessCode,
+    this.autoJoin = false,
+    this.autoScanQr = false,
+  }) : super(key: key);
+
+  final String? initialAccessCode;
+  final bool autoJoin;
+  final bool autoScanQr;
+
   @override
   State<JoinSession> createState() => _JoinSessionState();
 }
 
 class _JoinSessionState extends State<JoinSession> {
-  final String joinSessionTitle = 'Joindre une partie';
-  final String buttonText = 'Joindre';
-  final String enterCodeText = 'Entrez le code de la partie';
   final double titleFontSize = 35.0;
   final double textFontSize = 25.0;
   final double centerHeight = 320;
@@ -58,7 +70,7 @@ class _JoinSessionState extends State<JoinSession> {
         final String suffix = count > 1 ? 's' : '';
         final bool confirm = await AppDialogs.showConfirm(
           context: context,
-          title: 'Utilisateur bloqué détecté',
+          title: 'FRIENDS.USER_BLOCKED_TITLE'.tr(),
           message:
               "Il y a $count joueur$suffix que vous avez bloqué dans cette partie.\nVoulez-vous quand même rejoindre cette partie ?",
         );
@@ -70,6 +82,19 @@ class _JoinSessionState extends State<JoinSession> {
         }
       } catch (_) {}
     });
+    final initial = widget.initialAccessCode?.trim();
+    if (initial != null && initial.isNotEmpty) {
+      codeController.text = initial;
+      if (widget.autoJoin) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _onJoinPressed();
+        });
+      }
+    } else if (widget.autoScanQr) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scanAndJoin();
+      });
+    }
   }
 
   @override
@@ -81,12 +106,14 @@ class _JoinSessionState extends State<JoinSession> {
 
   Future<bool> _openCharacterForm({
     Set<String> disabledNames = const {},
+    int? entryFee,
   }) async {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       barrierDismissible: false,
       builder: (_) => CharacterForms(
         disabledAvatarNames: disabledNames,
+        entryFee: entryFee,
         onSelectAvatar: (avatarPath) {
           _selectedAvatar = avatarPath;
           _joinService.selectCharacter(avatarPath);
@@ -115,7 +142,13 @@ class _JoinSessionState extends State<JoinSession> {
       context,
       MaterialPageRoute(builder: (_) => const _QrScannerPage()),
     );
-    if (!mounted || scanned == null) return;
+    if (!mounted) return;
+    if (scanned == null) {
+      if (widget.autoScanQr) {
+        Navigator.of(context).maybePop();
+      }
+      return;
+    }
     var code = scanned.trim();
     code = code.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
     // Validate that the QR contains a 4-digit access code
@@ -146,6 +179,7 @@ class _JoinSessionState extends State<JoinSession> {
 
         final confirmed = await _openCharacterForm(
           disabledNames: disabledNames,
+          entryFee: room.entryFee,
         );
         if (!confirmed) {
           _joinService.leaveRoom(room.roomId);
@@ -194,6 +228,7 @@ class _JoinSessionState extends State<JoinSession> {
                 isBot: false,
                 status: 'regular-player',
                 behavior: 'sentient',
+                assignedChallenge: ChallengesConstants().fakeChallenge
               );
 
               if (context.mounted) {
@@ -208,6 +243,7 @@ class _JoinSessionState extends State<JoinSession> {
                       initialMapName: initialMapName,
                       initialMode: initialMode,
                       initialAvailability: initialAvailability,
+                      initialEntryFee: room.entryFee,
                     ),
                   ),
                 );
@@ -220,7 +256,7 @@ class _JoinSessionState extends State<JoinSession> {
         // Show unified OK-only dialog instead of a toast
         AppDialogs.showInfo(
           context: context,
-          title: 'Impossible de rejoindre',
+          title: 'JOIN_PAGE.ERRORS.ROOM_NOT_FOUND'.tr(),
           message: message,
           barrierDismissible: true,
         );
@@ -231,180 +267,190 @@ class _JoinSessionState extends State<JoinSession> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ThemedBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              AppHeader(
-                title: joinSessionTitle,
-                onBack: () => Navigator.of(context).maybePop(),
-                onTapRankings: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const RankingsPage()),
-                  );
-                },
-                onTapSettings: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SettingsPage()),
-                  );
-                },
-                onTapShop: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ShopPage()),
-                  );
-                },
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.0),
-                child: Divider(color: Colors.white70),
-              ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final bottomInset = MediaQuery.of(
-                      context,
-                    ).viewInsets.bottom;
-                    return SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(
-                        60,
-                        0,
-                        80,
-                        120 + bottomInset,
-                      ),
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                enterCodeText,
-                                style: TextStyle(
-                                  fontSize: textFontSize,
-                                  fontFamily: FontFamily.PAPYRUS,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              SizedBox(height: 20),
-                              GameCodeButton(controller: codeController),
-                              SizedBox(height: 27.0),
-                              Center(
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    ConstrainedBox(
-                                      constraints:
-                                          const BoxConstraints.tightFor(
-                                            width: 200,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          ThemedBackground(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  AppHeader(
+                    title: 'PAGE_HEADER.JOIN_GAME'.tr(),
+                    onBack: () => Navigator.of(context).maybePop(),
+                    onTapRankings: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const RankingsPage()),
+                      );
+                    },
+                    onTapSettings: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SettingsPage()),
+                      );
+                    },
+                    onTapShop: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ShopPage()),
+                      );
+                    },
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Divider(color: Colors.white70),
+                  ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final bottomInset = MediaQuery.of(
+                          context,
+                        ).viewInsets.bottom;
+                        return SingleChildScrollView(
+                          padding: EdgeInsets.fromLTRB(
+                            60,
+                            0,
+                            80,
+                            120 + bottomInset,
+                          ),
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'JOIN_PAGE.ENTER_CODE'.tr(),
+                                    style: TextStyle(
+                                      fontSize: textFontSize,
+                                      fontFamily: FontFamily.PAPYRUS,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  SizedBox(height: 20),
+                                  GameCodeButton(controller: codeController),
+                                  SizedBox(height: 27.0),
+                                  Center(
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        ConstrainedBox(
+                                          constraints:
+                                              const BoxConstraints.tightFor(
+                                                width: 200,
+                                                height: 60,
+                                              ),
+                                          child: AppPrimaryButton(
+                                            label: 'JOIN_PAGE.JOIN'.tr(),
+                                            onPressed: _onJoinPressed,
                                             height: 60,
                                           ),
-                                      child: AppPrimaryButton(
-                                        label: buttonText,
-                                        onPressed: _onJoinPressed,
-                                        height: 60,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Tooltip(
-                                      message: 'Scanner le QR',
-                                      child: ValueListenableBuilder<ThemePalette>(
-                                        valueListenable: ThemeConfig.palette,
-                                        builder: (context, palette, _) {
-                                          final borderRadius =
-                                              BorderRadius.circular(30);
-                                          final shadows = <BoxShadow>[
-                                            BoxShadow(
-                                              color: palette.primaryBoxShadow,
-                                              blurRadius: 10,
-                                              spreadRadius: 3,
-                                              offset: const Offset(0, 0),
-                                            ),
-                                            BoxShadow(
-                                              color: palette.secondaryDark
-                                                  .withValues(alpha: 0.8),
-                                              blurRadius: 12,
-                                              spreadRadius: 1,
-                                              offset: const Offset(0, 6),
-                                            ),
-                                            BoxShadow(
-                                              color: const Color(
-                                                0xFFFFFFF0,
-                                              ).withValues(alpha: 0.9),
-                                              blurRadius: 4,
-                                              spreadRadius: -4,
-                                              offset: const Offset(0, -3),
-                                            ),
-                                          ];
-
-                                          final decoration = BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors:
-                                                  palette.primaryGradientColors,
-                                              stops:
-                                                  palette.primaryGradientStops,
-                                              begin: const Alignment(-1, 0),
-                                              end: const Alignment(1, 0),
-                                            ),
-                                            borderRadius: borderRadius,
-                                            border: Border.all(
-                                              color: palette.primaryLight,
-                                              width: 2.0,
-                                            ),
-                                            boxShadow: shadows,
-                                          );
-
-                                          return Material(
-                                            color: Colors.transparent,
-                                            borderRadius: borderRadius,
-                                            child: InkWell(
-                                              onTap: _scanAndJoin,
-                                              borderRadius: borderRadius,
-                                              splashColor: palette
-                                                  .invertedTextColor
-                                                  .withValues(alpha: 0.16),
-                                              highlightColor:
-                                                  Colors.transparent,
-                                              child: Container(
-                                                decoration: decoration,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 16,
-                                                      vertical: 12,
-                                                    ),
-                                                child: Icon(
-                                                  Icons.qr_code_scanner,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Tooltip(
+                                          message: 'WAITING_PAGE.SCAN_TO_JOIN'
+                                              .tr(),
+                                          child: ValueListenableBuilder<ThemePalette>(
+                                            valueListenable:
+                                                ThemeConfig.palette,
+                                            builder: (context, palette, _) {
+                                              final borderRadius =
+                                                  BorderRadius.circular(30);
+                                              final shadows = <BoxShadow>[
+                                                BoxShadow(
                                                   color:
-                                                      palette.invertedTextColor,
-                                                  size: 28,
+                                                      palette.primaryBoxShadow,
+                                                  blurRadius: 10,
+                                                  spreadRadius: 3,
+                                                  offset: const Offset(0, 0),
                                                 ),
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ),
+                                                BoxShadow(
+                                                  color: palette.secondaryDark
+                                                      .withValues(alpha: 0.8),
+                                                  blurRadius: 12,
+                                                  spreadRadius: 1,
+                                                  offset: const Offset(0, 6),
+                                                ),
+                                                BoxShadow(
+                                                  color: const Color(
+                                                    0xFFFFFFF0,
+                                                  ).withValues(alpha: 0.9),
+                                                  blurRadius: 4,
+                                                  spreadRadius: -4,
+                                                  offset: const Offset(0, -3),
+                                                ),
+                                              ];
+
+                                              final decoration = BoxDecoration(
+                                                gradient: LinearGradient(
+                                                  colors: palette
+                                                      .primaryGradientColors,
+                                                  stops: palette
+                                                      .primaryGradientStops,
+                                                  begin: const Alignment(-1, 0),
+                                                  end: const Alignment(1, 0),
+                                                ),
+                                                borderRadius: borderRadius,
+                                                border: Border.all(
+                                                  color: palette.primaryLight,
+                                                  width: 2.0,
+                                                ),
+                                                boxShadow: shadows,
+                                              );
+
+                                              return Material(
+                                                color: Colors.transparent,
+                                                borderRadius: borderRadius,
+                                                child: InkWell(
+                                                  onTap: _scanAndJoin,
+                                                  borderRadius: borderRadius,
+                                                  splashColor: palette
+                                                      .invertedTextColor
+                                                      .withValues(alpha: 0.16),
+                                                  highlightColor:
+                                                      Colors.transparent,
+                                                  child: Container(
+                                                    decoration: decoration,
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 16,
+                                                          vertical: 12,
+                                                        ),
+                                                    child: Icon(
+                                                      Icons.qr_code_scanner,
+                                                      color: palette
+                                                          .invertedTextColor,
+                                                      size: 28,
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  const SizedBox(height: 18),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          const ChatFriendsOverlay(),
+        ],
       ),
     );
   }
@@ -448,7 +494,7 @@ class _QrScannerPageState extends State<_QrScannerPage> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: const Text('Scanner le code QR'),
+        title: Text('WAITING_PAGE.SCAN_TO_JOIN'.tr()),
         actions: [
           IconButton(
             icon: const Icon(Icons.flash_on),

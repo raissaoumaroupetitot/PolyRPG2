@@ -1,7 +1,10 @@
+import 'package:client_leger/services/challenge/challenge_service.dart';
 import 'package:client_leger/services/join_game/join_game_service.dart'
     show Player;
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'dart:async';
+
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
 
 class CreateRoomResult {
   final String roomId;
@@ -51,7 +54,7 @@ class CreateGameService {
     SocketService.I.emit('selectCharacter', avatarObj);
   }
 
-  void createPlayer(Player player) {
+  void createPlayer(Player player, Map<String, dynamic> game) {
     final payload = _buildCreatePlayerPayload(player);
     SocketService.I.emit('createPlayer', payload);
   }
@@ -85,19 +88,19 @@ class CreateGameService {
       'attributes': {
         'initialHp': life,
         'initialSpeed': speed,
-        'initialAttack': attack,
-        'initialDefense': defense,
+        'initialAttack': 4,
+        'initialDefense': 4,
         'totalHp': life,
         'currentHp': life,
         'speed': speed,
         'movementPointsLeft': speed,
         'maxActionPoints': 1,
         'actionPoints': 1,
-        'attack': attack,
+        'attack': 4,
         'atkDiceMax': attack,
-        'defense': defense,
+        'defense': 4,
         'defDiceMax': defense,
-        'evasion': 0,
+        'evasion': 2,
       },
       'avatar': _buildAvatarObject(p.avatar),
       'isActive': false,
@@ -118,6 +121,7 @@ class CreateGameService {
       'positionHistory': <dynamic>[],
       'spawnPosition': {'x': -1, 'y': -1},
       'behavior': 'sentient',
+      'assignedChallenge': ChallengesConstants().fakeChallenge
     };
   }
 }

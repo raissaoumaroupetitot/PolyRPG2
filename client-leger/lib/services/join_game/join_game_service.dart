@@ -1,14 +1,34 @@
+import 'package:client_leger/services/challenge/challenge_service.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class Room {
   final String roomId;
   final List<dynamic> availableAvatars;
-  Room({required this.roomId, required this.availableAvatars});
-  factory Room.fromJson(Map<String, dynamic> j) => Room(
-    roomId: j['roomId']?.toString() ?? '',
-    availableAvatars: (j['availableAvatars'] as List?) ?? const [],
-  );
+  final int entryFee;
+
+  Room({
+    required this.roomId,
+    required this.availableAvatars,
+    required this.entryFee,
+  });
+
+  factory Room.fromJson(Map<String, dynamic> j) {
+    final dynamic feeRaw = j['entryFee'];
+    int fee = 0;
+    if (feeRaw is num) {
+      fee = feeRaw.toInt();
+    } else if (feeRaw != null) {
+      fee = int.tryParse(feeRaw.toString()) ?? 0;
+    }
+    return Room(
+      roomId: j['roomId']?.toString() ?? '',
+      availableAvatars: (j['availableAvatars'] as List?) ?? const [],
+      entryFee: fee,
+    );
+  }
 }
 
 class Player {
@@ -25,15 +45,13 @@ class Player {
 
 class JoinGameService {
   final _errors = <String, String>{
-    'invalidFormat': 'Le code doit être composé de 4 chiffres',
-    'roomNotFound': 'La partie est inexistante',
-    'roomLocked': 'La partie est verrouillée',
-    'friendsOnlyAccess':
-        'Cette partie est réservée aux amis du créateur. Vous ne pouvez pas la rejoindre.',
-    'hasBlockedUsersInRoom':
-        "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué.",
-    'blockedByUserInRoom':
-        "Vous ne pouvez pas rejoindre cette partie car un joueur vous a bloqué.",
+    'invalidFormat': 'JOIN_PAGE.ERRORS.INVALID_FORMAT'.tr(),
+    'roomNotFound': 'JOIN_PAGE.ERRORS.ROOM_NOT_FOUND'.tr(),
+    'roomLocked': 'JOIN_PAGE.ERRORS.ROOM_LOCKED'.tr(),
+    'friendsOnlyAccess': 'JOIN_PAGE.ERRORS.FRIENDS_ONLY_ACCESS'.tr(),
+    'hasBlockedUsersInRoom': 'JOIN_PAGE.ERRORS.HAS_BLOCKED_USERS_IN_ROOM'.tr(),
+    'blockedByUserInRoom': 'JOIN_PAGE.ERRORS.BLOCKED_BY_USER_IN_ROOM'.tr(),
+    'insufficientFunds': 'JOIN_PAGE.ERRORS.INSUFFICIENT_FUNDS'.tr(),
   };
 
   // Cache avatars from server to build valid payloads
@@ -149,19 +167,19 @@ class JoinGameService {
       'attributes': {
         'initialHp': life,
         'initialSpeed': speed,
-        'initialAttack': attack,
-        'initialDefense': defense,
+        'initialAttack': 4,
+        'initialDefense': 4,
         'totalHp': life,
         'currentHp': life,
         'speed': speed,
         'movementPointsLeft': speed,
         'maxActionPoints': 1,
         'actionPoints': 1,
-        'attack': attack,
+        'attack': 4,
         'atkDiceMax': attack,
-        'defense': defense,
+        'defense': 4,
         'defDiceMax': defense,
-        'evasion': 0,
+        'evasion': 2,
       },
       'avatar': _buildAvatarObject(p.avatar),
       'isActive': false,
@@ -183,6 +201,7 @@ class JoinGameService {
       'spawnPosition': {'x': -1, 'y': -1},
       'behavior': 'sentient',
       'collectedItems': <dynamic>[],
+      'assignedChallenge': ChallengesConstants().fakeChallenge
     };
   }
 

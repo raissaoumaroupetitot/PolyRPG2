@@ -6,6 +6,7 @@ import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 import 'package:client_leger/widgets/friends/user-card.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class BlockedUsersPage extends StatefulWidget {
   const BlockedUsersPage({super.key});
@@ -105,13 +106,13 @@ class _BlockedUsersPageState extends State<BlockedUsersPage> {
 
   Future<void> _onUnblock(Map<String, dynamic> user) async {
     final uid = (user['uid'] ?? '').toString();
-    final username = (user['username'] ?? 'Inconnu').toString();
+    final username = (user['username'] ?? 'FRIENDS.NO_FRIENDS'.tr()).toString();
     if (uid.isEmpty) return;
 
     final confirmed = await AppDialogs.showConfirm(
       context: context,
-      title: 'Confirmation',
-      message: "Voulez-vous débloquer $username ?",
+      title: 'DIALOG.TITLE.UNBLOCK_USER'.tr(),
+      message: 'DIALOG.MESSAGE.UNBLOCK_USER'.tr(namedArgs: {'username': username}),
     );
     if (!confirmed) return;
 
@@ -147,7 +148,7 @@ class _BlockedUsersPageState extends State<BlockedUsersPage> {
             backgroundColor: palette.secondaryDark.withOpacity(0.95),
             iconTheme: IconThemeData(color: palette.mainTextColor),
             title: Text(
-              'Usagers bloqués',
+              'FRIENDS.BLOCKED_USERS'.tr(),
               style: TextStyle(
                 color: palette.mainTextColor,
                 fontFamily: FontFamily.PAPYRUS,
@@ -163,10 +164,10 @@ class _BlockedUsersPageState extends State<BlockedUsersPage> {
                     child: CircularProgressIndicator(color: Colors.white70),
                   )
                 : (_blockedUsers.isEmpty)
-                ? const Center(
+                ? Center(
                     child: Text(
-                      'Aucun usager bloqué',
-                      style: TextStyle(
+                      'FRIENDS.NO_BLOCKED_USERS'.tr(),
+                      style: const TextStyle(
                         color: Colors.white54,
                         fontFamily: FontFamily.PAPYRUS,
                       ),
@@ -187,7 +188,7 @@ class _BlockedUsersPageState extends State<BlockedUsersPage> {
                         itemCount: _blockedUsers.length,
                         itemBuilder: (context, index) {
                           final u = _blockedUsers[index];
-                          final username = (u['username'] ?? 'Inconnu')
+                          final username = (u['username'] ?? 'FRIENDS.NO_FRIENDS'.tr())
                               .toString();
                           final avatarUrl = (u['avatarURL'] ?? '').toString();
                           return UserCard(

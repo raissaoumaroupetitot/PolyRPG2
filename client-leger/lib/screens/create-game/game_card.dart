@@ -1,8 +1,10 @@
+import 'package:client_leger/services/challenge/challenge_service.dart';
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
 import 'package:client_leger/widgets/forms/character-forms.dart';
 import 'package:client_leger/screens/waiting/waiting.dart';
 import 'package:client_leger/services/create_game/create_game_service.dart';
 import 'package:client_leger/services/join_game/join_game_service.dart'
-    show Player;
+    show Player, JoinGameService;
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/models/lobby_player.dart';
 import 'package:client_leger/services/authentification/auth.dart';
@@ -10,14 +12,23 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'game_item.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class GameCard extends StatelessWidget {
   static const double cardSize = 250;
   final GameItem game;
   final String fontFamily;
+  
   String get gameState =>
-      game.state == "GAME.STATE.SHARED" ? "Privé-partagé" : "Publique";
-  String get gameMode => game.mode == "GAME.MODE.CLASSIC" ? "Classique" : "CTF";
+      game.state == "GAME.STATE.SHARED" 
+          ? 'GAME.STATE.SHARED'.tr() 
+          : 'GAME.STATE.PUBLIC'.tr();
+          
+  String get gameMode => 
+      game.mode == "GAME.MODE.CLASSIC" 
+          ? 'GAME.MODE.CLASSIC'.tr() 
+          : 'GAME.MODE.CTF'.tr();
+          
   const GameCard({required this.game, required this.fontFamily, super.key});
 
   @override
@@ -61,6 +72,7 @@ class GameCard extends StatelessWidget {
 
           if (confirmed == null) return;
           availability = (confirmed['availability'] as String?) ?? 'public';
+          final entryFee = (confirmed['entryFee'] as int?) ?? 0;
           final serverAvailability = availability == 'friends'
               ? 'friends-only'
               : 'public';
@@ -68,12 +80,10 @@ class GameCard extends StatelessWidget {
           final result = await service.createRoom(
             game.raw,
             gameAvailability: serverAvailability,
-            entryFee: 0,
+            entryFee: entryFee,
           );
-
-          if (selectedAvatar != null && selectedAvatar!.isNotEmpty) {
-            service.selectCharacter(selectedAvatar!);
-          }
+          final joinService = JoinGameService();
+          joinService.connect();
 
           final profile = await AuthService().getCurrentUserProfile();
           final firebaseUser = FirebaseAuth.instance.currentUser;
@@ -85,36 +95,65 @@ class GameCard extends StatelessWidget {
             stats: playerStats,
           );
 
-          service.createPlayer(player);
+          joinService.handleJoinGame(context, result.roomId, (room, message) {
+            if (room == null) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      message.isNotEmpty
+                          ? message
+                          : 'ERROR.JOIN_GAME_FAILED'.tr(),
+                    ),
+                  ),
+                );
+              }
+              return;
+            }
 
-          if (context.mounted) {
-            final selfId = SocketService.I.id ?? '';
-            final initialSelf = LobbyPlayer(
-              id: selfId,
-              name: username,
-              avatarPath: selectedAvatar ?? '',
-              isBot: false,
-              status: 'admin',
-              behavior: 'sentient',
-            );
-            Navigator.push(
+            if (selectedAvatar != null && selectedAvatar!.isNotEmpty) {
+              joinService.selectCharacter(selectedAvatar!);
+            }
+
+            joinService.joinLobby(
               context,
-              MaterialPageRoute(
-                builder: (_) => WaitingPage(
-                  roomCode: result.roomId,
-                  initialIsAdmin: true,
-                  initialSelf: initialSelf,
-                  initialMapName: game.name,
-                  initialMode: game.mode,
-                  initialAvailability: serverAvailability,
-                ),
-              ),
+              roomId: result.roomId,
+              player: player,
+              onNavigateToLobby: () {
+                if (!context.mounted) return;
+                final selfId = SocketService.I.id ?? '';
+                final initialSelf = LobbyPlayer(
+                  id: selfId,
+                  name: username,
+                  avatarPath: selectedAvatar ?? '',
+                  isBot: false,
+                  status: 'admin',
+                  behavior: 'sentient',
+                  assignedChallenge: ChallengesConstants().fakeChallenge
+                );
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => WaitingPage(
+                      roomCode: result.roomId,
+                      initialIsAdmin: true,
+                      initialSelf: initialSelf,
+                      initialMapName: game.name,
+                      initialMode: game.mode,
+                      initialAvailability: serverAvailability,
+                      initialEntryFee: entryFee,
+                    ),
+                  ),
+                );
+              },
             );
-          }
+          });
         } catch (e) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Échec de la création de la partie: $e')),
+              SnackBar(
+                content: Text('${'ERROR.CREATE_GAME_FAILED'.tr()}: $e'),
+              ),
             );
           }
         }

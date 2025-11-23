@@ -6,6 +6,8 @@ import 'package:client_leger/models/chat_message.dart';
 import 'package:client_leger/services/chat/chat_service.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
+import 'package:client_leger/services/chat/chat_unread_service.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class WaitingChat extends StatefulWidget {
   const WaitingChat({
@@ -44,6 +46,9 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   final List<String> _reactions = const ['😀', '🔥', '👍', '❤️'];
   String _selectedReaction = '😀';
   String? _lastOwnMessage; // last message user sent
+  late String _activeChannel; // 'global' or widget.roomCode
+  bool _isLoadingHistory = false;
+  final List<ChatMessage> _pendingWhileLoading = [];
   StreamSubscription<UserAccelerometerEvent>? _accelSub;
   static const double _shakeThreshold = 1.0; // higher means stronger shake
   static const int _shakeDebounceMs = 1300; // avoid repeated motions
@@ -71,18 +76,28 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _activeChannel = widget.roomCode;
     _loadHistory();
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+
+    ChatUnreadService.I.init();
+    ChatUnreadService.I.setReadingGlobal(
+      _activeChannel.toLowerCase() == 'global',
+    );
 
     ChatService.I.ensureListening();
     _subscription = ChatService.I.stream.listen((msg) {
       final isGlobal =
           msg.type.toLowerCase() == 'global' || msg.roomId == 'global';
-      final isForThisRoom = widget.roomCode.toLowerCase() == 'global'
+      final isForActiveChannel = _activeChannel.toLowerCase() == 'global'
           ? isGlobal
-          : msg.roomId == widget.roomCode;
-      if (isForThisRoom) {
-        setState(() => _messages.add(msg));
+          : msg.roomId == _activeChannel;
+      if (isForActiveChannel) {
+        if (_isLoadingHistory) {
+          _pendingWhileLoading.add(msg);
+        } else {
+          setState(() => _messages.add(msg));
+        }
         if (msg.username == widget.username) {
           _lastOwnMessage = msg.message;
         }
@@ -102,6 +117,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     _inputFocusNode.dispose();
     _accelSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
+    ChatUnreadService.I.setReadingGlobal(false);
     super.dispose();
   }
 
@@ -117,20 +133,30 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     setState(() {
       _error = null;
       _loading = true;
+      _isLoadingHistory = true;
     });
     try {
-      final list = await ChatService.I.fetchHistory(widget.roomCode);
+      final list = await ChatService.I.fetchHistory(_activeChannel);
       setState(() {
         _messages
           ..clear()
           ..addAll(list);
+        if (_pendingWhileLoading.isNotEmpty) {
+          _pendingWhileLoading.sort(
+            (a, b) => a.timestamp.compareTo(b.timestamp),
+          );
+          _messages.addAll(_pendingWhileLoading);
+          _pendingWhileLoading.clear();
+        }
         _loading = false;
+        _isLoadingHistory = false;
       });
       WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
     } catch (e) {
       setState(() {
         _error = 'Erreur de chargement';
         _loading = false;
+        _isLoadingHistory = false;
       });
     }
   }
@@ -214,10 +240,10 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
       }
       return;
     }
-    if (widget.roomCode.toLowerCase() == 'global') {
+    if (_activeChannel.toLowerCase() == 'global') {
       ChatService.I.sendGlobal(message: trimmed);
     } else {
-      ChatService.I.sendToRoom(roomId: widget.roomCode, message: trimmed);
+      ChatService.I.sendToRoom(roomId: _activeChannel, message: trimmed);
     }
     _lastOwnMessage = trimmed;
     _controller.clear();
@@ -229,10 +255,10 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
 
   void _sendReaction() {
     final msg = _selectedReaction;
-    if (widget.roomCode.toLowerCase() == 'global') {
+    if (_activeChannel.toLowerCase() == 'global') {
       ChatService.I.sendGlobal(message: msg);
     } else {
-      ChatService.I.sendToRoom(roomId: widget.roomCode, message: msg);
+      ChatService.I.sendToRoom(roomId: _activeChannel, message: msg);
     }
     _lastOwnMessage = msg;
   }
@@ -240,11 +266,29 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   void _resendLastMessage() {
     final last = _lastOwnMessage;
     if (last == null || last.trim().isEmpty) return;
-    if (widget.roomCode.toLowerCase() == 'global') {
+    if (_activeChannel.toLowerCase() == 'global') {
       ChatService.I.sendGlobal(message: last);
     } else {
-      ChatService.I.sendToRoom(roomId: widget.roomCode, message: last);
+      ChatService.I.sendToRoom(roomId: _activeChannel, message: last);
     }
+  }
+
+  void _onChannelChanged(String value) {
+    if (value == _activeChannel) return;
+    setState(() {
+      _activeChannel = value;
+      _loading = true;
+      _isLoadingHistory = true;
+      _messages.clear();
+      _pendingWhileLoading.clear();
+    });
+    ChatUnreadService.I.setReadingGlobal(value.toLowerCase() == 'global');
+    _loadHistory();
+  }
+
+  String _channelDisplayLabel(String value) {
+    if (value.toLowerCase() == 'global') return 'CHAT.GENERAL';
+    return 'WAITING_PAGE.TITLE';
   }
 
   void _startShakeListener() {
@@ -338,15 +382,66 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (widget.showHeader) ...[
-                      Text(
-                        'Clavardage',
-                        style: TextStyle(
-                          fontFamily: FontFamily.PAPYRUS,
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          decoration: TextDecoration.underline,
-                        ),
+                      Row(
+                        children: [
+                          // Text(
+                          //   'Clavardage',
+                          //   style: TextStyle(
+                          //     fontFamily: FontFamily.PAPYRUS,
+                          //     color: Colors.white,
+                          //     fontSize: 22,
+                          //     fontWeight: FontWeight.w700,
+                          //     decoration: TextDecoration.underline,
+                          //   ),
+                          // ),
+                          const SizedBox(width: 15),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            decoration: BoxDecoration(
+                              color: Colors.black45,
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(color: Colors.white24),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: Theme(
+                                data: Theme.of(context).copyWith(
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                                child: DropdownButton<String>(
+                                  value:
+                                      _activeChannel.toLowerCase() == 'global'
+                                      ? 'global'
+                                      : widget.roomCode,
+                                  dropdownColor: const Color(0xFF2C2C2C),
+                                  iconEnabledColor: Colors.white,
+                                  iconSize: 18,
+                                  isDense: true,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontFamily: FontFamily.PAPYRUS,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                  items:
+                                      <String>[
+                                        widget.roomCode, // waiting room
+                                        'global', // general
+                                      ].map((value) {
+                                        return DropdownMenuItem<String>(
+                                          value: value,
+                                          child: Text(
+                                            _channelDisplayLabel(value).tr(),
+                                          ),
+                                        );
+                                      }).toList(),
+                                  onChanged: (value) {
+                                    if (value != null) _onChannelChanged(value);
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       SizedBox(height: widget.compact ? 4 : 8),
                     ],
@@ -381,8 +476,8 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                                           color: Colors.white70,
                                         ),
                                       )
-                                    : const Text(
-                                        'Aucun message',
+                                    : Text(
+                                        'CHAT.NO_MSG'.tr(),
                                         style: TextStyle(
                                           color: Colors.white70,
                                           fontFamily: FontFamily.PAPYRUS,
@@ -519,7 +614,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                             textInputAction: TextInputAction.send,
                             maxLength: 200,
                             decoration: InputDecoration(
-                              hintText: 'Écrire un message...',
+                              hintText: 'CHAT.TITLE'.tr(),
                               hintStyle: TextStyle(
                                 color: palette.primary,
                                 fontFamily: FontFamily.PAPYRUS,

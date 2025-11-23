@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'package:client_leger/models/challenge.dart';
 import 'package:client_leger/screens/game/game.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
+import 'package:client_leger/widgets/challenge-card/challenge-card.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
@@ -15,6 +18,7 @@ import 'package:client_leger/services/authentification/auth.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class WaitingPage extends StatefulWidget {
   const WaitingPage({
@@ -26,6 +30,7 @@ class WaitingPage extends StatefulWidget {
     this.initialMapName,
     this.initialMode,
     this.initialAvailability,
+    this.initialEntryFee,
   });
 
   final String roomCode;
@@ -35,6 +40,7 @@ class WaitingPage extends StatefulWidget {
   final String? initialMapName;
   final String? initialMode;
   final String? initialAvailability; // 'public' | 'friends-only'
+  final int? initialEntryFee;
 
   @override
   State<WaitingPage> createState() => _WaitingPageState();
@@ -51,6 +57,8 @@ class _WaitingPageState extends State<WaitingPage> {
   String _availability = '';
   String _username = '';
   bool _hasLeftRoom = false;
+  int _entryFee = 0;
+  StreamSubscription<int>? _entryFeeSub;
 
   StreamSubscription<List<LobbyPlayer>>? _playersSub;
   StreamSubscription<bool>? _adminSub;
@@ -65,8 +73,8 @@ class _WaitingPageState extends State<WaitingPage> {
   Future<void> _showMaxPlayersReachedDialog() async {
     await AppDialogs.showInfo(
       context: context,
-      title: 'Nombre de joueurs maximal atteint',
-      message: 'Vous ne pouvez plus ajouter de joueurs virtuels',
+      title: 'DIALOG.TITLE.MAX_PLAYERS'.tr(),
+      message: 'DIALOG.MESSAGE.MAX_PLAYERS'.tr(),
       barrierDismissible: true,
     );
   }
@@ -152,11 +160,11 @@ class _WaitingPageState extends State<WaitingPage> {
                   children: [
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Choissisez le type de joueur virtuel:',
+                            'WAITING_PAGE.BOT_PROFILE_POPUP_TITLE'.tr(),
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 38,
                               fontFamily: FontFamily.PAPYRUS,
@@ -167,7 +175,7 @@ class _WaitingPageState extends State<WaitingPage> {
                         IconButton(
                           onPressed: () => Navigator.of(ctx).pop(),
                           icon: const Icon(Icons.close, color: Colors.white70),
-                          tooltip: 'Fermer',
+                          tooltip: 'DIALOG.CLOSE'.tr(),
                         ),
                       ],
                     ),
@@ -177,10 +185,11 @@ class _WaitingPageState extends State<WaitingPage> {
                       children: [
                         Expanded(
                           child: optionCard(
-                            title: 'Défensif',
+                            title: 'WAITING_PAGE.BOT_PROFILES.DEFENSIVE.TITLE'
+                                .tr(),
                             asset: 'assets/images/objects/helm-of-darkness.jpg',
                             description:
-                                ' Tendance à fuir d\'un combat s\'il est blessé.\nS\'engage moins dans les combats et favorise les items donnant un avantage en défense et PV maximal  ',
+                                '${'WAITING_PAGE.BOT_PROFILES.DEFENSIVE.DESCRIPTION_1'.tr()}\n${'WAITING_PAGE.BOT_PROFILES.DEFENSIVE.DESCRIPTION_2'.tr()}',
                             onTap: () => Navigator.of(ctx).pop('defensive'),
                             accent: Colors.lightBlueAccent,
                           ),
@@ -188,10 +197,11 @@ class _WaitingPageState extends State<WaitingPage> {
                         const SizedBox(width: 16),
                         Expanded(
                           child: optionCard(
-                            title: 'Aggressif',
+                            title: 'WAITING_PAGE.BOT_PROFILES.AGGRESSIVE.TITLE'
+                                .tr(),
                             asset: 'assets/images/objects/zeus-lightning.jpg',
                             description:
-                                ' Tendance à chercher la bataille et ne tentera jamais de fuir.\nFavorise les confrontations ainsi que les items qui donnent un avantage en attaque et rapidité ',
+                                '${'WAITING_PAGE.BOT_PROFILES.AGGRESSIVE.DESCRIPTION_1'.tr()}\n${'WAITING_PAGE.BOT_PROFILES.AGGRESSIVE.DESCRIPTION_2'.tr()}',
                             onTap: () => Navigator.of(ctx).pop('aggressive'),
                             accent: Colors.redAccent,
                           ),
@@ -235,6 +245,9 @@ class _WaitingPageState extends State<WaitingPage> {
     _mapNameSub = _service.mapName$.listen((name) {
       if (mounted) setState(() => _mapName = name);
     });
+    _entryFeeSub = _service.entryFee$.listen((fee) {
+      if (mounted) setState(() => _entryFee = fee);
+    });
     _startSub = _service.startGame$.listen((room) {
       if (!mounted) return;
       _service.dispose();
@@ -265,8 +278,8 @@ class _WaitingPageState extends State<WaitingPage> {
       if (mounted) {
         await AppDialogs.showInfo(
           context: context,
-          title: 'Exclu',
-          message: 'Vous avez été exclu de la salle d\'attente.',
+          title: 'DIALOG.TITLE.KICKED_OUT'.tr(),
+          message: 'DIALOG.MESSAGE.KICKED_OUT'.tr(),
           barrierDismissible: false,
         );
         Navigator.of(context).popUntil((route) => route.isFirst);
@@ -276,10 +289,10 @@ class _WaitingPageState extends State<WaitingPage> {
       if (mounted) {
         final text = (msg != null && msg.isNotEmpty)
             ? msg
-            : 'La partie a été annulée. Vous serez redirigés vers le menu principal.';
+            : 'DIALOG.MESSAGE.CANCELED_MATCH'.tr();
         await AppDialogs.showInfo(
           context: context,
-          title: 'Partie annulée',
+          title: 'DIALOG.TITLE.GAME_CANCELED'.tr(),
           message: text,
           barrierDismissible: false,
         );
@@ -293,7 +306,6 @@ class _WaitingPageState extends State<WaitingPage> {
     super.initState();
     _service = WaitingRoomService(widget.roomCode);
     _isAdmin = widget.initialIsAdmin;
-    // Seed players immediately if provided
     if (widget.initialPlayers != null && widget.initialPlayers!.isNotEmpty) {
       final byId = {for (final p in widget.initialPlayers!) p.id: p};
       if (widget.initialSelf != null) {
@@ -313,6 +325,9 @@ class _WaitingPageState extends State<WaitingPage> {
         widget.initialAvailability!.isNotEmpty) {
       _availability = widget.initialAvailability!;
     }
+    if (widget.initialEntryFee != null) {
+      _entryFee = widget.initialEntryFee!;
+    }
     _initializeUsername();
     _service.seedInitialInfo(
       mapName: _mapName,
@@ -321,7 +336,12 @@ class _WaitingPageState extends State<WaitingPage> {
     );
     _service.initialize();
     _bindToService();
-    _service.requestRoomInfo();
+
+    Future.delayed(const Duration(milliseconds: 100), () {
+        if (mounted) {
+          _service.requestRoomInfo();
+        }
+    });
   }
 
   Future<void> _initializeUsername() async {
@@ -335,7 +355,7 @@ class _WaitingPageState extends State<WaitingPage> {
   (double minW, double maxW) _cardWidthsForCount(int count) {
     double base;
     if (count <= 4) {
-      base = 250;
+      base = 230;
     } else if (count == 5) {
       base = 190;
     } else if (count == 6) {
@@ -346,6 +366,16 @@ class _WaitingPageState extends State<WaitingPage> {
     final double maxW = base;
     final double minW = (base - 20).clamp(120, base).toDouble();
     return (minW, maxW);
+  }
+
+  Challenge? getChallenge() {
+    for (final player in _players) {
+      if (player.id == SocketService.I.id) {
+        return player.assignedChallenge;
+      }
+    }
+    print('failure to find player challenge');
+    return ChallengesConstants().fakeChallenge;
   }
 
   @override
@@ -360,6 +390,7 @@ class _WaitingPageState extends State<WaitingPage> {
     _startSub?.cancel();
     _kickSub?.cancel();
     _deletedSub?.cancel();
+    _entryFeeSub?.cancel();
     // Inform server if user leaves the waiting page
     if (!_hasLeftRoom) {
       _service.leaveRoom();
@@ -443,6 +474,7 @@ class _WaitingPageState extends State<WaitingPage> {
                     mapName: _mapName,
                     mode: _mode,
                     availability: _availability,
+                    entryFee: _entryFee,
                     showBotAction: _isAdmin,
                     onAddBot: _onAddBotPressed,
                     isLocked: _isLocked,
@@ -453,9 +485,10 @@ class _WaitingPageState extends State<WaitingPage> {
                             if (!ok) {
                               await AppDialogs.showInfo(
                                 context: context,
-                                title: 'Capacité maximale atteinte',
-                                message:
-                                    "La salle a déjà atteint la capacité maximale. Vous ne pouvez pas la déverrouiller tant qu'elle est pleine.",
+                                title: 'WAITING_PAGE.MAX_PLAYERS_CANT_UNLOCK'
+                                    .tr(),
+                                message: 'WAITING_PAGE.MAX_PLAYERS_CANT_UNLOCK'
+                                    .tr(),
                                 barrierDismissible: false,
                               );
                             }
@@ -471,7 +504,7 @@ class _WaitingPageState extends State<WaitingPage> {
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Left chat panel
+                              // Chat panel moved to the LEFT
                               Flexible(
                                 flex: 2,
                                 child: SizedBox(
@@ -485,6 +518,8 @@ class _WaitingPageState extends State<WaitingPage> {
                                   ),
                                 ),
                               ),
+                              const SizedBox(width: 16),
+                              // Players area in the middle/right
                               Expanded(
                                 flex: 7,
                                 child: Builder(
@@ -507,11 +542,10 @@ class _WaitingPageState extends State<WaitingPage> {
                                         );
                                       },
                                     );
-                                    // If there is only one player, gently nudge the card left
-                                    // so it appears closer to the page center instead of too far right.
+                                    // If there is only one player, adjust positioning
                                     return (_players.length == 1)
                                         ? Transform.translate(
-                                            offset: const Offset(-130, 0),
+                                            offset: const Offset(-145, 0),
                                             child: row,
                                           )
                                         : row;
@@ -519,7 +553,16 @@ class _WaitingPageState extends State<WaitingPage> {
                                 ),
                               ),
                             ],
+                          ), 
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: ChallengeCard(
+                              challenge: getChallenge() ?? ChallengesConstants().fakeChallenge,
+                              currentValue: 0,
+                            ),
                           ),
+                          // Admin controls (start button) remain at bottom center
                           if (_isAdmin)
                             Align(
                               alignment: Alignment.bottomCenter,
@@ -528,9 +571,10 @@ class _WaitingPageState extends State<WaitingPage> {
                                   if (_players.length < 2) {
                                     AppDialogs.showInfo(
                                       context: context,
-                                      title: 'Debuter la partie',
+                                      title: 'DIALOG.TITLE.START_GAME'.tr(),
                                       message:
-                                          'Il faut au moins 2 joueurs pour commencer la partie',
+                                          'DIALOG.MESSAGE.NOT_ENOUGH_PLAYERS'
+                                              .tr(namedArgs: {'min': '2'}),
                                       barrierDismissible: false,
                                     );
                                     return;
@@ -538,9 +582,9 @@ class _WaitingPageState extends State<WaitingPage> {
                                   if (!_isLocked) {
                                     AppDialogs.showInfo(
                                       context: context,
-                                      title: 'Debuter la partie',
-                                      message:
-                                          'Il faut verrouiller la salle afin de commencer la partie',
+                                      title: 'DIALOG.TITLE.START_GAME'.tr(),
+                                      message: 'DIALOG.MESSAGE.ROOM_LOCKED'
+                                          .tr(),
                                       barrierDismissible: false,
                                     );
                                     return;

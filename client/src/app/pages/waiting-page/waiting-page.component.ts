@@ -29,46 +29,48 @@ import { ChallengeCardComponent } from "@app/components/challenge-card/challenge
     styleUrl: './waiting-page.component.scss',
 })
 export class WaitingPageComponent implements OnInit {
-    @ViewChild(HeaderComponent) headerComponent!: HeaderComponent;
+  @ViewChild(HeaderComponent) headerComponent!: HeaderComponent;
 
-    accessCode: string;
-    chosenGame: Game;
-    isLocked: boolean = false;
-    isAdmin: boolean = false;
-    players: Player[];
-    isBotProfileVisible: boolean = false;
-    isQrPopupVisible: boolean = false;
-    status: Status;
-    behavior: Behavior;
-    entryFee: number;
-    readonly QrCode = QrCode;
+  accessCode: string;
+  chosenGame: Game;
+  isLocked: boolean = false;
+  isDropInEnabled: boolean = false;
+  isAdmin: boolean = false;
+  players: Player[];
+  isBotProfileVisible: boolean = false;
+  isQrPopupVisible: boolean = false;
+  status: Status;
+  behavior: Behavior;
+  entryFee: number;
+  quickEliminationEnabled: boolean;
+  readonly QrCode = QrCode;
 
-    private router = inject(Router);
-    public gameService = inject(GameService);
+  private router = inject(Router);
+  public gameService = inject(GameService);
 
-    get isFriendsOnly(): boolean {
-        return this.gameService.gameAvailability === GameAvailability.FriendsOnly;
-    }
+  get isFriendsOnly(): boolean {
+    return this.gameService.gameAvailability === GameAvailability.FriendsOnly;
+  }
 
-    get isFriendsBarOpen(): boolean {
-        return this.headerComponent?.friendsBarOpen ?? false;
-    }
-    
-    constructor(
-        private mapEditorService: MapEditorService,
-        private gameCreationService: GameCreationService,
-        private socketCommunicationService: SocketCommunicationService,
-        private gameListService: GameListService,
-        private translateService: TranslateService
-    ) {
-        this.gameListService.chosenGameSubject.subscribe((game: Game | null) => {
-            if (game) {
-                this.chosenGame = game;
-            }
-        });
-        this.accessCode = this.gameService.roomId;
-        this.chosenGame = this.gameService.selectedGame;
-    }
+  get isFriendsBarOpen(): boolean {
+    return this.headerComponent?.friendsBarOpen ?? false;
+  }
+
+  constructor(
+    private mapEditorService: MapEditorService,
+    private gameCreationService: GameCreationService,
+    private socketCommunicationService: SocketCommunicationService,
+    private gameListService: GameListService,
+    private translateService: TranslateService
+  ) {
+    this.gameListService.chosenGameSubject.subscribe((game: Game | null) => {
+      if (game) {
+        this.chosenGame = game;
+      }
+    });
+    this.accessCode = this.gameService.roomId;
+    this.chosenGame = this.gameService.selectedGame;
+  }
 
     ngOnInit() {
         if (!this.accessCode || !this.chosenGame) {
@@ -86,120 +88,164 @@ export class WaitingPageComponent implements OnInit {
         return currentPlayer?.assignedChallenge ?? CHALLENGES[3];
     }
 
-    initSocketListeners() {
-        this.gameService.handleRoomDeleted();
-        this.gameService.handleLeftRoom();
-        this.gameService.handleKickPlayer();
-        this.socketCommunicationService.on(ServerToClientEvent.UpdatedPlayer, (room: Room) => {
-            this.players = room.listPlayers;
-            this.onMaxPlayers();
+  initSocketListeners() {
+    this.gameService.handleRoomDeleted();
+    this.gameService.handleLeftRoom();
+    this.gameService.handleKickPlayer();
+    this.socketCommunicationService.on(
+      ServerToClientEvent.UpdatedPlayer,
+      (room: Room) => {
+        this.players = room.listPlayers;
+        this.onMaxPlayers();
+      }
+    );
+
+    this.socketCommunicationService.on(
+      ServerToClientEvent.IsPlayerAdmin,
+      (isPlayerAdmin: boolean) => {
+        this.isAdmin = isPlayerAdmin;
+      }
+    );
+
+    this.socketCommunicationService.on<Room>(
+      ServerToClientEvent.StartGame,
+      (room: Room) => {
+        this.chosenGame = room.gameMap;
+        this.loadMap();
+        this.router.navigate([PathRoute.GamePage], {
+          queryParams: { roomCode: this.accessCode },
         });
+      }
+    );
+    this.socketCommunicationService.on(
+      ServerToClientEvent.DropInEnableUpdated,
+      (dropInEnabled: boolean) => {
+        this.gameService.isRoomDropInEnabled = dropInEnabled;
+        this.isDropInEnabled = dropInEnabled;
+      }
+    );
+  }
 
-        this.socketCommunicationService.on(ServerToClientEvent.IsPlayerAdmin, (isPlayerAdmin: boolean) => {
-            this.isAdmin = isPlayerAdmin;
+  isMaxPlayersReached() {
+    return (
+      this.players?.length >=
+      this.gameService.getPlayerNumber(this.chosenGame?.dimension)
+    );
+  }
+
+  onMaxPlayers() {
+    this.isLocked = this.isMaxPlayersReached();
+    this.onLockChange();
+  }
+
+  onLockChange() {
+    this.gameService.isRoomLocked = this.isLocked;
+    this.socketCommunicationService.send(
+      ClientToServerEvent.ChangeLockRoom,
+      this.isLocked
+    );
+  }
+
+  onDropInChange() {
+    this.socketCommunicationService.send(
+      ClientToServerEvent.ChangeDropInEnabled,
+      this.isDropInEnabled
+    );
+  }
+
+  handleExit(accessCode: string) {
+    this.gameService.openPlayerQuitDialog(accessCode);
+  }
+
+  loadMap() {
+    this.gameCreationService.isModifiable = false;
+    this.mapEditorService.setMapToEdit(this.chosenGame);
+    this.gameCreationService.setSelectedSize(
+      this.gameCreationService.convertMapDimension(this.chosenGame)
+    );
+    this.gameCreationService.isNewGame = false;
+    this.gameCreationService.loadedTiles = this.chosenGame.tiles;
+    this.gameCreationService.loadedObjects = this.chosenGame.itemPlacement;
+    this.gameCreationService.loadedMapName = this.chosenGame.name;
+  }
+
+  handleStartGame() {
+    if (this.players.length < MIN_NUMBER_PLAYER) {
+      this.gameService.openDialog({
+        title: DialogTitle.StartGame,
+        messages: [
+          this.translateService.instant(DialogMessages.NotEnoughPlayers, {
+            min: MIN_NUMBER_PLAYER,
+          }),
+        ],
+        options: [DialogOptions.Close],
+        confirm: false,
+      });
+      return;
+    } else if (this.isLocked) {
+      this.confirmStartGame();
+    } else {
+      this.gameService.openDialog({
+        title: DialogTitle.StartGame,
+        messages: [this.translateService.instant(DialogMessages.RoomLocked)],
+        options: [DialogOptions.Close],
+        confirm: false,
+      });
+    }
+  }
+
+  toggleBotProfileVisibility() {
+    if (this.isLocked) {
+      if (this.isMaxPlayersReached()) {
+        this.gameService.openDialog({
+          title: DialogTitle.MaxPlayers,
+          messages: [this.translateService.instant(DialogMessages.MaxPlayers)],
+          options: [DialogOptions.Close],
+          confirm: false,
         });
-
-        this.socketCommunicationService.on<Room>(ServerToClientEvent.StartGame, (room: Room) => {
-            this.chosenGame = room.gameMap;
-            this.loadMap();
-            this.router.navigate([PathRoute.GamePage], { queryParams: { roomCode: this.accessCode } });
+      } else {
+        this.gameService.openDialog({
+          title: DialogTitle.AddBotWhenLocked,
+          messages: [
+            this.translateService.instant(DialogMessages.AddBotWhenLocked),
+          ],
+          options: [DialogOptions.Close],
+          confirm: false,
         });
+      }
+      return;
     }
+    this.isBotProfileVisible = !this.isBotProfileVisible;
+  }
 
-    isMaxPlayersReached() {
-        return this.players?.length >= this.gameService.getPlayerNumber(this.chosenGame?.dimension);
-    }
+  toggleQrPopup() {
+    this.isQrPopupVisible = !this.isQrPopupVisible;
+  }
+  addBot(isAgressive: boolean) {
+    this.isBotProfileVisible = false;
 
-    onMaxPlayers() {
-        this.isLocked = this.isMaxPlayersReached();
-        this.onLockChange();
-    }
+    const behavior = isAgressive ? Behavior.Aggressive : Behavior.Defensive;
+    this.socketCommunicationService.send(
+      ClientToServerEvent.CreateBot,
+      behavior
+    );
+  }
 
-    onLockChange() {
-        this.gameService.isRoomLocked = this.isLocked;
-        this.socketCommunicationService.send(ClientToServerEvent.ChangeLockRoom, this.isLocked);
-    }
-
-    handleExit(accessCode: string) {
-        this.gameService.openPlayerQuitDialog(accessCode);
-    }
-
-    loadMap() {
-        this.gameCreationService.isModifiable = false;
-        this.mapEditorService.setMapToEdit(this.chosenGame);
-        this.gameCreationService.setSelectedSize(this.gameCreationService.convertMapDimension(this.chosenGame));
-        this.gameCreationService.isNewGame = false;
-        this.gameCreationService.loadedTiles = this.chosenGame.tiles;
-        this.gameCreationService.loadedObjects = this.chosenGame.itemPlacement;
-        this.gameCreationService.loadedMapName = this.chosenGame.name;
-    }
-
-    handleStartGame() {
-        if (this.players.length < MIN_NUMBER_PLAYER) {
-            this.gameService.openDialog({
-                title: DialogTitle.StartGame,
-                messages: [this.translateService.instant(DialogMessages.NotEnoughPlayers, { min: MIN_NUMBER_PLAYER })],
-                options: [DialogOptions.Close],
-                confirm: false,
-            });
-            return;
-        } else if (this.isLocked) {
-            this.confirmStartGame();
-        } else {
-            this.gameService.openDialog({
-                title: DialogTitle.StartGame,
-                messages: [this.translateService.instant(DialogMessages.RoomLocked)],
-                options: [DialogOptions.Close],
-                confirm: false,
-            });
+  private confirmStartGame() {
+    this.gameService
+      .openDialog({
+        title: DialogTitle.StartGame,
+        messages: [
+          this.translateService.instant(DialogMessages.ConfirmStartGame),
+        ],
+        options: [DialogOptions.Cancel, DialogOptions.Confirm],
+        confirm: true,
+      })
+      .subscribe((result) => {
+        if (result.action === DialogResult.Right) {
+          this.isLocked = true;
+          this.socketCommunicationService.send(ClientToServerEvent.StartGame);
         }
-    }
-
-    toggleBotProfileVisibility() {
-        if (this.isLocked) {
-            if (this.isMaxPlayersReached()) {
-                this.gameService.openDialog({
-                    title: DialogTitle.MaxPlayers,
-                    messages: [this.translateService.instant(DialogMessages.MaxPlayers)],
-                    options: [DialogOptions.Close],
-                    confirm: false,
-                });
-            } else {
-                this.gameService.openDialog({
-                    title: DialogTitle.AddBotWhenLocked,
-                    messages: [this.translateService.instant(DialogMessages.AddBotWhenLocked)],
-                    options: [DialogOptions.Close],
-                    confirm: false,
-                });
-            }
-            return;
-        }
-        this.isBotProfileVisible = !this.isBotProfileVisible;
-    }
-
-    toggleQrPopup() {
-        this.isQrPopupVisible = !this.isQrPopupVisible;
-    }
-    addBot(isAgressive: boolean) {
-        this.isBotProfileVisible = false;
-
-        const behavior = isAgressive ? Behavior.Aggressive : Behavior.Defensive;
-        this.socketCommunicationService.send(ClientToServerEvent.CreateBot, behavior);
-    }
-
-    private confirmStartGame() {
-        this.gameService
-            .openDialog({
-                title: DialogTitle.StartGame,
-                messages: [this.translateService.instant(DialogMessages.ConfirmStartGame)],
-                options: [DialogOptions.Cancel, DialogOptions.Confirm],
-                confirm: true,
-            })
-            .subscribe((result) => {
-                if (result.action === DialogResult.Right) {
-                    this.isLocked = true;
-                    this.socketCommunicationService.send(ClientToServerEvent.StartGame);
-                }
-            });
-    }
+      });
+  }
 }

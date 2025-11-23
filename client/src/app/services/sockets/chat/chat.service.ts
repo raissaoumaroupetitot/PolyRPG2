@@ -90,7 +90,7 @@ export class ChatService {
 
     getMessagesByType(type: MessageType, roomCode?: string): Observable<ChatMessage[]> {
         let params = new HttpParams().set('type', type);
-        if (roomCode && (type === MessageType.ROOM || type === MessageType.PRIVATE)) {
+        if (roomCode && (type === MessageType.ROOM || type === MessageType.PRIVATE || type === MessageType.SPECTATOR)) {
             params = params.set('roomCode', roomCode);
         }
 

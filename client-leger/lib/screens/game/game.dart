@@ -1,14 +1,24 @@
 import 'dart:async';
 
+import 'package:client_leger/interfaces/player.dart';
+import 'package:client_leger/models/post_game_attribute.dart';
 import 'package:client_leger/screens/game/turn-actions.dart';
 import 'package:client_leger/screens/menu/menu.dart';
+import 'package:client_leger/screens/post-game-lobby/post-game-lobby.dart';
+import 'package:client_leger/services/challenge/challenge_service.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
+import 'package:client_leger/widgets/challenge-card/challenge-card.dart';
+import 'package:client_leger/widgets/combat/combat-in-progress.dart';
+import 'package:client_leger/widgets/dialogs/generic-two-buttons-dialog.dart';
+import 'package:client_leger/widgets/post-game/end_game_winner_dialog.dart';
 import 'package:client_leger/widgets/time-turn-dialog/circular_timer_turn.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/screens/game/game-grid.dart';
 import 'package:client_leger/screens/game/timer.dart';
 import 'package:client_leger/screens/game/player-info-inventory.dart';
 import 'package:client_leger/screens/game/ingame-player-sidebar.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class Game extends StatefulWidget {
   final Map<String, dynamic>? room;
@@ -29,6 +39,8 @@ class _GameState extends State<Game> {
   StreamSubscription? _isActivePlayerSub;
   StreamSubscription? _timeRemainingSub;
   StreamSubscription? _otherPlayerSub;
+  StreamSubscription? _endGameSub;
+  StreamSubscription? _forceEndGameSub;
 
   bool isActivePlayer = false;
   int? timeRemaining;
@@ -37,6 +49,7 @@ class _GameState extends State<Game> {
   void initState() {
     super.initState();
     _bindToGameRoomService();
+    _handleEndGame();
   }
 
   void _bindToGameRoomService() {
@@ -73,7 +86,36 @@ class _GameState extends State<Game> {
     _isActivePlayerSub?.cancel();
     _timeRemainingSub?.cancel();
     _otherPlayerSub?.cancel();
+    widget.gameRoomService.dispose();
+    _endGameSub?.cancel();
+    _forceEndGameSub?.cancel();
     super.dispose();
+  }
+
+  void _handleEndGame() {
+    _endGameSub = widget.gameRoomService.endGame$.listen((endGameData) {
+      _showEndGameDialog(endGameData);
+    });
+  }
+
+  void _showEndGameDialog(Map<String, dynamic> endGameData) {
+    showEndGameWinnerDialog(
+      context,
+      endGameData: endGameData,
+      onClose: () => _navigateToPostGameLobby(endGameData),
+    );
+  }
+
+  void _navigateToPostGameLobby(Map<String, dynamic> endGameData) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PostGameLobby(
+          gameRoomService: widget.gameRoomService,
+          postGameAttributes: getPlayerStatAttributes(),
+        ),
+      ),
+    );
   }
 
   @override
@@ -112,25 +154,6 @@ class _GameState extends State<Game> {
                         border: Border.all(color: Colors.white, width: 1),
                       ),
                     ),
-                    // Container(
-                    //   height: 50,
-                    //   width: 300,
-                    //   margin: const EdgeInsets.only(top: 60),
-                    //   decoration: BoxDecoration(
-                    //     border: Border.all(color: Colors.white, width: 1),
-                    //     borderRadius: BorderRadius.circular(25),
-                    //   ),
-                    //   alignment: Alignment.center,
-                    //   child: const Text(
-                    //     "Abandonner la partie",
-                    //           style: TextStyle(
-                    //           color: Colors.white,
-                    //           fontSize: 18,
-                    //           fontFamily: 'Papyrus',
-                    //           fontWeight: FontWeight.bold,
-                    //         )
-                    //   ),
-                    // ),
                     Container(
                       height: 30,
                       width: 300,
@@ -177,83 +200,12 @@ class _GameState extends State<Game> {
                             // final players =
                             //     widget.gameRoomService.lastKnownPlayers;
 
-                            final result = await showDialog<bool>(
+                            final result = await showGenericConfirmationDialog(
                               context: context,
-                              builder: (context) {
-                                return AlertDialog(
-                                  backgroundColor: const Color.fromRGBO(
-                                    30,
-                                    30,
-                                    30,
-                                    0.9,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(15),
-                                  ),
-                                  title: const Text(
-                                    "Abandonner la partie",
-                                    style: TextStyle(
-                                      fontFamily: 'Papyrus',
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 20,
-                                      color: Color.fromRGBO(255, 245, 220, 1),
-                                      shadows: [
-                                        Shadow(
-                                          blurRadius: 3.0,
-                                          color: Color.fromRGBO(0, 0, 0, 0.8),
-                                          offset: Offset(1.0, 1.0),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  content: const Text(
-                                    "Voulez-vous quitter la partie ?",
-                                    style: TextStyle(
-                                      fontFamily: 'Papyrus',
-                                      fontSize: 16,
-                                      color: Color.fromRGBO(255, 255, 255, 0.9),
-                                    ),
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () =>
-                                          Navigator.of(context).pop(true),
-                                      child: const Text(
-                                        "Quitter",
-                                        style: TextStyle(
-                                          fontFamily: 'Papyrus',
-                                          fontWeight: FontWeight.bold,
-                                          color: Color.fromRGBO(
-                                            222,
-                                            207,
-                                            129,
-                                            1,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    TextButton(
-                                      onPressed: () =>
-                                          Navigator.of(context).pop(false),
-                                      child: const Text(
-                                        "Rester",
-                                        style: TextStyle(
-                                          fontFamily: 'Papyrus',
-                                          fontWeight: FontWeight.bold,
-                                          color: Color.fromRGBO(
-                                            222,
-                                            207,
-                                            129,
-                                            1,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 25),
-                                  ],
-                                );
-                              },
+                              title: "Abandonner la partie",
+                              message: "Voulez-vous quitter la partie ?",
+                              confirmText: "Quitter",
+                              cancelText: "Rester",
                             );
 
                             // TODO: RAJOUTER SI LE PLAYER EST ADMIN COMME LOURD
@@ -332,9 +284,38 @@ class _GameState extends State<Game> {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    CircularTimerWidget(
-                      totalTimeInSeconds: 30,
-                      gameRoomService: widget.gameRoomService,
+                    StreamBuilder<bool>(
+                      stream: widget.gameRoomService.combatInProgress$,
+                      initialData: false,
+                      builder: (context, snapshot) {
+                        final combatActive = snapshot.data ?? false;
+
+                        return AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          child: combatActive
+                              ? const CombatInProgressIndicator()
+                              : CircularTimerWidget(
+                                  totalTimeInSeconds: 30,
+                                  gameRoomService: widget.gameRoomService,
+                                ),
+                        );
+                      },
+                    ),
+                    StreamBuilder<List<Player>?>(
+                      stream: widget.gameRoomService.listPlayers$,
+                      builder: (context, snapshot) {
+                        final localPlayer = widget.gameRoomService
+                            .getLocalPlayer();
+                        final challenge =
+                            localPlayer?.assignedChallenge ??
+                            ChallengesConstants().fakeChallenge;
+                        final currentValue = ChallengeService.getChallengeValue(localPlayer);
+
+                        return ChallengeCard(
+                          challenge: challenge,
+                          currentValue: currentValue,
+                        );
+                      },
                     ),
                     IngamePlayerSidebar(
                       gameRoomService: widget.gameRoomService,
@@ -352,4 +333,41 @@ class _GameState extends State<Game> {
       ),
     );
   }
+}
+
+List<PostGameAttribute> getPlayerStatAttributes() {
+  return [
+    PostGameAttribute(
+      id: '1',
+      key: 'combats',
+      displayText: 'POST_GAME_LOBBY.STATS.COMBATS',
+    ),
+    PostGameAttribute(
+      id: '2',
+      key: 'wdl',
+      displayText: 'POST_GAME_LOBBY.STATS.VICTORIES',
+      isGrouped: true,
+      groupKeys: ['victories', 'draws', 'defeats'],
+    ),
+    PostGameAttribute(
+      id: '5',
+      key: 'damageDealt',
+      displayText: 'POST_GAME_LOBBY.STATS.DMG_DEALT',
+    ),
+    PostGameAttribute(
+      id: '6',
+      key: 'damageTaken',
+      displayText: 'POST_GAME_LOBBY.STATS.DMG_TAKEN',
+    ),
+    PostGameAttribute(
+      id: '7',
+      key: 'itemsObtained',
+      displayText: 'POST_GAME_LOBBY.STATS.DMG_TAKEN',
+    ),
+    PostGameAttribute(
+      id: '8',
+      key: 'tilesVisited',
+      displayText: 'POST_GAME_LOBBY.STATS.PCT_TILES_VISITED',
+    ),
+  ];
 }
