@@ -13,10 +13,22 @@ class ChatNotificationService with WidgetsBindingObserver {
 
   bool _initialized = false;
   StreamSubscription? _sub;
+  StreamSubscription<User?>? _authSub;
+
   static final FlutterLocalNotificationsPlugin _local =
       FlutterLocalNotificationsPlugin();
+
   AppLifecycleState _appLifecycleState = AppLifecycleState.resumed;
-  StreamSubscription<User?>? _authSub;
+
+  bool get _isActuallyVisible {
+    final binding = WidgetsBinding.instance;
+
+    final resumed = _appLifecycleState == AppLifecycleState.resumed;
+    final hasRenderTree = binding.renderViewElement != null;
+    final hasFocus = binding.focusManager.primaryFocus != null;
+
+    return resumed && hasRenderTree && hasFocus;
+  }
 
   Future<void> init() async {
     if (_initialized) return;
@@ -30,14 +42,16 @@ class ChatNotificationService with WidgetsBindingObserver {
       android: androidInit,
       iOS: iosInit,
     );
+
     await _local.initialize(initSettings);
 
     const channel = AndroidNotificationChannel(
       'chat_general_channel',
       'General Chat Messages',
-      description: 'Notifications for general chat while app in background',
+      description: 'Notifications for general chat while app is backgrounded',
       importance: Importance.defaultImportance,
     );
+
     await _local
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -47,6 +61,7 @@ class ChatNotificationService with WidgetsBindingObserver {
     try {
       await ChatService.I.ensureListening();
     } catch (_) {}
+
     _bindChatStream();
 
     _authSub = FirebaseAuth.instance.authStateChanges().listen((user) async {
@@ -66,13 +81,19 @@ class ChatNotificationService with WidgetsBindingObserver {
 
   void _handleMessage(dynamic data) {
     if (data is! ChatMessage) return;
-    final msg = data; // it's a ChatMessage
+    final msg = data;
+
     final isGlobal =
         msg.type.toLowerCase() == 'global' || msg.roomId == 'global';
+
     if (!isGlobal) return;
 
-    final inForeground = _appLifecycleState == AppLifecycleState.resumed;
-    if (inForeground) return;
+    if (_isActuallyVisible) {
+      if (kDebugMode) {
+        debugPrint('[ChatNotificationService] Skipping notif: app visible');
+      }
+      return;
+    }
 
     _showLocalNotification(msg);
   }
@@ -108,8 +129,16 @@ class ChatNotificationService with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appLifecycleState = state;
+
     if (kDebugMode) {
       debugPrint('[ChatNotificationService] Lifecycle -> $state');
+      debugPrint(
+        '[ChatNotificationService] _isActuallyVisible = $_isActuallyVisible',
+      );
+    }
+
+    if (_isActuallyVisible) {
+      _local.cancelAll();
     }
   }
 }
