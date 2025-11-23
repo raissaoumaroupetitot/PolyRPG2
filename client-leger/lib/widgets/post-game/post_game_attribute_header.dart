@@ -1,3 +1,4 @@
+import 'package:client_leger/services/post-game/post_game_service.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/models/post_game_attribute.dart';
@@ -5,7 +6,7 @@ import 'package:easy_localization/easy_localization.dart';
 
 class PostGameAttributeHeader extends StatefulWidget {
   final PostGameAttribute attribute;
-  final SortOrder sortOrder;
+  final PostGameSortOrder sortOrder;
   final VoidCallback onSort;
   final VoidCallback onSelect;
 
@@ -67,13 +68,13 @@ class _PostGameAttributeHeaderState extends State<PostGameAttributeHeader> {
   Widget _buildSortIcon(ThemePalette palette) {
     IconData icon;
     switch (widget.sortOrder) {
-      case SortOrder.ascending:
+      case PostGameSortOrder.ascending:
         icon = Icons.arrow_upward;
         break;
-      case SortOrder.descending:
+      case PostGameSortOrder.descending:
         icon = Icons.arrow_downward;
         break;
-      case SortOrder.unsorted:
+      case PostGameSortOrder.unsorted:
       default:
         icon = Icons.unfold_more;
         break;

@@ -1,3 +1,4 @@
+import 'package:client_leger/services/post-game/post_game_service.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/models/post_game_attribute.dart';
@@ -5,7 +6,7 @@ import 'package:easy_localization/easy_localization.dart';
 
 class GroupedPostGameAttributeHeader extends StatefulWidget {
   final PostGameAttribute attribute;
-  final Map<String, SortOrder> sortOrders;
+  final Map<String, PostGameSortOrder> sortOrders;
   final Function(String) onSort;
   final VoidCallback onSelect;
 
@@ -45,7 +46,7 @@ class _GroupedPostGameAttributeHeaderState
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: groupKeys.map((key) {
                     final sortOrder =
-                        widget.sortOrders[key] ?? SortOrder.unsorted;
+                        widget.sortOrders[key] ?? PostGameSortOrder.unsorted;
                     return Padding(
                       padding: EdgeInsets.symmetric(horizontal: 2),
                       child: GestureDetector(
@@ -74,16 +75,16 @@ class _GroupedPostGameAttributeHeaderState
     );
   }
 
-  Widget _buildMiniSortIcon(SortOrder sortOrder, ThemePalette palette) {
+  Widget _buildMiniSortIcon(PostGameSortOrder sortOrder, ThemePalette palette) {
     IconData icon;
     switch (sortOrder) {
-      case SortOrder.ascending:
+      case PostGameSortOrder.ascending:
         icon = Icons.arrow_upward;
         break;
-      case SortOrder.descending:
+      case PostGameSortOrder.descending:
         icon = Icons.arrow_downward;
         break;
-      case SortOrder.unsorted:
+      case PostGameSortOrder.unsorted:
       default:
         icon = Icons.unfold_more;
         break;

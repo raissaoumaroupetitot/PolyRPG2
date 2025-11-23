@@ -24,6 +24,7 @@ import { MapService } from "./services/map/map.service";
 import { mapSchema } from "./model/schema/map.schema";
 import { MapController } from "./controllers/map/map.controller";
 import { SavingService } from "./services/saving/saving.service";
+import { ChallengeService } from "./services/challenge/challenge.service";
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -57,7 +58,8 @@ import { SavingService } from "./services/saving/saving.service";
     UserStatisticsService,
     UserService,
     MapService,
-    SavingService
+    SavingService,
+    ChallengeService
   ],
   controllers: [UserController,MapController],
 })

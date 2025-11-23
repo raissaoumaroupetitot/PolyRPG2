@@ -181,7 +181,6 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     isSpectator(): boolean {
         return this._isSpectator;
   }
-
   initDebugModeListener() {
     this.toggleDebugMode();
     document.addEventListener("keydown", this.keyDownListener);
@@ -394,7 +393,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   setPlayersOnCombatDone(players: Player[]) {
     this.allPlayers = players;
-    this.activePlayer.attributes.actionPoints -= 1;
+    // this.activePlayer.attributes.actionPoints -= 1;
   }
 
   getPlayerCount() {

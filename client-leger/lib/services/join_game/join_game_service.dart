@@ -1,4 +1,6 @@
+import 'package:client_leger/services/challenge/challenge_service.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -165,19 +167,19 @@ class JoinGameService {
       'attributes': {
         'initialHp': life,
         'initialSpeed': speed,
-        'initialAttack': attack,
-        'initialDefense': defense,
+        'initialAttack': 4,
+        'initialDefense': 4,
         'totalHp': life,
         'currentHp': life,
         'speed': speed,
         'movementPointsLeft': speed,
         'maxActionPoints': 1,
         'actionPoints': 1,
-        'attack': attack,
+        'attack': 4,
         'atkDiceMax': attack,
-        'defense': defense,
+        'defense': 4,
         'defDiceMax': defense,
-        'evasion': 0,
+        'evasion': 2,
       },
       'avatar': _buildAvatarObject(p.avatar),
       'isActive': false,
@@ -199,15 +201,7 @@ class JoinGameService {
       'spawnPosition': {'x': -1, 'y': -1},
       'behavior': 'sentient',
       'collectedItems': <dynamic>[],
-      // TODO: TEMPORARY
-      'assignedChallenge': {
-        'id': 0,
-        'key': 'explorer',
-        'title': "CHALLENGES.EXPLORER.TITLE",
-        'description': "CHALLENGES.EXPLORER.DESCRIPTION",
-        'goal': 5,
-        'reward': 50,
-      }
+      'assignedChallenge': ChallengesConstants().fakeChallenge
     };
   }
 

@@ -1,9 +1,11 @@
+import 'package:client_leger/interfaces/attributes.dart';
 import 'package:client_leger/interfaces/position.dart';
+import 'package:client_leger/models/challenge.dart';
 
 class Player {
   String id;
   String? uid;
-  dynamic attributes;
+  Attributes attributes;
   dynamic avatar;
   bool isActive;
   String name;
@@ -15,11 +17,12 @@ class Player {
   List<dynamic> collectedItems;
   Position spawnPosition;
   dynamic behavior;
+  Challenge? assignedChallenge;
 
   Player({
     required this.id,
     this.uid,
-    this.attributes,
+    required this.attributes,
     this.avatar,
     required this.isActive,
     required this.name,
@@ -31,13 +34,16 @@ class Player {
     required this.collectedItems,
     required this.spawnPosition,
     this.behavior,
+    this.assignedChallenge
   });
 
   factory Player.fromJson(Map<String, dynamic> json) {
     return Player(
       id: json['id'] ?? '',
       uid: json['uid'],
-      attributes: json['attributes'] ?? {},
+      attributes: Attributes.fromJson(
+        Map<String, dynamic>.from(json['attributes']),
+      ),
       avatar: json['avatar'] ?? {},
       isActive: json['isActive'] ?? false,
       name: json['name'] ?? '',
@@ -49,6 +55,9 @@ class Player {
       collectedItems: json['collectedItems'] ?? [],
       spawnPosition: Position.fromJson(json['spawnPosition']),
       behavior: json['behavior'] ?? '',
+            assignedChallenge: json['assignedChallenge'] != null 
+          ? Challenge.fromJson(json['assignedChallenge'])
+          : null,
     );
   }
 
@@ -56,7 +65,7 @@ class Player {
     return {
       'id': id,
       'uid': uid,
-      'attributes': attributes,
+      'attributes': attributes.toJson(),
       'avatar': avatar,
       'isActive': isActive,
       'name': name,
@@ -68,6 +77,7 @@ class Player {
       'collectedItems': collectedItems,
       'spawnPosition': spawnPosition.toJson(),
       'behavior': behavior,
+      'assignedChallenge': assignedChallenge?.toJson(),
     };
   }
 }
