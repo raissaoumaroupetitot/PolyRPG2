@@ -13,6 +13,13 @@
     </div>
 
     <div class="input-container chat-active">
+        <img
+            src="../../../assets/images/icones/send-horizontal.png"
+            class="send-icon"
+            alt="send"
+            (click)="sendPrivateMessage()"
+        />
+
         <label for="chatInput"></label>
         <input
             type="text"
@@ -27,5 +34,4 @@
             (blur)="onBlur()"
         />
     </div>
-
 </div>

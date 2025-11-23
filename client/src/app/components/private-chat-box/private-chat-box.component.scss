@@ -1,15 +1,16 @@
 #chat-input {
+    flex: 1;
     background: none;
-    color: var(--main-text-color);
-    border: 0.075rem solid var(--primary);
-    border-radius: 3rem;
-    padding: 0.5rem 1rem;
-    margin: 0.6rem;
+    color: var(--primary-light);
+    border: 0.075rem solid var(--primary-light);
+    border-radius: 0.75rem;
+    padding: 0.1rem 0.5rem;
+    margin: 1rem 0.5rem;
     font-family: Papyrus;
     font-weight: bold;
     font-size: 1rem;
-    width: 100%;
 }
+
 
 .past-messages {
   position: absolute;
@@ -35,12 +36,19 @@
 }
 
 .input-container {
-  display: flex;
-  align-items: center;
+    display: flex;
+    align-items: center;
+    background-color: var(--secondary-dark);
+    border-bottom-left-radius: 1rem;
+    border-bottom-right-radius: 1rem;
+    width: 100%;
+    padding: 0.3rem 0.5rem;
+    margin-bottom: 5rem;
 }
 
+
 #chat-input:hover {
-  background-color: var(--secondary-dark);
+    background-color: var(--secondary-dark);
 }
 
 .input-container.logs-active {
@@ -50,28 +58,9 @@
 }
 
 .input-container.chat-active {
-  width: 222%;
+  width: 220%;
 }
 
-#chat-input {
-  flex: 1;
-}
-
-.toggle-icon {
-  cursor: pointer;
-  margin-right: 0.5rem;
-  font-size: 20px;
-  color: white;
-  width: 2rem;
-  height: 2rem;
-  display: inline-block;
-  background-size: cover;
-  transition: transform 0.2s ease;
-}
-
-.icon-chat {
-  background-image: url("../../../assets/images/icones/chat-message.png");
-}
 
 .icon-chat:hover {
   transform: scale(1.1);
@@ -98,7 +87,7 @@
 }
 
 input::placeholder {
-  color: var(--primary-text);
+    color: var(--primary-light);
     opacity: 1;
 }
 
@@ -109,3 +98,15 @@ input::placeholder {
   font-style: italic;
 }
 
+.send-icon {
+    width: 1.8rem;
+    height: 1.8rem;
+    margin-left: 0.5rem;
+    cursor: pointer;
+    filter: brightness(0) invert(1);
+    transition: transform 0.15s ease;
+
+    &:hover {
+        transform: scale(1.15);
+    }
+}

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, ViewChild, Output, EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChatMessageComponent } from '@app/components/chat-message/chat-message.component';
 import { ChatMessage } from '@app/interfaces/chat-message';
@@ -19,6 +19,7 @@ import { UserAccountService } from '@app/services/user-account/user-account/user
 })
 export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     @ViewChild('messageContainer') messageContainer: ElementRef<HTMLDivElement>;
+    @Output() chatFocusChange = new EventEmitter<boolean>();
 
     messages: ChatMessage[] = [];
     newMessage: string = '';
@@ -166,6 +167,14 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
                 this.currentTypingUser = null;
             }
         });
+    }
+        
+    onFocus() {
+        this.chatFocusChange.emit(true);
+    }
+
+    onBlur() {
+        this.chatFocusChange.emit(false);
     }
 
 }

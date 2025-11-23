@@ -10,6 +10,13 @@
         </div>
 
         <div class="input-container chat-active">
+            <img
+                src="../../../assets/images/icones/send-horizontal.png"
+                class="send-icon"
+                alt="send"
+                (click)="sendMessage()"
+            />
+
             <label for="chatInput"></label>
             <input
                 type="text"
@@ -20,18 +27,8 @@
                 name="chatInput"
                 placeholder="{{ 'CHANNELS.PLACEHOLDER' | translate }}"
                 maxlength="200"
-            />
-        </div>
-        <div class="input-container chat-active">
-            <label for="chatInput"></label>
-            <input
-                type="text"
-                id="chat-input"
-                [(ngModel)]="newMessage"
-                (keyup.enter)="sendMessage()"
-                name="chatInput"
-                placeholder="{{ 'CHANNELS.PLACEHOLDER' | translate }}"
-                maxlength="200"
+                (focus)="onFocus()"
+                (blur)="onBlur()"
             />
         </div>
     </div>
