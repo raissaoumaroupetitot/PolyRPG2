@@ -76,9 +76,14 @@ class _MenuPageState extends State<MenuPage> {
         child: Stack(
           children: [
             Positioned.fill(
-              child: Image(
-                image: AppMenuBackground.getOrCreate(context),
-                fit: BoxFit.cover,
+              child: ValueListenableBuilder<int>(
+                valueListenable: AppMenuBackground.revision,
+                builder: (context, _, __) {
+                  return Image(
+                    image: AppMenuBackground.getOrCreate(context),
+                    fit: BoxFit.cover,
+                  );
+                },
               ),
             ),
             // Header and contents
