@@ -102,7 +102,6 @@ export class SocketGateway
 
   @SubscribeMessage(ClientToServerEvent.LeaveRoom)
   async handleLeaveRoom(client: Socket, roomId: string): Promise<void> {
-    this.logger.error(`Client ${client.id} is leaving room ${roomId}`);
     await this.gameService.leavePlayerFromGame(roomId, client);
   }
 
@@ -752,58 +751,32 @@ export class SocketGateway
     this.gameService.toggleDropInRoom(roomId, dropInEnabled);
   }
 
-  handleDisconnect(client: Socket) {
-    const room = this.roomService.getRoom(client);
-    if (this.isAuthenticated(client)) {
-      const userId = client.data.userId;
-
-      // Check if user has any other active sockets connected
-      const userSockets = this.getUserSockets(userId);
-      const remainingSockets = userSockets.filter(
-        (socket) => socket.id !== client.id && socket.connected
-      );
-
-      // Only remove active user if this is their last socket
-      if (remainingSockets.length === 0) {
-        this.userService.removeActiveUser(userId);
-        this.logger.log(
-          `User ${client.data.username} fully disconnected - all sockets closed`
-        );
-      } else {
-        this.logger.log(
-          `User ${client.data.username} still has ${remainingSockets.length} active socket(s)`
-        );
-      }
+    handleDisconnect(client: Socket) {
+        const room = this.roomService.getRoom(client);
+        if (this.isAuthenticated(client)) {
+            const userId = client.data.userId;
+             const userSockets = this.getUserSockets(userId);
+             const remainingSockets = userSockets.filter(
+              (socket) => socket.id !== client.id && socket.connected
+            );
+            this.userService.removeActiveUser(client.data.userId);
+            this.friendService.notifyFriendsAboutStatus(
+                this.server,
+                client.data.userId,
+                ServerToClientEvent.UserDisconnected
+            );
+        }
+        if (!room) {
+            this.logger.log(
+                `Client disconnected but was not in a room: ${client.id}`
+            );
+            return;
+        }
+        this.combatService.handleDisconnectedPlayer(client, room);
+        this.logger.log(`Client disconnected: ${client.id}`);
+            
+        this.roomService.emitWaitingRoomsUpdate();
     }
-
-    if (!room) {
-      this.logger.log(
-        `Client disconnected but was not in a room: ${client.id}`
-      );
-      return;
-    }
-
-    this.combatService.handleDisconnectedPlayer(client, room);
-    this.logger.log(`Client disconnected: ${client.id}`);
-
-    this.roomService.emitWaitingRoomsUpdate();
-  }
-
-  // Helper method to get all sockets for a user
-  private getUserSockets(userId: string): Socket[] {
-    const sockets: Socket[] = [];
-
-    // Get all connected sockets from the server
-    const connectedSockets = this.server.sockets.sockets;
-
-    connectedSockets.forEach((socket) => {
-      if (socket.data.userId === userId) {
-        sockets.push(socket);
-      }
-    });
-
-    return sockets;
-  }
 
   private async authenticateSocket(socket: Socket): Promise<boolean> {
     try {
@@ -918,5 +891,20 @@ export class SocketGateway
         payload.type
       );
     }
+
+    private getUserSockets(userId: string): Socket[] {
+      const sockets: Socket[] = [];
+
+      const connectedSockets = this.server.sockets.sockets;
+
+      connectedSockets.forEach((socket) => {
+        if (socket.data.userId === userId) {
+          sockets.push(socket);
+        }
+      });
+
+      return sockets;
+    }
+
 
 }
