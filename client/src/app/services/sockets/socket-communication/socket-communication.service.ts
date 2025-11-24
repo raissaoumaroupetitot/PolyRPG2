@@ -8,7 +8,7 @@ import { FireAuthService } from "@app/services/user-account/fire-auth/fire-auth.
 })
 export class SocketCommunicationService {
   socket: Socket;
-  private isConnecting = false;
+
   constructor(private fireAuthService: FireAuthService) {}
 
   isSocketAlive() {
@@ -16,25 +16,21 @@ export class SocketCommunicationService {
   }
 
   async connect() {
-    if (this.isSocketAlive() || this.isConnecting) {
+    if (this.isSocketAlive()) {
       return;
     }
-    if (this.socket) {
-      this.socket.disconnect();
-    }
-    this.isConnecting = true;
 
     try {
       const token = await this.fireAuthService.getToken();
-      this.socket = io(environment.socketUrl, { auth: { token } });
+      
+      this.socket = io(environment.socketUrl, {
+        auth: {
+          token: token
+        }
+      });
     } catch (error) {
-      console.warn(
-        "Utilisateur non authentifié, connexion socket sans token:",
-        error
-      );
+      console.warn('Utilisateur non authentifié, connexion socket sans token:', error);
       this.socket = io(environment.socketUrl);
-    } finally {
-      this.isConnecting = false;
     }
   }
 
