@@ -285,9 +285,14 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
                                       friendService.rejectFriendRequest(
                                         requesterUid,
                                       );
+                                      final username =
+                                          friendUser['username'] as String? ??
+                                          '';
                                       _showSnack(
                                         'FRIENDS.FRIEND_REQUEST_REJECTED_MESSAGE'
-                                            .tr(),
+                                            .tr(
+                                              namedArgs: {'username': username},
+                                            ),
                                         isError: true,
                                       );
                                     }
