@@ -13,6 +13,8 @@ class WaitingHeader extends StatelessWidget {
   final bool isLocked;
   final ValueChanged<bool>? onLockChanged;
   final bool canToggleLock;
+  final bool dropInEnabled;
+  final ValueChanged<bool>? onDropInChanged;
   const WaitingHeader({
     super.key,
     required this.roomCode,
@@ -25,6 +27,8 @@ class WaitingHeader extends StatelessWidget {
     this.isLocked = false,
     this.onLockChanged,
     this.canToggleLock = true,
+    this.dropInEnabled = false,
+    this.onDropInChanged,
   });
   @override
   Widget build(BuildContext context) {
@@ -65,6 +69,11 @@ class WaitingHeader extends StatelessWidget {
                     onChanged: canToggleLock ? onLockChanged : null,
                     enabled: canToggleLock,
                   ),
+                const SizedBox(width: 16),
+                _dropInControl(
+                  enabled: dropInEnabled,
+                  onChanged: onDropInChanged,
+                ),
               ],
             ),
           ],
@@ -103,7 +112,8 @@ class WaitingHeader extends StatelessWidget {
     }
   }
 
-  String _entryFeeLabel(int fee) => '${'GAME_CREATION.ENTRY_FEE'.tr()} : $fee\$';
+  String _entryFeeLabel(int fee) =>
+      '${'GAME_CREATION.ENTRY_FEE'.tr()} : $fee\$';
 
   Widget _lockControl({
     required bool isLocked,
@@ -164,6 +174,79 @@ class WaitingHeader extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _dropInControl({
+    required bool enabled,
+    ValueChanged<bool>? onChanged,
+  }) {
+    return GestureDetector(
+      onTap: () => onChanged?.call(!enabled),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.35),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (child, anim) =>
+                  ScaleTransition(scale: anim, child: child),
+              child: Icon(
+                enabled ? Icons.meeting_room : Icons.door_front_door,
+                key: ValueKey(enabled),
+                color: enabled ? Colors.greenAccent : Colors.redAccent,
+                size: 24,
+              ),
+            ),
+
+            const SizedBox(width: 10),
+
+            Text(
+              enabled ? "Drop in enabled" : "Drop in disabled",
+              style: const TextStyle(
+                fontSize: 15,
+                fontFamily: FontFamily.PAPYRUS,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+
+            const SizedBox(width: 14),
+
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              width: 40,
+              height: 22,
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                color: enabled ? Colors.greenAccent : Colors.redAccent,
+              ),
+              child: AnimatedAlign(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOut,
+                alignment: enabled
+                    ? Alignment.centerRight
+                    : Alignment.centerLeft,
+                child: Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

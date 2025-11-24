@@ -13,6 +13,7 @@ import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
 import 'package:client_leger/utils/constants/item-info/item-info.dart';
 import 'package:client_leger/utils/enums/tile-type.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:rxdart/subjects.dart';
 
 class GameRoomService {
@@ -20,9 +21,15 @@ class GameRoomService {
   Position? position;
   final socket = SocketService.I;
   bool isMoving = false;
+  // bool turnAlreadyStarted = false;
   // bool isActionCombatSelected = false;
   bool isDoorAround = false;
   bool isPlayerAround = false;
+  final bool isDropIn;
+
+  GameRoomService({this.isDropIn = false});
+  int dropInModalCount = 0;
+
   CombatService? combatService;
 
   final _roomCtrl = StreamController<Map<String, dynamic>?>.broadcast();
@@ -122,20 +129,20 @@ class GameRoomService {
           final allPlayers = _parsePlayerList(data["listPlayers"]);
           _listPlayerCtrl.add(allPlayers);
           findFirstActifPlayerName(allPlayers);
-        }
-        onBeforeStartTurn();
-        if (data["gameMap"]?["tiles"] != null) {
-          final tiles = (data["gameMap"]["tiles"] as List)
-              .map((row) => List<int>.from(row))
-              .toList();
-          _tilesGridCtrl.add(tiles);
-        }
 
-        if (data["gameMap"]?["itemPlacement"] != null) {
-          final items = (data["gameMap"]["itemPlacement"] as List)
-              .map((row) => List<int>.from(row))
-              .toList();
-          _itemsPlacementCtrl.add(items);
+          if (data["gameMap"]?["tiles"] != null) {
+            final tiles = (data["gameMap"]["tiles"] as List)
+                .map((row) => List<int>.from(row))
+                .toList();
+            _tilesGridCtrl.add(tiles);
+          }
+
+          if (data["gameMap"]?["itemPlacement"] != null) {
+            final items = (data["gameMap"]["itemPlacement"] as List)
+                .map((row) => List<int>.from(row))
+                .toList();
+            _itemsPlacementCtrl.add(items);
+          }
         }
       });
       socket.on("updateAllPlayers", (data) {
@@ -149,6 +156,18 @@ class GameRoomService {
             orElse: () => current,
           );
           _activePlayerCtrl.add(updated);
+        }
+      });
+
+      socket.on("NewPlayerDroppedIn", (data) {
+        if (data is Map) {
+          final room = Map<String, dynamic>.from(data);
+
+          currentRoom = room;
+          _roomCtrl.add(room);
+
+          final allPlayers = _parsePlayerList(room["listPlayers"]);
+          _listPlayerCtrl.add(allPlayers);
         }
       });
 
@@ -190,6 +209,21 @@ class GameRoomService {
       socket.on("updateInventory", (playerToUpdate) {
         if (playerToUpdate is Map<String, dynamic>) {
           _activePlayerCtrl.add(Player.fromJson(playerToUpdate));
+        }
+      });
+
+      socket.on("playerDisconnected", (rawPlayer) {
+        if (rawPlayer is Map<String, dynamic>) {
+          final disconnectedPlayer = Player.fromJson(rawPlayer);
+
+          final currentPlayers = _listPlayerCtrl.valueOrNull;
+
+          if (currentPlayers != null) {
+            final updatedList = List<Player>.from(currentPlayers)
+              ..removeWhere((p) => p.uid == disconnectedPlayer.uid);
+
+            _listPlayerCtrl.add(updatedList);
+          }
         }
       });
 
@@ -452,13 +486,23 @@ class GameRoomService {
   }
 
   bool isActivePlayer(dynamic player) {
-    if (player is Map<String, dynamic>) {
-      return player["id"] == socket.id;
-    } else if (player is Player) {
-      return player.id == socket.id;
+    final selfUid = FirebaseAuth.instance.currentUser?.uid;
+    if (player is Map<String, dynamic> && player["uid"] != null) {
+      return player["uid"] == selfUid;
+    } else if (player is Player && player.uid != null) {
+      return player.uid == selfUid;
     }
     return false;
   }
+
+  // bool isActivePlayer(dynamic player) {
+  //   if (player is Map<String, dynamic>) {
+  //     return player["id"] == socket.id;
+  //   } else if (player is Player) {
+  //     return player.id == socket.id;
+  //   }
+  //   return false;
+  // }
 
   List<Player>? _parsePlayerList(dynamic data) {
     if (data is List) {
@@ -505,7 +549,7 @@ class GameRoomService {
           positionHistory: [],
           collectedItems: [],
           spawnPosition: Position(x: 0, y: 0),
-          assignedChallenge: ChallengesConstants().fakeChallenge
+          assignedChallenge: ChallengesConstants().fakeChallenge,
         ),
       );
     } catch (e) {
@@ -604,12 +648,14 @@ class GameRoomService {
 
   void dispose() {
     socket.off("mapInformation");
+    socket.off("NewPlayerDroppedIn");
     socket.off("updateAllPlayers");
     socket.off("otherPlayerTurn");
     socket.off("beforeStartTurnTimer");
     socket.off("startedTurnTimer");
     socket.off("activePlayer");
     socket.off("playerNavigation");
+    socket.off("playerDisconnected");
     socket.off("turnEnded");
     socket.off("reachableTiles");
     socket.off("pathFound");
@@ -633,7 +679,6 @@ class GameRoomService {
     isDoorAround = false;
     isPlayerAround = false;
     _isInCombatCtrl.add(false);
-
     _roomCtrl.close();
     _timeCtrl.close();
     _listPlayerCtrl.close();

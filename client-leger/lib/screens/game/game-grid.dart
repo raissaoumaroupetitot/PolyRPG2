@@ -404,7 +404,6 @@ class _GameGridState extends State<GameGrid> {
     _itemSwapInfoSub?.cancel();
     _isInCombatSub?.cancel();
     _combatUiEventsSub?.cancel();
-    widget.gameRoomService.dispose();
     super.dispose();
   }
 

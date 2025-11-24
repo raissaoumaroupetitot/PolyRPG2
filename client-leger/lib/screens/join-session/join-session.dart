@@ -1,5 +1,7 @@
+import 'package:client_leger/screens/game/game.dart';
 import 'package:client_leger/services/challenge/challenge_service.dart';
 import 'package:client_leger/services/feedback/feedback_service.dart';
+import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:client_leger/services/join_game/join_game_service.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/models/lobby_player.dart';
@@ -206,6 +208,7 @@ class _JoinSessionState extends State<JoinSession> {
             SocketService.I.once('obtainRoomInfo', (data) {
               final roomMap = Map<String, dynamic>.from(data as Map);
               final players = LobbyPlayer.fromRoom(roomMap);
+              final gameStatus = roomMap['gameStatus']?.toString() ?? 'lobby';
 
               String initialMapName = '';
               String initialMode = '';
@@ -228,10 +231,16 @@ class _JoinSessionState extends State<JoinSession> {
                 isBot: false,
                 status: 'regular-player',
                 behavior: 'sentient',
-                assignedChallenge: ChallengesConstants().fakeChallenge
+                assignedChallenge: ChallengesConstants().fakeChallenge,
               );
 
-              if (context.mounted) {
+              //  export enum GameStatus {
+              //     Lobby = 'lobby',
+              //     Started = 'started',
+              //     Ended = 'ended',
+              // }
+
+              if (context.mounted && gameStatus == 'lobby') {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -244,6 +253,20 @@ class _JoinSessionState extends State<JoinSession> {
                       initialMode: initialMode,
                       initialAvailability: initialAvailability,
                       initialEntryFee: room.entryFee,
+                    ),
+                  ),
+                );
+              } else {
+                final gameRoomService = GameRoomService(isDropIn: true);
+                gameRoomService.initialize();
+
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => Game(
+                      room: roomMap,
+                      accesCode: room.roomId,
+                      gameRoomService: gameRoomService,
                     ),
                   ),
                 );
