@@ -761,8 +761,8 @@ export class SocketGateway
         const room = this.roomService.getRoom(client);
         if (this.isAuthenticated(client)) {
             const userId = client.data.userId;
-             const userSockets = this.getUserSockets(userId);
-             const remainingSockets = userSockets.filter(
+            const userSockets = this.getUserSockets(userId);
+            const remainingSockets = userSockets.filter(
               (socket) => socket.id !== client.id && socket.connected
             );
             this.userService.removeActiveUser(client.data.userId);
@@ -837,7 +837,7 @@ export class SocketGateway
       ); 
       socket.emit(ServerToClientEvent.OnlineFriends, onlineMap);
       
-      await this.friendService.notifyFriendsAboutStatus(
+      this.friendService.notifyFriendsAboutStatus(
         this.server,
         decodedToken.uid,
         ServerToClientEvent.UserConnected,
