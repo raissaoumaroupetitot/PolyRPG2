@@ -521,14 +521,20 @@ class _WaitingPageState extends State<WaitingPage> {
                               // Chat panel moved to the LEFT
                               Flexible(
                                 flex: 2,
-                                child: SizedBox(
-                                  height: double.infinity,
-                                  child: WaitingChat(
-                                    roomCode: widget.roomCode,
-                                    username: _username,
-                                    compact: true,
-                                    reactionsGrid: true,
-                                    reactionsGridColumns: 2,
+                                child: ClipRRect(
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(20),
+                                    topRight: Radius.circular(20),
+                                  ),
+                                  child: SizedBox(
+                                    height: double.infinity,
+                                    child: WaitingChat(
+                                      roomCode: widget.roomCode,
+                                      username: _username,
+                                      compact: true,
+                                      reactionsGrid: true,
+                                      reactionsGridColumns: 2,
+                                    ),
                                   ),
                                 ),
                               ),
