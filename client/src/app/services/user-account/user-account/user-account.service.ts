@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from "@angular/common/http";
-import { Injectable, signal, effect, computed } from "@angular/core";
+import { Injectable, signal, effect } from "@angular/core";
 import { FireAuthService } from "@app/services/user-account/fire-auth/fire-auth.service";
 import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
 import { environment } from "src/environments/environment";
@@ -16,10 +16,6 @@ import { FireStorageService } from "../fire-storage/fire-storage.service";
 })
 export class UserAccountService {
   readonly accountDetails: any = signal(null);
-  readonly isAuthenticated = computed(() => {
-    const details = this.accountDetails();
-    return !!(details && details.uid && details.username);
-  });
   private userURL: string = `${environment.serverUrl}/user`;
   private listenersInitialized = false;
 
@@ -129,8 +125,9 @@ export class UserAccountService {
   ) {
     effect(() => {
       const user = this.authService.currentUserSignal();
-      if (user && this.isAuthenticated()) {
-        this.initializeUserSession();
+      if (user) {
+        this.fetchAccountDetails();
+        this.connectAndInitialize();
       } else {
         this.socketService.disconnect();
         this.accountDetails.set(null);
@@ -138,10 +135,7 @@ export class UserAccountService {
       }
     });
   }
-  private async initializeUserSession() {
-    await this.fetchAccountDetailsAfterAuth();
-    await this.connectAndInitialize();
-  }
+
   private async connectAndInitialize() {
     try {
       console.log("User authenticated, connecting socket...");
@@ -579,7 +573,7 @@ export class UserAccountService {
         }),
       })
     );
-    console.log("signin successful!");
+    // console.log("signin successful!");
     this.accountDetails.set(response.user);
   }
 
@@ -618,6 +612,7 @@ export class UserAccountService {
 
   async signIn(email: string, password: string): Promise<void> {
     await this.authService.signInWithEmailAndPassword(email, password);
+    await this.fetchAccountDetails();
   }
 
   async signInWithUsernameAndPassword(
@@ -667,10 +662,7 @@ export class UserAccountService {
       console.error("Socket not connected, cannot update balance");
       return;
     }
-    this.socketService.send(ClientToServerEvent.UpdateUserBalance, {
-      amount,
-      addToLifetimeEarnings,
-    });
+    this.socketService.send(ClientToServerEvent.UpdateUserBalance, {amount, addToLifetimeEarnings});
   }
 
   adjustBalance(delta: number, addToLifetimeEarnings: boolean = false) {

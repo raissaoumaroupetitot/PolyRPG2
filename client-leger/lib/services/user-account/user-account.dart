@@ -23,16 +23,10 @@ class UserAccountService {
     // Listen to Firebase user changes and fetch infos when connected.
     authService.currentUser.addListener(() {
       final u = authService.currentUser.value;
-      final isAuthenticated =
-          accountDetails.value != null &&
-          accountDetails.value?['uid'] != null &&
-          accountDetails.value?['username'] != null;
-
-      if (u != null && isAuthenticated) {
+      if (u != null) {
         fetchAccountDetails();
       } else {
         accountDetails.value = null;
-        SocketService.I.disconnect();
       }
     });
   }
@@ -105,66 +99,8 @@ class UserAccountService {
 
   // Email/password direct via Firebase (puis fetch /user/infos)
   Future<void> signIn(String username, String password) async {
-    try {
-      await authService.signInWithEmailAndPassword(username, password);
-      await fetchAccountDetails();
-    } catch (e) {
-      await authService.signOut();
-      accountDetails.value = null;
-      throw Exception(_parseSignInError(e));
-    }
-  }
-
-  String _parseSignInError(dynamic error) {
-    // Backend HTTP errors (from /infos endpoint)
-    if (error is http.Response) {
-      try {
-        final errorBody = jsonDecode(error.body);
-        if (errorBody is Map<String, dynamic> &&
-            errorBody.containsKey('error')) {
-          return errorBody['error'].toString();
-        }
-        if (errorBody is String) {
-          return errorBody;
-        }
-      } catch (_) {
-        // If parsing fails, continue to Firebase errors
-      }
-    }
-
-    // Check for error.error string (HTTP error wrapper)
-    if (error is Map && error.containsKey('error')) {
-      final errorValue = error['error'];
-      if (errorValue is String) {
-        return errorValue;
-      }
-    }
-
-    // Firebase authentication errors
-    final errorString = error.toString();
-
-    final firebaseErrors = <String, String>{
-      'wrong-password': 'Mot de passe incorrect',
-      'user-not-found': 'Utilisateur introuvable',
-      'username-not-found': 'Nom d\'utilisateur introuvable',
-      'too-many-requests': 'Trop de tentatives. Réessayez plus tard',
-      'network-request-failed': 'Erreur réseau',
-      'invalid-credential': 'Pseudonyme ou mot de passe incorrect',
-    };
-
-    for (final entry in firebaseErrors.entries) {
-      if (errorString.contains(entry.key)) {
-        return entry.value;
-      }
-    }
-
-    // Generic error message
-    if (errorString.isNotEmpty && errorString != 'null') {
-      return errorString.replaceFirst('Exception: ', '');
-    }
-
-    // Fallback
-    return 'Pseudonyme ou mot de passe invalide ou incorrect';
+    await authService.signInWithEmailAndPassword(username, password);
+    await fetchAccountDetails();
   }
 
   Future<void> signUp({

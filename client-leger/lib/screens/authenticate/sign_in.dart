@@ -44,43 +44,13 @@ class _SignInState extends State<SignIn> {
   void initState() {
     super.initState();
     _userAccountService = ServiceLocator.userAccount;
-    _userAccountService.accountDetails.addListener(_onAccountDetailsChanged);
   }
 
   @override
   void dispose() {
-    _userAccountService.accountDetails.removeListener(_onAccountDetailsChanged);
     _emailFocusNode.dispose();
     _passwordFocusNode.dispose();
     super.dispose();
-  }
-
-  void _onAccountDetailsChanged() async {
-    final details = _userAccountService.accountDetails.value;
-
-    // Check if user is authenticated (has uid and username)
-    final isAuthenticated =
-        details != null &&
-        details['uid'] != null &&
-        details['username'] != null;
-
-    if (isAuthenticated && mounted) {
-      // Initialize chat service
-      try {
-        await ChatUnreadService.I.init();
-      } catch (_) {}
-
-      // Precache menu background
-      await AppMenuBackground.precache(context);
-
-      if (!mounted) return;
-
-      // Navigate to menu
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => MenuPage()),
-      );
-    }
   }
 
   @override
@@ -246,12 +216,27 @@ class _SignInState extends State<SignIn> {
                                         username,
                                         password,
                                       );
+                                      if (!mounted) return;
+                                      try {
+                                        await ChatUnreadService.I.init();
+                                      } catch (_) {}
+                                      await AppMenuBackground.precache(context);
+                                      if (!mounted) return;
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => MenuPage(),
+                                        ),
+                                      );
                                     } catch (e) {
                                       setState(() {
-                                        error = e.toString().replaceFirst(
-                                          'Exception: ',
-                                          '',
+                                        final msg = e.toString().replaceFirst(
+                                          "Exception: ",
+                                          "",
                                         );
+                                        error = msg.contains("Compte")
+                                            ? msg
+                                            : "Pseudonyme ou mot de passe invalide";
                                         _isLoading = false;
                                       });
                                     }
