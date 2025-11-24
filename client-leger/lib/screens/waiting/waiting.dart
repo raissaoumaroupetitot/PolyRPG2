@@ -54,6 +54,7 @@ class _WaitingPageState extends State<WaitingPage> {
   String _availability = '';
   String _username = '';
   bool _hasLeftRoom = false;
+  bool _dropInEnabled = false;
   int _entryFee = 0;
   StreamSubscription<int>? _entryFeeSub;
 
@@ -66,6 +67,7 @@ class _WaitingPageState extends State<WaitingPage> {
   StreamSubscription<void>? _startSub;
   StreamSubscription<void>? _kickSub;
   StreamSubscription<String?>? _deletedSub;
+  StreamSubscription<bool>? _dropInSub;
 
   Future<void> _showMaxPlayersReachedDialog() async {
     await AppDialogs.showInfo(
@@ -239,6 +241,11 @@ class _WaitingPageState extends State<WaitingPage> {
     _lockedSub = _service.isLocked$.listen((v) {
       if (mounted) setState(() => _isLocked = v);
     });
+
+    _dropInSub = _service.dropInEnabled$.listen((value) {
+      if (mounted) setState(() => _dropInEnabled = value);
+    });
+
     _mapNameSub = _service.mapName$.listen((name) {
       if (mounted) setState(() => _mapName = name);
     });
@@ -373,6 +380,7 @@ class _WaitingPageState extends State<WaitingPage> {
     _startSub?.cancel();
     _kickSub?.cancel();
     _deletedSub?.cancel();
+    _dropInSub?.cancel();
     _entryFeeSub?.cancel();
     // Inform server if user leaves the waiting page
     if (!_hasLeftRoom) {
@@ -477,6 +485,12 @@ class _WaitingPageState extends State<WaitingPage> {
                             }
                           }
                         : null,
+                    dropInEnabled: _dropInEnabled,
+                    onDropInChanged: (value) {
+                      setState(() {
+                        _service.changeDropIn(value);
+                      });
+                    },
                   ),
                   Expanded(
                     child: Padding(

@@ -37,6 +37,7 @@ class _GameState extends State<Game> {
   StreamSubscription? _otherPlayerSub;
   StreamSubscription? _endGameSub;
   StreamSubscription? _forceEndGameSub;
+  StreamSubscription? _roomSub;
 
   bool isActivePlayer = false;
   int? timeRemaining;
@@ -67,6 +68,16 @@ class _GameState extends State<Game> {
         });
     });
 
+    _roomSub = widget.gameRoomService.room$.listen((updatedRoom) {
+      if (!mounted || updatedRoom == null) return;
+
+      setState(() {
+        updatedRoom.forEach((key, value) {
+          widget.room?[key] = value;
+        });
+      });
+    });
+
     _isActivePlayerSub = widget.gameRoomService.isActivePlayer$.listen((
       isPlayerActive,
     ) {
@@ -82,9 +93,10 @@ class _GameState extends State<Game> {
     _isActivePlayerSub?.cancel();
     _timeRemainingSub?.cancel();
     _otherPlayerSub?.cancel();
-    widget.gameRoomService.dispose();
+    _roomSub?.cancel();
     _endGameSub?.cancel();
     _forceEndGameSub?.cancel();
+    widget.gameRoomService.dispose();
     super.dispose();
   }
 
@@ -267,6 +279,12 @@ class _GameState extends State<Game> {
                     activePlayerName:
                         otherPlayerTurnName ??
                         widget.gameRoomService.otherPlayerName,
+                    isDropIn: widget.gameRoomService.isDropIn,
+                    dropInModalCount: widget.gameRoomService.dropInModalCount,
+
+                    onDropInModalShown: () {
+                      widget.gameRoomService.dropInModalCount++;
+                    },
                   ),
                 ],
               ),

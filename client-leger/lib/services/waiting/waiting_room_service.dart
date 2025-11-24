@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:client_leger/models/lobby_player.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
+import 'package:rxdart/subjects.dart';
 
 /// Encapsulates waiting room socket wiring and exposes state as streams.
 class WaitingRoomService {
@@ -37,6 +38,7 @@ class WaitingRoomService {
   final _kickedCtrl = StreamController<void>.broadcast();
   final _roomDeletedCtrl = StreamController<String?>.broadcast();
   final _entryFeeCtrl = StreamController<int>.broadcast();
+  final dropInEnabledController = BehaviorSubject<bool>();
 
   Stream<List<LobbyPlayer>> get players$ => _playersCtrl.stream;
   Stream<bool> get isAdmin$ => _isAdminCtrl.stream;
@@ -48,6 +50,7 @@ class WaitingRoomService {
   Stream<void> get kicked$ => _kickedCtrl.stream;
   Stream<String?> get roomDeleted$ => _roomDeletedCtrl.stream;
   Stream<int> get entryFee$ => _entryFeeCtrl.stream;
+  Stream<bool> get dropInEnabled$ => dropInEnabledController.stream;
 
   // Listener keys to cleanly unsubscribe
   static const _evUpdatedPlayer = 'updatedPlayer';
@@ -58,7 +61,8 @@ class WaitingRoomService {
   static const _evObtainRoomInfo = 'obtainRoomInfo';
   static const _evKickPlayer = 'kickPlayer';
   static const _evRoomDeleted = 'roomDeleted';
-
+  static const _evDropInEnabledUpdated = 'DropInEnableUpdated';
+  static const _evChangeDropInEnabled = 'ChangeDropInEnabled';
   void initialize() async {
     // Ensure connection and wait for it to complete to avoid racing emits
     await SocketService.I.connect();
@@ -102,6 +106,10 @@ class WaitingRoomService {
     SocketService.I.on(_evIsRoomLocked, (locked) {
       _serverIsLocked = locked == true;
       _applyEffectiveLock();
+    });
+
+    SocketService.I.on(_evDropInEnabledUpdated, (value) {
+      dropInEnabledController.add(value);
     });
 
     SocketService.I.on(_evStartGame, (data) {
@@ -226,6 +234,7 @@ class WaitingRoomService {
     SocketService.I.off(_evKickPlayer);
     SocketService.I.off(_evRoomDeleted);
     SocketService.I.off(_evJoinedRoom);
+    SocketService.I.off(_evDropInEnabledUpdated);
     // SocketService.I.off(_evMapInformation);
     // Close streams
     _playersCtrl.close();
@@ -233,6 +242,7 @@ class WaitingRoomService {
     _isLockedCtrl.close();
     _mapNameCtrl.close();
     _modeCtrl.close();
+    dropInEnabledController.close();
     _availabilityCtrl.close();
     _startGameCtrl.close();
     _kickedCtrl.close();
@@ -334,5 +344,9 @@ class WaitingRoomService {
       _isLocked = effective;
       _isLockedCtrl.add(_isLocked);
     }
+  }
+
+  void changeDropIn(bool enabled) {
+    SocketService.I.emit(_evChangeDropInEnabled, enabled);
   }
 }
