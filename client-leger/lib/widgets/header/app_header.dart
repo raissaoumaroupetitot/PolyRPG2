@@ -87,7 +87,6 @@ class AppHeader extends StatelessWidget {
                     color: Colors.white,
                     fontSize: 32,
                     fontWeight: FontWeight.w700,
-                    decoration: TextDecoration.underline,
                   ),
             ),
           ),
