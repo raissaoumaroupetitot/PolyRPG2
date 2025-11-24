@@ -645,7 +645,6 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                 items: const [
                   DropdownMenuItem(value: 'fr', child: Text('Français')),
                   DropdownMenuItem(value: 'en', child: Text('English')),
-                  DropdownMenuItem(value: 'zh', child: Text('中文')),
                 ],
                 onChanged: (v) {
                   if (v != null && v != _language) {
