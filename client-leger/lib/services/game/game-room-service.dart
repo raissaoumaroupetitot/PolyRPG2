@@ -212,6 +212,21 @@ class GameRoomService {
         }
       });
 
+      socket.on("playerDisconnected", (rawPlayer) {
+        if (rawPlayer is Map<String, dynamic>) {
+          final disconnectedPlayer = Player.fromJson(rawPlayer);
+
+          final currentPlayers = _listPlayerCtrl.valueOrNull;
+
+          if (currentPlayers != null) {
+            final updatedList = List<Player>.from(currentPlayers)
+              ..removeWhere((p) => p.uid == disconnectedPlayer.uid);
+
+            _listPlayerCtrl.add(updatedList);
+          }
+        }
+      });
+
       socket.on("openItemSwitchModal", (data) {
         final playerWithItemToSwitch = Map<String, dynamic>.from(data);
 
@@ -534,7 +549,7 @@ class GameRoomService {
           positionHistory: [],
           collectedItems: [],
           spawnPosition: Position(x: 0, y: 0),
-          assignedChallenge: ChallengesConstants().fakeChallenge
+          assignedChallenge: ChallengesConstants().fakeChallenge,
         ),
       );
     } catch (e) {
@@ -640,6 +655,7 @@ class GameRoomService {
     socket.off("startedTurnTimer");
     socket.off("activePlayer");
     socket.off("playerNavigation");
+    socket.off("playerDisconnected");
     socket.off("turnEnded");
     socket.off("reachableTiles");
     socket.off("pathFound");
