@@ -1,10 +1,14 @@
 import 'dart:async';
 
+import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/models/post_game_attribute.dart';
 import 'package:client_leger/screens/game/turn-actions.dart';
 import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/screens/post-game-lobby/post-game-lobby.dart';
+import 'package:client_leger/services/challenge/challenge_service.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
+import 'package:client_leger/widgets/challenge-card/challenge-card.dart';
 import 'package:client_leger/widgets/combat/combat-in-progress.dart';
 import 'package:client_leger/widgets/dialogs/generic-two-buttons-dialog.dart';
 import 'package:client_leger/widgets/post-game/end_game_winner_dialog.dart';
@@ -315,7 +319,22 @@ class _GameState extends State<Game> {
                         );
                       },
                     ),
+                    StreamBuilder<List<Player>?>(
+                      stream: widget.gameRoomService.listPlayers$,
+                      builder: (context, snapshot) {
+                        final localPlayer = widget.gameRoomService
+                            .getLocalPlayer();
+                        final challenge =
+                            localPlayer?.assignedChallenge ??
+                            ChallengesConstants().fakeChallenge;
+                        final currentValue = ChallengeService.getChallengeValue(localPlayer);
 
+                        return ChallengeCard(
+                          challenge: challenge,
+                          currentValue: currentValue,
+                        );
+                      },
+                    ),
                     IngamePlayerSidebar(
                       gameRoomService: widget.gameRoomService,
                     ),

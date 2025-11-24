@@ -1,5 +1,6 @@
 import 'package:client_leger/interfaces/attributes.dart';
 import 'package:client_leger/interfaces/position.dart';
+import 'package:client_leger/models/challenge.dart';
 
 class Player {
   String id;
@@ -16,6 +17,7 @@ class Player {
   List<dynamic> collectedItems;
   Position spawnPosition;
   dynamic behavior;
+  Challenge? assignedChallenge;
 
   Player({
     required this.id,
@@ -32,6 +34,7 @@ class Player {
     required this.collectedItems,
     required this.spawnPosition,
     this.behavior,
+    this.assignedChallenge
   });
 
   factory Player.fromJson(Map<String, dynamic> json) {
@@ -52,6 +55,9 @@ class Player {
       collectedItems: json['collectedItems'] ?? [],
       spawnPosition: Position.fromJson(json['spawnPosition']),
       behavior: json['behavior'] ?? '',
+            assignedChallenge: json['assignedChallenge'] != null 
+          ? Challenge.fromJson(json['assignedChallenge'])
+          : null,
     );
   }
 
@@ -71,6 +77,7 @@ class Player {
       'collectedItems': collectedItems,
       'spawnPosition': spawnPosition.toJson(),
       'behavior': behavior,
+      'assignedChallenge': assignedChallenge?.toJson(),
     };
   }
 }

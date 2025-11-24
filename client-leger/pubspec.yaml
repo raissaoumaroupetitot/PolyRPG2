@@ -71,6 +71,7 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   assets:
+    - assets/app_icons/
     - assets/images/backgrounds/
     - assets/images/characters/
     - assets/images/logo/Age_Of_Mythology.png

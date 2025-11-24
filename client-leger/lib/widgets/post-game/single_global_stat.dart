@@ -1,6 +1,7 @@
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/models/global_stat.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class SingleGlobalStat extends StatefulWidget {
   final GlobalStat globalStat;
@@ -37,7 +38,7 @@ class _SingleGlobalStatState extends State<SingleGlobalStat> {
                 Expanded(
                   flex: 6,
                   child: Text(
-                    '${widget.globalStat.displayText}:',
+                    '${widget.globalStat.displayText.tr()}:',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: palette.secondaryLight,
