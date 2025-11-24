@@ -61,7 +61,7 @@ export class UserController {
       );
 
       response.status(HttpStatus.CREATED).json({
-        message: "Compte créé avec succès",
+        message: "Compte créé avec succèş",
         user,
         token,
       });
@@ -79,24 +79,35 @@ export class UserController {
     @Headers("Authorization") authHeader: string,
     @Res() response: Response
   ) {
-    return this.handleAuthenticatedRequest(
-      authHeader,
-      response,
-      "Signin",
-      async (uid) => {
-        if (this.userService.hasUserSignedIn(uid)) {
-          throw new Error(
-            "Compte déjà connecté, veuillez vous déconnecter avant de vous reconnecter"
-          );
-        }
-        const user = await this.userService.getUserAccount(uid);
-        this.userService.addActiveUser(uid);
-        return {
-          message: "Compte connecté",
-          user,
-        };
+    this.logger.log("Signin started");
+    if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Signin Auth error");
+      return response
+        .status(HttpStatus.UNAUTHORIZED)
+        .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+      const decodedToken = await this.userService.verifyUser(idToken);
+      if (this.userService.hasUserSignedIn(decodedToken.uid)) {
+        throw new Error(
+          "Compte déjà connecté, veuillez vous déconnecter avant de vous reconnecter"
+        );
       }
-    );
+      const user = await this.userService.getUserAccount(decodedToken.uid);
+      this.userService.addActiveUser(decodedToken.uid);
+      response.status(HttpStatus.OK).json({
+        message: "Compte connecté",
+        user,
+      });
+      this.logger.log("Signin successfully completed");
+    } catch (error) {
+      this.logger.log("Signin error");
+      this.logger.log(error.message);
+      response.status(HttpStatus.BAD_REQUEST).send(error.message);
+    }
   }
 
   @Get("/friends/status")
@@ -115,19 +126,30 @@ export class UserController {
     @Headers("Authorization") authHeader: string,
     @Res() response: Response
   ) {
-    return this.handleAuthenticatedRequest(
-      authHeader,
-      response,
-      "Fetch Infos",
-      async (uid) => {
-        const user = await this.userService.getUserAccount(uid);
-        this.userService.addActiveUser(uid);
-        return {
-          message: "Compte connecté",
-          user,
-        };
-      }
-    );
+    this.logger.log("FetchInfos started");
+    if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Fetch Infos Auth error");
+      return response
+        .status(HttpStatus.UNAUTHORIZED)
+        .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+      const decodedToken = await this.userService.verifyUser(idToken);
+      const user = await this.userService.getUserAccount(decodedToken.uid);
+      this.userService.addActiveUser(decodedToken.uid);
+      response.status(HttpStatus.OK).json({
+        message: "Compte connecté",
+        user,
+      });
+      this.logger.log("Fetch Infos successfully completed");
+    } catch (error) {
+      this.logger.log("Fetch Infos error");
+      this.logger.log(error.message);
+      response.status(HttpStatus.BAD_REQUEST).send(error.message);
+    }
   }
 
   @Post("/signout")
@@ -136,7 +158,6 @@ export class UserController {
     @Res() response: Response
   ) {
     this.logger.log("Signout started");
-
     if (!authHeader?.startsWith("Bearer ")) {
       this.logger.log("Signout Auth error");
       return response
@@ -148,10 +169,9 @@ export class UserController {
 
     try {
       const decodedToken = await this.userService.verifyUser(idToken);
+
       await this.userService.signUserOut(decodedToken.uid);
       this.userService.removeActiveUser(decodedToken.uid);
-
-      // Special case: signout returns NO_CONTENT (204) with no body
       response.status(HttpStatus.NO_CONTENT).send();
       this.logger.log("Signout successfully completed");
     } catch (error) {
@@ -166,7 +186,6 @@ export class UserController {
     @Res() response: Response
   ) {
     this.logger.log("Delete account started");
-
     if (!authHeader?.startsWith("Bearer ")) {
       this.logger.log("Delete account Auth error");
       return response
@@ -187,10 +206,7 @@ export class UserController {
       if (deleted) {
         this.logger.log("Delete account successfully completed");
         this.userService.removeActiveUser(decodedToken.uid);
-
-        // Special case: delete returns NO_CONTENT (204) with no body
         response.status(HttpStatus.NO_CONTENT).send();
-
         this.socketGateway.emit(
           ServerToClientEvent.UserDeleted,
           decodedToken.uid
@@ -229,50 +245,62 @@ export class UserController {
     },
     @Res() response: Response
   ) {
-    return this.handleAuthenticatedRequest(
-      authHeader,
-      response,
-      "Modify account",
-      async (uid) => {
-        const oldInfo = await this.userService.getUserAccount(uid);
+    this.logger.log("Modify account started");
 
-        const maybeToken = await this.userService.modifyUserAccount(
-          uid,
-          modifiedUserDetails
+    if (!authHeader?.startsWith("Bearer ")) {
+      this.logger.log("Modify account Auth error");
+      return response
+        .status(HttpStatus.UNAUTHORIZED)
+        .send("Permission manquante");
+    }
+
+    const idToken = authHeader.split("Bearer ")[1];
+
+    try {
+      const decodedToken = await this.userService.verifyUser(idToken);
+      const oldInfo = await this.userService.getUserAccount(decodedToken.uid);
+
+      const maybeToken = await this.userService.modifyUserAccount(
+        decodedToken.uid,
+        modifiedUserDetails
+      );
+
+      this.logger.log("Modified account successfully completed");
+      const haveMaps =
+        (await this.mapService.getMapsOwnedByUser(decodedToken.uid)).length > 0;
+      if (oldInfo.username !== modifiedUserDetails.username && haveMaps) {
+        this.mapService.updateCreatorUsername(
+          decodedToken.uid,
+          modifiedUserDetails.username
         );
-
-        const haveMaps =
-          (await this.mapService.getMapsOwnedByUser(uid)).length > 0;
-
-        if (oldInfo.username !== modifiedUserDetails.username && haveMaps) {
-          this.mapService.updateCreatorUsername(
-            uid,
-            modifiedUserDetails.username
-          );
-          this.socketGateway.emit(ServerToClientEvent.MapsListUpdated);
-        }
-
-        if (
-          oldInfo.avatarURL !== modifiedUserDetails.avatarURL ||
-          oldInfo.username !== modifiedUserDetails.username
-        ) {
-          this.logger.log("Notifying User account modified to all users");
-          this.socketGateway.emit(ServerToClientEvent.ModifiedUserAccount, {
-            uid: uid,
-            newAvatarURL:
-              oldInfo.avatarURL !== modifiedUserDetails.avatarURL
-                ? modifiedUserDetails.avatarURL
-                : null,
-          });
-        }
-
-        // Update the socket client data if the user is connected
-        this.socketGateway.modifyClientData(uid, modifiedUserDetails);
-
-        const user = await this.userService.getUserAccount(uid);
-        return { user, token: maybeToken };
+        this.socketGateway.emit(ServerToClientEvent.MapsListUpdated);
       }
-    );
+      if (
+        oldInfo.avatarURL !== modifiedUserDetails.avatarURL ||
+        oldInfo.username !== modifiedUserDetails.username
+      ) {
+        // Notify all connected WebSocket clients about the change
+        this.logger.log("Notifying User account modified to all users");
+        this.socketGateway.emit(ServerToClientEvent.ModifiedUserAccount, {
+          uid: decodedToken.uid,
+          newAvatarURL:
+            oldInfo.avatarURL !== modifiedUserDetails.avatarURL
+              ? modifiedUserDetails.avatarURL
+              : null,
+        });
+      }
+      // Update the socket client data if the user is connected
+      this.socketGateway.modifyClientData(
+        decodedToken.uid,
+        modifiedUserDetails
+      );
+
+      const user = await this.userService.getUserAccount(decodedToken.uid);
+      response.status(HttpStatus.OK).send({ user, token: maybeToken });
+    } catch (error) {
+      this.logger.log("Modified account error");
+      response.status(HttpStatus.BAD_REQUEST).send(error.message);
+    }
   }
 
   @Get("/backgrounds/owned")

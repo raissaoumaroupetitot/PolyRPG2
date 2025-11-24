@@ -14,7 +14,7 @@ export class UserStatisticsService {
   ) {}
 
   async getUserStatistics(uid: string) {
-    if (!uid) return {};
+    if (uid.length === 0) return {};
     const docSnapshot = await this.firebaseAdmin
       .firestore()
       .collection("statistics")

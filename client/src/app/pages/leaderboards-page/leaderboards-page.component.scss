@@ -55,6 +55,11 @@
     background: var(--secondary-dark);
 }
 
+.leaderboard-table thead th {
+    height: 4.65rem;
+    vertical-align: middle;
+}
+
 .leaderboard-table th {
     padding: 0.5rem;
     text-align: left;

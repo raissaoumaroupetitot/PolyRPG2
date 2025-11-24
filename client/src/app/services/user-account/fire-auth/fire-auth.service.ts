@@ -36,7 +36,7 @@ export class FireAuthService {
   async getToken() {
     const user = this.currentUserSignal();
     if (user) {
-      const token = await getIdToken(user);
+      const token = await getIdToken(user, true);
       return token;
     }
     throw new Error("Utilisateur non authentifié");
@@ -44,7 +44,7 @@ export class FireAuthService {
 
   async signInWithEmailAndPassword(email: string, password: string) {
     if (this.currentUserSignal()) {
-      await this.signOut();
+      this.signOut();
     }
     await setPersistence(this.auth, browserSessionPersistence);
     return firebaseSignInWithEmailAndPassword(this.auth, email, password);
@@ -52,7 +52,7 @@ export class FireAuthService {
 
   async signInWithUsernameAndPassword(username: string, password: string) {
     if (this.currentUserSignal()) {
-      await this.signOut();
+      this.signOut();
     }
     const userRef = collection(this.firestore, "users");
     const q = query(userRef, where("username", "==", username));

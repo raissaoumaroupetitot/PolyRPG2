@@ -1,22 +1,21 @@
-import {HttpClient, HttpHeaders} from "@angular/common/http";
-import {Injectable, signal, effect, computed} from "@angular/core";
-import {FireAuthService} from "@app/services/user-account/fire-auth/fire-auth.service";
-import {SocketCommunicationService} from "@app/services/sockets/socket-communication/socket-communication.service";
-import {environment} from "src/environments/environment";
-import {UserAccount} from "@common/interfaces/user-account";
-import {ClientToServerEvent, ServerToClientEvent} from "@common/socket.events";
-import {BehaviorSubject, Subject, firstValueFrom} from "rxjs";
-import {FireStorageService} from "../fire-storage/fire-storage.service";
+import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { Injectable, signal, effect } from "@angular/core";
+import { FireAuthService } from "@app/services/user-account/fire-auth/fire-auth.service";
+import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
+import { environment } from "src/environments/environment";
+import { UserAccount } from "@common/interfaces/user-account";
+import {
+  ClientToServerEvent,
+  ServerToClientEvent,
+} from "@common/socket.events";
+import { BehaviorSubject, Subject, firstValueFrom } from "rxjs";
+import { FireStorageService } from "../fire-storage/fire-storage.service";
 
 @Injectable({
   providedIn: "root",
 })
 export class UserAccountService {
   readonly accountDetails: any = signal(null);
-  readonly isAuthenticated = computed(() => {
-    const details = this.accountDetails();
-    return !!(details && details.uid && details.username);
-  });
   private userURL: string = `${environment.serverUrl}/user`;
   private listenersInitialized = false;
   private friendStatuses = new Map<string, boolean>();
@@ -66,7 +65,7 @@ export class UserAccountService {
     rejecterUid: string;
   }>();
 
-  private balanceUpdatedSource = new Subject<{balance: number}>();
+  private balanceUpdatedSource = new Subject<{ balance: number }>();
   private userBlockedSource = new Subject<{
     blockedUid: string;
     result: any;
@@ -75,7 +74,7 @@ export class UserAccountService {
     blockedUid: string;
     result: any;
   }>();
-  private blockedByUserSource = new Subject<{blockerUid: string}>();
+  private blockedByUserSource = new Subject<{ blockerUid: string }>();
 
   friendRequestReceived$ = this.friendRequestReceivedSource.asObservable();
   friendRequestAccepted$ = this.friendRequestAcceptedSource.asObservable();
@@ -146,19 +145,17 @@ export class UserAccountService {
   ) {
     effect(() => {
       const user = this.authService.currentUserSignal();
-      if (user && this.isAuthenticated()) {
-        this.initializeUserSession();
+      if (user) {
+        this.fetchAccountDetails();
+        this.connectAndInitialize();
       } else {
-        this.removeSocketListeners();
         this.socketService.disconnect();
         this.accountDetails.set(null);
+        this.removeSocketListeners();
       }
     });
   }
-  private async initializeUserSession() {
-    await this.fetchAccountDetailsAfterAuth();
-    await this.connectAndInitialize();
-  }
+
   private async connectAndInitialize() {
     try {
       await this.socketService.connect();
@@ -247,7 +244,7 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.UserSearchResults,
-      (data: {message: string; users: UserAccount[]}) => {
+      (data: { message: string; users: UserAccount[] }) => {
         // console.log('Received search results:', data.users);
         this.searchResultsSource.next(data.users);
       }
@@ -255,7 +252,7 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.FriendRequestReceived,
-      (data: {senderUid: string; senderInfo: UserAccount}) => {
+      (data: { senderUid: string; senderInfo: UserAccount }) => {
         this.friendRequestReceivedSource.next(data);
         this.getFriendRequests();
       }
@@ -263,7 +260,7 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.FriendRequestAcceptedByUser,
-      (data: {accepterUid: string; accepterInfo: UserAccount}) => {
+      (data: { accepterUid: string; accepterInfo: UserAccount }) => {
         this.friendRequestAcceptedSource.next(data);
         this.getFriends();
       }
@@ -271,7 +268,7 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.RemovedAsFriend,
-      (data: {removedByUid: string; removedByInfo: UserAccount}) => {
+      (data: { removedByUid: string; removedByInfo: UserAccount }) => {
         this.friendRemovedSource.next(data);
         this.getFriends();
       }
@@ -279,21 +276,21 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.FriendStatusChanged,
-      (data: {friendUid: string; isOnline: boolean}) => {
+      (data: { friendUid: string; isOnline: boolean }) => {
         this.friendStatusChangedSource.next(data);
       }
     );
 
     this.socketService.on(
       ServerToClientEvent.FriendRequestSent,
-      (data: {receiverUid: string; result: any}) => {
+      (data: { receiverUid: string; result: any }) => {
         // console.log('Friend request sent successfully:', data);
       }
     );
 
     this.socketService.on(
       ServerToClientEvent.FriendRequestAccepted,
-      (data: {requesterUid: string; result: any}) => {
+      (data: { requesterUid: string; result: any }) => {
         // console.log('Friend request accepted:', data);
         this.getFriends();
         this.getFriendRequests();
@@ -302,7 +299,7 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.FriendRequestRejected,
-      (data: {requesterUid: string; result: any}) => {
+      (data: { requesterUid: string; result: any }) => {
         // console.log('Friend request rejected:', data);
         this.getFriendRequests();
       }
@@ -310,7 +307,7 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.FriendRemoved,
-      (data: {friendUid: string; result: any}) => {
+      (data: { friendUid: string; result: any }) => {
         // console.log('Friend removed:', data);
         this.getFriends();
       }
@@ -318,7 +315,7 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.BalanceUpdated,
-      (data: {balance: number}) => {
+      (data: { balance: number }) => {
         console.log("Balance updated:", data.balance);
         const currentDetails = this.accountDetails();
         if (currentDetails) {
@@ -348,7 +345,7 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.UserBlocked,
-      (data: {blockedUid: string; result: any}) => {
+      (data: { blockedUid: string; result: any }) => {
         console.log("User blocked:", data);
         this.userBlockedSource.next(data);
         this.getBlockedUsers();
@@ -358,7 +355,7 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.UserUnblocked,
-      (data: {blockedUid: string; result: any}) => {
+      (data: { blockedUid: string; result: any }) => {
         console.log("User unblocked:", data);
         this.userUnblockedSource.next(data);
         this.getBlockedUsers();
@@ -368,7 +365,7 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.BlockedByUser,
-      (data: {blockerUid: string}) => {
+      (data: { blockerUid: string }) => {
         console.log("Blocked by user:", data);
         this.blockedByUserSource.next(data);
         this.getAllUsers();
@@ -414,7 +411,10 @@ export class UserAccountService {
 
     this.socketService.on(
       ServerToClientEvent.ModifiedUserAccount,
-      async (modificationInfos: {uid: string; newAvatarUrl: string | null}) => {
+      async (modificationInfos: {
+        uid: string;
+        newAvatarUrl: string | null;
+      }) => {
         if (modificationInfos.newAvatarUrl) {
           await this.fireStorageService.loadAvatar(
             modificationInfos.newAvatarUrl
@@ -566,7 +566,7 @@ export class UserAccountService {
       console.error("Socket not connected, cannot remove friend");
       return;
     }
-    this.socketService.send(ClientToServerEvent.RemoveFriend, {friendUid});
+    this.socketService.send(ClientToServerEvent.RemoveFriend, { friendUid });
   }
 
   searchUsers(username: string) {
@@ -574,7 +574,7 @@ export class UserAccountService {
       console.error("Socket not connected, cannot search users");
       return;
     }
-    this.socketService.send(ClientToServerEvent.SearchUsers, {username});
+    this.socketService.send(ClientToServerEvent.SearchUsers, { username });
   }
 
   getOnlineFriends() {
@@ -641,7 +641,7 @@ export class UserAccountService {
         }),
       })
     );
-    console.log("signin successful!");
+    // console.log("signin successful!");
     this.accountDetails.set(response.user);
   }
 
@@ -680,6 +680,7 @@ export class UserAccountService {
 
   async signIn(email: string, password: string): Promise<void> {
     await this.authService.signInWithEmailAndPassword(email, password);
+    await this.fetchAccountDetails();
   }
 
   async signInWithUsernameAndPassword(
@@ -729,10 +730,7 @@ export class UserAccountService {
       console.error("Socket not connected, cannot update balance");
       return;
     }
-    this.socketService.send(ClientToServerEvent.UpdateUserBalance, {
-      amount,
-      addToLifetimeEarnings,
-    });
+    this.socketService.send(ClientToServerEvent.UpdateUserBalance, {amount, addToLifetimeEarnings});
   }
 
   adjustBalance(delta: number, addToLifetimeEarnings: boolean = false) {
@@ -746,7 +744,7 @@ export class UserAccountService {
       console.error("Socket not connected, cannot block user");
       return;
     }
-    this.socketService.send(ClientToServerEvent.BlockUser, {blockedUid});
+    this.socketService.send(ClientToServerEvent.BlockUser, { blockedUid });
   }
 
   unblockUser(blockedUid: string) {
@@ -754,7 +752,7 @@ export class UserAccountService {
       console.error("Socket not connected, cannot unblock user");
       return;
     }
-    this.socketService.send(ClientToServerEvent.UnblockUser, {blockedUid});
+    this.socketService.send(ClientToServerEvent.UnblockUser, { blockedUid });
   }
 
   getBlockedUsers() {
