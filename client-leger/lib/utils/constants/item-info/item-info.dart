@@ -1,63 +1,60 @@
 import 'package:client_leger/interfaces/game-objects.dart';
 import 'package:client_leger/utils/enums/item-type.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 List<GameObject> gameItems = [
   GameObject(
     id: ItemType.Trident.value,
-    name: 'Trident de Poséidon',
+    name: 'ITEMS.TRIDENT.NAME'.tr(),
     image: './assets/images/objects/poseidon-trident.jpg',
-    description:
-        "S'il vous reste un point d'action à la fin de votre tour, gagnez-en un à votre prochain tour, jusqu'à un maximum de 2.",
+    description: 'ITEMS.TRIDENT.DESCRIPTION'.tr(),
   ),
   GameObject(
     id: ItemType.Armor.value,
-    name: "Armure d'Achilles",
+    name: 'ITEMS.ARMOR.NAME'.tr(),
     image: './assets/images/objects/armor-of-achilles.jpg',
-    description: '+2 attaque, si votre attaque est bloquée, prenez 1 dégat.',
+    description: 'ITEMS.ARMOR.DESCRIPTION'.tr(),
   ),
   GameObject(
     id: ItemType.Sandal.value,
-    name: 'Sandales ailées',
+    name: 'ITEMS.SANDAL.NAME'.tr(),
     image: './assets/images/objects/winged-sandals.jpg',
-    description: 'x2 rapidité et réduit les points de vie maximaux de 1.',
+    description: 'ITEMS.SANDAL.DESCRIPTION'.tr(),
   ),
   GameObject(
     id: ItemType.Lightning.value,
-    name: 'Foudre de Zeus',
+    name: 'ITEMS.LIGHTNING.NAME'.tr(),
     image: './assets/images/objects/zeus-lightning.jpg',
-    description: 'x2 attaque et réduit la défense de 2 et la vie de 1.',
+    description: 'ITEMS.LIGHTNING.DESCRIPTION'.tr(),
   ),
   GameObject(
     id: ItemType.Xiphos.value,
-    name: 'Xiphos',
+    name: 'ITEMS.XIPHOS.NAME'.tr(),
     image: './assets/images/objects/xiphos.jpg',
-    description:
-        "Si vous avez moins de 50% de points de vie, votre adversaire perd 1 de défense et vous gagnez 2 d'attaque.",
+    description: 'ITEMS.XIPHOS.DESCRIPTION'.tr(),
   ),
   GameObject(
     id: ItemType.Kunee.value,
-    name: 'Kunée',
+    name: 'ITEMS.KUNEE.NAME'.tr(),
     image: './assets/images/objects/helm-of-darkness.jpg',
-    description:
-        'Permet de traverser les murs, ils sont considérés comme des tuiles avec un coût de 1.',
+    description: 'ITEMS.KUNEE.DESCRIPTION'.tr(),
   ),
   GameObject(
     id: ItemType.Random.value,
-    name: 'Random Item',
+    name: 'ITEMS.RANDOM.NAME'.tr(),
     image: './assets/images/objects/dice.jpg',
-    description: 'Ajoute un item aléatoire',
+    description: 'ITEMS.RANDOM.DESCRIPTION'.tr(),
   ),
   GameObject(
     id: ItemType.Spawn.value,
-    name: 'Point de départ',
+    name: 'ITEMS.SPAWN.NAME'.tr(),
     image: './assets/images/objects/tree.jpg',
-    description: 'Désigne le point de départ du joueur',
+    description: 'ITEMS.SPAWN.DESCRIPTION'.tr(),
   ),
-
   GameObject(
     id: ItemType.Flag.value,
-    name: 'Aphrodite',
+    name: 'ITEMS.FLAG.NAME'.tr(),
     image: './assets/images/objects/flag.jpg',
-    description: 'Photo de Hestia',
+    description: 'ITEMS.FLAG.DESCRIPTION'.tr(),
   ),
 ];

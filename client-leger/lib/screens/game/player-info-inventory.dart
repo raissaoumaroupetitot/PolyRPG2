@@ -4,6 +4,8 @@ import 'package:client_leger/interfaces/attributes.dart';
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/interfaces/position.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:client_leger/utils/constants/item-info/item-info.dart';
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -300,16 +302,17 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                 ),
               ),
               SizedBox(width: 16),
-              ...List.generate(
-                movementPoints ?? 0,
-                (index) => Container(
-                  margin: EdgeInsets.only(right: 7),
+              ...List.generate(movementPoints ?? 0, (index) {
+                final bool shrink = (movementPoints ?? 0) > 8;
+
+                return Container(
+                  margin: EdgeInsets.only(right: shrink ? 4 : 7),
                   child: CircleAvatar(
-                    radius: 8,
+                    radius: shrink ? 5 : 8,
                     backgroundColor: Color.fromRGBO(219, 203, 116, 1),
                   ),
-                ),
-              ),
+                );
+              }),
             ],
           ),
           const SizedBox(height: 10),
@@ -375,15 +378,20 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                         if (index < localPlayer!.inventory.length) {
                           final item = localPlayer!.inventory[index];
                           final imagePath = item["image"] ?? "";
-                          return Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 10),
-                            width: 75,
-                            height: 75,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              image: DecorationImage(
-                                image: AssetImage(imagePath),
-                                fit: BoxFit.cover,
+                          return GestureDetector(
+                            onTap: () => _showItemPopup(context, item),
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              width: 75,
+                              height: 75,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(16),
+                                image: DecorationImage(
+                                  image: AssetImage(imagePath),
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                             ),
                           );
@@ -412,4 +420,17 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
       ),
     );
   }
+}
+
+void _showItemPopup(BuildContext context, Map<String, dynamic> item) {
+  final itemId = item["id"];
+  final gameItem = gameItems.firstWhere((g) => g.id == itemId);
+
+  AppDialogs.showInfo(
+    context: context,
+    title: gameItem.name,
+    message: gameItem.description,
+    showOkButton: true,
+    okLabel: "DIALOG.CLOSE",
+  );
 }
