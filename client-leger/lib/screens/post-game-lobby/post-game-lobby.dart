@@ -101,10 +101,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
         setState(() {
           allPlayers = listAllPlayers;
 
-          _postGameService.calculatePlayerStats(
-            allPlayers,
-            totalTerrainTiles,
-          );
+          _postGameService.calculatePlayerStats(allPlayers, totalTerrainTiles);
           _updateGameStats();
 
           if (sortOrders.isEmpty) {
@@ -119,7 +116,9 @@ class _PostGameLobbyState extends State<PostGameLobby> {
             );
           }
 
-          if (!_balanceAdjusted && allPlayers.isNotEmpty && currentPlayerId != null) {
+          if (!_balanceAdjusted &&
+              allPlayers.isNotEmpty &&
+              currentPlayerId != null) {
             _adjustBalanceOnce();
           }
         });
@@ -138,7 +137,10 @@ class _PostGameLobbyState extends State<PostGameLobby> {
 
       if (variation != null) {
         _cachedBalanceVariation = variation;
-        _userAccountService.adjustBalance(variation, addToLifetimeEarnings: true);
+        _userAccountService.adjustBalance(
+          variation,
+          addToLifetimeEarnings: true,
+        );
         _balanceAdjusted = true;
       }
     } catch (e) {
@@ -149,7 +151,9 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   }
 
   void _updateGameStats() {
-    totalTerrainTiles = _postGameService.calculateTotalTerrainTiles(currentRoom);
+    totalTerrainTiles = _postGameService.calculateTotalTerrainTiles(
+      currentRoom,
+    );
     totalDoors = _postGameService.calculateTotalDoors(currentRoom);
 
     final statsData = _postGameService.computeGlobalStats(
@@ -176,6 +180,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                       ? "${'POST_GAME_LOBBY.TITLE'.tr()}: ${'POST_GAME_LOBBY.CTF'.tr()}"
                       : "${'POST_GAME_LOBBY.TITLE'.tr()}: ${'POST_GAME_LOBBY.CLASSIC'.tr()}",
                   showRankings: false,
+                  showBack: false,
                   onBack: () => Navigator.of(context).maybePop(),
                   onTapShop: () {
                     Navigator.pushReplacement(
@@ -220,7 +225,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                                   : ListView.builder(
                                       itemCount: sortedPlayers.length,
                                       itemBuilder: (context, index) {
-                                        final playerId = sortedPlayers[index].id;
+                                        final playerId =
+                                            sortedPlayers[index].id;
 
                                         return PlayerStatistics(
                                           allPlayers: allPlayers,
@@ -232,7 +238,9 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                                           isWinner: _postGameService.isWinner(
                                             playerId,
                                             allPlayers,
-                                            _postGameService.isFlagMode(currentRoom),
+                                            _postGameService.isFlagMode(
+                                              currentRoom,
+                                            ),
                                           ),
                                           postGameAttributes:
                                               widget.postGameAttributes,
@@ -256,7 +264,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
   }
 
   Widget _buildBalanceVariation(ThemePalette palette) {
-    final variationText = _cachedBalanceVariation != null 
+    final variationText = _cachedBalanceVariation != null
         ? "${'POST_GAME_LOBBY.REWARD'.tr()}: $_cachedBalanceVariation\$"
         : 'Calculating reward...';
 
@@ -269,8 +277,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
           padding: EdgeInsets.all(12),
           width: 312,
           decoration: BoxDecoration(
-            color: showBalanceBreakdown 
-                ? palette.secondary 
+            color: showBalanceBreakdown
+                ? palette.secondary
                 : palette.secondaryDark,
             borderRadius: BorderRadius.circular(16),
           ),
@@ -309,10 +317,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
 
   Widget _buildBalanceBreakdown(ThemePalette palette) {
     if (currentPlayerId == null || _cachedBalanceVariation == null) {
-      return Text(
-        'Loading...',
-        style: TextStyle(color: palette.mainTextColor),
-      );
+      return Text('Loading...', style: TextStyle(color: palette.mainTextColor));
     }
 
     final playerId = currentPlayerId!;
@@ -331,7 +336,7 @@ class _PostGameLobbyState extends State<PostGameLobby> {
       playerId,
       allPlayers,
     );
-    
+
     return Column(
       children: [
         _buildBreakdownRow(
@@ -339,16 +344,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
           'Base Prize:',
           '${isCurrentPlayerWinner ? 100 : 20}',
         ),
-        _buildBreakdownRow(
-          palette,
-          'Pool Share:',
-          '$poolShare',
-        ),
-        _buildBreakdownRow(
-          palette,
-          'Challenge Reward:',
-          '$challengePrize',
-        ),
+        _buildBreakdownRow(palette, 'Pool Share:', '$poolShare'),
+        _buildBreakdownRow(palette, 'Challenge Reward:', '$challengePrize'),
         Divider(color: palette.primary, thickness: 2),
         _buildBreakdownRow(
           palette,
@@ -436,7 +433,8 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                     )
                   : PostGameAttributeHeader(
                       attribute: attr,
-                      sortOrder: sortOrders[attr.key] ?? PostGameSortOrder.unsorted,
+                      sortOrder:
+                          sortOrders[attr.key] ?? PostGameSortOrder.unsorted,
                       onSort: () => _handleSort(attr.key),
                       onSelect: () =>
                           setState(() => selectedAttribute = attr.key),
@@ -490,25 +488,26 @@ class _PostGameLobbyState extends State<PostGameLobby> {
             MaterialPageRoute(builder: (context) => const MenuPage()),
           );
         },
-        style: ElevatedButton.styleFrom(
-          backgroundColor: palette.primary,
-          foregroundColor: palette.invertedTextColor,
-          padding: EdgeInsets.symmetric(horizontal: 60, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(48),
-            side: BorderSide(color: palette.primary, width: 2),
-          ),
-          elevation: 4,
-        ).copyWith(
-          backgroundColor: WidgetStateProperty.resolveWith<Color>((
-            Set<WidgetState> states,
-          ) {
-            if (states.contains(WidgetState.hovered)) {
-              return palette.primaryDark;
-            }
-            return palette.primary;
-          }),
-        ),
+        style:
+            ElevatedButton.styleFrom(
+              backgroundColor: palette.primary,
+              foregroundColor: palette.invertedTextColor,
+              padding: EdgeInsets.symmetric(horizontal: 60, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(48),
+                side: BorderSide(color: palette.primary, width: 2),
+              ),
+              elevation: 4,
+            ).copyWith(
+              backgroundColor: WidgetStateProperty.resolveWith<Color>((
+                Set<WidgetState> states,
+              ) {
+                if (states.contains(WidgetState.hovered)) {
+                  return palette.primaryDark;
+                }
+                return palette.primary;
+              }),
+            ),
         child: Text(
           'FOOTER.QUIT'.tr(),
           style: TextStyle(
