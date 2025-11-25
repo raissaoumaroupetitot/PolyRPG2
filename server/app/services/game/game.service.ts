@@ -12,7 +12,6 @@ import {
   MAX_ACTION_POINT,
   MOVEMENT_TIME,
   NO_ITEM,
-  PLAYER_FELL_DELAY,
   SINGLE_PLAYER,
   STARTING_TIME,
   TURN_TIME,
@@ -51,7 +50,6 @@ export class GameService {
   private readonly logger = new Logger(GameService.name);
   private isMoving: boolean = false;
   private isTurnSkipped: boolean = false;
-  private isPlayerFell: boolean = false;
   private spectatorSocketList: Socket[] = [];
 
   constructor(
@@ -676,7 +674,6 @@ export class GameService {
   }
 
   async processNavigation(room: Room, path: Position[], client: Socket) {
-    this.isPlayerFell = false;
     const player = this.getActivePlayer(room);
     this.initTileHistory(room);
     if (!Array.isArray(path)) {
@@ -882,9 +879,6 @@ export class GameService {
   ): Promise<boolean> {
     const hasPickUpItem = this.handleItemPickup(room, client, player, tile);
     await this.processTileNavigation(room, tile);
-    if (this.checkPlayerFell(room, tile, client)) {
-      return true;
-    }
     player.attributes.movementPointsLeft -= this.getCost(
       room.gameMap.tiles[tile.x][tile.y],
       player
@@ -919,16 +913,6 @@ export class GameService {
     );
   }
 
-  private checkPlayerFell(room: Room, tile: Position, client: Socket): boolean {
-    if (!room.isDebug && this.isTileIce(room, tile) && !this.checkFell()) {
-      this.handleFallingOnIce(room, client);
-      this.isPlayerFell = true;
-      this.isMoving = false;
-      return true;
-    }
-    return false;
-  }
-
   private handleEndNavigation(room: Room, player: Player, client: Socket) {
     this.isMoving = false;
     const reachability = room.navigation.findReachableTiles(player, room);
@@ -942,7 +926,7 @@ export class GameService {
       this.onTurnEnded(room);
       return;
     }
-    if (this.isTurnSkipped && !this.isPlayerFell) {
+    if (this.isTurnSkipped) {
       this.onTurnEnded(room);
       this.isTurnSkipped = false;
       return;
@@ -1157,16 +1141,6 @@ export class GameService {
     }
   }
 
-  private async handleFallingOnIce(room: Room, client: Socket) {
-    if (!room.navigation.isBot) {
-      this.stopGameTimers(room);
-      client.emit(ServerToClientEvent.PlayerFell);
-    } else {
-      await this.delay(PLAYER_FELL_DELAY);
-      this.onTurnEnded(room);
-    }
-  }
-
   private isTileIce(room: Room, tile: Position) {
     return room.gameMap.tiles[tile.x][tile.y] === TileType.Ice;
   }
@@ -1273,11 +1247,6 @@ export class GameService {
 
   private hasKuneeItem(player: Player) {
     return player.inventory.find((objects) => objects.id === ObjectType.Kunee);
-  }
-
-  private checkFell(): boolean {
-    const randomValue = Math.random();
-    return randomValue > FALLING_PROBABILITY;
   }
 
   private generateUniquePlayerName(playerName: string, socket: Socket): string {
