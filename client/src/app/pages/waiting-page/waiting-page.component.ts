@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
 import { HeaderComponent } from '@app/components/header/header.component';
 import { LobbyPlayerComponent } from '@app/components/waiting-page/lobby-player/lobby-player.component';
 import { CHALLENGES, DialogMessages, DialogOptions, DialogResult, DialogTitle, MIN_NUMBER_PLAYER } from '@app/constants';
@@ -24,7 +23,7 @@ import { ChallengeCardComponent } from "@app/components/challenge-card/challenge
 @Component({
     selector: 'app-waiting-page',
     standalone: true,
-    imports: [CommonModule, LobbyPlayerComponent, ChatBoxComponent, FormsModule, HeaderComponent, TranslateModule, QRCodeModule, LucideAngularModule, ChallengeCardComponent],
+    imports: [CommonModule, LobbyPlayerComponent, FormsModule, HeaderComponent, TranslateModule, QRCodeModule, LucideAngularModule, ChallengeCardComponent],
     templateUrl: './waiting-page.component.html',
     styleUrl: './waiting-page.component.scss',
 })
@@ -87,7 +86,26 @@ export class WaitingPageComponent implements OnInit {
         const currentPlayer = this.players?.find((player) => player.id === this.getSocketId())
         return currentPlayer?.assignedChallenge ?? CHALLENGES[3];
     }
+    
+  async ngAfterViewInit() {
 
+    const event = new CustomEvent("waitingRoomAvailable", {
+        detail: {
+            roomId: this.accessCode,
+            name: `Salle ${this.accessCode}`,
+            type: 'room'
+        }
+    });
+
+    window.dispatchEvent(event);
+
+    setTimeout(() => {
+      const openChatRoomsEvent = new CustomEvent("openChatRoomsTab");
+      window.dispatchEvent(openChatRoomsEvent);
+    }, 100);
+
+    this.initSocketListeners();
+}
   initSocketListeners() {
     this.gameService.handleRoomDeleted();
     this.gameService.handleLeftRoom();

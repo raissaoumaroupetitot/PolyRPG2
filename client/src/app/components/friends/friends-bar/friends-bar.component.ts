@@ -79,6 +79,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     private currentSearchTerm = '';
     private cachedUsers: UserAccount[] = [];
     private sentFriendRequests: Set<string> = new Set();
+    private pendingRoomEvents: any[] = [];
 
 
     get users(): UserAccount[] {
@@ -156,6 +157,17 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         this.setupNotificationListeners();
         this.setupDataUpdateListeners();
         this.userAccountService.refreshOnlineFriends();
+
+    }
+
+    ngAfterViewInit() {
+        window.addEventListener("waitingRoomAvailable", (e: any) => {
+            this.enqueueWaitingRoomEvent(e.detail);
+        });
+
+        window.addEventListener("openChatRoomsTab", () => {
+            this.setActiveTab("chatRooms");
+        });
     }
 
     ngOnChanges() {
@@ -437,6 +449,45 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
             this.channelList.selectChannelProgrammatically("general");
         }
     }
+
+    private processWaitingRoomEvent(detail: any) {
+
+        const newRoom: PrivateRoom = {
+            roomId: detail.roomId,
+            name: detail.name,
+            type: "room",
+            ownerId: "system",
+            members: [],
+            isActive: true,
+            lastActivity: new Date()
+        };
+
+        this.channelList.channels = [
+            this.channelList.channels[0],
+            newRoom,
+            ...this.channelList.channels.slice(1).filter(c => c.type !== "room")
+        ];
+    }
+
+    private enqueueWaitingRoomEvent(detail: any) {
+        if (!this.channelList) {
+            console.warn("[FriendsBar] ⏳ channelList pas encore prêt, mise en attente...");
+            this.pendingRoomEvents.push(detail);
+
+            setTimeout(() => this.tryProcessPendingEvents(), 50);
+            return;
+        }
+
+        this.processWaitingRoomEvent(detail);
+    }
+
+    private tryProcessPendingEvents() {
+        if (!this.channelList) return;
+
+        this.pendingRoomEvents.forEach(detail => this.processWaitingRoomEvent(detail));
+        this.pendingRoomEvents = [];
+    }
+
 
 
 }
