@@ -214,10 +214,10 @@ class _GameState extends State<Game> {
 
                             final result = await showGenericConfirmationDialog(
                               context: context,
-                              title: "Abandonner la partie",
-                              message: "Voulez-vous quitter la partie ?",
-                              confirmText: "Quitter",
-                              cancelText: "Rester",
+                              title: 'DIALOG.TITLE.QUIT_GAME'.tr(),
+                              message: "DIALOG.MESSAGE.QUIT_GAME".tr(),
+                              confirmText: "DIALOG.QUIT".tr(),
+                              cancelText: "DIALOG.STAY".tr(),
                             );
 
                             // TODO: RAJOUTER SI LE PLAYER EST ADMIN COMME LOURD
@@ -236,7 +236,7 @@ class _GameState extends State<Game> {
                           child: Container(
                             alignment: Alignment.center,
                             child: Text(
-                              "Abandonner la partie",
+                              "DIALOG.TITLE.QUIT_GAME".tr(),
                               style: TextStyle(
                                 color: Color.fromRGBO(255, 245, 220, 1),
                                 fontSize: 18,
@@ -327,7 +327,9 @@ class _GameState extends State<Game> {
                         final challenge =
                             localPlayer?.assignedChallenge ??
                             ChallengesConstants().fakeChallenge;
-                        final currentValue = ChallengeService.getChallengeValue(localPlayer);
+                        final currentValue = ChallengeService.getChallengeValue(
+                          localPlayer,
+                        );
 
                         return ChallengeCard(
                           challenge: challenge,

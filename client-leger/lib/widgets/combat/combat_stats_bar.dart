@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/interfaces/player.dart';
 
@@ -133,13 +134,13 @@ class _CombatStatsBarState extends State<CombatStatsBar>
                 ? MainAxisAlignment.end
                 : MainAxisAlignment.start,
             children: [
-              _buildStatText('Rap : ${_getSpeed()}'),
+              _buildStatText('GAME.SPD'.tr() + ' : ${_getSpeed()}'),
               SizedBox(width: 8),
-              _buildStatText('Att : ${_getAttack()}'),
+              _buildStatText('GAME.ATK'.tr() + ' : ${_getAttack()}'),
               SizedBox(width: 4),
               _buildDiceIcon(_getAtkDiceMax()),
               SizedBox(width: 8),
-              _buildStatText('Def : ${_getDefense()}'),
+              _buildStatText('GAME.DEF'.tr() + ' : ${_getDefense()}'),
               SizedBox(width: 4),
               _buildDiceIcon(_getDefDiceMax()),
             ],

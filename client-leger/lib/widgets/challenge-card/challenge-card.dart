@@ -74,7 +74,7 @@ class ChallengeCard extends StatelessWidget {
                     ),
                     SizedBox(width: 1.6),
                     Text(
-                      'Reward: ${challenge.reward}\$',
+                      'POST_GAME_LOBBY.REWARD'.tr() + ': ${challenge.reward}\$',
                       style: TextStyle(
                         color: palette.invertedTextColor,
                         fontFamily: FontFamily.PAPYRUS,
@@ -149,8 +149,7 @@ class ChallengeCard extends StatelessWidget {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(4),
                             child: Align(
-                              alignment: Alignment
-                                  .centerLeft, 
+                              alignment: Alignment.centerLeft,
                               child: FractionallySizedBox(
                                 widthFactor: progressPercentage,
                                 child: Container(

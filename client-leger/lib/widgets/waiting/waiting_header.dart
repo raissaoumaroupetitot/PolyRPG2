@@ -210,7 +210,9 @@ class WaitingHeader extends StatelessWidget {
             const SizedBox(width: 10),
 
             Text(
-              enabled ? "Drop in enabled" : "Drop in disabled",
+              enabled
+                  ? "SESSION_LIST.DROP_IN_ENABLED".tr()
+                  : "SESSION_LIST.DROP_IN_DISABLED".tr(),
               style: const TextStyle(
                 fontSize: 15,
                 fontFamily: FontFamily.PAPYRUS,

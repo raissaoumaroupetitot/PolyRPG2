@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class IngamePlayerSidebar extends StatefulWidget {
@@ -130,7 +131,8 @@ class _IngamePlayerSidebarState extends State<IngamePlayerSidebar> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${player.postGameStats["victories"]} victoire(s)',
+                      '${player.postGameStats["victories"]} ' +
+                          'GAME.VICTORIES'.tr(),
                       style: const TextStyle(
                         fontSize: 16,
                         color: Color.fromRGBO(255, 217, 25, 1),

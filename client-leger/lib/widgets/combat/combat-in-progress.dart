@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class CombatInProgressIndicator extends StatefulWidget {
@@ -61,8 +62,8 @@ class _CombatInProgressIndicatorState extends State<CombatInProgressIndicator>
             ),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: const Text(
-              "Combat\nen cours",
+            child: Text(
+              "GAME.IN_COMBAT".tr(),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: "Papyrus",

@@ -7,6 +7,7 @@ import 'package:client_leger/models/combat_result.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:rxdart/subjects.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class CombatService {
   final GameRoomService gameRoomService;
@@ -119,7 +120,9 @@ class CombatService {
           final int damage = parsed['damage'];
           final bool shouldDamageSelf = parsed['shouldDamageSelf'] ?? false;
 
-          combatStatus = "${attacker.name} a échoué son attaque.";
+          combatStatus = "GAME.LOGS.ATTACK_FAIL".tr(
+            namedArgs: {'playerName': '${attacker.name}'},
+          );
           if (shouldDamageSelf) {
             onAttackFailWithArmor(damage);
           }
@@ -130,7 +133,9 @@ class CombatService {
       socket.on("evasionFail", (player) {
         if (player is Map<String, dynamic>) {
           final p = Player.fromJson(player);
-          combatStatus = "${p.name} a échoué son évasion.";
+          combatStatus = "GAME.LOGS.EVADE_COMBAT_FAIL".tr(
+            namedArgs: {'playerName': '${p.name}'},
+          );
           final evasionsLeft = isAttacker(activePlayer)
               ? evasionsActivePlayer
               : evasionsOpponent;
@@ -150,8 +155,10 @@ class CombatService {
           setPlayersOnCombatDone(listAllPlayers);
           _uiEvents.add(
             CombatUIEvent(
-              title: "Évasion réussie",
-              message: "${player.name} s'est evadé avec succès",
+              title: "DIALOG.TITLE.SUCCESS_EVASION".tr(),
+              message: "GAME.LOGS.EVADE_COMBAT_SUCCESS".tr(
+                namedArgs: {'playerName': '${player.name}'},
+              ),
               durationMs: dialogsWhileInCombat,
               showOkButton: false,
               closeModal: true,
@@ -178,8 +185,10 @@ class CombatService {
           if (gameRoomService.isInCombat()) {
             _uiEvents.add(
               CombatUIEvent(
-                title: "Fin de Combat",
-                message: "Le combat es terminé. Le gagnant est ${player.name}",
+                title: "DIALOG.TITLE.END_FIGHT".tr(),
+                message: "DIALOG.MESSAGE.END_FIGHT".tr(
+                  namedArgs: {'winner': '${player.name}'},
+                ),
                 durationMs: dialogsWhileInCombat,
                 showOkButton: false,
                 closeModal: true,
@@ -198,9 +207,8 @@ class CombatService {
         gameRoomService.setCombatState(false);
         _uiEvents.add(
           CombatUIEvent(
-            title: "Abandon de partie",
-            message:
-                "L'adversaire a abandonné la partie. Vous gagnez par défaut le combat.",
+            title: "DIALOG.TITLE.DEFAULT_FIGHT_WIN".tr(),
+            message: "DIALOG.MESSAGE.DEFAULT_FIGHT_WIN".tr(),
             durationMs: dialogsWhileInCombat,
             showOkButton: false,
             closeModal: true,
@@ -369,8 +377,9 @@ class CombatService {
       _activePlayerInCombatCtrl.add(activePlayer);
     }
 
-    combatStatus =
-        "${attacker.name} a réussi son attaque avec $damage de dommage.";
+    combatStatus = 'GAME.LOGS.ATTACK_SUCCESS'.tr(
+      namedArgs: {'playerName': '${attacker.name}', 'damage': '$damage'},
+    );
     _combatStatusCtrl.add(combatStatus);
   }
 
@@ -401,8 +410,8 @@ class CombatService {
 
   setTurnMessage() {
     turnMessage = isCurrentTurn()
-        ? "C'est votre tour"
-        : "C'est le tour de votre adversaire";
+        ? "GAME.COMBAT.YOUR_TURN_START".tr()
+        : "GAME.COMBAT.OPPONENT_TURN_START".tr();
     _turnMessageCtrl.add(turnMessage!);
   }
 }

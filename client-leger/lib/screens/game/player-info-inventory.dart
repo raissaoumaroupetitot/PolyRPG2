@@ -5,6 +5,7 @@ import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/interfaces/position.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class PlayerInfoInventory extends StatefulWidget {
   const PlayerInfoInventory({
@@ -219,7 +220,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                     Container(
                       margin: const EdgeInsets.only(left: 16),
                       child: Text(
-                        "Rap: ${localPlayer?.attributes.speed}",
+                        "GAME.SPD".tr() + ": ${localPlayer?.attributes.speed}",
                         style: TextStyle(
                           color: Color.fromRGBO(255, 245, 194, 1.0),
                           fontSize: 16,
@@ -235,7 +236,8 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                         Container(
                           margin: const EdgeInsets.only(left: 16),
                           child: Text(
-                            "Att: ${localPlayer?.attributes.attack}",
+                            "GAME.ATK".tr() +
+                                ": ${localPlayer?.attributes.attack}",
                             style: TextStyle(
                               color: Color.fromRGBO(255, 245, 194, 1.0),
                               fontSize: 16,
@@ -260,7 +262,8 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                         Container(
                           margin: const EdgeInsets.only(left: 16),
                           child: Text(
-                            "Def: ${localPlayer?.attributes.defense}",
+                            "GAME.DEF".tr() +
+                                ": ${localPlayer?.attributes.defense}",
                             style: TextStyle(
                               color: Color.fromRGBO(255, 245, 194, 1.0),
                               fontSize: 16,
@@ -288,7 +291,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
           Row(
             children: [
               Text(
-                "Mouvements:",
+                "GAME.MOVEMENTS".tr() + ":",
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -313,7 +316,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
           Row(
             children: [
               Text(
-                "Action:",
+                "GAME.ACTION_POINTS".tr() + ":",
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -355,7 +358,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
             child: Column(
               children: [
                 Text(
-                  "Inventaire",
+                  "GAME.INVENTORY".tr(),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 18,

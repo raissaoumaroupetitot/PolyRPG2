@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/screens/game/turn-action.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class TurnActions extends StatefulWidget {
@@ -143,7 +144,7 @@ class _TurnActionsState extends State<TurnActions> {
                 : [],
           ),
           child: TurnAction(
-            actionText: 'Porte',
+            actionText: 'GAME.ACTIONS.DOOR'.tr(),
             enabled:
                 isPlayerActive &&
                 !isDisabledBecauseOfPopup &&
@@ -176,7 +177,7 @@ class _TurnActionsState extends State<TurnActions> {
                 : [],
           ),
           child: TurnAction(
-            actionText: 'Attaquer',
+            actionText: 'GAME.ACTIONS.ATTACK'.tr(),
             imagePath: 'assets/images/icones/action.png',
             enabled:
                 isPlayerActive &&
@@ -191,7 +192,7 @@ class _TurnActionsState extends State<TurnActions> {
         ),
         const SizedBox(width: 10),
         TurnAction(
-          actionText: 'Fin de tour',
+          actionText: 'GAME.ACTIONS.END_TURN'.tr(),
           enabled: isPlayerActive && !isDisabledBecauseOfPopup,
           imagePath: 'assets/images/icones/next-turn.png',
           onTap: () =>

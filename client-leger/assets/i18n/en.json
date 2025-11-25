@@ -56,7 +56,8 @@
       "QUIT_MESSAGE_LOST_CHANGES": "All unsaved changes will be lost, are you sure you want to leave this page?",
       "WINNER_ANNOUNCED": "The winner is {winner}",
       "CANCELED_MATCH": "The game has been canceled. You will be redirected to the main menu.",
-      "UNBLOCK_USER": "Do you want to unblock {username}?"
+      "UNBLOCK_USER": "Do you want to unblock {username}?",
+      "CHOOSE_ITEM_TO_EXCHANGE": "Choose the item to exchange"
     }
   },
   "GAME_CREATION": {
@@ -184,7 +185,7 @@
     "TURN_START_WARNING": "Your turn starts in",
     "TURN_OF": "The turn of",
     "TURN_WILL_START": "is about to start",
-    "IN_COMBAT": "Combat in progress",
+    "IN_COMBAT": "Combat\nin progress",
     "DEBUG_MODE": "Debug Mode",
     "GRID_SIZE": "Grid Size",
     "MODE": {
@@ -233,7 +234,7 @@
       "NO_WINNER_COMBAT": "Combat ended with no winner between {playerName} and {defenderName}.",
       "START_COMBAT": "{playerName} and {defenderName} entered combat.",
       "ATTACK_FAIL": "{playerName} failed their attack.",
-      "ATTACK_SUCCESS": "{playerName} succeeded in their attack.",
+      "ATTACK_SUCCESS": "{playerName} succeeded in their attack with {damage} damage.",
       "END_GAME": "Game over: {playerNames}",
       "ITEM_PICKED_UP": "{playerName} picked up {itemKey}",
       "COMBAT_RESULT": "Attack result: {attack} + {attackDice} (dice) = {attackTotal}\nDefense result: {defense} + {defenseDice} (dice) = {defenseTotal}",
