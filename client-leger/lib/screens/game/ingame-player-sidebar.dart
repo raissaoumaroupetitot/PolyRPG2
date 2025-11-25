@@ -67,9 +67,13 @@ class _IngamePlayerSidebarState extends State<IngamePlayerSidebar> {
           child: Column(
             children: (listAllPlayers ?? []).map((player) {
               final bool isAdmin = player.status == 'admin';
+              final bool isBot = player.status == 'bot';
               final displayName = player.name.length > 12
                   ? player.name.substring(0, 12) + "…"
                   : player.name;
+              final bool hasFlag = player.inventory.any(
+                (item) => item["id"] == 21,
+              );
 
               return Container(
                 margin: const EdgeInsets.symmetric(vertical: 2),
@@ -147,6 +151,39 @@ class _IngamePlayerSidebarState extends State<IngamePlayerSidebar> {
                           ),
                         ),
                       ],
+                    ),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (hasFlag)
+                              Image.asset(
+                                './assets/images/icones/flag.png',
+                                height: 48,
+                                fit: BoxFit.cover,
+                              ),
+                            if (isAdmin && !hasFlag)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 6),
+                                child: Icon(
+                                  Icons.person,
+                                  color: Colors.red,
+                                  size: 48,
+                                ),
+                              ),
+                            if (isBot && !hasFlag)
+                              const Padding(
+                                padding: EdgeInsets.only(left: 6),
+                                child: Text(
+                                  '🤖',
+                                  style: TextStyle(fontSize: 38),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
                 ),

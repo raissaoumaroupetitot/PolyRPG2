@@ -126,6 +126,8 @@ flutter:
     - assets/images/characters/Aphrodite.webp
     - assets/images/characters/Hades.webp
     - assets/sounds/
+    - assets/images/icones/flag.png
+
     - .env
   uses-material-design: true
 
