@@ -87,6 +87,7 @@ flutter:
     - assets/images/icones/action.png
     - assets/images/icones/evade.png
     - assets/images/icones/next-turn.png
+    - assets/images/icones/bot.png
     - assets/images/logo/Age_Of_Mythology.png
     - assets/images/tiles/grass.jpg
     - assets/images/tiles/ice.jpg
