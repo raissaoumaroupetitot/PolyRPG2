@@ -251,6 +251,18 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
       }
     );
 
+    this.socketCommunicationService.on<Player[]>(
+      ServerToClientEvent.UpdateAllPlayers,
+      (playerList: Player[]) => {
+        const player = playerList.find(
+          (player) => player.uid === this.activePlayer?.uid
+        );
+        if (this.activePlayer && player) {
+          this.activePlayer.attributes = player.attributes;
+        }
+      }
+    );
+
     this.socketCommunicationService.on<number[][]>(
       ServerToClientEvent.UpdateObjects,
       (items: number[][]) => {
@@ -488,11 +500,6 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
 
   findPath(row: number, col: number) {
     if (this.gameCreationService.isModifiable) return;
-    this.fastestPath = this.navigationService.findPath(
-      { row, col },
-      this.activePlayer!,
-      this.fastestPath
-    );
     if (
       this.navigationService.isReachableTile({ row, col }) &&
       this.isActivePlayer
@@ -501,6 +508,13 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
         x: row,
         y: col,
       });
+      this.fastestPath = this.navigationService.findPath(
+        {row, col},
+        this.activePlayer!,
+        this.fastestPath
+      );
+    } else {
+      this.fastestPath = [];
     }
   }
 
@@ -518,6 +532,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
       )
     )
       return;
+    if (!this.navigationService.isReachableTile({row, col})) return;
     this.sendNavigation();
   }
 

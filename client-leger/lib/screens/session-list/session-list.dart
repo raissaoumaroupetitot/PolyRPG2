@@ -283,11 +283,14 @@ class _WaitingRoomCard extends StatelessWidget {
         final bytes = base64Decode(base64Part);
         image = ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: Image.memory(
-            bytes,
-            height: 175,
-            width: double.infinity,
-            fit: BoxFit.cover,
+          child: Transform.scale(
+            scale: 1.15, // Zoom in a bit to cover the card nicely
+            child: Image.memory(
+              bytes,
+              height: 175,
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
           ),
         );
       } catch (_) {

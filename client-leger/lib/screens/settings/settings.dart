@@ -645,7 +645,6 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                 items: const [
                   DropdownMenuItem(value: 'fr', child: Text('Français')),
                   DropdownMenuItem(value: 'en', child: Text('English')),
-                  DropdownMenuItem(value: 'zh', child: Text('中文')),
                 ],
                 onChanged: (v) {
                   if (v != null && v != _language) {
@@ -733,28 +732,7 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
                                     ),
                                   ),
                                   const SizedBox(height: 8),
-                                  Text(
-                                    translateKey(b.title),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: palette.mainTextColor,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
                                   const SizedBox(height: 4),
-                                  Text(
-                                    'SETTINGS_PAGE.SECTIONS.BACKGROUND.APPLY'
-                                        .tr(),
-                                    style: TextStyle(
-                                      color: isSelected
-                                          ? palette.primary
-                                          : palette.mainTextColor.withOpacity(
-                                              0.6,
-                                            ),
-                                      fontSize: 12,
-                                    ),
-                                  ),
                                 ],
                               ),
                             ),
