@@ -337,12 +337,17 @@ class _GameState extends State<Game> {
                         );
                       },
                     ),
-                    IngamePlayerSidebar(
-                      gameRoomService: widget.gameRoomService,
-                    ),
-                    TurnActions(
-                      gameRoomService: widget.gameRoomService,
-                      timeRemainingBeforeTurn: timeRemaining,
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IngamePlayerSidebar(
+                          gameRoomService: widget.gameRoomService,
+                        ),
+                        TurnActions(
+                          gameRoomService: widget.gameRoomService,
+                          timeRemainingBeforeTurn: timeRemaining,
+                        ),
+                      ],
                     ),
                   ],
                 ),

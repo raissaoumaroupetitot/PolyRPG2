@@ -61,91 +61,99 @@ class _IngamePlayerSidebarState extends State<IngamePlayerSidebar> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(8),
-      child: Column(
-        children: (listAllPlayers ?? []).map((player) {
-          final bool isAdmin = player.status == 'admin';
+      child: SizedBox(
+        height: 260,
+        child: SingleChildScrollView(
+          child: Column(
+            children: (listAllPlayers ?? []).map((player) {
+              final bool isAdmin = player.status == 'admin';
+              final displayName = player.name.length > 12
+                  ? player.name.substring(0, 12) + "…"
+                  : player.name;
 
-          return Container(
-            margin: const EdgeInsets.symmetric(vertical: 2),
-            padding: const EdgeInsets.all(2),
-            decoration: player.isActive
-                ? BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [
-                        Color.fromRGBO(0, 0, 0, 0),
-                        Color.fromRGBO(222, 207, 129, 0.3),
-                        Color.fromRGBO(163, 147, 71, 0.3),
-                        Color.fromRGBO(0, 0, 0, 0),
-                      ],
-                      stops: [0.0, 0.3, 0.7, 1.0],
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                  )
-                : null,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                player.isActive
-                    ? Image.asset(
-                        'assets/images/icones/golden-arrow.png',
-                        width: 40,
-                        height: 40,
-                        fit: BoxFit.cover,
+              return Container(
+                margin: const EdgeInsets.symmetric(vertical: 2),
+                padding: const EdgeInsets.all(2),
+                decoration: player.isActive
+                    ? BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [
+                            Color.fromRGBO(0, 0, 0, 0),
+                            Color.fromRGBO(222, 207, 129, 0.3),
+                            Color.fromRGBO(163, 147, 71, 0.3),
+                            Color.fromRGBO(0, 0, 0, 0),
+                          ],
+                          stops: [0.0, 0.3, 0.7, 1.0],
+                        ),
+                        borderRadius: BorderRadius.circular(8),
                       )
-                    : const SizedBox(width: 40, height: 40),
-                const SizedBox(width: 10),
-                Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isAdmin ? Colors.red : Colors.white,
-                      width: 3,
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(100),
-                    child: Image.asset(
-                      player.avatar["src"],
-                      width: 50,
-                      height: 50,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                    : null,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Text(
-                      player.name,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontFamily: 'Papyrus',
-                        fontWeight: FontWeight.bold,
-                        color: isAdmin ? Colors.red : Colors.white,
+                    player.isActive
+                        ? Image.asset(
+                            'assets/images/icones/golden-arrow.png',
+                            width: 40,
+                            height: 40,
+                            fit: BoxFit.cover,
+                          )
+                        : const SizedBox(width: 40, height: 40),
+                    const SizedBox(width: 10),
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isAdmin ? Colors.red : Colors.white,
+                          width: 3,
+                        ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(100),
+                        child: Image.asset(
+                          player.avatar["src"],
+                          width: 50,
+                          height: 50,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${player.postGameStats["victories"]} ' +
-                          'GAME.VICTORIES'.tr(),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Color.fromRGBO(255, 217, 25, 1),
-                        fontFamily: 'Papyrus',
-                        fontWeight: FontWeight.bold,
-                      ),
+                    const SizedBox(width: 10),
+
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          displayName,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontFamily: 'Papyrus',
+                            fontWeight: FontWeight.bold,
+                            color: isAdmin ? Colors.red : Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${player.postGameStats["victories"]} ' +
+                              'GAME.VICTORIES'.tr(),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Color.fromRGBO(255, 217, 25, 1),
+                            fontFamily: 'Papyrus',
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-          );
-        }).toList(),
+              );
+            }).toList(),
+          ),
+        ),
       ),
     );
   }

@@ -43,7 +43,7 @@ class _CombatInProgressIndicatorState extends State<CombatInProgressIndicator>
           opacity: _textOpacity.value,
           child: Container(
             width: 180,
-            height: 160,
+            height: 100,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 begin: Alignment.bottomCenter,
