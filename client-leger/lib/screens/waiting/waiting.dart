@@ -362,13 +362,13 @@ class _WaitingPageState extends State<WaitingPage> {
   (double minW, double maxW) _cardWidthsForCount(int count) {
     double base;
     if (count <= 4) {
-      base = 230;
+      base = 220;
     } else if (count == 5) {
-      base = 190;
+      base = 176;
     } else if (count == 6) {
-      base = 160;
+      base = 147;
     } else {
-      base = 160;
+      base = 147;
     }
     final double maxW = base;
     final double minW = (base - 20).clamp(120, base).toDouble();

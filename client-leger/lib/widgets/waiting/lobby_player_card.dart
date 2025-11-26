@@ -35,10 +35,10 @@ class LobbyPlayerCard extends StatelessWidget {
         // Scale elements based on available width per card
         final w = constraints.maxWidth;
         final h = constraints.maxHeight;
-        final cardHeight = h.isFinite ? h * 0.85 : 250.0; // Make shorter
-        final nameFontSize = (w * 0.09).clamp(14.0, 22.0);
+        final cardHeight = h.isFinite ? h * 0.85 : 250.0;
+        final nameFontSize = (w * 0.07).clamp(14.0, 22.0);
         final iconSize = (w * 0.18).clamp(14.0, 20.0);
-        final avatarSize = (w * 0.9).clamp(120.0, 210.0);
+        final avatarSize = (w * 0.9).clamp(90.0, 210.0);
         final borderWidth = (w * 0.008).clamp(2.0, 3.0);
         final motifHeight = (cardHeight * 0.16).clamp(20.0, 30.0);
         final topLineHeight = cardHeight * 0.012;
