@@ -67,7 +67,8 @@
     "ENTRY_FEE": "Entry Fee",
     "SELECT_BEFORE_CREATING_GAME": "Please select a map before creating a new game",
     "HIDDEN_GAME": "The selected map is hidden or doesn't exist",
-    "INSUFFICIENT_FUNDS" : "You do not have enough funds to create a game with this entry fee"
+    "INSUFFICIENT_FUNDS" : "You do not have enough funds to create a game with this entry fee",
+    "QUICK_ELIMINATION": "Quick elimination"
   },
   "ATTRIBUTES": {
     "HEALTH": "Health",
