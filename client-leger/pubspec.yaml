@@ -87,6 +87,7 @@ flutter:
     - assets/images/icones/action.png
     - assets/images/icones/evade.png
     - assets/images/icones/next-turn.png
+    - assets/images/icones/bot.png
     - assets/images/logo/Age_Of_Mythology.png
     - assets/images/tiles/grass.jpg
     - assets/images/tiles/ice.jpg
@@ -109,6 +110,9 @@ flutter:
     - assets/images/dice/dice4.png
     - assets/images/dice/dice5.png
     - assets/images/dice/dice6.png
+    - assets/images/motifs/squared-motif-gold.png
+    - assets/images/motifs/squared-motif-white.png
+    - assets/images/motifs/squared-motif-black.png
     - assets/i18n/
     - assets/images/characters/Hestia.webp
     - assets/images/characters/Zeus.webp
