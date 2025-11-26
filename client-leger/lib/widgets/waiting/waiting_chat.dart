@@ -49,11 +49,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     '👍',
     '❤️',
     '😂',
-    '😎',
-    '🤔',
-    '😢',
     '😡',
-    '🙌',
   ];
   String _selectedReaction = '😀';
   String? _lastOwnMessage;
@@ -373,7 +369,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
 
   Widget _buildEmojiPicker(ThemePalette palette) {
     return Container(
-      height: 120,
+      height: 90,
       decoration: BoxDecoration(
         color: const Color(0xFF1E1E1E),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
@@ -385,9 +381,9 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
             child: GridView.builder(
               padding: const EdgeInsets.all(12),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 5,
-                mainAxisSpacing: 5,
-                crossAxisSpacing: 5,
+                crossAxisCount: 6,
+                mainAxisSpacing: 6,
+                crossAxisSpacing: 6,
                 childAspectRatio: 1,
               ),
               itemCount: _reactions.length,
