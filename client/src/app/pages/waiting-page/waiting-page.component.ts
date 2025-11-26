@@ -87,25 +87,6 @@ export class WaitingPageComponent implements OnInit {
         return currentPlayer?.assignedChallenge ?? CHALLENGES[3];
     }
     
-  async ngAfterViewInit() {
-
-    const event = new CustomEvent("waitingRoomAvailable", {
-        detail: {
-            roomId: this.accessCode,
-            name: `Salle ${this.accessCode}`,
-            type: 'room'
-        }
-    });
-
-    window.dispatchEvent(event);
-
-    setTimeout(() => {
-      const openChatRoomsEvent = new CustomEvent("openChatRoomsTab");
-      window.dispatchEvent(openChatRoomsEvent);
-    }, 100);
-
-    this.initSocketListeners();
-}
   initSocketListeners() {
     this.gameService.handleRoomDeleted();
     this.gameService.handleLeftRoom();

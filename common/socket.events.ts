@@ -175,4 +175,6 @@ export enum ServerToClientEvent {
   IsRoomDropInEnabled = "IsRoomDropInEnabled",
   PlayerEliminated = "PlayerEliminated",
   SpectatorStatus = "spectatorStatus",
+  EnterWaitingRoom = "EnterWaitingRoom", 
+  ExitWaitingRoom = "ExitWaitingRoom",
 }

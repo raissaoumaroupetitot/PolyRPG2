@@ -25,6 +25,7 @@ import { PrivateRoom } from "@app/services/sockets/private-room/private-room.ser
 import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 import { PrivateChatBoxComponent } from "@app/components/private-chat-box/private-chat-box.component";
 import { ChatService } from "@app/services/sockets/chat/chat.service";
+import { RoomPresenceService } from "@app/services/sockets/room-presence/room-presence.service";
 
 export enum UserListType {
     Friends = "friends",
@@ -79,7 +80,6 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     private currentSearchTerm = '';
     private cachedUsers: UserAccount[] = [];
     private sentFriendRequests: Set<string> = new Set();
-    private pendingRoomEvents: any[] = [];
 
 
     get users(): UserAccount[] {
@@ -151,23 +151,25 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         private snackBar: MatSnackBar,
         private translate: TranslateService,
         private chatService: ChatService,
+        private roomPresenceService: RoomPresenceService,
     ) {}
 
     async ngOnInit() {
         this.setupNotificationListeners();
         this.setupDataUpdateListeners();
         this.userAccountService.refreshOnlineFriends();
-
-    }
-
-    ngAfterViewInit() {
-        window.addEventListener("waitingRoomAvailable", (e: any) => {
-            this.enqueueWaitingRoomEvent(e.detail);
-        });
-
-        window.addEventListener("openChatRoomsTab", () => {
-            this.setActiveTab("chatRooms");
-        });
+        this.subscriptions.push(
+        this.roomPresenceService.currentRoomId$.subscribe(roomId => {
+            console.log("[FriendsBar] RoomPresence update =", roomId);
+            if (roomId) {
+                    console.log("[FriendsBar] Calling activateWaitingRoomChannel()");
+                    this.activateWaitingRoomChannel(roomId);
+                } else {
+                    console.log("[FriendsBar] Calling removeWaitingRoomChannel()");
+                    this.removeWaitingRoomChannel();
+                }
+            })
+        );
     }
 
     ngOnChanges() {
@@ -423,7 +425,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
             document.body.classList.add('both-open');
         } else if (this.isOpen) {
             document.body.classList.add('friends-open');
-        } else if (this.selectedChannel) {
+        } else if (this.selectedChannel && this.isOpen) {
             document.body.classList.add('chat-open');
         }
     }
@@ -450,44 +452,48 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         }
     }
 
-    private processWaitingRoomEvent(detail: any) {
+    private activateWaitingRoomChannel(roomId: string) {
+        console.log("[FriendsBar] activateWaitingRoomChannel", roomId);
 
-        const newRoom: PrivateRoom = {
-            roomId: detail.roomId,
-            name: detail.name,
-            type: "room",
+        const newRoomChannel: PrivateRoom = {
+            roomId,
+            name: `Salle ${roomId}`,
             ownerId: "system",
             members: [],
             isActive: true,
-            lastActivity: new Date()
+            lastActivity: new Date(),
+            type: "room"
         };
 
-        this.channelList.channels = [
-            this.channelList.channels[0],
-            newRoom,
-            ...this.channelList.channels.slice(1).filter(c => c.type !== "room")
-        ];
+        console.log("[FriendsBar] newRoomChannel =", newRoomChannel);
+
+        this.activeTab = "chatRooms"
+        if (this.isOpen) {
+            this.forceSelectChannel(newRoomChannel);
+
+            setTimeout(() => {
+                if (this.channelList?.selectChannelProgrammatically) {
+                    this.channelList.selectChannelProgrammatically(roomId);
+                }
+            }, 100);
+        }
     }
 
-    private enqueueWaitingRoomEvent(detail: any) {
-        if (!this.channelList) {
-            console.warn("[FriendsBar] ⏳ channelList pas encore prêt, mise en attente...");
-            this.pendingRoomEvents.push(detail);
 
-            setTimeout(() => this.tryProcessPendingEvents(), 50);
-            return;
+    private removeWaitingRoomChannel() {
+        console.log("[FriendsBar] removeWaitingRoomChannel()");
+
+        if (this.selectedChannel?.type === "room") {
+            console.log("[FriendsBar] clearing selected room channel");
+            this.selectedChannel = null;
+            this.updateContentMargin();
         }
 
-        this.processWaitingRoomEvent(detail);
+        if (this.activeTab === "chatRooms") {
+            console.log("[FriendsBar] highlighting general channel");
+            this.forceHighlightGeneral();
+        }
     }
-
-    private tryProcessPendingEvents() {
-        if (!this.channelList) return;
-
-        this.pendingRoomEvents.forEach(detail => this.processWaitingRoomEvent(detail));
-        this.pendingRoomEvents = [];
-    }
-
 
 
 }

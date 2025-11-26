@@ -14,6 +14,8 @@ import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dial
 import { ChannelSearchDialogComponent } from "../channel-search-dialog/channel-search-dialog.component";
 import { PrivateRoomService, PrivateRoom} from "@app/services/sockets/private-room/private-room.service"
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { RoomPresenceService } from "@app/services/sockets/room-presence/room-presence.service";
+import { ChangeDetectorRef } from "@angular/core";
 
 type Account = { id?: string; _id?: string; uid?: string; username?: string };
 import { TranslateModule } from "@ngx-translate/core";
@@ -31,8 +33,10 @@ export class ChannelListComponent implements AfterViewChecked {
 
     constructor(private dialog: MatDialog,
         private privateRoomService: PrivateRoomService,
-        private userAccountService: UserAccountService
-    ) {}
+        private userAccountService: UserAccountService,
+        private roomPresenceService: RoomPresenceService,
+        private cd: ChangeDetectorRef
+    ) {console.log("[ChannelList] constructor initialized");}
     readonly Plus = Plus;
     readonly Search = Search;
     readonly X = X;
@@ -98,6 +102,7 @@ export class ChannelListComponent implements AfterViewChecked {
     };
 
     ngOnInit() {
+        console.log("[ChannelList] ngOnInit()");
         const acc = this.userAccountService.accountDetails() as Account | null;
         if (acc) {
             this.currentUserId = acc.id ?? acc._id ?? acc.uid ?? null;
@@ -117,6 +122,7 @@ export class ChannelListComponent implements AfterViewChecked {
         if (this.currentUserId) {
             this.privateRoomService.getUserRooms(this.currentUserId).subscribe({
             next: (rooms: PrivateRoom[]) => {
+                console.log("[ChannelList] getUserRooms result =", rooms);
                 this.channels = [
                 this.channels[0],
                 ...rooms.filter((r) => r.roomId !== 'general'),
@@ -125,7 +131,20 @@ export class ChannelListComponent implements AfterViewChecked {
             error: (err: unknown) => console.error('Erreur de chargement des salles', err),
             });
         }
-        }
+        this.roomPresenceService.currentRoomId$.subscribe(roomId => {
+            console.log("[ChannelList] RoomPresence update =", roomId);
+            
+            if (roomId) {
+                console.log("[ChannelList] Calling addWaitingRoomChannel()");
+                this.addWaitingRoomChannel(roomId);
+                console.log("[ChannelList] channels after ADD =", this.channels);
+            } else {
+                console.log("[ChannelList] Calling removeWaitingRoomChannel()");
+                this.removeWaitingRoomChannel();
+                console.log("[ChannelList] channels after REMOVE =", this.channels);
+            }
+        });
+    }
 
     onInputChange() { 
         this.errorMessage = null;
@@ -322,5 +341,35 @@ export class ChannelListComponent implements AfterViewChecked {
     ngOnDestroy() {
         this.privateRoomService.offNewOwnerAssigned(this.newOwnerHandler);
         this.privateRoomService.offRoomDeleted(this.roomDeletedHandler);
+    }
+
+    private addWaitingRoomChannel(roomId: string) {
+        console.log("[ChannelList] addWaitingRoomChannel called with:", roomId);
+
+        const exists = this.channels.some(c => c.roomId === roomId);
+        console.log("[ChannelList] exists =", exists);
+
+        if (exists) return;
+
+        const waitingChannel: PrivateRoom = {
+            roomId,
+            name: `Salle ${roomId}`,
+            ownerId: "system",
+            members: [],
+            isActive: true,
+            lastActivity: new Date(),
+            type: "room"
+        };
+
+        this.channels.splice(1, 0, waitingChannel);
+        console.log("[ChannelList] NEW channels list =", this.channels);
+        this.cd.detectChanges();
+    }
+
+
+    private removeWaitingRoomChannel() {
+        console.log("[ChannelList] removeWaitingRoomChannel BEFORE =", this.channels);
+        this.channels = this.channels.filter(c => !c.roomId.startsWith("Salle"));
+        console.log("[ChannelList] removeWaitingRoomChannel AFTER =", this.channels);
     }
 }

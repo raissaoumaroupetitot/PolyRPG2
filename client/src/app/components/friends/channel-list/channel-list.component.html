@@ -40,6 +40,11 @@
           <span class="channel-name">{{ channel.name }}</span>
         </div>
         <div class="channel-actions">
+          @if (channel.type === 'room') {
+            <div class="clickable-icon">
+              <lucide-icon [img]="LogOut" class="icon"></lucide-icon>
+            </div>
+          }   
           @if (channel.roomId !== 'general') {
             @if (canLeave(channel)) {
               <div class="clickable-icon"

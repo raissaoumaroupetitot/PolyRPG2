@@ -39,7 +39,6 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
     loserPrize: number = LOSER_PRIZE;
     showBalanceBreakdown: boolean = false;
     private _isSpectator: boolean = false;
-    private hasNotifiedClose = false;
     
     constructor(
         private socketCommunicationService: SocketCommunicationService,
@@ -145,7 +144,6 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
     }
 
     quitPostGameLobby() {
-        this.notifyWaitingRoomClosed();
         this.gameService.openQuitPostGameLobby(
             this.postGameService.gameRoom.roomId
         );
@@ -184,28 +182,7 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
-        this.notifyWaitingRoomClosed();
         this.postGameService.globalStats = defaultGlobalStats;
         this.socketCommunicationService.disconnect();
-    }
-
-    private notifyWaitingRoomClosed() {
-        if (this.hasNotifiedClose) return;
-        this.hasNotifiedClose = true;
-
-        const roomId = this.postGameService.gameRoom?.roomId;
-        if (!roomId) return;
-
-        const remainingPlayers = this.getPlayers()?.length ?? 0;
-
-        const shouldLeaveChannel =
-            !this._isSpectator || 
-            (this._isSpectator && remainingPlayers === 0);
-
-        if (shouldLeaveChannel) {
-            window.dispatchEvent(new CustomEvent("waitingRoomClosed", {
-                detail: { roomId }
-            }));
-        }
     }
 }

@@ -96,6 +96,7 @@ export class SocketGateway
         isSpectator,
         this.server
       );
+      client.emit(ServerToClientEvent.EnterWaitingRoom, { roomId });
     } catch (error) {
       client.emit(ServerToClientEvent.JoinError, "serverError");
       this.logger.error(`Error joining room: ${error.message}`);
@@ -105,6 +106,7 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.LeaveRoom)
   async handleLeaveRoom(client: Socket, roomId: string): Promise<void> {
     this.logger.error(`Client ${client.id} is leaving room ${roomId}`);
+    client.emit(ServerToClientEvent.ExitWaitingRoom, { roomId });
     await this.gameService.leavePlayerFromGame(roomId, client);
   }
 
@@ -777,6 +779,9 @@ export class SocketGateway
                 `Client disconnected but was not in a room: ${client.id}`
             );
             return;
+        }
+        if (room) {
+          client.emit(ServerToClientEvent.ExitWaitingRoom, {room:  room.roomId });
         }
         this.combatService.handleDisconnectedPlayer(client, room);
         this.logger.log(`Client disconnected: ${client.id}`);

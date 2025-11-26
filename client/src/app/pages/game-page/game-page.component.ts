@@ -72,7 +72,6 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
   doorAround: boolean = false;
   attackAround: boolean = false;
   private _isSpectator: boolean = false;
-  private hasNotifiedClose = false;
 
   private isChatFocus: boolean = false;
   private keyDownListener: (event: KeyboardEvent) => void;
@@ -434,7 +433,6 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   handleExit() {
-    this.notifyWaitingRoomClosed();
     this.gameService.handleExit(this.allPlayers);
   }
 
@@ -461,22 +459,5 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     document.removeEventListener("keydown", this.keyDownListener);
-    this.notifyWaitingRoomClosed();
-  }
-
-  private notifyWaitingRoomClosed() {
-    if (this.hasNotifiedClose) return;
-    this.hasNotifiedClose = true;
-
-    const roomId = this.gameService.roomId;
-    if (!roomId) return;
-
-    const shouldLeaveChannel = !this._isSpectator || (this._isSpectator && this.allPlayers.length === 0); 
-
-    if (shouldLeaveChannel) {
-        window.dispatchEvent(new CustomEvent("waitingRoomClosed", {
-            detail: { roomId: this.gameService.roomId }
-        }));
-    }
   }
 }
