@@ -35,121 +35,203 @@ class LobbyPlayerCard extends StatelessWidget {
         // Scale elements based on available width per card
         final w = constraints.maxWidth;
         final h = constraints.maxHeight;
-        final cardHeight = h.isFinite ? h : 280.0;
-        final nameFontSize = (w * 0.09).clamp(16.0, 28.0);
-        final iconSize = (w * 0.2).clamp(16.0, 22.0);
-        final kickSize = (w * 0.07).clamp(18.0, 26.0);
-        final avatarSize = (w * 0.9).clamp(120.0, 200.0);
-        final borderWidth = (w * 0.001).clamp(2.0, 3.0);
-        final motifHeight = (cardHeight * 0.07).clamp(16.0, 24.0);
+        final cardHeight = h.isFinite ? h * 0.85 : 250.0; // Make shorter
+        final nameFontSize = (w * 0.09).clamp(14.0, 22.0);
+        final iconSize = (w * 0.18).clamp(14.0, 20.0);
+        final avatarSize = (w * 0.9).clamp(120.0, 210.0);
+        final borderWidth = (w * 0.008).clamp(2.0, 3.0);
+        final motifHeight = (cardHeight * 0.16).clamp(20.0, 30.0);
+        final topLineHeight = cardHeight * 0.012;
 
-        return Container(
-          height: cardHeight,
-          decoration: _bgDecoration(isAdmin: isAdmin, isBot: isBot),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _motif(isAdmin: isAdmin, isBot: isBot, height: motifHeight),
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // Top decorative line (::before pseudo-element)
+            Positioned(
+              top: -(topLineHeight * 3),
+              left: 0,
+              right: 0,
+              height: topLineHeight,
+              child: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: isAdmin
-                        ? const [
-                            Color(0xFF878252),
-                            Color(0xFFFFEB89),
-                            Color(0xFFFFEA82),
-                            Color(0xFF756C42),
+                        ? [
+                            Colors.transparent,
+                            const Color(0xFFFFE45E),
+                            const Color(0xCCFFE45E),
+                            Colors.transparent,
                           ]
                         : isBot
-                        ? const [
-                            Color(0xFF7B7B7B),
-                            Color(0xFFCCCCCC),
-                            Color(0xFFE3E3E3),
-                            Color(0xFF848484),
+                        ? [
+                            Colors.transparent,
+                            Colors.white,
+                            const Color(0xCCFFFFFF),
+                            Colors.transparent,
                           ]
-                        : const [
-                            Color(0xFF0C0C0C),
-                            Color(0xFF242424),
-                            Color(0xFF303030),
-                            Color(0xFF0C0C0C),
+                        : [
+                            Colors.transparent,
+                            Colors.black,
+                            const Color(0xCC161616),
+                            Colors.transparent,
                           ],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-                  border: const Border(
-                    right: BorderSide(color: Colors.black, width: 2),
-                    bottom: BorderSide(color: Colors.black, width: 2),
+                    stops: const [0, 0.1, 0.9, 1],
                   ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (isKickVisible && !isAdmin)
-                      GestureDetector(
-                        onTap: onKick,
+              ),
+            ),
+            // Main card
+            Container(
+              height: cardHeight,
+              decoration: BoxDecoration(
+                border: const Border(
+                  top: BorderSide(
+                    color: Color(0xFF8D854B),
+                    width: 1.5,
+                  ),
+                ),
+              ),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Container(
+                      decoration: _bgDecoration(isAdmin: isAdmin, isBot: isBot),
+                    ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: cardHeight * 0.04),
+                      // Top motif image
+                      _motif(
+                        isAdmin: isAdmin,
+                        isBot: isBot,
+                        height: motifHeight,
+                      ),
+                      SizedBox(height: cardHeight * 0.04),
+                      // Name bar - positioned to overflow slightly
+                      Transform.translate(
+                        offset: const Offset(0, 4),
                         child: Container(
-                          width: kickSize,
-                          height: kickSize,
-                          margin: const EdgeInsets.only(right: 8),
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
+                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: isAdmin
+                                  ? const [
+                                      Color(0xFF878252),
+                                      Color(0xFFFFEB89),
+                                      Color(0xFFFFEA82),
+                                      Color(0xFF756C42),
+                                    ]
+                                  : isBot
+                                  ? const [
+                                      Color(0xFF7B7B7B),
+                                      Color(0xFFCCCCCC),
+                                      Color(0xFFE3E3E3),
+                                      Color(0xFF848484),
+                                    ]
+                                  : const [
+                                      Color(0xFF0C0C0C),
+                                      Color(0xFF242424),
+                                      Color(0xFF303030),
+                                      Color(0xFF0C0C0C),
+                                    ],
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                            ),
+                            border: const Border(
+                              right: BorderSide(color: Colors.black, width: 2),
+                              bottom: BorderSide(color: Colors.black, width: 2),
+                            ),
                           ),
-                          child: Icon(
-                            Icons.close,
-                            size: iconSize,
-                            color: isBot ? Colors.black : Colors.white,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (isKickVisible && !isAdmin)
+                                GestureDetector(
+                                  onTap: onKick,
+                                  child: Container(
+                                    width: iconSize * 1.2,
+                                    height: iconSize * 1.2,
+                                    margin: const EdgeInsets.only(right: 8),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: isBot 
+                                          ? Colors.black.withOpacity(0.1)
+                                          : Colors.white.withOpacity(0.1),
+                                    ),
+                                    child: Icon(
+                                      Icons.close,
+                                      size: iconSize,
+                                      color: isBot ? Colors.black : Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              Flexible(
+                                child: Text(
+                                  name,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: FontFamily.PAPYRUS,
+                                    fontWeight: FontWeight.w900,
+                                    color: isAdmin || isBot ? Colors.black : Colors.white,
+                                    fontSize: nameFontSize,
+                                  ),
+                                ),
+                              ),
+                              if (isBot)
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 8.0),
+                                  child: Icon(
+                                    Icons.android,
+                                    size: iconSize,
+                                    color: behavior == 'aggressive'
+                                        ? const Color(0xFF9F0000)
+                                        : const Color(0xFF1111AA),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       ),
-                    Flexible(
-                      child: Text(
-                        name,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: FontFamily.PAPYRUS,
-                          fontWeight: FontWeight.w900,
-                          color: isAdmin || isBot ? Colors.black : Colors.white,
-                          fontSize: nameFontSize,
+                      // Avatar
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: cardHeight * 0.08,
+                          ),
+                          child: Center(
+                            child: Container(
+                              width: avatarSize,
+                              height: avatarSize,
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: borderColor,
+                                  width: borderWidth,
+                                ),
+                                borderRadius: BorderRadius.circular(32),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(32),
+                                child: _avatar(avatarPath),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    if (isBot)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 8.0),
-                        child: Icon(
-                          Icons.android,
-                          size: iconSize,
-                          color: behavior == 'aggressive'
-                              ? const Color(0xFF9F0000)
-                              : const Color(0xFF1111AA),
-                        ),
+                      // Bottom motif image
+                      _motif(
+                        isAdmin: isAdmin,
+                        isBot: isBot,
+                        height: motifHeight,
                       ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Center(
-                  child: Container(
-                    width: avatarSize,
-                    height: avatarSize,
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: borderColor,
-                        width: borderWidth,
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: _avatar(avatarPath),
-                    ),
+                      SizedBox(height: cardHeight * 0.08),
+                    ],
                   ),
-                ),
+                ],
               ),
-              _motif(isAdmin: isAdmin, isBot: isBot, height: motifHeight),
-            ],
-          ),
+            ),
+          ],
         );
       },
     );
@@ -159,8 +241,6 @@ class LobbyPlayerCard extends StatelessWidget {
     if (path.isEmpty) {
       return const ColoredBox(color: Colors.black12);
     }
-    // The Angular side uses relative src. On mobile we ship assets with clean names.
-    // Try to map known names to local assets.
     final name = _avatarNameFromPath(path);
     final asset =
         'assets/images/characters/${name[0].toUpperCase()}${name.substring(1)}.webp';
@@ -228,26 +308,40 @@ class LobbyPlayerCard extends StatelessWidget {
   Widget _motif({
     required bool isAdmin,
     required bool isBot,
-    double height = 24,
+    required double height,
   }) {
-    final color = isAdmin
-        ? const Color(0xFFFFE45E)
-        : (isBot ? Colors.white : Colors.black);
-    return Container(
+    // Use actual motif images like Angular
+    final motifPath = isAdmin
+        ? 'assets/images/motifs/squared-motif-gold.png'
+        : isBot
+        ? 'assets/images/motifs/squared-motif-white.png'
+        : 'assets/images/motifs/squared-motif-black.png';
+
+    return SizedBox(
       height: height,
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            color.withOpacity(0),
-            color.withOpacity(1),
-            color.withOpacity(0.8),
-            color.withOpacity(0),
-          ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          stops: const [0, 0.1, 0.9, 1],
-        ),
+      width: double.infinity,
+      child: Image.asset(
+        motifPath,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) {
+          // Fallback to gradient if image not found
+          final color = isAdmin
+              ? const Color(0xFFFFE45E)
+              : (isBot ? Colors.white : Colors.black);
+          return Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  color.withOpacity(0),
+                  color.withOpacity(1),
+                  color.withOpacity(0.8),
+                  color.withOpacity(0),
+                ],
+                stops: const [0, 0.1, 0.9, 1],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

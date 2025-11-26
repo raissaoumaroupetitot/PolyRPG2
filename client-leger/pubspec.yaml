@@ -110,6 +110,9 @@ flutter:
     - assets/images/dice/dice4.png
     - assets/images/dice/dice5.png
     - assets/images/dice/dice6.png
+    - assets/images/motifs/squared-motif-gold.png
+    - assets/images/motifs/squared-motif-white.png
+    - assets/images/motifs/squared-motif-black.png
     - assets/i18n/
     - assets/images/characters/Hestia.webp
     - assets/images/characters/Zeus.webp
