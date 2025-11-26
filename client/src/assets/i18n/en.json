@@ -470,7 +470,7 @@
     },
     "KUNEE": {
       "NAME": "Kunee",
-      "DESCRIPTION": "Allows you to pass through walls, which are considered tiles with a cost of 1."
+      "DESCRIPTION": "Allows you to pass through walls, which are considered tiles with a cost of 1. If you end a turn on a wall, you will be placed on a nearby tile."
     },
     "RANDOM": {
       "NAME": "Random Item",
