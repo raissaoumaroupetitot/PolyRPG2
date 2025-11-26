@@ -8,7 +8,6 @@ import {
   DialogOptions,
   DialogResult,
   DialogTitle,
-  INFO_DIALOG_TIME,
   MAX_PLAYER_LARGE_MAP,
   MAX_PLAYER_MEDIUM_MAP,
   MAX_PLAYER_SMALL_MAP,
@@ -337,18 +336,6 @@ export class GameService {
     });
   }
 
-  handlePlayerFell() {
-    this.socketCommunicationService.on(ServerToClientEvent.PlayerFell, () => {
-      this.openTempDialog({
-        title: DialogTitle.EndTurn,
-        message: this.translateService.instant(DialogMessages.Fell),
-        duration: INFO_DIALOG_TIME,
-      }).subscribe(() => {
-        this.socketCommunicationService.send(ClientToServerEvent.EndTurn);
-      });
-    });
-  }
-
   hasActionPoints(player: Player) {
     return player?.attributes.actionPoints > 0;
   }
@@ -409,7 +396,6 @@ export class GameService {
     addGamePageListeners() {
         this.handleEndGame();
         this.handleOpenItemSwitchModal();
-        this.handlePlayerFell();
     }
 
   toggleActionDoorSelected() {

@@ -345,9 +345,9 @@ class _WaitingPageState extends State<WaitingPage> {
     _bindToService();
 
     Future.delayed(const Duration(milliseconds: 100), () {
-        if (mounted) {
-          _service.requestRoomInfo();
-        }
+      if (mounted) {
+        _service.requestRoomInfo();
+      }
     });
   }
 
@@ -362,13 +362,13 @@ class _WaitingPageState extends State<WaitingPage> {
   (double minW, double maxW) _cardWidthsForCount(int count) {
     double base;
     if (count <= 4) {
-      base = 230;
+      base = 220;
     } else if (count == 5) {
-      base = 190;
+      base = 176;
     } else if (count == 6) {
-      base = 160;
+      base = 147;
     } else {
-      base = 160;
+      base = 147;
     }
     final double maxW = base;
     final double minW = (base - 20).clamp(120, base).toDouble();
@@ -436,7 +436,6 @@ class _WaitingPageState extends State<WaitingPage> {
                           color: Colors.white,
                           fontSize: 44,
                           fontWeight: FontWeight.w900,
-                          decoration: TextDecoration.underline,
                         ),
                         onBack: () {
                           if (!_hasLeftRoom) {
@@ -467,7 +466,6 @@ class _WaitingPageState extends State<WaitingPage> {
                                   color: Colors.white,
                                   fontSize: 44,
                                   fontWeight: FontWeight.w900,
-                                  decoration: TextDecoration.underline,
                                 ),
                               ),
                             ),
@@ -521,14 +519,20 @@ class _WaitingPageState extends State<WaitingPage> {
                               // Chat panel moved to the LEFT
                               Flexible(
                                 flex: 2,
-                                child: SizedBox(
-                                  height: double.infinity,
-                                  child: WaitingChat(
-                                    roomCode: widget.roomCode,
-                                    username: _username,
-                                    compact: true,
-                                    reactionsGrid: true,
-                                    reactionsGridColumns: 2,
+                                child: ClipRRect(
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(20),
+                                    topRight: Radius.circular(20),
+                                  ),
+                                  child: SizedBox(
+                                    height: double.infinity,
+                                    child: WaitingChat(
+                                      roomCode: widget.roomCode,
+                                      username: _username,
+                                      compact: true,
+                                      reactionsGrid: true,
+                                      reactionsGridColumns: 2,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -567,12 +571,14 @@ class _WaitingPageState extends State<WaitingPage> {
                                 ),
                               ),
                             ],
-                          ), 
+                          ),
                           Positioned(
                             bottom: 0,
                             right: 0,
                             child: ChallengeCard(
-                              challenge: getChallenge() ?? ChallengesConstants().fakeChallenge,
+                              challenge:
+                                  getChallenge() ??
+                                  ChallengesConstants().fakeChallenge,
                               currentValue: 0,
                             ),
                           ),

@@ -106,7 +106,6 @@ export enum ServerToClientEvent {
   OtherPlayerTurn = "otherPlayerTurn",
   PlayerDisconnected = "playerDisconnected",
   PathFound = "pathFound",
-  PlayerFell = "playerFell",
   PlayerNavigation = "playerNavigation",
   Reachability = "reachability",
   ReachableTiles = "reachableTiles",

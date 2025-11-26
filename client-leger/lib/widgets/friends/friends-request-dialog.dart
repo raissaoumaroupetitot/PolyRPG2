@@ -230,7 +230,9 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
                               itemBuilder: (context, index) {
                                 final friendUser = friendRequests[index];
                                 return UserCard(
-                                  username: friendUser["username"] ?? 'FRIENDS.NO_FRIENDS'.tr(),
+                                  username:
+                                      friendUser["username"] ??
+                                      'FRIENDS.NO_FRIENDS'.tr(),
                                   avatarUrl:
                                       friendUser["avatarURL"] ??
                                       AppAssets.characters[3],
@@ -253,7 +255,15 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
                                       friendService.acceptFriendRequest(
                                         requesterUid,
                                       );
-                                      _showSnack('FRIENDS.FRIEND_REQUEST_ACCEPTED_MESSAGE'.tr());
+                                      final username =
+                                          friendUser['username'] as String? ??
+                                          '';
+                                      _showSnack(
+                                        'FRIENDS.FRIEND_REQUEST_ACCEPTED_MESSAGE'
+                                            .tr(
+                                              namedArgs: {'username': username},
+                                            ),
+                                      );
                                     }
                                   },
                                   onReject: () {
@@ -275,8 +285,14 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
                                       friendService.rejectFriendRequest(
                                         requesterUid,
                                       );
+                                      final username =
+                                          friendUser['username'] as String? ??
+                                          '';
                                       _showSnack(
-                                        'FRIENDS.FRIEND_REQUEST_REJECTED_MESSAGE'.tr(),
+                                        'FRIENDS.FRIEND_REQUEST_REJECTED_MESSAGE'
+                                            .tr(
+                                              namedArgs: {'username': username},
+                                            ),
                                         isError: true,
                                       );
                                     }

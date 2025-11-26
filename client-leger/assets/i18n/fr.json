@@ -516,7 +516,7 @@
     },
     "KUNEE": {
       "NAME": "Kunée",
-      "DESCRIPTION": "Permet de traverser les murs, ils sont considérés comme des tuiles avec un coût de 1."
+      "DESCRIPTION": "Permet de traverser les murs, ils sont considérés comme des tuiles avec un coût de 1. Si vous terminez un tour sur un mur, vous serez déplacé sur une tuile qui n'est pas un mur a proximité."
     },
     "RANDOM": {
       "NAME": "Objet aléatoire",
