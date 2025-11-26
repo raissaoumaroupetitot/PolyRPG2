@@ -70,10 +70,11 @@ class WaitingHeader extends StatelessWidget {
                     enabled: canToggleLock,
                   ),
                 const SizedBox(width: 16),
-                _dropInControl(
-                  enabled: dropInEnabled,
-                  onChanged: onDropInChanged,
-                ),
+                if (showBotAction)
+                  _dropInControl(
+                    enabled: dropInEnabled,
+                    onChanged: onDropInChanged,
+                  ),
               ],
             ),
           ],
