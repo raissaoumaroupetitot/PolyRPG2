@@ -1,7 +1,7 @@
 <div class="chat-container" [class.open]="selectedChannel && isOpen" [class.with-friends]="isOpen">   
   <div class="chat-header">
     <div class="chat-header-left">       
-      <h3>{{ selectedChannel?.name }}</h3>     
+      <h3>{{ selectedChannel?.name | translate}}</h3>     
     </div>     
     <button class="close-chat-btn" (click)="closeChat()">       
       <lucide-icon [img]="X"></lucide-icon>     
