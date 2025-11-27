@@ -8,6 +8,9 @@ import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/services/chat/chat_unread_service.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:client_leger/services/authentification/auth.dart';
+import 'package:client_leger/services/socket/socket_service.dart';
 
 class WaitingChat extends StatefulWidget {
   const WaitingChat({
@@ -43,14 +46,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   String? _error;
   StreamSubscription<ChatMessage>? _subscription;
   bool _loading = false;
-  final List<String> _reactions = const [
-    '😀',
-    '🔥',
-    '👍',
-    '❤️',
-    '😂',
-    '😡',
-  ];
+  final List<String> _reactions = const ['😀', '🔥', '👍', '❤️', '😂', '😡'];
   String _selectedReaction = '😀';
   String? _lastOwnMessage;
   late String _activeChannel;
@@ -59,6 +55,8 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   StreamSubscription<UserAccelerometerEvent>? _accelSub;
   bool _showEmojiPicker = false;
   bool _isChatVisible = true;
+  Map<String, String> _avatarsByUsername = <String, String>{};
+  String? _selfAvatarUrl;
 
   // Shake detection constants
   static const double _shakeThreshold = 1.0;
@@ -90,6 +88,8 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     _activeChannel = widget.roomCode;
     _loadHistory();
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+    _loadAvatarsMapping();
+    _loadSelfAvatar();
 
     ChatUnreadService.I.init();
     ChatUnreadService.I.setReadingGlobal(
@@ -130,6 +130,60 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     ChatUnreadService.I.setReadingGlobal(false);
     super.dispose();
+  }
+
+  Future<void> _loadAvatarsMapping() async {
+    try {
+      await SocketService.I.connect();
+      SocketService.I.emit("getAllUsers");
+      void Function(dynamic)? handler;
+      handler = (data) {
+        try {
+          final list = List<dynamic>.from(data);
+          final map = <String, String>{};
+          for (final item in list) {
+            if (item is Map) {
+              final username = (item['username'] ?? '').toString().trim();
+              var avatar = (item['avatarURL'] ?? '').toString().trim();
+              if (avatar.startsWith('./')) avatar = avatar.substring(2);
+              if (username.isNotEmpty && avatar.isNotEmpty) {
+                map[username.toLowerCase()] = avatar;
+              }
+            }
+          }
+          if (mounted) {
+            setState(() {
+              _avatarsByUsername = map;
+            });
+          }
+        } catch (_) {
+        } finally {
+          try {
+            SocketService.I.offWithHandler("allUsers", handler!);
+          } catch (_) {}
+        }
+      };
+      SocketService.I.on("allUsers", handler);
+    } catch (_) {}
+  }
+
+  Future<void> _loadSelfAvatar() async {
+    try {
+      final profile = await AuthService().getCurrentUserProfile();
+      final avatar = profile?.avatarURL?.trim();
+      final username = profile?.username?.trim();
+      if (avatar != null &&
+          avatar.isNotEmpty &&
+          username != null &&
+          username.isNotEmpty) {
+        var normalized = avatar;
+        if (normalized.startsWith('./')) normalized = normalized.substring(2);
+        setState(() {
+          _selfAvatarUrl = normalized;
+          _avatarsByUsername[username.toLowerCase()] = normalized;
+        });
+      }
+    } catch (_) {}
   }
 
   @override
@@ -188,49 +242,107 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     }
   }
 
+  Widget _buildAvatar(String username) {
+    const double avatarRadius = 17;
+    final url = _avatarsByUsername[username.toLowerCase()] ?? _selfAvatarUrl;
+    final safe = (url ?? '').trim();
+    if (safe.isEmpty) {
+      return CircleAvatar(
+        radius: avatarRadius,
+        backgroundColor: Colors.black26,
+        child: const Icon(Icons.person, size: 20, color: Colors.white70),
+      );
+    }
+    final isNetwork = safe.startsWith('http://') || safe.startsWith('https://');
+    if (isNetwork) {
+      return CircleAvatar(
+        radius: avatarRadius,
+        backgroundColor: Colors.black26,
+        child: ClipOval(
+          child: CachedNetworkImage(
+            imageUrl: safe,
+            width: avatarRadius * 2,
+            height: avatarRadius * 2,
+            fit: BoxFit.cover,
+            placeholder: (_, __) =>
+                const Icon(Icons.person, size: 20, color: Colors.white38),
+            errorWidget: (_, __, ___) =>
+                const Icon(Icons.person_off, size: 20, color: Colors.white54),
+          ),
+        ),
+      );
+    }
+    return CircleAvatar(
+      radius: avatarRadius,
+      backgroundColor: Colors.black26,
+      backgroundImage: AssetImage(safe),
+      onBackgroundImageError: (_, __) {},
+      child: null,
+    );
+  }
+
   Widget _buildMessage(ChatMessage m, ThemePalette palette) {
     final time =
         '${m.timestamp.toLocal().hour.toString().padLeft(2, '0')}:'
         '${m.timestamp.toLocal().minute.toString().padLeft(2, '0')}:'
         '${m.timestamp.toLocal().second.toString().padLeft(2, '0')}';
+    final String displayName = (() {
+      final name = (m.username).toString().trim();
+      if (widget.reactionsGrid && name.length > 10) {
+        return name.substring(0, 10) + '...';
+      }
+      return name;
+    })();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Text(
-                  m.username,
-                  style: TextStyle(
-                    color: palette.primary,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: FontFamily.PAPYRUS,
-                    fontSize: 16,
+            _buildAvatar(m.username),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        time,
+                        style: const TextStyle(
+                          color: Color.fromRGBO(167, 167, 167, 1),
+                          fontWeight: FontWeight.bold,
+                          fontFamily: FontFamily.PAPYRUS,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        displayName,
+                        style: TextStyle(
+                          color: palette.primary,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: FontFamily.PAPYRUS,
+                          fontSize: 16,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  time,
-                  style: const TextStyle(
-                    color: Color.fromRGBO(167, 167, 167, 1),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                  const SizedBox(height: 2),
+                  Text(
+                    m.message,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontFamily: FontFamily.PAPYRUS,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 2),
-            Text(
-              m.message,
-              style: const TextStyle(
-                color: Colors.white,
-                fontFamily: FontFamily.PAPYRUS,
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
+                ],
               ),
             ),
           ],

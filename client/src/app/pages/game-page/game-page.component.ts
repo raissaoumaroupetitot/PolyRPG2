@@ -75,7 +75,6 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
   attackAround: boolean = false;
     private _isSpectator: boolean = false;
 
-  private isChatFocus: boolean = false;
   private keyDownListener: (event: KeyboardEvent) => void;
   constructor(
     private gameCreationService: GameCreationService,
@@ -154,7 +153,6 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.socketCommunicationService.on<Room>(
       ServerToClientEvent.MapInformation,
       (room: Room) => {
-        this.navigationService.isDebugMode = false;
         this.allPlayers = room.listPlayers;
         this.activePlayer = room.listPlayers.find((p) => p.isActive)!;
         this.gameService.isActionCombatSelected = false;
@@ -164,7 +162,6 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     );
 
-    this.initDebugModeListener();
     this.initCombatListeners();
     this.initGameListeners();
     this.socketCommunicationService.send(ClientToServerEvent.GetRoom);
@@ -180,17 +177,6 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
 
     isSpectator(): boolean {
         return this._isSpectator;
-  }
-  initDebugModeListener() {
-    this.toggleDebugMode();
-    document.addEventListener("keydown", this.keyDownListener);
-
-    this.socketCommunicationService.on(
-      ServerToClientEvent.DebugMode,
-      (debugMode: boolean) => {
-        this.navigationService.isDebugMode = debugMode;
-      }
-    );
   }
 
   initGameListeners() {
@@ -353,27 +339,6 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     );
   }
 
-  onChatFocus(isFocus: boolean) {
-    this.isChatFocus = isFocus;
-    this.toggleDebugMode();
-  }
-
-  toggleDebugMode() {
-    this.keyDownListener = (event: KeyboardEvent) => {
-      if (
-        !this.isChatFocus &&
-        event.key === "d" &&
-        this.gameService.isCurrentPlayerAdmin(this.allPlayers)
-      ) {
-        this.navigationService.isDebugMode =
-          !this.navigationService.isDebugMode;
-        this.socketCommunicationService.send(
-          ClientToServerEvent.DebugMode,
-          this.navigationService.isDebugMode
-        );
-      }
-    };
-  }
 
   onBeforeStartTurn() {
         if (this._isSpectator) return;
@@ -382,9 +347,6 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.socketCommunicationService.send(ClientToServerEvent.StartTurn);
   }
 
-  isDebugMode(): boolean {
-    return this.navigationService.isDebugMode;
-  }
   isDropInEnabled(): boolean {
     return this.gameService.isRoomDropInEnabled;
   }

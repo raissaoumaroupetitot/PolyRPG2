@@ -111,6 +111,7 @@ class CreateGameService {
       'postGameStats': {
         'combats': 0,
         'victories': 0,
+        'draws': 0,
         'evasions': 0,
         'defeats': 0,
         'damageDealt': 0,

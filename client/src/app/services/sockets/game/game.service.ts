@@ -323,13 +323,6 @@ export class GameService {
       confirm: true,
     }).subscribe((result) => {
       if (result.action === DialogResult.Left) {
-        if (this.isCurrentPlayerAdmin(players)) {
-          this.navigationService.isDebugMode = false;
-          this.socketCommunicationService.send(
-            ClientToServerEvent.DebugMode,
-            this.navigationService.isDebugMode
-          );
-        }
         this.socketCommunicationService.disconnect();
         this.navigateToHome();
       }
