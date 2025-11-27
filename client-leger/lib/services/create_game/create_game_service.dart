@@ -21,6 +21,7 @@ class CreateGameService {
     Map<String, dynamic> gamePayload, {
     String gameAvailability = 'public',
     int entryFee = 0,
+    bool quickEliminationEnabled = false,
   }) async {
     await SocketService.I.connect();
 
@@ -44,6 +45,7 @@ class CreateGameService {
       'game': gamePayload,
       'gameAvailability': gameAvailability,
       'entryFee': entryFee,
+      'quickEliminationEnabled': quickEliminationEnabled,
     });
 
     return c.future;
@@ -121,7 +123,7 @@ class CreateGameService {
       'positionHistory': <dynamic>[],
       'spawnPosition': {'x': -1, 'y': -1},
       'behavior': 'sentient',
-      'assignedChallenge': ChallengesConstants().fakeChallenge
+      'assignedChallenge': ChallengesConstants().fakeChallenge,
     };
   }
 }

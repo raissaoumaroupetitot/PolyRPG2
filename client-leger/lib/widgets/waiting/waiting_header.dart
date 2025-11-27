@@ -15,6 +15,8 @@ class WaitingHeader extends StatelessWidget {
   final bool canToggleLock;
   final bool dropInEnabled;
   final ValueChanged<bool>? onDropInChanged;
+  final bool? initialQuickElimination;
+
   const WaitingHeader({
     super.key,
     required this.roomCode,
@@ -29,6 +31,7 @@ class WaitingHeader extends StatelessWidget {
     this.canToggleLock = true,
     this.dropInEnabled = false,
     this.onDropInChanged,
+    this.initialQuickElimination,
   });
   @override
   Widget build(BuildContext context) {
@@ -40,7 +43,7 @@ class WaitingHeader extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Flexible(
+            Expanded(
               child: Wrap(
                 alignment: WrapAlignment.start,
                 spacing: 16,
@@ -51,6 +54,13 @@ class WaitingHeader extends StatelessWidget {
                   if (availability.isNotEmpty)
                     _pill(text: _availabilityLabel(availability)),
                   if (!entryFee.isNaN) _pill(text: _entryFeeLabel(entryFee)),
+                  if (initialQuickElimination == true)
+                    _pill(
+                      text: "GAME_CREATION.QUICK_ELIMINATION".tr(),
+                      highlight: true,
+                    ),
+                  if (dropInEnabled)
+                    _pill(text: "DropIn/DropOut", highlight: true),
                 ],
               ),
             ),
@@ -87,7 +97,7 @@ class WaitingHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: Text(
-        text,
+        text.tr(),
         style: TextStyle(
           color: highlight ? Colors.amber : Colors.white,
           fontSize: 17,
@@ -169,10 +179,11 @@ class WaitingHeader extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Image.asset(
-                "assets/images/icones/bot.png",                              
+                "assets/images/icones/bot.png",
                 width: 50,
                 height: 50,
-                fit: BoxFit.cover),
+                fit: BoxFit.cover,
+              ),
             ],
           ),
         ),
