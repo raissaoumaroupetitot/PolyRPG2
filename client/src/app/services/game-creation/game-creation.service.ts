@@ -74,7 +74,7 @@ export class GameCreationService {
 
   showDetails(position: Position) {
     if (!this.isModifiable) {
-      this.socketCommunicationService.send(ClientToServerEvent.GetRoom);
+      this.socketCommunicationService.send(ClientToServerEvent.GetRoomInfo);
       this.gameTileInfoService.selectedRow = position.x;
       this.gameTileInfoService.selectedCol = position.y;
       return true;

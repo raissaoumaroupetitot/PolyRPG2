@@ -1222,6 +1222,7 @@ export class GameService {
 
   private freeUpAvatar(room: Room, socket: Socket) {
     if (socket.data.clickedAvatar) {
+      this.logger.error(`Avatar ${socket.data.clickedAvatar} is free up`);
       const previousAvatar = this.getAvatarByName(
         room,
         socket.data.clickedAvatar
