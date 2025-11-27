@@ -45,7 +45,7 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     newMessage: string = "";
     newLog: string = "";
     areLogsFiltered: boolean = false;
-    chatType: string = "Messagerie";
+    chatType: string = this.translate.instant("CHAT_BOX.DEFAULT_TITLE");
     toggleIconImage: string = "./assets/images/icones/chat-message.png";
     private routeSub: Subscription;
     private isAtBottom = true;
@@ -243,8 +243,11 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     }
 
     private updateTypingIndicator() {
+        const someone = this.translate.instant("CHAT_BOX.SOMEONE");
+        const andWord = this.translate.instant("CHAT_BOX.AND");
+        const othersWord = this.translate.instant("CHAT_BOX.OTHERS");
         const users = Array.from(this.typingUsers)
-            .map(uid => this.userAccountService.getUserByUid(uid)?.username ?? "Quelqu’un");
+            .map(uid => this.userAccountService.getUserByUid(uid)?.username ?? someone);
 
         if (users.length === 0) {
             this.currentTypingUser = null;
@@ -253,10 +256,10 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
             this.currentTypingUser = `${users[0]} ...`;
         }
         else if (users.length === 2) {
-            this.currentTypingUser = `${users[0]} et ${users[1]} ...`;
+            this.currentTypingUser = `${users[0]} ${andWord} ${users[1]} ...`;
         }
         else {
-            this.currentTypingUser = `${users[0]}, ${users[1]} et ${users.length - 2} autres ...`;
+            this.currentTypingUser = `${users[0]}, ${users[1]} ${andWord} ${users.length - 2} ${othersWord} ...`;
         }
     }
 }

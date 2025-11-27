@@ -153,7 +153,8 @@
   "CHAT": {
     "TITLE": "Messagerie",
     "UNFILTERED_JOURNAL": "Journal de jeu non filtré",
-    "FILTERED_JOURNAL": "Journal de jeu filtré"
+    "FILTERED_JOURNAL": "Journal de jeu filtré",
+    "PLACEHOLDER": "Écrire un message..."
   },
   "GAME": {
     "QUIT_GAME": "Abandonner la partie",
@@ -603,5 +604,35 @@
   },
   "WAITING_ROOMS": {
     "GAME_STARTED": "En cours..."
+  },
+  "CHAT_BOX": {
+    "SOMEONE": "Quelqu’un",
+    "AND": "et",
+    "OTHERS": "autres",
+    "DEFAULT_TITLE": "Messagerie",
+    "PLACEHOLDER": "Écrire un message..."
+  },
+  "CHANNEL_LIST": {
+    "SEARCH": "Rechercher un canal",
+    "NEW_PLACEHOLDER": "Nom du canal",
+    "WAITING_ROOM": "Salle",
+    "SPECTATORS": "Spectateurs",
+
+    "OWNER_CHANGE_TITLE": "Changement de propriétaire",
+    "OWNER_CHANGE_MESSAGE": "Vous êtes désormais le propriétaire du canal \"{{name}}\".",
+
+    "DELETE_TITLE": "Supprimer un canal",
+    "DELETE_MESSAGE": "Voulez-vous supprimer le canal \"{{name}}\" ?",
+
+    "LEAVE_TITLE": "Quitter un canal",
+    "LEAVE_MESSAGE": "Voulez-vous quitter le canal \"{{name}}\" ?",
+
+    "CREATE_ERROR_TITLE": "Erreur de création de canal",
+    "ALREADY_EXISTS": "Le canal \"{{name}}\" existe déjà.",
+    "NAME_TOO_LONG": "Le nom du canal ne peut pas dépasser {{max}} caractères.", 
+    "PLACEHOLDER": "Nom du canal",
+    "DELETED_BY_OWNER_TITLE": "Canal supprimé",
+    "DELETED_BY_OWNER_MESSAGE": "Le canal \"{{name}}\" a été supprimé par son propriétaire.",
+    "WAITING_ROOM_NAME": "Canal de salle"
   }
 }

@@ -6,9 +6,10 @@ import { ChatMessage } from '@app/interfaces/chat-message';
 import { ChatService } from '@app/services/sockets/chat/chat.service';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { MessageType } from '@common/interfaces/message-type';
-import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { UserAccountService } from '@app/services/user-account/user-account/user-account.service';
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
+
 
 @Component({
     selector: 'app-global-chat-box',
@@ -32,7 +33,8 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
     constructor(
         private chatService: ChatService,
         private socketService: SocketCommunicationService,
-        private userAccountService: UserAccountService
+        private userAccountService: UserAccountService, 
+        private translate: TranslateService
     ) {
         this.chatService.initTypingListeners();
     }
@@ -142,8 +144,11 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
     }
 
     private updateTypingIndicator() {
+        const someone = this.translate.instant("CHAT_BOX.SOMEONE");
+        const andWord = this.translate.instant("CHAT_BOX.AND");
+        const othersWord = this.translate.instant("CHAT_BOX.OTHERS");
         const users = Array.from(this.typingUsers)
-            .map(uid => this.userAccountService.getUserByUid(uid)?.username ?? "Quelqu’un");
+            .map(uid => this.userAccountService.getUserByUid(uid)?.username ?? someone);
 
         if (users.length === 0) {
             this.currentTypingUser = null;
@@ -152,10 +157,10 @@ export class GlobalChatBoxComponent implements OnInit, AfterViewChecked, OnDestr
             this.currentTypingUser = `${users[0]} ...`;
         }
         else if (users.length === 2) {
-            this.currentTypingUser = `${users[0]} et ${users[1]} ...`;
+            this.currentTypingUser = `${users[0]} ${andWord} ${users[1]} ...`;
         }
         else {
-            this.currentTypingUser = `${users[0]}, ${users[1]} et ${users.length - 2} autres ...`;
+            this.currentTypingUser = `${users[0]}, ${users[1]} ${andWord} ${users.length - 2} ${othersWord} ...`;
         }
     }
 

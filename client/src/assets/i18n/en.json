@@ -152,7 +152,8 @@
   "CHAT": {
     "TITLE": "Chat",
     "UNFILTERED_JOURNAL": "Unfiltered Game Log",
-    "FILTERED_JOURNAL": "Filtered Game Log"
+    "FILTERED_JOURNAL": "Filtered Game Log",
+    "PLACEHOLDER":"Write a message..."
   },
   "GAME": {
     "QUIT_GAME": "Quit Game",
@@ -604,5 +605,36 @@
   },
   "WAITING_ROOMS": {
     "GAME_STARTED": "onGoing..."
+  },
+  "CHAT_BOX": {
+    "SOMEONE": "Someone",
+    "AND": "and",
+    "OTHERS": "others",
+    "DEFAULT_TITLE": "Messages",
+    "PLACEHOLDER": "Write a message..."
+  },
+  "CHANNEL_LIST": {
+    "SEARCH": "Search a channel",
+    "NEW_PLACEHOLDER": "Channel name",
+    "WAITING_ROOM": "Room",
+    "SPECTATORS": "Spectators",
+
+    "OWNER_CHANGE_TITLE": "Ownership change",
+    "OWNER_CHANGE_MESSAGE": "You are now the owner of the channel \"{{name}}\".",
+
+    "DELETE_TITLE": "Delete channel",
+    "DELETE_MESSAGE": "Do you want to delete the channel \"{{name}}\"?",
+
+    "LEAVE_TITLE": "Leave channel",
+    "LEAVE_MESSAGE": "Do you want to leave the channel \"{{name}}\"?",
+
+    "CREATE_ERROR_TITLE": "Channel creation error",
+    "ALREADY_EXISTS": "Channel \"{{name}}\" already exists.",
+    "NAME_TOO_LONG": "The channel name cannot exceed {{max}} characters.",
+    "PLACEHOLDER": "Channel name",
+    "DELETED_BY_OWNER_TITLE": "Channel deleted",
+    "DELETED_BY_OWNER_MESSAGE": "The channel \"{{name}}\" has been deleted by its owner.",
+    "WAITING_ROOM_NAME": "Room Channel"
   }
+
 }
