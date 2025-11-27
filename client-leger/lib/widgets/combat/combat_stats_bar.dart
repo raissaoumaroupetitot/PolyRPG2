@@ -161,7 +161,7 @@ class _CombatStatsBarState extends State<CombatStatsBar>
                 ? Matrix4.rotationY(3.14159)
                 : Matrix4.identity(),
             child: Container(
-              width: 250,
+              width: 400,
               height: 16,
               decoration: BoxDecoration(
                 border: Border.all(color: Color(0xFFC5C5C5), width: 1),
