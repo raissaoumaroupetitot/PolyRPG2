@@ -1,5 +1,6 @@
 import {
   DEFAULT_COMBAT_RESULT,
+  DISCONNECTED_POSITION,
   END_COMBAT_DELAY,
   EVASION_SUCCESS_RATE,
   FIGHT_TIME,
@@ -635,6 +636,7 @@ export class CombatService {
   }
 
   private resetPlayerIcePenalty(room: Room, player: Player) {
+    if(player.position === DISCONNECTED_POSITION) return;
     if (
       room.gameMap.tiles[player.position.x][player.position.y] === TileType.Ice
     ) {

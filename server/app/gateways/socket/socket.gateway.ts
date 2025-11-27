@@ -243,24 +243,11 @@ export class SocketGateway
     await this.messageService.onMessageReceived(client, this.server, message);
   }
 
-  @SubscribeMessage(ClientToServerEvent.DebugMode)
-  handleDebugMode(client: Socket, debugMode: boolean) {
-    if (this.blockSpectator(client)) return;
-    this.gameService.handleDebugMode(debugMode, client);
-  }
-
   @SubscribeMessage(ClientToServerEvent.PlayerNavigation)
   handlePlayerNavigation(client: Socket, path: Position[]) {
     if (this.blockSpectator(client)) return;
     const room = this.roomService.getRoom(client);
     this.gameService.processNavigation(room, path, client);
-  }
-
-  @SubscribeMessage(ClientToServerEvent.TeleportPlayer)
-  handleTeleportPlayer(client: Socket, position: Position) {
-    if (this.blockSpectator(client)) return;
-    const room = this.roomService.getRoom(client);
-    this.gameService.processTeleportation(room, position);
   }
 
   @SubscribeMessage(ClientToServerEvent.DoorAction)

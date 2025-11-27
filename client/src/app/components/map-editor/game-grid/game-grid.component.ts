@@ -425,6 +425,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   removeOnRightClick(event: MouseEvent, row: number, col: number) {
+    if(!this.gameCreationService.isModifiable) return;
     this.tilesGrid = this.gameObjectService.removeOnRightClick(event, {
       position: {x: row, y: col},
       tiles: this.tilesGrid,
@@ -435,11 +436,8 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
 
   handleRightClick(event: MouseEvent, row: number, col: number) {
     event.preventDefault();
-    const result = this.gameCreationService.rightClick(
-      {x: row, y: col},
-      this.hasStarted,
-      this.isActivePlayer
-    );
+    if (this.gameCreationService.isModifiable) return;
+    const result = this.gameCreationService.rightClick({x: row, y: col});
     this.isMoving = result[0];
     this.tileInfoVisible = result[1];
   }
@@ -454,6 +452,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
 
   onTileClick(row: number, col: number) {
     if (this.previousTileCheck({row, col})) return;
+    if (!this.gameCreationService.isModifiable) return;
     this.tilesGrid = this.gameObjectService.handleTileClick(
       {row, col},
       this.tilesGrid,

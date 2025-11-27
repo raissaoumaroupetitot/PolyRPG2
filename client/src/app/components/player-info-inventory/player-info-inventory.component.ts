@@ -83,6 +83,7 @@ export class PlayerInfoInventoryComponent implements OnInit {
         const isPlayer = eliminatedPlayer.uid === this.player.uid;
         if (isPlayer) {
           this.player = eliminatedPlayer;
+          this.player.position = { x: 100, y: 100 };
           this.actionPointsArray = Array(this.player.attributes.actionPoints);
           this.movementPointsArray = Array(
             this.player.attributes.movementPointsLeft

@@ -35,7 +35,6 @@ export class NavigationService {
   fastestPath: Position[] = [];
   initialPositions: Position[] = [];
   positions: number[][];
-  isDebugMode: boolean = false;
   reachableTiles: Position[];
   objects: number[][];
   room: Room;
