@@ -379,7 +379,8 @@ export class CombatService {
       room,
       combatPlayers,
       PlayerStatType.DamageDealt,
-      PlayerStatType.DamageTaken
+      PlayerStatType.DamageTaken,
+      damageDealt
     );
     this.emitToCombatPlayers(combatPlayers, ServerToClientEvent.AttackSuccess, {
       attacker: combatPlayers.attacker,
@@ -490,13 +491,19 @@ export class CombatService {
     room: Room,
     players: CombatPlayers,
     attr1: string,
-    attr2: string
+    attr2: string,
+    dmgDealt?: number
   ): Player | null {
     const attacker = room.listPlayers.find((p) => p.id === players.attacker.id);
     const defender = room.listPlayers.find((p) => p.id === players.defender.id);
     if (attacker && defender) {
-      attacker.postGameStats[attr1 as keyof Player["postGameStats"]]++;
-      defender.postGameStats[attr2 as keyof Player["postGameStats"]]++;
+      if(dmgDealt) {
+        attacker.postGameStats.damageTaken += dmgDealt;
+        defender.postGameStats.damageDealt += dmgDealt;
+      } else {
+        attacker.postGameStats[attr1 as keyof Player["postGameStats"]]++;
+        defender.postGameStats[attr2 as keyof Player["postGameStats"]]++;
+      }
       return attacker;
     }
     return null;
