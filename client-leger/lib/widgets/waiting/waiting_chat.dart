@@ -243,36 +243,37 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   }
 
   Widget _buildAvatar(String username) {
+    const double avatarRadius = 17;
     final url = _avatarsByUsername[username.toLowerCase()] ?? _selfAvatarUrl;
     final safe = (url ?? '').trim();
     if (safe.isEmpty) {
-      return const CircleAvatar(
-        radius: 14,
+      return CircleAvatar(
+        radius: avatarRadius,
         backgroundColor: Colors.black26,
-        child: Icon(Icons.person, size: 16, color: Colors.white70),
+        child: const Icon(Icons.person, size: 20, color: Colors.white70),
       );
     }
     final isNetwork = safe.startsWith('http://') || safe.startsWith('https://');
     if (isNetwork) {
       return CircleAvatar(
-        radius: 14,
+        radius: avatarRadius,
         backgroundColor: Colors.black26,
         child: ClipOval(
           child: CachedNetworkImage(
             imageUrl: safe,
-            width: 28,
-            height: 28,
+            width: avatarRadius * 2,
+            height: avatarRadius * 2,
             fit: BoxFit.cover,
             placeholder: (_, __) =>
-                const Icon(Icons.person, size: 16, color: Colors.white38),
+                const Icon(Icons.person, size: 20, color: Colors.white38),
             errorWidget: (_, __, ___) =>
-                const Icon(Icons.person_off, size: 16, color: Colors.white54),
+                const Icon(Icons.person_off, size: 20, color: Colors.white54),
           ),
         ),
       );
     }
     return CircleAvatar(
-      radius: 14,
+      radius: avatarRadius,
       backgroundColor: Colors.black26,
       backgroundImage: AssetImage(safe),
       onBackgroundImageError: (_, __) {},
