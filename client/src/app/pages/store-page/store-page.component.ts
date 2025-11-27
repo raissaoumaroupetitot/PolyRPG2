@@ -101,7 +101,6 @@ export class StorePageComponent implements OnInit {
         }
     }
 
-    // TODO: TEMPORARY
     addFunds() {
         this.userAccountService.adjustBalance(100);
     }
