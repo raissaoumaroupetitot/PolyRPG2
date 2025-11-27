@@ -286,6 +286,13 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
         '${m.timestamp.toLocal().hour.toString().padLeft(2, '0')}:'
         '${m.timestamp.toLocal().minute.toString().padLeft(2, '0')}:'
         '${m.timestamp.toLocal().second.toString().padLeft(2, '0')}';
+    final String displayName = (() {
+      final name = (m.username).toString().trim();
+      if (widget.reactionsGrid && name.length > 10) {
+        return name.substring(0, 10) + '...';
+      }
+      return name;
+    })();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
@@ -313,13 +320,15 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        m.username,
+                        displayName,
                         style: TextStyle(
                           color: palette.primary,
                           fontWeight: FontWeight.bold,
                           fontFamily: FontFamily.PAPYRUS,
                           fontSize: 16,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
