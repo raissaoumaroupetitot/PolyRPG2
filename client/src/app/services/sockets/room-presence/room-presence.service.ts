@@ -8,6 +8,8 @@ export class RoomPresenceService {
 
   private currentRoomIdSubject = new BehaviorSubject<string | null>(null);
   currentRoomId$ = this.currentRoomIdSubject.asObservable();
+  private isSpectatorSubject = new BehaviorSubject<boolean>(false);
+  isSpectator$ = this.isSpectatorSubject.asObservable();
 
   constructor(private socketService: SocketCommunicationService) {
     this.registerSocketEvents();
@@ -28,5 +30,9 @@ export class RoomPresenceService {
 
   getCurrentRoomId(): string | null {
     return this.currentRoomIdSubject.value;
+  }
+
+  setSpectatorStatus(isSpectator: boolean) {
+    this.isSpectatorSubject.next(isSpectator);
   }
 }

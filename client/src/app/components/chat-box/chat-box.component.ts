@@ -107,12 +107,12 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
             });
         }
 
-  this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
-    const expectedType = this.isSpectator ? MessageType.SPECTATOR : MessageType.ROOM;
-    if (type === expectedType && message.roomId === this.roomCode) {
-      this.messages.push(message);
-    }
-  });
+        this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
+            const expectedType = this.isSpectator ? MessageType.SPECTATOR : MessageType.ROOM;
+            if (type === expectedType && message.roomId === this.roomCode) {
+            this.messages.push(message);
+            }
+        });
 
         this.chatService.onLogReceived((message: LogMessage) => {
             const translatedMessage = this.translateLogMessage(message.message);

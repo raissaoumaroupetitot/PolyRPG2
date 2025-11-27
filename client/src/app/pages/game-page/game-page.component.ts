@@ -32,6 +32,7 @@ import {
   ServerToClientEvent,
 } from "@common/socket.events";
 import { TranslateModule } from "@ngx-translate/core";
+import { RoomPresenceService } from "@app/services/sockets/room-presence/room-presence.service";
 
 @Component({
   selector: "app-game-page",
@@ -80,7 +81,8 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
     private socketCommunicationService: SocketCommunicationService,
     private combatService: CombatService,
     private navigationService: NavigationService,
-    private gameService: GameService
+    private gameService: GameService,
+    private roomPresenceService: RoomPresenceService
   ) {
     this.mapName = this.gameCreationService.loadedMapName;
     this.mapDimensions = this.findMapDimensions();
@@ -173,6 +175,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
         this.socketCommunicationService.once<boolean>(ServerToClientEvent.SpectatorStatus, (isSpectator: boolean) => {
             this._isSpectator = isSpectator;
             this.combatService.isSpectator = this._isSpectator;
+            this.roomPresenceService.setSpectatorStatus(isSpectator);
         });
     }
 

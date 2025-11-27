@@ -68,6 +68,8 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
 
     isSearchDialogOpen = false;
     isBlockedDialogOpen = false;
+    isSpectator = false;
+    currentRoomId: string | null = null;
 
     selectedChannel: PrivateRoom | null = null;
     openDialogType: UserListType = UserListType.None;
@@ -170,6 +172,9 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
                 }
             })
         );
+        this.roomPresenceService.currentRoomId$.subscribe(id => {
+            this.currentRoomId = id;
+        });
     }
 
     ngOnChanges() {
@@ -386,6 +391,9 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         else channel.type = 'room';
 
         this.selectedChannel = channel;
+        this.roomPresenceService.isSpectator$.subscribe(isSpectator => {
+            this.isSpectator = isSpectator;
+        });
         this.updateContentMargin();
     }
 
@@ -494,7 +502,6 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
             this.forceHighlightGeneral();
         }
     }
-
 
 }
 

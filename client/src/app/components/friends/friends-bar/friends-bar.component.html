@@ -12,7 +12,8 @@
     <app-global-chat-box />
   } @else if (selectedChannel?.type === "room") {
     <app-chat-box
-      [roomCode]="selectedChannel?.roomId"
+      [roomCode]="currentRoomId"
+      [isSpectator]="isSpectator"
       [isToggleable]="false"
       [isSidebarChannel]="true"
     />
