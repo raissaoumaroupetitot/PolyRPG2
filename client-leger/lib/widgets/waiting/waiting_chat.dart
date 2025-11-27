@@ -303,21 +303,22 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
                   Row(
                     children: [
                       Text(
+                        time,
+                        style: const TextStyle(
+                          color: Color.fromRGBO(167, 167, 167, 1),
+                          fontWeight: FontWeight.bold,
+                          fontFamily: FontFamily.PAPYRUS,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
                         m.username,
                         style: TextStyle(
                           color: palette.primary,
                           fontWeight: FontWeight.bold,
                           fontFamily: FontFamily.PAPYRUS,
                           fontSize: 16,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        time,
-                        style: const TextStyle(
-                          color: Color.fromRGBO(167, 167, 167, 1),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
                         ),
                       ),
                     ],
