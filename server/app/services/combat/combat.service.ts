@@ -123,11 +123,10 @@ export class CombatService {
     }
 
   handleDisconnectedPlayer(client: Socket, room: Room) {
-    if (this.isInCombat(client)) {
-      this.manageCombatPlayerDisconnection(client, room);
-    }
+    const isInCombat = this.isInCombat(client);
+    if (isInCombat) this.manageCombatPlayerDisconnection(client, room);
     this.gameService.leavePlayerFromGame(room.roomId, client);
-
+    if (isInCombat) this.gameService.updatePlayerRecordAfterDisconnectionDuringCombat(room.roomId, client.data.userId);
     if (!this.getServer().sockets.adapter.rooms.get(room.roomId)) {
       this.gameService.stopGameTimers(room);
     }
@@ -656,7 +655,7 @@ export class CombatService {
       { winner, loser },
             room.roomId
     );
-    this.gameService.handleQuickElimination(room, loser);
+    this.gameService.handleQuickElimination(room.roomId, loser.uid);
     this.handleCombatWon(winner, room);
 
   }

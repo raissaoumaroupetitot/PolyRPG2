@@ -98,7 +98,7 @@ export class GameService {
       room.gameStatus === GameStatus.Started &&
       room.dropInEnabled
     ) {
-      this.handlePlayerDropIn(room, player, socket);
+     setTimeout(() => this.handlePlayerDropIn(room, player, socket), 1000);
     } else {
       this.handleRegularPlayerJoin(room, socket, isAdmin);
     }
@@ -125,6 +125,9 @@ export class GameService {
 
   private handlePlayerDropIn(room: Room, player: Player, socket: Socket): void {
     this.matchService.assignPlayerToAvailableSpawnPoint(socket);
+    if (player.status === Status.Disconnected) {
+      player.position = DISCONNECTED_POSITION;
+    }
     this.updatePlayerRecordAfterDropIn(room, player, Date.now());
     this.sortPlayersBySpeed(room);
     room.navigation = new Navigation(
@@ -331,7 +334,6 @@ export class GameService {
     }
 
     record.dropIns.push(dropInTime);
-    room.playersRecords.set(player.uid, record as PlayerRecord);
 
     // Restore player state from record
     if (player.status === Status.Disconnected) {
@@ -347,6 +349,8 @@ export class GameService {
     player.postGameStats = record.postGameStats;
     player.status = record.status;
     player.assignedChallenge = record.assignedChallenge;
+    room.playersRecords.set(player.uid, record as PlayerRecord);
+  
   }
 
   selectedAvatar(room: Room, avatar: Avatar, socket: Socket) {
@@ -615,7 +619,7 @@ export class GameService {
 
   incrementChallengesCompletedForPlayers(players: Player[]) {
       for (const player of players) {
-          if (player.uid && this.isChallengeAchieved(player)) {
+          if (player.uid && !player.uid.startsWith("bot-") && this.isChallengeAchieved(player)) {
               this.userStatisticsService.incrementChallengesCompleted(player.uid);
           }
       }
@@ -645,7 +649,7 @@ export class GameService {
     if (!room) return;
 
     const activePlayers = room.listPlayers.filter(
-      (player) => player.status !== Status.Disconnected && player.status !== Status.Bot
+      (player) => player.status !== Status.Disconnected
     );
 
     if (activePlayers.length === 1) {
@@ -740,13 +744,16 @@ export class GameService {
       (player) =>
         player.status === Status.Player || player.status === Status.Admin
     );
-    if (!host) return;
-    this.getServer().to(host.id).emit(ServerToClientEvent.TurnEnded);
-    this.emitEventToRoom(
-      room.roomId,
-      ServerToClientEvent.UpdateVisual,
-      room.listPlayers
-    );
+    if (host) {
+      this.getServer().to(host.id).emit(ServerToClientEvent.TurnEnded);
+      this.emitEventToRoom(
+        room.roomId,
+        ServerToClientEvent.UpdateVisual,
+        room.listPlayers
+      );
+    } else {
+      this.onStartTurn(room);
+    }
 
     room.navigation.isBot = activePlayer.status === Status.Bot;
     const reachability = room.navigation.findReachableTiles(activePlayer, room);
@@ -775,7 +782,8 @@ export class GameService {
       bot.attributes.atkDiceMax === HIGH_ATTRIBUTE
         ? DEFAULT_ATTRIBUTE
         : HIGH_ATTRIBUTE;
-
+    bot.attributes.initialHp = bot.attributes.currentHp;
+    bot.attributes.initialSpeed = bot.attributes.speed;
     return bot;
   }
 
@@ -1277,10 +1285,14 @@ export class GameService {
   }
 
   private isLastPlayer(room: Room) {
-    const realPlayers = room.listPlayers.filter(
+    const activePlayers = room.listPlayers.filter(
       (player) => player.status !== Status.Disconnected
     );
-    return realPlayers.length === SINGLE_PLAYER;
+   if (activePlayers.length === SINGLE_PLAYER) return true;
+   const botPlayers = room.listPlayers.filter(
+    (player) => player.uid.startsWith("bot-")
+  );
+    return room.listPlayers.length - botPlayers.length <= 1;
   }
 
   private isCodeFormatValid(roomCode: string): boolean {
@@ -1633,37 +1645,46 @@ export class GameService {
     }
   }
 
-  handleQuickElimination(room: Room, loser: Player) {
-    if (room.quickEliminationEnabled) {
-      if (loser.status === Status.Bot) this.handleBotElimination(room, loser);
-      else {
-        const loserSocket = this.getServer().sockets.sockets.get(loser.id);
-        this.handlePlayerElimination(room, loserSocket);
-      }
-      loser.position = DISCONNECTED_POSITION;
-      loser.attributes.currentHp = 0;
-      loser.attributes.movementPointsLeft = 0;
-      loser.attributes.speed = 0;
-      this.emitEventToRoom(
-        room.roomId,
-        ServerToClientEvent.UpdateAllPlayers,
+  handleQuickElimination(roomId: string, loserUid: string) {
+    const room = this.roomService.getRoomById(roomId);
+    if (!room.quickEliminationEnabled) return;
+    const loser = room.listPlayers.find((player) => player.uid === loserUid);
+    loser.position = DISCONNECTED_POSITION;
+    loser.attributes.currentHp = 0;
+    loser.attributes.movementPointsLeft = 0;
+    loser.attributes.speed = 0;
+    loser.attributes.actionPoints = 0;
+    this.sortPlayersBySpeed(room);
+    room.navigation = new Navigation(
+        room.gameMap,
+        room.gameMap.itemPlacement,
         room.listPlayers
       );
-        this.emitEventToRoom(
-          room.roomId,
-          ServerToClientEvent.UpdateVisual,
-          room.listPlayers
-        );
-         this.emitEventToRoom(
-           room.roomId,
-           ServerToClientEvent.UpdatePlayerList,
-           room.listPlayers
-         );
+
+    if (loser.status === Status.Bot) this.handleBotElimination(room, loser);
+    else {
+      const loserSocket = this.getServer().sockets.sockets.get(loser.id);
+      this.handlePlayerElimination(room, loserSocket);
     }
+    this.emitEventToRoom(
+      room.roomId,
+      ServerToClientEvent.UpdateAllPlayers,
+      room.listPlayers
+    );
+    this.emitEventToRoom(
+      room.roomId,
+      ServerToClientEvent.UpdateVisual,
+      room.listPlayers
+    );
+    this.emitEventToRoom(
+      room.roomId,
+      ServerToClientEvent.UpdatePlayerList,
+      room.listPlayers
+    );
   }
+
   private handlePlayerElimination(room: Room, socket: Socket) {
     const disconnectedPlayer = this.getPlayerById(room, socket);
-    this.placeItemsOnGround(room, disconnectedPlayer);
     this.handleTurnAfterElimination(room, socket, disconnectedPlayer);
     disconnectedPlayer.status = Status.Disconnected;
 
@@ -1704,5 +1725,32 @@ export class GameService {
       ServerToClientEvent.PlayerEliminated,
       bot
     );
+  }
+
+  updatePlayerRecordAfterDisconnectionDuringCombat(roomId:string,loserUid:string){
+    const room = this.getRoomById(roomId);
+    const playerRecord = room.playersRecords?.get(loserUid);
+    if(playerRecord){
+      this.logger.error(" YOOOOO playerRecord",playerRecord.status)
+      playerRecord.status = Status.Disconnected;
+      playerRecord.attributes.currentHp = 0;
+      playerRecord.attributes.movementPointsLeft = 0;
+      playerRecord.attributes.speed = 0;
+      playerRecord.attributes.actionPoints = 0;
+      this.logger.error(" YAAAA ", playerRecord.status)
+      room.playersRecords?.set(loserUid, playerRecord as PlayerRecord);
+      this.sortPlayersBySpeed(room);
+      room.navigation = new Navigation(room.gameMap, room.gameMap.itemPlacement, room.listPlayers);
+      this.emitEventToRoom(
+        room.roomId,
+        ServerToClientEvent.UpdatePlayerList,
+        room.listPlayers
+      );
+      this.emitEventToRoom(
+      room.roomId,
+      ServerToClientEvent.UpdateVisual,
+      room.listPlayers
+    );
+    }
   }
 }
