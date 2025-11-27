@@ -49,6 +49,7 @@ export class GameObjectService implements OnDestroy {
     }
 
     handleTileClick(position: MapPosition, tiles: number[][], selectedTile: string) {
+        console.log("selected tile", selectedTile);
         this.tileService.setTile(selectedTile, position.row, position.col, tiles);
         this.handleGameObjectOnTile(position, tiles);
         return tiles;

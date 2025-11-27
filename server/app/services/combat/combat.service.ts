@@ -1,5 +1,6 @@
 import {
   DEFAULT_COMBAT_RESULT,
+  DISCONNECTED_POSITION,
   END_COMBAT_DELAY,
   EVASION_SUCCESS_RATE,
   FIGHT_TIME,
@@ -123,11 +124,10 @@ export class CombatService {
     }
 
   handleDisconnectedPlayer(client: Socket, room: Room) {
-    if (this.isInCombat(client)) {
-      this.manageCombatPlayerDisconnection(client, room);
-    }
+    const isInCombat = this.isInCombat(client);
+    if (isInCombat) this.manageCombatPlayerDisconnection(client, room);
     this.gameService.leavePlayerFromGame(room.roomId, client);
-
+    if (isInCombat) this.gameService.updatePlayerRecordAfterDisconnectionDuringCombat(room.roomId, client.data.userId);
     if (!this.getServer().sockets.adapter.rooms.get(room.roomId)) {
       this.gameService.stopGameTimers(room);
     }
@@ -643,6 +643,7 @@ export class CombatService {
   }
 
   private resetPlayerIcePenalty(room: Room, player: Player) {
+    if(player.position === DISCONNECTED_POSITION) return;
     if (
       room.gameMap.tiles[player.position.x][player.position.y] === TileType.Ice
     ) {
@@ -663,7 +664,7 @@ export class CombatService {
       { winner, loser },
             room.roomId
     );
-    this.gameService.handleQuickElimination(room, loser);
+    this.gameService.handleQuickElimination(room.roomId, loser.uid);
     this.handleCombatWon(winner, room);
 
   }
