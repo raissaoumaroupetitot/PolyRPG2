@@ -498,8 +498,8 @@ export class CombatService {
     const defender = room.listPlayers.find((p) => p.id === players.defender.id);
     if (attacker && defender) {
       if(dmgDealt) {
-        attacker.postGameStats.damageTaken += dmgDealt;
-        defender.postGameStats.damageDealt += dmgDealt;
+        attacker.postGameStats.damageDealt += dmgDealt;
+        defender.postGameStats.damageTaken += dmgDealt;
       } else {
         attacker.postGameStats[attr1 as keyof Player["postGameStats"]]++;
         defender.postGameStats[attr2 as keyof Player["postGameStats"]]++;
