@@ -180,6 +180,9 @@ class _PostGameLobbyState extends State<PostGameLobby> {
 
   @override
   Widget build(BuildContext context) {
+    final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
+    final hideSidePanels = isKeyboardVisible;
+
     return ValueListenableBuilder<ThemePalette>(
       valueListenable: ThemeConfig.palette,
       builder: (context, palette, _) {
@@ -216,11 +219,14 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                         child: Column(
                           children: [
                             SizedBox(height: 32),
-                            _buildBalanceVariation(palette),
+                            if (!hideSidePanels)
+                              _buildBalanceVariation(palette),
                             SizedBox(height: 20),
-                            _buildGlobalStats(palette),
-                            // Spacer(),
-                            SizedBox(height: 30),
+
+                            if (!hideSidePanels) SizedBox(height: 20),
+
+                            if (!hideSidePanels) _buildGlobalStats(palette),
+                            SizedBox(height: 10),
                             Expanded(
                               child: Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 20),

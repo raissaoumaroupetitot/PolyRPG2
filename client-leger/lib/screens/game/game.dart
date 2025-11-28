@@ -144,6 +144,9 @@ class _GameState extends State<Game> {
 
   @override
   Widget build(BuildContext context) {
+    final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
+    final hideSidePanels = isKeyboardVisible;
+
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -163,11 +166,12 @@ class _GameState extends State<Game> {
               child: Column(
                 children: [
                   const SizedBox(height: 20),
-                  PlayerInfoInventory(
-                    gameRoomService: widget.gameRoomService,
-                    room: widget.room,
-                  ),
 
+                  if (!hideSidePanels)
+                    PlayerInfoInventory(
+                      gameRoomService: widget.gameRoomService,
+                      room: widget.room,
+                    ),
                   Flexible(
                     fit: FlexFit.loose,
                     child: Container(
@@ -342,31 +346,33 @@ class _GameState extends State<Game> {
                         );
                       },
                     ),
-                    StreamBuilder<List<Player>?>(
-                      stream: widget.gameRoomService.listPlayers$,
-                      builder: (context, snapshot) {
-                        final localPlayer = widget.gameRoomService
-                            .getLocalPlayer();
-                        final challenge =
-                            localPlayer?.assignedChallenge ??
-                            ChallengesConstants().fakeChallenge;
-                        final currentValue = ChallengeService.getChallengeValue(
-                          localPlayer,
-                        );
+                    if (!hideSidePanels)
+                      StreamBuilder<List<Player>?>(
+                        stream: widget.gameRoomService.listPlayers$,
+                        builder: (context, snapshot) {
+                          final localPlayer = widget.gameRoomService
+                              .getLocalPlayer();
+                          final challenge =
+                              localPlayer?.assignedChallenge ??
+                              ChallengesConstants().fakeChallenge;
+                          final currentValue =
+                              ChallengeService.getChallengeValue(localPlayer);
 
-                        return ChallengeCard(
-                          challenge: challenge,
-                          currentValue: currentValue,
-                        );
-                      },
-                    ),
+                          return ChallengeCard(
+                            challenge: challenge,
+                            currentValue: currentValue,
+                          );
+                        },
+                      ),
+
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        IngamePlayerSidebar(
-                          gameRoomService: widget.gameRoomService,
-                          room: widget.room,
-                        ),
+                        if (!hideSidePanels)
+                          IngamePlayerSidebar(
+                            gameRoomService: widget.gameRoomService,
+                            room: widget.room,
+                          ),
                         TurnActions(
                           gameRoomService: widget.gameRoomService,
                           timeRemainingBeforeTurn: timeRemaining,
