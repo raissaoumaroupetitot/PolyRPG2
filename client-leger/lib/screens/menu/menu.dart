@@ -133,7 +133,7 @@ class _MenuPageState extends State<MenuPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  const SizedBox(height: 70),
+                                  const SizedBox(height: 55),
                                   Image.asset(
                                     'assets/images/logo/Age_Of_Mythology.png',
                                     width: 500,

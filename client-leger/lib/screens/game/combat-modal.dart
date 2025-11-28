@@ -6,6 +6,7 @@ import 'package:client_leger/services/combat/combat.dart';
 import 'package:client_leger/widgets/combat/combat_stats_bar.dart';
 import 'package:client_leger/widgets/combat/circular_timer_turn.dart';
 import 'package:client_leger/widgets/combat/dice.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class CombatModalWidget extends StatefulWidget {
   final VoidCallback onClose;
@@ -296,7 +297,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
         ),
         SizedBox(height: 8),
         Text(
-          'Evade Points: ${evasions.length}',
+          'GAME.COMBAT.EVADE_POINTS_REMAINING'.tr() + ' ${evasions.length}',
           style: TextStyle(
             fontFamily: 'Papyrus',
             fontSize: 16,
@@ -341,14 +342,15 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        _buildActionButton(
-          label: 'EVADE',
-          imagePath: 'assets/images/icones/evade.png',
-          onPressed: () {
-            _combatService.triggerEvade();
-          },
-          isEnabled: _combatService.canEvade(),
-        ),
+        if (!_combatService.isLocalPlayerEliminated)
+          _buildActionButton(
+            label: 'GAME.COMBAT.EVADE',
+            imagePath: 'assets/images/icones/evade.png',
+            onPressed: () {
+              _combatService.triggerEvade();
+            },
+            isEnabled: _combatService.canEvade(),
+          ),
         Container(
           width: MediaQuery.of(context).size.width * 0.38,
           height: MediaQuery.of(context).size.height * 0.12,
@@ -368,14 +370,15 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
             ),
           ),
         ),
-        _buildActionButton(
-          label: 'ATTACK',
-          imagePath: 'assets/images/icones/action.png',
-          onPressed: () {
-            _combatService.triggerAttack();
-          },
-          isEnabled: _combatService.canAttack(),
-        ),
+        if (!_combatService.isLocalPlayerEliminated)
+          _buildActionButton(
+            label: 'GAME.COMBAT.ATTACK',
+            imagePath: 'assets/images/icones/action.png',
+            onPressed: () {
+              _combatService.triggerAttack();
+            },
+            isEnabled: _combatService.canAttack(),
+          ),
       ],
     );
   }
@@ -390,7 +393,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          label,
+          label.tr(),
           style: TextStyle(
             fontFamily: 'Papyrus',
             fontSize: 20,

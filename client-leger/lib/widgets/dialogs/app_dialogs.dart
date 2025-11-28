@@ -78,7 +78,8 @@ class AppDialogs {
                             children: [
                               Expanded(
                                 child: Text(
-                                  title,
+                                  title.tr(),
+                                  textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: palette.invertedTextColor,
                                     fontSize: 18,
@@ -100,7 +101,7 @@ class AppDialogs {
                             vertical: 16,
                           ),
                           child: Text(
-                            message,
+                            message.tr(),
                             style: TextStyle(
                               color: palette.mainTextColor,
                               fontSize: 16,
@@ -209,7 +210,7 @@ class AppDialogs {
                             children: [
                               Expanded(
                                 child: Text(
-                                  title,
+                                  title.tr(),
                                   style: TextStyle(
                                     color: palette.invertedTextColor,
                                     fontSize: 18,
@@ -231,7 +232,7 @@ class AppDialogs {
                             vertical: 16,
                           ),
                           child: Text(
-                            message,
+                            message.tr(),
                             style: TextStyle(
                               color: palette.mainTextColor,
                               fontSize: 16,

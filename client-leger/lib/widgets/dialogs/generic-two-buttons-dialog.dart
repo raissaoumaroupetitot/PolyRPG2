@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
@@ -172,10 +173,10 @@ Future<bool> showGenericConfirmationDialog({
     context: context,
     barrierDismissible: false,
     builder: (_) => GenericConfirmationDialog(
-      title: title,
-      message: message,
-      cancelText: cancelText,
-      confirmText: confirmText,
+      title: title.tr(),
+      message: message.tr(),
+      cancelText: cancelText.tr(),
+      confirmText: confirmText.tr(),
     ),
   );
 

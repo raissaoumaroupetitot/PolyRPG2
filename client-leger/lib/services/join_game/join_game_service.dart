@@ -131,18 +131,18 @@ class JoinGameService {
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
-        title: const Text('Partie verrouillée'),
+        title: Text('DIALOG.TITLE.ADD_BOT_WHEN_LOCKED').tr(),
         content: const Text(
           'Veuillez réessayer plus tard ou retourner au menu principal ',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, 'stay'),
-            child: const Text('Rester'),
+            child: const Text('DIALOG.STAY').tr(),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, 'leave'),
-            child: const Text('Quitter'),
+            child: const Text('DIALOG.QUIT').tr(),
           ),
         ],
       ),
@@ -202,7 +202,7 @@ class JoinGameService {
       'spawnPosition': {'x': -1, 'y': -1},
       'behavior': 'sentient',
       'collectedItems': <dynamic>[],
-      'assignedChallenge': ChallengesConstants().fakeChallenge
+      'assignedChallenge': ChallengesConstants().fakeChallenge,
     };
   }
 

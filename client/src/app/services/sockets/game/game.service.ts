@@ -414,8 +414,10 @@ export class GameService {
     };
     this.openDialog({
       title: DialogTitle.ItemExchange,
-      messages: [`Quel objet voulez échangé pour celui-ci: ${foundItem?.name}`],
-      options: [],
+      messages: [
+        `Quel objet voulez échanger pour celui-ci : ${this.translateService.instant(foundItem?.name)}`
+      ],
+            options: [],
       confirm: false,
       itemSwap,
     }).subscribe(() => {
