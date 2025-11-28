@@ -7,6 +7,7 @@ import 'package:easy_localization/easy_localization.dart';
 class UserCard extends StatelessWidget {
   final String username;
   final String avatarUrl;
+  final bool isConnected;
   final VoidCallback? onAddFriend;
   final VoidCallback? onRemoveFriend;
   final VoidCallback? onBlock;
@@ -18,6 +19,7 @@ class UserCard extends StatelessWidget {
     super.key,
     required this.username,
     required this.avatarUrl,
+    this.isConnected = false,
     this.onAddFriend,
     this.onRemoveFriend,
     this.onBlock,
@@ -48,11 +50,29 @@ class UserCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 30,
-                  backgroundImage: imageProvider,
-                  backgroundColor: Colors.black12,
-                  onBackgroundImageError: (_, __) {},
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    CircleAvatar(
+                      radius: 30,
+                      backgroundImage: imageProvider,
+                      backgroundColor: Colors.black12,
+                      onBackgroundImageError: (_, __) {},
+                    ),
+                    Positioned(
+                      bottom: -1,
+                      right: -1,
+                      child: Container(
+                        width: 17,
+                        height: 17,
+                        decoration: BoxDecoration(
+                          color: isConnected ? Colors.green : Colors.red,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.black, width: 1),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
 
                 const SizedBox(width: 20),

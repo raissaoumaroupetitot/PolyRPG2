@@ -47,7 +47,9 @@ class FriendsChannelState extends State<FriendsChannel> {
     return AppDialogs.showConfirm(
       context: context,
       title: 'FRIENDS.REMOVE_FRIEND_TITLE'.tr(),
-      message: 'FRIENDS.REMOVE_FRIEND_MESSAGE'.tr(namedArgs: {'username': username}),
+      message: 'FRIENDS.REMOVE_FRIEND_MESSAGE'.tr(
+        namedArgs: {'username': username},
+      ),
     );
   }
 
@@ -56,7 +58,9 @@ class FriendsChannelState extends State<FriendsChannel> {
     return AppDialogs.showConfirm(
       context: context,
       title: 'FRIENDS.BLOCK_USER_TITLE'.tr(),
-      message: 'FRIENDS.BLOCK_USER_MESSAGE_FRIEND'.tr(namedArgs: {'username': username}),
+      message: 'FRIENDS.BLOCK_USER_MESSAGE_FRIEND'.tr(
+        namedArgs: {'username': username},
+      ),
     );
   }
 
@@ -433,11 +437,14 @@ class FriendsChannelState extends State<FriendsChannel> {
                               const SizedBox(height: 6),
                           itemBuilder: (context, index) {
                             final f = _friends[index];
-                            final username = (f['username'] ?? 'FRIENDS.NO_FRIENDS'.tr())
-                                .toString();
+                            final username =
+                                (f['username'] ?? 'FRIENDS.NO_FRIENDS'.tr())
+                                    .toString();
                             final avatarUrl =
                                 (f['avatarURL'] ?? AppAssets.characters[0])
                                     .toString();
+                            final isConnected =
+                                (f['isConnected'] ?? false) == true;
                             return Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
@@ -445,6 +452,7 @@ class FriendsChannelState extends State<FriendsChannel> {
                               child: UserCard(
                                 username: username,
                                 avatarUrl: avatarUrl,
+                                isConnected: isConnected,
                                 onRemoveFriend: () {
                                   final uid = (f['uid'] ?? '').toString();
                                   _onRemoveFriend(
