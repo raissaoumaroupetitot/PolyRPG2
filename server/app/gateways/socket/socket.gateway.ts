@@ -1,15 +1,15 @@
-import { IMessage } from "@app/interfaces/message.interface";
-import { CombatService } from "@app/services/combat/combat.service";
-import { GameService } from "@app/services/game/game.service";
-import { MessageService } from "@app/services/message/message.service";
-import { RoomService } from "@app/services/room/room.service";
-import { UserService } from "@app/services/user/user.service";
+import {IMessage} from "@app/interfaces/message.interface";
+import {CombatService} from "@app/services/combat/combat.service";
+import {GameService} from "@app/services/game/game.service";
+import {MessageService} from "@app/services/message/message.service";
+import {RoomService} from "@app/services/room/room.service";
+import {UserService} from "@app/services/user/user.service";
 import {
   PrivateRoomService,
   CreatePrivateRoomDto,
   JoinPrivateRoomDto,
 } from "@app/services/private-room/private-room.service";
-import { Game } from "@common/interfaces/game";
+import {Game} from "@common/interfaces/game";
 import {
   Avatar,
   Behavior,
@@ -17,12 +17,9 @@ import {
   Position,
   Status,
 } from "@common/interfaces/player";
-import { ActionData } from "@common/interfaces/socket-data.interface";
-import {
-  ClientToServerEvent,
-  ServerToClientEvent,
-} from "@common/socket.events";
-import { Injectable, Logger, OnModuleInit, Inject } from "@nestjs/common";
+import {ActionData} from "@common/interfaces/socket-data.interface";
+import {ClientToServerEvent, ServerToClientEvent} from "@common/socket.events";
+import {Injectable, Logger, OnModuleInit, Inject} from "@nestjs/common";
 import {
   OnGatewayConnection,
   OnGatewayDisconnect,
@@ -30,12 +27,12 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from "@nestjs/websockets";
-import { Server, Socket } from "socket.io";
+import {Server, Socket} from "socket.io";
 import * as admin from "firebase-admin";
-import { GameAvailability, GameStatus, Room } from "@common/interfaces/room";
-import { FriendService } from "@app/services/friend/friend.service";
-import { ConnectedSocket, MessageBody } from "@nestjs/websockets/decorators";
-import { UserStatisticsService } from "@app/services/user-statistics/user-statistics.service";
+import {GameAvailability, GameStatus, Room} from "@common/interfaces/room";
+import {FriendService} from "@app/services/friend/friend.service";
+import {ConnectedSocket, MessageBody} from "@nestjs/websockets/decorators";
+import {UserStatisticsService} from "@app/services/user-statistics/user-statistics.service";
 
 @WebSocketGateway({cors: {origin: "*"}})
 @Injectable()
@@ -674,14 +671,15 @@ export class SocketGateway
     client.emit(ServerToClientEvent.AllUserStatistics, allStatistics);
   }
 
-  private getSocketByUid(uid: string): Socket | undefined {
+  private getSocketsByUid(uid: string): Socket[] {
     const sockets = this.server.sockets.sockets;
+    let userSockets = [];
     for (const [_, socket] of sockets) {
       if (socket.data.userId === uid) {
-        return socket;
+        userSockets.push(socket);
       }
     }
-    return undefined;
+    return userSockets;
   }
 
   onModuleInit() {
@@ -748,7 +746,10 @@ export class SocketGateway
 
   handleDisconnect(client: Socket) {
     const room = this.roomService.getRoom(client);
-    if (this.isAuthenticated(client)) {
+    if (
+      this.isAuthenticated(client) &&
+      this.getSocketsByUid(client.data.userId).length > 1
+    ) {
       this.userService.removeActiveUser(client.data.userId);
     }
     if (!room) {
@@ -793,7 +794,6 @@ export class SocketGateway
       socket.data.email = userAccount.email;
       socket.data.avatarURL = userAccount.avatarURL;
       socket.data.isAuthenticated = true;
-      this.userService.addActiveUser(decodedToken.uid);
       return true;
     } catch (error) {
       this.logger.error(
@@ -824,9 +824,9 @@ export class SocketGateway
     userId: string,
     data: {username: string; avatarURL: string; email: string}
   ) {
-    const socket = this.getSocketByUid(userId);
-    if (socket) {
+    const sockets = this.getSocketsByUid(userId);
+    sockets.forEach((socket) => {
       socket.data = {...socket.data, ...data};
-    }
+    });
   }
 }

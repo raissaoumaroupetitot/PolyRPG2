@@ -8,7 +8,6 @@ import { ThemePurchaseService } from "@app/services/user-account/theme-purchase/
 import { Theme } from "@common/interfaces/theme";
 import { TranslateModule } from "@ngx-translate/core";
 import { LanguageService } from "@app/services/user-account/language/language.service";
-import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
 
 interface MenuItem {
   route: string;
@@ -37,11 +36,9 @@ export class MainPageComponent implements OnInit {
     private themeService: ThemeService,
     private themePurchaseService: ThemePurchaseService,
     private languageService: LanguageService,
-    private socketCommunicationService: SocketCommunicationService
   ) {}
 
   async ngOnInit(): Promise<void> {
-    await this.socketCommunicationService.connect();
     try {
       const selectedBg = await this.backgroundService.getSelectedBackground();
       if (selectedBg) {
