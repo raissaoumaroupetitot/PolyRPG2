@@ -1,5 +1,8 @@
 <div class="post-game-lobby">
-    <app-header [title]="titre()"></app-header>
+    <app-header 
+        [title]="titre()"
+        [hasOnlyChat]="true"    
+    ></app-header>
     <div class="middle-container">
         @if(!isFriendsBarOpen) {
             <div class="left-container">

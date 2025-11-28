@@ -260,7 +260,8 @@
     "UNBLOCK": "Unblock",
     "BLOCK_SUCCESS": "User successfully blocked",
     "UNBLOCK_SUCCESS": "User successfully unblocked",
-    "BLOCKED_MESSAGE": "A user has blocked you"
+    "BLOCKED_MESSAGE": "A user has blocked you",
+    "LIST": "Friends List"
   },
   "USER": {
     "LOG_OUT": "Log Out",

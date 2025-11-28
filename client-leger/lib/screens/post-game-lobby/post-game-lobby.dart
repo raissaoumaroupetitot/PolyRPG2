@@ -192,6 +192,9 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                       ? "${'POST_GAME_LOBBY.TITLE'.tr()}: ${'POST_GAME_LOBBY.CTF'.tr()}"
                       : "${'POST_GAME_LOBBY.TITLE'.tr()}: ${'POST_GAME_LOBBY.CLASSIC'.tr()}",
                   showRankings: false,
+                  showShop: false,
+                  showSettings: false,
+                  showLogout: false,
                   showBack: false,
                   onBack: () => Navigator.of(context).maybePop(),
                   onTapShop: () {
