@@ -200,6 +200,15 @@ export class UserAccountService {
       }
     );
 
+      this.socketService.on(
+        ServerToClientEvent.FriendsUpdated,
+        (friends: UserAccount[]) => {
+          // console.log('Received friends response:', friends);
+          this.friendsSource.next(friends);
+        }
+      );
+
+
     this.socketService.on(
       ServerToClientEvent.FriendRequests,
       (friendRequests: UserAccount[]) => {
@@ -255,29 +264,40 @@ export class UserAccountService {
       }
     );
 
-    this.socketService.on(
-      ServerToClientEvent.FriendRequestSent,
-      (data: { receiverUid: string; result: any }) => {
-        // console.log('Friend request sent successfully:', data);
-      }
-    );
+  this.socketService.on(
+    ServerToClientEvent.FriendRequestSent,
+    (data: {receiverUid: string; result: any}) => {
+      // console.log('Friend request sent successfully:', data);
+      this.friendRequestSentSource.next(data); // ✅ Now emits to subscribers
+    }
+  );
 
-    this.socketService.on(
-      ServerToClientEvent.FriendRequestAccepted,
-      (data: { requesterUid: string; result: any }) => {
-        // console.log('Friend request accepted:', data);
-        this.getFriends();
-        this.getFriendRequests();
-      }
-    );
+  this.socketService.on(
+    ServerToClientEvent.FriendRequestAccepted,
+    (data: {requesterUid: string; result: any}) => {
+      // console.log('Friend request accepted:', data);
+      this.getFriends();
+      this.getFriendRequests();
+    }
+  );
 
-    this.socketService.on(
-      ServerToClientEvent.FriendRequestRejected,
-      (data: { requesterUid: string; result: any }) => {
-        // console.log('Friend request rejected:', data);
-        this.getFriendRequests();
-      }
-    );
+  this.socketService.on(
+    ServerToClientEvent.FriendRequestRejected,
+    (data: {requesterUid: string; result: any}) => {
+      console.log('Friend request rejected:', data);
+      this.friendRequestRejectedSource.next(data); // ✅ Now emits to subscribers
+      this.getFriendRequests();
+    }
+  );
+
+  this.socketService.on(
+    ServerToClientEvent.FriendRequestRejectedByUser,
+    (data: {rejecterUid: string}) => {
+      console.log("Friend request rejected:", data);
+      this.friendRequestRejectedByUserSource.next(data); // ✅ Now emits to subscribers
+      this.getAllUsers();
+    }
+  );
 
     this.socketService.on(
       ServerToClientEvent.FriendRemoved,

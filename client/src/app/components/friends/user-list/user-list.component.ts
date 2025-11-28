@@ -38,12 +38,12 @@ export class UserListComponent implements OnInit, OnDestroy {
     readonly X = X;
 
     ngOnInit() {
-        this.userAccountService.initSocketListeners();
+        // this.userAccountService.initSocketListeners();
         this.userAccountService.loadInitialData();
     }
 
     ngOnDestroy() {
-        this.userAccountService.removeSocketListeners();
+        // this.userAccountService.removeSocketListeners();
     }
 
     unfriendPlayer(user: UserAccount) {
