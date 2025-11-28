@@ -35,7 +35,6 @@ export class NavigationService {
   fastestPath: Position[] = [];
   initialPositions: Position[] = [];
   positions: number[][];
-  isDebugMode: boolean = false;
   reachableTiles: Position[];
   objects: number[][];
   room: Room;
@@ -111,16 +110,16 @@ export class NavigationService {
   }
 
   initializeObjects(objects: number[][]): void {
-    if (!this.room.dropInEnabled) {
-      for (let i = 0; i < this.objects.length; i++) {
-        for (let j = 0; j < this.objects[i].length; j++) {
-          if (this.objects[i][j] === ObjectType.Spawn) {
-            this.objects[i][j] = 0;
-            objects[i][j] = 0;
-          }
-        }
-      }
-    }
+    // if (!this.room.dropInEnabled) {
+    //   for (let i = 0; i < this.objects.length; i++) {
+    //     for (let j = 0; j < this.objects[i].length; j++) {
+    //       if (this.objects[i][j] === ObjectType.Spawn) {
+    //         this.objects[i][j] = 0;
+    //         objects[i][j] = 0;
+    //       }
+    //     }
+    //   }
+    // }
     this.setInitialPositions();
   }
 

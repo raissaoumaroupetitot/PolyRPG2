@@ -15,28 +15,25 @@ import {
   SimpleChanges,
   ViewChild,
 } from "@angular/core";
-import { MatDialog } from "@angular/material/dialog";
-import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
-import { TilePlayerInfoComponent } from "@app/components/tile-player-info/tile-player-info.component";
-import { MapPosition } from "@app/interfaces/map-position";
-import { GameCreationService } from "@app/services/game-creation/game-creation.service";
-import { GameObjectService } from "@app/services/game-object/game-object.service";
-import { GameTileInfoService } from "@app/services/game-tile-info/game-tile-info.service";
-import { MapValidatorService } from "@app/services/map-validator/map-validator.service";
-import { NavigationService } from "@app/services/navigation/navigation.service";
-import { GameService } from "@app/services/sockets/game/game.service";
-import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
-import { TileService } from "@app/services/tile/tile.service";
-import { ToolService } from "@app/services/tool/tool.service";
-import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
-import { ObjectType } from "@common/constants";
-import { Player, Position } from "@common/interfaces/player";
-import { Room } from "@common/interfaces/room";
-import { ActionData } from "@common/interfaces/socket-data.interface";
-import {
-  ClientToServerEvent,
-  ServerToClientEvent,
-} from "@common/socket.events";
+import {MatDialog} from "@angular/material/dialog";
+import {SimpleDialogComponent} from "@app/components/simple-dialog/simple-dialog.component";
+import {TilePlayerInfoComponent} from "@app/components/tile-player-info/tile-player-info.component";
+import {MapPosition} from "@app/interfaces/map-position";
+import {GameCreationService} from "@app/services/game-creation/game-creation.service";
+import {GameObjectService} from "@app/services/game-object/game-object.service";
+import {GameTileInfoService} from "@app/services/game-tile-info/game-tile-info.service";
+import {MapValidatorService} from "@app/services/map-validator/map-validator.service";
+import {NavigationService} from "@app/services/navigation/navigation.service";
+import {GameService} from "@app/services/sockets/game/game.service";
+import {SocketCommunicationService} from "@app/services/sockets/socket-communication/socket-communication.service";
+import {TileService} from "@app/services/tile/tile.service";
+import {ToolService} from "@app/services/tool/tool.service";
+import {UserAccountService} from "@app/services/user-account/user-account/user-account.service";
+import {ObjectType} from "@common/constants";
+import {Player, Position} from "@common/interfaces/player";
+import {Room} from "@common/interfaces/room";
+import {ActionData} from "@common/interfaces/socket-data.interface";
+import {ClientToServerEvent, ServerToClientEvent} from "@common/socket.events";
 @Component({
   selector: "app-game-grid",
   standalone: true,
@@ -163,7 +160,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
       (eliminatedPlayer: Player) => {
         this.gameCreationService.isModifiable = false;
         this.navigationService.removePlayer(eliminatedPlayer);
-        this.navigationService.reachableTiles = [];
+        if(this.gameService.getUserId() === eliminatedPlayer.uid) this.navigationService.reachableTiles = [];
       }
     );
 
@@ -272,7 +269,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
 
     this.socketCommunicationService.on(
       ServerToClientEvent.UpdateObjectsAfterCombat,
-      (data: { newGrid: number[][]; position: Position }) => {
+      (data: {newGrid: number[][]; position: Position}) => {
         this.navigationService.updateObjects(data.newGrid);
         this.objectsArray[data.position.x][data.position.y] =
           data.newGrid[data.position.x][data.position.y];
@@ -343,15 +340,16 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
     }
     if (changes.saveTrigger && this.saveTrigger) {
       this.isLoading.set(true);
-      const { dialogTitle, errorMessages } =
-        this.mapValidatorService.validateMap({
+      const {dialogTitle, errorMessages} = this.mapValidatorService.validateMap(
+        {
           tiles: this.tilesGrid,
           objects: this.objectsArray,
           title: this.mapName,
           description: this.mapDescription,
           oldMapName: this.oldMapName,
           isNewMap: this.gameCreationService.isNewGame,
-        });
+        }
+      );
       if (!this.mapValidatorService.validMap) {
         this.isLoading.set(false);
         this.openDialog(errorMessages, dialogTitle);
@@ -362,7 +360,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
   private openDialog(errorMessages: string[], title: string) {
     this.dialog.open(SimpleDialogComponent, {
       disableClose: true,
-      data: { messages: errorMessages, title },
+      data: {messages: errorMessages, title},
     });
   }
   displayPortraitOnSpawnPoints(players: Player[]) {
@@ -402,7 +400,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
 
   onDragStart(row: number, col: number) {
     this.isMouseDown = this.gameObjectService.startMouseDrag(
-      { x: row, y: col },
+      {x: row, y: col},
       this.isMouseDown
     );
   }
@@ -413,7 +411,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
 
   onDrop(event: DragEvent, row: number, col: number) {
     this.isMouseDown = this.gameObjectService.startDropItem(event, {
-      position: { x: row, y: col },
+      position: {x: row, y: col},
       tiles: this.tilesGrid,
       objects: this.objectsArray,
     });
@@ -427,8 +425,9 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   removeOnRightClick(event: MouseEvent, row: number, col: number) {
+    if(!this.gameCreationService.isModifiable) return;
     this.tilesGrid = this.gameObjectService.removeOnRightClick(event, {
-      position: { x: row, y: col },
+      position: {x: row, y: col},
       tiles: this.tilesGrid,
       objects: this.objectsArray,
     });
@@ -437,11 +436,8 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
 
   handleRightClick(event: MouseEvent, row: number, col: number) {
     event.preventDefault();
-    const result = this.gameCreationService.rightClick(
-      { x: row, y: col },
-      this.hasStarted,
-      this.isActivePlayer
-    );
+    if (this.gameCreationService.isModifiable) return;
+    const result = this.gameCreationService.rightClick({x: row, y: col});
     this.isMoving = result[0];
     this.tileInfoVisible = result[1];
   }
@@ -455,9 +451,10 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onTileClick(row: number, col: number) {
-    if (this.previousTileCheck({ row, col })) return;
+    if (this.previousTileCheck({row, col})) return;
+    if (!this.gameCreationService.isModifiable) return;
     this.tilesGrid = this.gameObjectService.handleTileClick(
-      { row, col },
+      {row, col},
       this.tilesGrid,
       this.getSelectedTile()
     );
@@ -492,7 +489,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
   removeTile(event: MouseEvent, row: number, col: number) {
     event.preventDefault();
     this.tilesGrid = this.tileService.removeTile(event, {
-      position: { x: row, y: col },
+      position: {x: row, y: col},
       tiles: this.tilesGrid,
       objects: this.objectsArray,
     });
@@ -501,7 +498,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
   findPath(row: number, col: number) {
     if (this.gameCreationService.isModifiable) return;
     if (
-      this.navigationService.isReachableTile({ row, col }) &&
+      this.navigationService.isReachableTile({row, col}) &&
       this.isActivePlayer
     ) {
       this.socketCommunicationService.send(ClientToServerEvent.FindPath, {
@@ -526,7 +523,7 @@ export class GameGridComponent implements OnInit, OnChanges, OnDestroy {
     if (!this.activePlayer) return;
     if (
       !this.gameService.handleTileClick(
-        { x: row, y: col },
+        {x: row, y: col},
         this.activePlayer,
         this.tilesGrid
       )

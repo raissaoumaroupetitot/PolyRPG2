@@ -112,8 +112,8 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
     final size = MediaQuery.of(context).size;
 
     return Container(
-      width: size.width * 0.8,
-      height: size.height * 0.9,
+      width: size.width,
+      height: size.height,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [Color(0xFF121211), Color(0xFF282424), Color(0xFF514c3e)],
@@ -121,7 +121,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
         ),
-        borderRadius: BorderRadius.circular(32),
+        //borderRadius: BorderRadius.circular(32),
       ),
       child: Stack(
         children: [
@@ -158,7 +158,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
       right: 0,
       child: Center(
         child: Container(
-          width: MediaQuery.of(context).size.width * 0.37,
+          width: MediaQuery.of(context).size.width * 0.5,
           height: MediaQuery.of(context).size.height * 0.1,
           decoration: BoxDecoration(
             gradient: LinearGradient(

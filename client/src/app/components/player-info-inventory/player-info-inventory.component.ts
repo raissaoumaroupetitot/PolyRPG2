@@ -4,7 +4,7 @@ import { GameObjectComponent } from "@app/components/map-editor/game-object/game
 import { MAX_INVENTORY_ITEMS } from "@app/constants";
 import { SocketCommunicationService } from "@app/services/sockets/socket-communication/socket-communication.service";
 import { ObjectType } from "@common/constants";
-import { Player } from "@common/interfaces/player";
+import { Player, Status } from "@common/interfaces/player";
 import { Room } from "@common/interfaces/room";
 import { ServerToClientEvent } from "@common/socket.events";
 import { TranslateModule } from "@ngx-translate/core";
@@ -83,10 +83,12 @@ export class PlayerInfoInventoryComponent implements OnInit {
         const isPlayer = eliminatedPlayer.uid === this.player.uid;
         if (isPlayer) {
           this.player = eliminatedPlayer;
-          this.actionPointsArray = Array(this.player.attributes.actionPoints);
-          this.movementPointsArray = Array(
-            this.player.attributes.movementPointsLeft
-          );
+          this.player.position = { x: 100, y: 100 };
+          this.player.attributes.currentHp = 0;
+          this.player.status = Status.Disconnected;
+          this.player.inventory = [];
+          this.actionPointsArray = Array(0);
+          this.movementPointsArray = Array(0);
         }
       }
     );

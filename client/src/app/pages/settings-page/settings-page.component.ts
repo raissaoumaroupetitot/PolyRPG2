@@ -38,7 +38,6 @@ import {
 } from "lucide-angular";
 import { AvatarSelectorComponent } from "@app/components/avatar-selector/avatar-selector.component";
 import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dialog.component";
-import { FireStorageService } from "@app/services/user-account/fire-storage/fire-storage.service";
 import { HttpErrorResponse } from "@angular/common/http";
 
 @Component({
@@ -105,7 +104,6 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private userAccountService: UserAccountService,
     private socketService: SocketCommunicationService,
-    private fireStorageService: FireStorageService,
     private translate: TranslateService
   ) {
     effect(() => {
@@ -316,15 +314,6 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
 
   discardChanges() {
     this.isEditing = false;
-    if (
-      !(
-        this.form.value.avatarURL ===
-          this.userAccountService.accountDetails().avatarURL ||
-        this.form.value.avatarURL?.startsWith("./assets/images")
-      )
-    ) {
-      this.fireStorageService.removeImage(this.form.value.avatarURL!);
-    }
     this.form.patchValue(this.userAccountService.accountDetails());
   }
 
