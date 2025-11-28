@@ -31,6 +31,7 @@ class _RankingsPageState extends State<RankingsPage> {
   final FriendService _friendService = FriendService();
   Set<String> _blockedByMe = <String>{};
   Set<String> _blockedMe = <String>{};
+  final Map<String, bool> _onlineStatuses = <String, bool>{};
   void Function(dynamic)? _onBlockedUsers;
   void Function(dynamic)? _onUsersWhoBlockedMe;
   void Function(dynamic)? _onUserBlocked;
@@ -41,6 +42,9 @@ class _RankingsPageState extends State<RankingsPage> {
   void Function(dynamic)? _onStats;
   void Function(dynamic)? _onError;
   void Function(dynamic)? _onConnect;
+  void Function(dynamic)? _onOnlineFriends;
+  void Function(dynamic)? _onUserConnected;
+  void Function(dynamic)? _onUserDisconnected;
 
   bool _requestedStats = false;
   String _sortColumn = 'lifetimeEarnings';
@@ -68,6 +72,9 @@ class _RankingsPageState extends State<RankingsPage> {
     try {
       await SocketService.I.connect();
 
+      // Bind presence listeners (same as friends tab) so server events are active.
+      _friendService.bindPresenceListeners();
+
       _initBlockTracking();
 
       _onUsers = (data) {
@@ -87,6 +94,8 @@ class _RankingsPageState extends State<RankingsPage> {
               _blockedByMe = iBlocked;
             }
           });
+          // Immediately refresh online statuses for friends appearing in ranking list.
+          _friendService.getOnlineFriends();
           // Prefetch avatars once users have loaded
           if (!_avatarsPrefetched) {
             _avatarsPrefetched = true;
@@ -149,8 +158,39 @@ class _RankingsPageState extends State<RankingsPage> {
         Future.delayed(const Duration(milliseconds: 10), () {
           SocketService.I.emit('getEveryUser');
         });
+        _friendService.getOnlineFriends();
       };
       SocketService.I.on('connect', _onConnect!);
+
+      _onOnlineFriends = (data) {
+        try {
+          if (data is Map) {
+            final map = Map<String, dynamic>.from(data);
+            setState(() {
+              map.forEach((k, v) {
+                _onlineStatuses[k] = v == true;
+              });
+            });
+          }
+        } catch (_) {}
+      };
+      SocketService.I.on('onlineFriends', _onOnlineFriends!);
+
+      _onUserConnected = (data) {
+        final uid = _extractUid(data);
+        if (uid != null && uid.isNotEmpty) {
+          setState(() => _onlineStatuses[uid] = true);
+        }
+      };
+      SocketService.I.on('userConnected', _onUserConnected!);
+
+      _onUserDisconnected = (data) {
+        final uid = _extractUid(data);
+        if (uid != null && uid.isNotEmpty) {
+          setState(() => _onlineStatuses[uid] = false);
+        }
+      };
+      SocketService.I.on('userDisconnected', _onUserDisconnected!);
 
       Future.delayed(const Duration(milliseconds: 200), () {
         SocketService.I.emit('getEveryUser');
@@ -429,6 +469,15 @@ class _RankingsPageState extends State<RankingsPage> {
     }
     if (_onBlockedByUser != null) {
       SocketService.I.offWithHandler('blockedByUser', _onBlockedByUser!);
+    }
+    if (_onOnlineFriends != null) {
+      SocketService.I.offWithHandler('onlineFriends', _onOnlineFriends!);
+    }
+    if (_onUserConnected != null) {
+      SocketService.I.offWithHandler('userConnected', _onUserConnected!);
+    }
+    if (_onUserDisconnected != null) {
+      SocketService.I.offWithHandler('userDisconnected', _onUserDisconnected!);
     }
     super.dispose();
   }
@@ -755,75 +804,136 @@ class _RankingsPageState extends State<RankingsPage> {
   Widget _buildAvatar(LeaderboardUser u, {bool blocked = false}) {
     const double size = 48;
     if (blocked) {
-      return const CircleAvatar(
-        radius: size / 2,
-        backgroundColor: Color(0xFF5A5A5A), // plain gray placeholder
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const CircleAvatar(
+            radius: size / 2,
+            backgroundColor: Color(0xFF5A5A5A), // plain gray placeholder
+          ),
+          _buildActivityDot(u.uid),
+        ],
       );
     }
     final path = (u.avatarURL ?? '').trim();
     if (path.isEmpty) {
       final ch = _initialsFrom(u.displayName);
-      Widget avatar = CircleAvatar(
-        radius: size / 2,
-        backgroundColor: Colors.white24,
-        child: Text(
-          ch,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      );
-      return avatar;
-    }
-    final isNetwork = path.startsWith('http://') || path.startsWith('https://');
-    if (isNetwork) {
-      Widget avatar = ClipOval(
-        child: CachedNetworkImage(
-          imageUrl: path,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          fadeInDuration: const Duration(milliseconds: 120),
-          memCacheHeight: 96, // hint to reduce memory pressure
-          memCacheWidth: 96,
-          placeholder: (_, __) =>
-              Container(width: size, height: size, color: Colors.white10),
-          errorWidget: (_, __, ___) => CircleAvatar(
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          CircleAvatar(
             radius: size / 2,
             backgroundColor: Colors.white24,
             child: Text(
-              _initialsFrom(u.displayName),
+              ch,
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
-        ),
+          _buildActivityDot(u.uid),
+        ],
       );
-      return avatar;
     }
-    Widget avatar = ClipOval(
-      child: Image.asset(
-        path,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => CircleAvatar(
-          radius: size / 2,
-          backgroundColor: Colors.white24,
-          child: Text(
-            _initialsFrom(u.displayName),
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+    final isNetwork = path.startsWith('http://') || path.startsWith('https://');
+    if (isNetwork) {
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          ClipOval(
+            child: CachedNetworkImage(
+              imageUrl: path,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              fadeInDuration: const Duration(milliseconds: 120),
+              memCacheHeight: 96, // hint to reduce memory pressure
+              memCacheWidth: 96,
+              placeholder: (_, __) =>
+                  Container(width: size, height: size, color: Colors.white10),
+              errorWidget: (_, __, ___) => CircleAvatar(
+                radius: size / 2,
+                backgroundColor: Colors.white24,
+                child: Text(
+                  _initialsFrom(u.displayName),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          _buildActivityDot(u.uid),
+        ],
+      );
+    }
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        ClipOval(
+          child: Image.asset(
+            path,
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => CircleAvatar(
+              radius: size / 2,
+              backgroundColor: Colors.white24,
+              child: Text(
+                _initialsFrom(u.displayName),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ),
         ),
+        _buildActivityDot(u.uid),
+      ],
+    );
+  }
+
+  Widget _buildActivityDot(String uid) {
+    final bool hasStatus = _onlineStatuses.containsKey(uid);
+    final bool isOnline = _onlineStatuses[uid] == true;
+    final Color color = hasStatus
+        ? (isOnline ? Colors.green : Colors.red)
+        : Colors.grey;
+    return Positioned(
+      bottom: -2,
+      right: -2,
+      child: Container(
+        width: 16,
+        height: 16,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color,
+          border: Border.all(color: Colors.black, width: 1.2),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black45,
+              blurRadius: 3,
+              offset: Offset(0, 1),
+            ),
+          ],
+        ),
       ),
     );
-    return avatar;
+  }
+
+  String? _extractUid(dynamic data) {
+    try {
+      if (data is Map) {
+        final m = Map<String, dynamic>.from(data);
+        final v = m['uid'];
+        if (v is String) return v;
+      }
+      if (data is String) return data;
+    } catch (_) {}
+    return null;
   }
 
   Future<void> _prefetchAvatars() async {
