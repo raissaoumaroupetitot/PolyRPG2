@@ -196,6 +196,15 @@ export class ChannelListComponent implements AfterViewChecked {
             return;
         }
 
+        const forbiddenPattern = /^(room|salle)[\s\-_]?\d+$/i;
+
+        if (forbiddenPattern.test(this.newChannelName.trim())) {
+            this.openErrorDialog(
+                this.translate.instant('CHANNEL_LIST.INVALID_NAME_ROOM_PATTERN')
+            );
+            return;
+        }
+
         const normalize = (name: string) => name.replace(/\s+/g, '').toLowerCase();
         const normalizedNewName = normalize(this.newChannelName.trim());
 

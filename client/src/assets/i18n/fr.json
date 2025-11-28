@@ -633,6 +633,7 @@
     "PLACEHOLDER": "Nom du canal",
     "DELETED_BY_OWNER_TITLE": "Canal supprimé",
     "DELETED_BY_OWNER_MESSAGE": "Le canal \"{{name}}\" a été supprimé par son propriétaire.",
-    "WAITING_ROOM_NAME": "Canal de salle"
+    "WAITING_ROOM_NAME": "Canal de salle",
+    "INVALID_NAME_ROOM_PATTERN": "Ce nom est réservé car il ressemble à un canal de partie (ex: Room 1234). Choisissez un autre nom."
   }
 }

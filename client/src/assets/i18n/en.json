@@ -634,7 +634,8 @@
     "PLACEHOLDER": "Channel name",
     "DELETED_BY_OWNER_TITLE": "Channel deleted",
     "DELETED_BY_OWNER_MESSAGE": "The channel \"{{name}}\" has been deleted by its owner.",
-    "WAITING_ROOM_NAME": "Room Channel"
+    "WAITING_ROOM_NAME": "Room Channel",
+    "INVALID_NAME_ROOM_PATTERN": "This name is reserved because it resembles a game room (e.g., Room 1234)."
   }
 
 }
