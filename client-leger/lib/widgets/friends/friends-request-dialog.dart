@@ -236,6 +236,7 @@ class _FriendsRequestDialogState extends State<FriendsRequestDialog> {
                                   avatarUrl:
                                       friendUser["avatarURL"] ??
                                       AppAssets.characters[3],
+                                  showConnectionStatus: false,
                                   onAccept: () {
                                     final requesterUid =
                                         friendUser['uid'] as String?;
