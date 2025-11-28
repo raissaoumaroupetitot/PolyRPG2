@@ -8,6 +8,7 @@ class UserCard extends StatelessWidget {
   final String username;
   final String avatarUrl;
   final bool isConnected;
+  final bool showConnectionStatus;
   final VoidCallback? onAddFriend;
   final VoidCallback? onRemoveFriend;
   final VoidCallback? onBlock;
@@ -20,6 +21,7 @@ class UserCard extends StatelessWidget {
     required this.username,
     required this.avatarUrl,
     this.isConnected = false,
+    this.showConnectionStatus = true,
     this.onAddFriend,
     this.onRemoveFriend,
     this.onBlock,
@@ -59,19 +61,20 @@ class UserCard extends StatelessWidget {
                       backgroundColor: Colors.black12,
                       onBackgroundImageError: (_, __) {},
                     ),
-                    Positioned(
-                      bottom: -1,
-                      right: -1,
-                      child: Container(
-                        width: 17,
-                        height: 17,
-                        decoration: BoxDecoration(
-                          color: isConnected ? Colors.green : Colors.red,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.black, width: 1),
+                    if (showConnectionStatus)
+                      Positioned(
+                        bottom: -1,
+                        right: -1,
+                        child: Container(
+                          width: 17,
+                          height: 17,
+                          decoration: BoxDecoration(
+                            color: isConnected ? Colors.green : Colors.red,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.black, width: 1),
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 ),
 
