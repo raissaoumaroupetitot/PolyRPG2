@@ -293,13 +293,10 @@ export class FriendService {
         event: ServerToClientEvent,
         data: any
     ): Promise<void> {
-        const userSockets = await server.fetchSockets();
-        const userSocket = userSockets.find(
-            (socket) => socket.data.userId === userId
-        );
-
-        if (userSocket) {
-            userSocket.emit(event, data);
+        const sockets = await server.fetchSockets();
+        const targets = sockets.filter((s) => s.data.userId === userId);
+        for (const socket of targets) {
+            socket.emit(event, data);
         }
     }
 
@@ -316,14 +313,13 @@ export class FriendService {
         server: Server,
         userId: string
     ): Promise<void> {
-        const userSockets = await server.fetchSockets();
-        const userSocket = userSockets.find(
-            (socket) => socket.data.userId === userId
-        );
+        const sockets = await server.fetchSockets();
+        const targets = sockets.filter((s) => s.data.userId === userId);
+        if (targets.length === 0) return;
 
-        if (userSocket) {
-            const updatedFriends = await this.userService.getFriends(userId);
-            userSocket.emit(ServerToClientEvent.FriendsUpdated, updatedFriends);
+        const updatedFriends = await this.userService.getFriends(userId);
+        for (const socket of targets) {
+            socket.emit(ServerToClientEvent.FriendsUpdated, updatedFriends);
         }
     }
 
