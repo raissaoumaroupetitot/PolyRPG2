@@ -316,9 +316,11 @@ class _WaitingPageState extends State<WaitingPage> {
   void initState() {
     super.initState();
     _service = WaitingRoomService(widget.roomCode);
-    if (widget.initialQuickElimination != null) {
-      _quickElimination = widget.initialQuickElimination!;
-    }
+    _service.quickElimination$.listen((v) {
+      if (mounted) {
+        setState(() => _quickElimination = v);
+      }
+    });
 
     _isAdmin = widget.initialIsAdmin;
     if (widget.initialPlayers != null && widget.initialPlayers!.isNotEmpty) {
