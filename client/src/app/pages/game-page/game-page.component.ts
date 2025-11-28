@@ -73,7 +73,8 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
   turnTotalTime: number = TURN_TIME;
   doorAround: boolean = false;
   attackAround: boolean = false;
-    private _isSpectator: boolean = false;
+  private _isSpectator: boolean = false;
+  private isCurrentCombatParticipant: boolean = false;
 
   private isChatFocus: boolean = false;
   private keyDownListener: (event: KeyboardEvent) => void;
@@ -251,9 +252,12 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
       ServerToClientEvent.StartFight,
       (startFightData: StartFightData) => {
         this.combatService.isInCombat = true;
-            if (!this._isSpectator && this.isPlayerInCombat(startFightData.combatPlayers)) {
-            this.activePlayer.attributes.actionPoints--;
-            }
+        this.isCurrentCombatParticipant = this.isPlayerInCombat(
+          startFightData.combatPlayers
+        );
+        if (!this._isSpectator && this.isCurrentCombatParticipant) {
+          this.activePlayer.attributes.actionPoints--;
+        }
         this.gameService.isActionCombatSelected = false;
         this.combatService.initializeCombat(
           startFightData.combatPlayers,
@@ -271,6 +275,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.socketCommunicationService.on(ServerToClientEvent.CombatOver, () => {
       this.combatInProgress = false;
+      this.isCurrentCombatParticipant = false;
     });
 
     this.socketCommunicationService.on(
@@ -279,6 +284,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
         this.setPlayersOnCombatDone(data.listPlayers);
         this.navigationService.players = data.listPlayers;
         this.combatService.onCombatEnd(data.player);
+        this.isCurrentCombatParticipant = false;
       }
     );
 
@@ -287,6 +293,7 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
       (data: { listPlayers: Player[]; player: Player }) => {
         this.setPlayersOnCombatDone(data.listPlayers);
         this.combatService.onEvasion(data.player);
+        this.isCurrentCombatParticipant = false;
       }
     );
 
@@ -449,6 +456,15 @@ export class GamePageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   isCombatStarted() {
     return this.combatService.isInCombat;
+  }
+
+  shouldDisplayCombatModal(): boolean {
+    return (
+      this.isCombatStarted() &&
+      (this.isCurrentCombatParticipant ||
+        this.isSpectator() ||
+        this.combatService.isPlayerEliminated)
+    );
   }
 
     isPlayerInCombat(combatPlayers: any): boolean {
