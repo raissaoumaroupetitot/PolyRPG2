@@ -15,6 +15,8 @@ class WaitingHeader extends StatelessWidget {
   final bool canToggleLock;
   final bool dropInEnabled;
   final ValueChanged<bool>? onDropInChanged;
+  final bool? initialQuickElimination;
+
   const WaitingHeader({
     super.key,
     required this.roomCode,
@@ -29,18 +31,19 @@ class WaitingHeader extends StatelessWidget {
     this.canToggleLock = true,
     this.dropInEnabled = false,
     this.onDropInChanged,
+    this.initialQuickElimination,
   });
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 16.0, left: 16.0, right: 16.0),
+      padding: const EdgeInsets.only(top: 2.0, left: 16.0, right: 16.0),
       child: SizedBox(
         width: double.infinity,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Flexible(
+            Expanded(
               child: Wrap(
                 alignment: WrapAlignment.start,
                 spacing: 16,
@@ -51,6 +54,13 @@ class WaitingHeader extends StatelessWidget {
                   if (availability.isNotEmpty)
                     _pill(text: _availabilityLabel(availability)),
                   if (!entryFee.isNaN) _pill(text: _entryFeeLabel(entryFee)),
+                  if (initialQuickElimination == true)
+                    _pill(
+                      text: "GAME_CREATION.QUICK_ELIMINATION".tr(),
+                      highlight: true,
+                    ),
+                  if (dropInEnabled)
+                    _pill(text: "DropIn/DropOut", highlight: true),
                 ],
               ),
             ),
@@ -59,7 +69,7 @@ class WaitingHeader extends StatelessWidget {
               children: [
                 if (showBotAction)
                   Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
+                    padding: const EdgeInsets.only(right: 4.0),
                     child: _botButton(onAddBot),
                   ),
                 const SizedBox(width: 16),
@@ -70,10 +80,11 @@ class WaitingHeader extends StatelessWidget {
                     enabled: canToggleLock,
                   ),
                 const SizedBox(width: 16),
-                _dropInControl(
-                  enabled: dropInEnabled,
-                  onChanged: onDropInChanged,
-                ),
+                if (showBotAction)
+                  _dropInControl(
+                    enabled: dropInEnabled,
+                    onChanged: onDropInChanged,
+                  ),
               ],
             ),
           ],
@@ -84,13 +95,9 @@ class WaitingHeader extends StatelessWidget {
 
   Widget _pill({required String text, bool highlight = false}) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: highlight ? 0.35 : 0.3),
-        borderRadius: BorderRadius.circular(12),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: Text(
-        text,
+        text.tr(),
         style: TextStyle(
           color: highlight ? Colors.amber : Colors.white,
           fontSize: 17,
@@ -121,10 +128,10 @@ class WaitingHeader extends StatelessWidget {
     bool enabled = true,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: enabled ? 0.35 : 0.2),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(30),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -152,17 +159,15 @@ class WaitingHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         onTap: onPressed,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.6),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(30),
             border: Border.all(color: Colors.white24),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('🤖', style: TextStyle(fontSize: 26)),
-              const SizedBox(width: 8),
               Text(
                 'WAITING_PAGE.ADD_BOT'.tr(),
                 style: const TextStyle(
@@ -171,6 +176,13 @@ class WaitingHeader extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                   fontFamily: FontFamily.PAPYRUS,
                 ),
+              ),
+              const SizedBox(width: 8),
+              Image.asset(
+                "assets/images/icones/bot.png",
+                width: 50,
+                height: 50,
+                fit: BoxFit.cover,
               ),
             ],
           ),
@@ -187,10 +199,10 @@ class WaitingHeader extends StatelessWidget {
       onTap: () => onChanged?.call(!enabled),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(30),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -210,7 +222,9 @@ class WaitingHeader extends StatelessWidget {
             const SizedBox(width: 10),
 
             Text(
-              enabled ? "Drop in enabled" : "Drop in disabled",
+              enabled
+                  ? "SESSION_LIST.DROP_IN_ENABLED".tr()
+                  : "SESSION_LIST.DROP_IN_DISABLED".tr(),
               style: const TextStyle(
                 fontSize: 15,
                 fontFamily: FontFamily.PAPYRUS,

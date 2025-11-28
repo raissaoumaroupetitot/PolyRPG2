@@ -54,6 +54,7 @@ class _JoinSessionState extends State<JoinSession> {
     'attack': 4,
     'defense': 4,
   };
+  bool _quickElimination = false;
 
   @override
   void initState() {
@@ -136,6 +137,9 @@ class _JoinSessionState extends State<JoinSession> {
     _playerStats = Map<String, int>.from(
       result['stats'] as Map? ?? _playerStats,
     );
+
+    _quickElimination = result['quickElimination'] ?? false;
+
     return true;
   }
 
@@ -253,13 +257,14 @@ class _JoinSessionState extends State<JoinSession> {
                       initialMode: initialMode,
                       initialAvailability: initialAvailability,
                       initialEntryFee: room.entryFee,
+                      initialQuickElimination: _quickElimination,
                     ),
                   ),
                 );
               } else {
                 final gameRoomService = GameRoomService(isDropIn: true);
                 gameRoomService.initialize();
-
+                gameRoomService.socket.emit("GetRoom");
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(

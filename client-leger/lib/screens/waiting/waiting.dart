@@ -31,6 +31,7 @@ class WaitingPage extends StatefulWidget {
     this.initialMode,
     this.initialAvailability,
     this.initialEntryFee,
+    this.initialQuickElimination,
   });
 
   final String roomCode;
@@ -41,6 +42,7 @@ class WaitingPage extends StatefulWidget {
   final String? initialMode;
   final String? initialAvailability; // 'public' | 'friends-only'
   final int? initialEntryFee;
+  final bool? initialQuickElimination;
 
   @override
   State<WaitingPage> createState() => _WaitingPageState();
@@ -60,6 +62,7 @@ class _WaitingPageState extends State<WaitingPage> {
   bool _dropInEnabled = false;
   int _entryFee = 0;
   StreamSubscription<int>? _entryFeeSub;
+  bool _quickElimination = false;
 
   StreamSubscription<List<LobbyPlayer>>? _playersSub;
   StreamSubscription<bool>? _adminSub;
@@ -260,6 +263,7 @@ class _WaitingPageState extends State<WaitingPage> {
       _service.dispose();
       final gameRoomService = GameRoomService();
       gameRoomService.initialize();
+      gameRoomService.socket.emit("GetRoom");
 
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
@@ -312,6 +316,10 @@ class _WaitingPageState extends State<WaitingPage> {
   void initState() {
     super.initState();
     _service = WaitingRoomService(widget.roomCode);
+    if (widget.initialQuickElimination != null) {
+      _quickElimination = widget.initialQuickElimination!;
+    }
+
     _isAdmin = widget.initialIsAdmin;
     if (widget.initialPlayers != null && widget.initialPlayers!.isNotEmpty) {
       final byId = {for (final p in widget.initialPlayers!) p.id: p};
@@ -362,13 +370,13 @@ class _WaitingPageState extends State<WaitingPage> {
   (double minW, double maxW) _cardWidthsForCount(int count) {
     double base;
     if (count <= 4) {
-      base = 230;
+      base = 220;
     } else if (count == 5) {
-      base = 190;
+      base = 176;
     } else if (count == 6) {
-      base = 160;
+      base = 147;
     } else {
-      base = 160;
+      base = 147;
     }
     final double maxW = base;
     final double minW = (base - 20).clamp(120, base).toDouble();
@@ -501,6 +509,7 @@ class _WaitingPageState extends State<WaitingPage> {
                           }
                         : null,
                     dropInEnabled: _dropInEnabled,
+                    initialQuickElimination: _quickElimination,
                     onDropInChanged: (value) {
                       setState(() {
                         _service.changeDropIn(value);
@@ -519,14 +528,20 @@ class _WaitingPageState extends State<WaitingPage> {
                               // Chat panel moved to the LEFT
                               Flexible(
                                 flex: 2,
-                                child: SizedBox(
-                                  height: double.infinity,
-                                  child: WaitingChat(
-                                    roomCode: widget.roomCode,
-                                    username: _username,
-                                    compact: true,
-                                    reactionsGrid: true,
-                                    reactionsGridColumns: 2,
+                                child: ClipRRect(
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(20),
+                                    topRight: Radius.circular(20),
+                                  ),
+                                  child: SizedBox(
+                                    height: double.infinity,
+                                    child: WaitingChat(
+                                      roomCode: widget.roomCode,
+                                      username: _username,
+                                      compact: true,
+                                      reactionsGrid: true,
+                                      reactionsGridColumns: 2,
+                                    ),
                                   ),
                                 ),
                               ),

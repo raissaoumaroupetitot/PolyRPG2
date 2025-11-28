@@ -829,7 +829,6 @@ export class UserService {
       });
   }
 
-  // TODO: Remove this unused method or implement language selection
   async getSelectedLanguage(uid: string): Promise<string> {
     const userData = await this.getUserData(uid);
     return userData?.selectedLanguage || "en";
@@ -844,7 +843,6 @@ export class UserService {
 
     this.logger.log(`User ${uid} language set to ${language}`);
   }
-  // TODO: PLS, I NEED TO REFACTOR, THIS IS DIGUSTING
 
   async blockUser(blockerUid: string, blockedUid: string): Promise<void> {
     if (blockerUid === blockedUid) {

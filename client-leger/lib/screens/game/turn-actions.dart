@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/screens/game/turn-action.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class TurnActions extends StatefulWidget {
@@ -121,83 +122,86 @@ class _TurnActionsState extends State<TurnActions> {
         activePlayer != null &&
         widget.gameRoomService.hasActionPoints(activePlayer!);
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow:
-                isDoorActionSelected &&
-                    isPlayerActive &&
-                    widget.timeRemainingBeforeTurn == 0
-                ? [
-                    BoxShadow(
-                      color: Colors.redAccent.withOpacity(0.8),
-                      blurRadius: 4.5,
-                      spreadRadius: 2.8,
-                      offset: const Offset(0, 11),
-                    ),
-                  ]
-                : [],
+    return Padding(
+      padding: EdgeInsets.only(bottom: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow:
+                  isDoorActionSelected &&
+                      isPlayerActive &&
+                      widget.timeRemainingBeforeTurn == 0
+                  ? [
+                      BoxShadow(
+                        color: Colors.redAccent.withOpacity(0.8),
+                        blurRadius: 4.5,
+                        spreadRadius: 2.8,
+                        offset: const Offset(0, 11),
+                      ),
+                    ]
+                  : [],
+            ),
+            child: TurnAction(
+              actionText: 'GAME.ACTIONS.DOOR'.tr(),
+              enabled:
+                  isPlayerActive &&
+                  !isDisabledBecauseOfPopup &&
+                  isDoorAround &&
+                  hasActionPoints,
+              imagePath: 'assets/images/icones/door-button.jpg',
+              onTap: () {
+                if (!isPlayerActive) return;
+                widget.gameRoomService.toggleActionDoorSelected();
+              },
+            ),
           ),
-          child: TurnAction(
-            actionText: 'Porte',
-            enabled:
-                isPlayerActive &&
-                !isDisabledBecauseOfPopup &&
-                isDoorAround &&
-                hasActionPoints,
-            imagePath: 'assets/images/icones/door-button.jpg',
-            onTap: () {
-              if (!isPlayerActive) return;
-              widget.gameRoomService.toggleActionDoorSelected();
-            },
-          ),
-        ),
 
-        const SizedBox(width: 10),
-        Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow:
-                isCombatActionSelected &&
-                    isPlayerActive &&
-                    widget.timeRemainingBeforeTurn == 0
-                ? [
-                    BoxShadow(
-                      color: Colors.redAccent.withOpacity(0.8),
-                      blurRadius: 4.5,
-                      spreadRadius: 2.8,
-                      offset: const Offset(0, 11),
-                    ),
-                  ]
-                : [],
+          const SizedBox(width: 10),
+          Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow:
+                  isCombatActionSelected &&
+                      isPlayerActive &&
+                      widget.timeRemainingBeforeTurn == 0
+                  ? [
+                      BoxShadow(
+                        color: Colors.redAccent.withOpacity(0.8),
+                        blurRadius: 4.5,
+                        spreadRadius: 2.8,
+                        offset: const Offset(0, 11),
+                      ),
+                    ]
+                  : [],
+            ),
+            child: TurnAction(
+              actionText: 'GAME.ACTIONS.ATTACK'.tr(),
+              imagePath: 'assets/images/icones/action.png',
+              enabled:
+                  isPlayerActive &&
+                  !isDisabledBecauseOfPopup &&
+                  isPlayerAround &&
+                  hasActionPoints,
+              onTap: () {
+                if (!isPlayerActive) return;
+                widget.gameRoomService.toggleActionCombatSelected();
+              },
+            ),
           ),
-          child: TurnAction(
-            actionText: 'Attaquer',
-            imagePath: 'assets/images/icones/action.png',
-            enabled:
-                isPlayerActive &&
-                !isDisabledBecauseOfPopup &&
-                isPlayerAround &&
-                hasActionPoints,
-            onTap: () {
-              if (!isPlayerActive) return;
-              widget.gameRoomService.toggleActionCombatSelected();
-            },
+          const SizedBox(width: 10),
+          TurnAction(
+            actionText: 'GAME.ACTIONS.END_TURN'.tr(),
+            enabled: isPlayerActive && !isDisabledBecauseOfPopup,
+            imagePath: 'assets/images/icones/next-turn.png',
+            onTap: () =>
+                isPlayerActive ? widget.gameRoomService.emitFinishTurn() : null,
           ),
-        ),
-        const SizedBox(width: 10),
-        TurnAction(
-          actionText: 'Fin de tour',
-          enabled: isPlayerActive && !isDisabledBecauseOfPopup,
-          imagePath: 'assets/images/icones/next-turn.png',
-          onTap: () =>
-              isPlayerActive ? widget.gameRoomService.emitFinishTurn() : null,
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

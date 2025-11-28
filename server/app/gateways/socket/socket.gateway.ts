@@ -241,24 +241,11 @@ export class SocketGateway
     await this.messageService.onMessageReceived(client, this.server, message);
   }
 
-  @SubscribeMessage(ClientToServerEvent.DebugMode)
-  handleDebugMode(client: Socket, debugMode: boolean) {
-    if (this.blockSpectator(client)) return;
-    this.gameService.handleDebugMode(debugMode, client);
-  }
-
   @SubscribeMessage(ClientToServerEvent.PlayerNavigation)
   handlePlayerNavigation(client: Socket, path: Position[]) {
     if (this.blockSpectator(client)) return;
     const room = this.roomService.getRoom(client);
     this.gameService.processNavigation(room, path, client);
-  }
-
-  @SubscribeMessage(ClientToServerEvent.TeleportPlayer)
-  handleTeleportPlayer(client: Socket, position: Position) {
-    if (this.blockSpectator(client)) return;
-    const room = this.roomService.getRoom(client);
-    this.gameService.processTeleportation(room, position);
   }
 
   @SubscribeMessage(ClientToServerEvent.DoorAction)
@@ -573,6 +560,11 @@ export class SocketGateway
     }
 
     this.combatService.syncWithCombat(room.roomId, client);
+  }
+  @SubscribeMessage(ClientToServerEvent.GetRoomInfo)
+  handleGetRoomInfo(client: Socket) {
+    const room = this.roomService.getRoom(client);
+    this.server.to(room.roomId).emit(ServerToClientEvent.ObtainRoomInfo, room);
   }
 
   @SubscribeMessage(ClientToServerEvent.GetAllUsers)

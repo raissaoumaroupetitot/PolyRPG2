@@ -56,7 +56,8 @@
       "QUIT_MESSAGE_LOST_CHANGES": "All unsaved changes will be lost, are you sure you want to leave this page?",
       "WINNER_ANNOUNCED": "The winner is {winner}",
       "CANCELED_MATCH": "The game has been canceled. You will be redirected to the main menu.",
-      "UNBLOCK_USER": "Do you want to unblock {username}?"
+      "UNBLOCK_USER": "Do you want to unblock {username}?",
+      "CHOOSE_ITEM_TO_EXCHANGE": "Choose the item to exchange"
     }
   },
   "GAME_CREATION": {
@@ -66,7 +67,8 @@
     "ENTRY_FEE": "Entry Fee",
     "SELECT_BEFORE_CREATING_GAME": "Please select a map before creating a new game",
     "HIDDEN_GAME": "The selected map is hidden or doesn't exist",
-    "INSUFFICIENT_FUNDS" : "You do not have enough funds to create a game with this entry fee"
+    "INSUFFICIENT_FUNDS" : "You do not have enough funds to create a game with this entry fee",
+    "QUICK_ELIMINATION": "Quick elimination"
   },
   "ATTRIBUTES": {
     "HEALTH": "Health",
@@ -184,7 +186,7 @@
     "TURN_START_WARNING": "Your turn starts in",
     "TURN_OF": "The turn of",
     "TURN_WILL_START": "is about to start",
-    "IN_COMBAT": "Combat in progress",
+    "IN_COMBAT": "Combat\nin progress",
     "DEBUG_MODE": "Debug Mode",
     "GRID_SIZE": "Grid Size",
     "MODE": {
@@ -216,10 +218,11 @@
       "ATTACK": "Attack",
       "EVADE": "Flee",
       "YOUR_TURN_START": "It's your turn",
-      "OPPONENT_TURN_START": "It's your opponent's turn"
+      "OPPONENT_TURN_START": "It's your opponent's turn",
+      "VIEWER_TURN_START_MESSAGE": "It's {attackerName}'s turn"
     },
     "VICTORIES": "Win(s)",
-    "DISCONNECTED": "Disconnected",
+    "DISCONNECTED": "Eliminated",
     "LOGS": {
       "DEBUG_START": "Debug mode started.",
       "DEBUG_END": "Debug mode ended.",
@@ -233,7 +236,7 @@
       "NO_WINNER_COMBAT": "Combat ended with no winner between {playerName} and {defenderName}.",
       "START_COMBAT": "{playerName} and {defenderName} entered combat.",
       "ATTACK_FAIL": "{playerName} failed their attack.",
-      "ATTACK_SUCCESS": "{playerName} succeeded in their attack.",
+      "ATTACK_SUCCESS": "{playerName} succeeded in their attack with {damage} damage.",
       "END_GAME": "Game over: {playerNames}",
       "ITEM_PICKED_UP": "{playerName} picked up {itemKey}",
       "COMBAT_RESULT": "Attack result: {attack} + {attackDice} (dice) = {attackTotal}\nDefense result: {defense} + {defenseDice} (dice) = {defenseTotal}",
@@ -515,7 +518,7 @@
     },
     "KUNEE": {
       "NAME": "Kunee",
-      "DESCRIPTION": "Allows you to pass through walls, which are considered tiles with a cost of 1."
+      "DESCRIPTION": "Allows you to pass through walls, which are considered tiles with a cost of 1. If you end a turn on a wall, you will be placed on a nearby tile."
     },
     "RANDOM": {
       "NAME": "Random Item",

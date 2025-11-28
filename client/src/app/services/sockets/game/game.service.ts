@@ -323,13 +323,6 @@ export class GameService {
       confirm: true,
     }).subscribe((result) => {
       if (result.action === DialogResult.Left) {
-        if (this.isCurrentPlayerAdmin(players)) {
-          this.navigationService.isDebugMode = false;
-          this.socketCommunicationService.send(
-            ClientToServerEvent.DebugMode,
-            this.navigationService.isDebugMode
-          );
-        }
         this.socketCommunicationService.disconnect();
         this.navigateToHome();
       }
@@ -421,8 +414,10 @@ export class GameService {
     };
     this.openDialog({
       title: DialogTitle.ItemExchange,
-      messages: [`Quel objet voulez échangé pour celui-ci: ${foundItem?.name}`],
-      options: [],
+      messages: [
+        `Quel objet voulez échanger pour celui-ci : ${this.translateService.instant(foundItem?.name)}`
+      ],
+            options: [],
       confirm: false,
       itemSwap,
     }).subscribe(() => {

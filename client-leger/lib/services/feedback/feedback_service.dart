@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/widgets/feedback/feedback-dialog.dart';
 
@@ -17,7 +18,7 @@ class FeedbackService {
             alignment: Alignment.bottomCenter,
             child: Padding(
               padding: const EdgeInsets.only(bottom: 60),
-              child: FeedbackDialog(textMessage: message),
+              child: FeedbackDialog(textMessage: message.tr()),
             ),
           ),
         );

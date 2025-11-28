@@ -8,6 +8,9 @@ import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:client_leger/services/chat/chat_unread_service.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:client_leger/services/authentification/auth.dart';
+import 'package:client_leger/services/socket/socket_service.dart';
 
 class WaitingChat extends StatefulWidget {
   const WaitingChat({
@@ -43,17 +46,23 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   String? _error;
   StreamSubscription<ChatMessage>? _subscription;
   bool _loading = false;
-  final List<String> _reactions = const ['😀', '🔥', '👍', '❤️'];
+  final List<String> _reactions = const ['😀', '🔥', '👍', '❤️', '😂', '😡'];
   String _selectedReaction = '😀';
-  String? _lastOwnMessage; // last message user sent
-  late String _activeChannel; // 'global' or widget.roomCode
+  String? _lastOwnMessage;
+  late String _activeChannel;
   bool _isLoadingHistory = false;
   final List<ChatMessage> _pendingWhileLoading = [];
   StreamSubscription<UserAccelerometerEvent>? _accelSub;
-  static const double _shakeThreshold = 1.0; // higher means stronger shake
-  static const int _shakeDebounceMs = 1300; // avoid repeated motions
-  static const int _shakeBeforeReset = 5; // higher means longer motion
-  static const double _splitFactor = 1.5; // higher means stricter X/Y motion
+  bool _showEmojiPicker = false;
+  bool _isChatVisible = true;
+  Map<String, String> _avatarsByUsername = <String, String>{};
+  String? _selfAvatarUrl;
+
+  // Shake detection constants
+  static const double _shakeThreshold = 1.0;
+  static const int _shakeDebounceMs = 1300;
+  static const int _shakeBeforeReset = 5;
+  static const double _splitFactor = 1.5;
   static const double _reversalFactor = 0.7;
   DateTime _lastShakeTime = DateTime.fromMillisecondsSinceEpoch(0);
   double _recentMaxX = 0;
@@ -63,8 +72,8 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   int _signChangesY = 0;
   double? _lastSampleX;
   double? _lastSampleY;
-  int? _firstSignChangeSampleX; // when first horizontal sign change occurred
-  int? _firstSignChangeSampleY; // when first vertical sign change occurred
+  int? _firstSignChangeSampleX;
+  int? _firstSignChangeSampleY;
 
   void _dismissKeyboard() {
     if (_inputFocusNode.hasFocus) {
@@ -79,6 +88,8 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     _activeChannel = widget.roomCode;
     _loadHistory();
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+    _loadAvatarsMapping();
+    _loadSelfAvatar();
 
     ChatUnreadService.I.init();
     ChatUnreadService.I.setReadingGlobal(
@@ -119,6 +130,60 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     ChatUnreadService.I.setReadingGlobal(false);
     super.dispose();
+  }
+
+  Future<void> _loadAvatarsMapping() async {
+    try {
+      await SocketService.I.connect();
+      SocketService.I.emit("getAllUsers");
+      void Function(dynamic)? handler;
+      handler = (data) {
+        try {
+          final list = List<dynamic>.from(data);
+          final map = <String, String>{};
+          for (final item in list) {
+            if (item is Map) {
+              final username = (item['username'] ?? '').toString().trim();
+              var avatar = (item['avatarURL'] ?? '').toString().trim();
+              if (avatar.startsWith('./')) avatar = avatar.substring(2);
+              if (username.isNotEmpty && avatar.isNotEmpty) {
+                map[username.toLowerCase()] = avatar;
+              }
+            }
+          }
+          if (mounted) {
+            setState(() {
+              _avatarsByUsername = map;
+            });
+          }
+        } catch (_) {
+        } finally {
+          try {
+            SocketService.I.offWithHandler("allUsers", handler!);
+          } catch (_) {}
+        }
+      };
+      SocketService.I.on("allUsers", handler);
+    } catch (_) {}
+  }
+
+  Future<void> _loadSelfAvatar() async {
+    try {
+      final profile = await AuthService().getCurrentUserProfile();
+      final avatar = profile?.avatarURL?.trim();
+      final username = profile?.username?.trim();
+      if (avatar != null &&
+          avatar.isNotEmpty &&
+          username != null &&
+          username.isNotEmpty) {
+        var normalized = avatar;
+        if (normalized.startsWith('./')) normalized = normalized.substring(2);
+        setState(() {
+          _selfAvatarUrl = normalized;
+          _avatarsByUsername[username.toLowerCase()] = normalized;
+        });
+      }
+    } catch (_) {}
   }
 
   @override
@@ -163,10 +228,9 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
 
   void _scrollToBottom({bool animated = false}) {
     if (!_scrollController.hasClients) return;
-    final target =
-        _scrollController.position.minScrollExtent; // because reverse: true
+    final target = _scrollController.position.minScrollExtent;
     final current = _scrollController.position.pixels;
-    if ((current - target).abs() < 4) return; // already at bottom
+    if ((current - target).abs() < 4) return;
     if (animated) {
       _scrollController.animateTo(
         target,
@@ -178,49 +242,107 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     }
   }
 
+  Widget _buildAvatar(String username) {
+    const double avatarRadius = 17;
+    final url = _avatarsByUsername[username.toLowerCase()] ?? _selfAvatarUrl;
+    final safe = (url ?? '').trim();
+    if (safe.isEmpty) {
+      return CircleAvatar(
+        radius: avatarRadius,
+        backgroundColor: Colors.black26,
+        child: const Icon(Icons.person, size: 20, color: Colors.white70),
+      );
+    }
+    final isNetwork = safe.startsWith('http://') || safe.startsWith('https://');
+    if (isNetwork) {
+      return CircleAvatar(
+        radius: avatarRadius,
+        backgroundColor: Colors.black26,
+        child: ClipOval(
+          child: CachedNetworkImage(
+            imageUrl: safe,
+            width: avatarRadius * 2,
+            height: avatarRadius * 2,
+            fit: BoxFit.cover,
+            placeholder: (_, __) =>
+                const Icon(Icons.person, size: 20, color: Colors.white38),
+            errorWidget: (_, __, ___) =>
+                const Icon(Icons.person_off, size: 20, color: Colors.white54),
+          ),
+        ),
+      );
+    }
+    return CircleAvatar(
+      radius: avatarRadius,
+      backgroundColor: Colors.black26,
+      backgroundImage: AssetImage(safe),
+      onBackgroundImageError: (_, __) {},
+      child: null,
+    );
+  }
+
   Widget _buildMessage(ChatMessage m, ThemePalette palette) {
     final time =
         '${m.timestamp.toLocal().hour.toString().padLeft(2, '0')}:'
         '${m.timestamp.toLocal().minute.toString().padLeft(2, '0')}:'
         '${m.timestamp.toLocal().second.toString().padLeft(2, '0')}';
+    final String displayName = (() {
+      final name = (m.username).toString().trim();
+      if (widget.reactionsGrid && name.length > 10) {
+        return name.substring(0, 10) + '...';
+      }
+      return name;
+    })();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Text(
-                  m.username,
-                  style: TextStyle(
-                    color: palette.primary,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: FontFamily.PAPYRUS,
-                    fontSize: 16,
+            _buildAvatar(m.username),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        time,
+                        style: const TextStyle(
+                          color: Color.fromRGBO(167, 167, 167, 1),
+                          fontWeight: FontWeight.bold,
+                          fontFamily: FontFamily.PAPYRUS,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        displayName,
+                        style: TextStyle(
+                          color: palette.primary,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: FontFamily.PAPYRUS,
+                          fontSize: 16,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  time,
-                  style: const TextStyle(
-                    color: Color.fromRGBO(167, 167, 167, 1),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                  const SizedBox(height: 2),
+                  Text(
+                    m.message,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontFamily: FontFamily.PAPYRUS,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 2),
-            Text(
-              m.message,
-              style: const TextStyle(
-                color: Colors.white,
-                fontFamily: FontFamily.PAPYRUS,
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
+                ],
               ),
             ),
           ],
@@ -232,9 +354,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
   void _send() {
     final raw = _controller.text;
     final trimmed = raw.trim();
-    // If only whitespace: keep focus and do nothing.
     if (trimmed.isEmpty) {
-      // Ensure the text field keeps focus / keyboard stays open.
       if (!_inputFocusNode.hasFocus) {
         _inputFocusNode.requestFocus();
       }
@@ -247,7 +367,6 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     }
     _lastOwnMessage = trimmed;
     _controller.clear();
-    // Re-request focus to keep the keyboard open after sending via done button.
     if (!_inputFocusNode.hasFocus) {
       _inputFocusNode.requestFocus();
     }
@@ -298,8 +417,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
       _recentMaxX = ax.abs() > _recentMaxX ? ax.abs() : _recentMaxX;
       _recentMaxY = ay.abs() > _recentMaxY ? ay.abs() : _recentMaxY;
 
-      const double _minDeltaForReversal =
-          0.1; // small guard against sensor noise
+      const double _minDeltaForReversal = 0.1;
       if (_lastSampleX != null) {
         final prevSign = _lastSampleX! >= 0 ? 1 : -1;
         final newSign = ax >= 0 ? 1 : -1;
@@ -361,301 +479,319 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     });
   }
 
+  Widget _buildEmojiPicker(ThemePalette palette) {
+    return Container(
+      height: 90,
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E1E1E),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border.all(color: Colors.white24),
+      ),
+      child: Column(
+        children: [
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.all(12),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 6,
+                mainAxisSpacing: 6,
+                crossAxisSpacing: 6,
+                childAspectRatio: 1,
+              ),
+              itemCount: _reactions.length,
+              itemBuilder: (context, index) {
+                final emoji = _reactions[index];
+                final selected = emoji == _selectedReaction;
+                return InkWell(
+                  onTap: () {
+                    setState(() {
+                      _selectedReaction = emoji;
+                      _showEmojiPicker = false;
+                    });
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? palette.primary.withValues(alpha: 0.25)
+                          : Colors.black45,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: selected ? palette.primary : Colors.white24,
+                        width: selected ? 2 : 1,
+                      ),
+                    ),
+                    child: Text(emoji, style: const TextStyle(fontSize: 20)),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ThemedBackground(
       child: Container(
         decoration: const BoxDecoration(
-          border: Border(
-            left: BorderSide(color: Color.fromRGBO(222, 222, 222, 1), width: 1),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            GestureDetector(
-              onTap: _dismissKeyboard,
-              behavior: HitTestBehavior.translucent,
-              child: Padding(
-                padding: EdgeInsets.all(widget.compact ? 8 : 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (widget.showHeader) ...[
-                      Row(
-                        children: [
-                          // Text(
-                          //   'Clavardage',
-                          //   style: TextStyle(
-                          //     fontFamily: FontFamily.PAPYRUS,
-                          //     color: Colors.white,
-                          //     fontSize: 22,
-                          //     fontWeight: FontWeight.w700,
-                          //     decoration: TextDecoration.underline,
-                          //   ),
-                          // ),
-                          const SizedBox(width: 15),
+        clipBehavior: Clip.antiAlias,
+        child: ValueListenableBuilder<ThemePalette>(
+          valueListenable: ThemeConfig.palette,
+          builder: (context, palette, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Header with channel selector and toggle
+              if (widget.showHeader)
+                GestureDetector(
+                  onTap: _dismissKeyboard,
+                  behavior: HitTestBehavior.translucent,
+                  child: Container(
+                    padding: EdgeInsets.all(widget.compact ? 8 : 12),
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(20),
+                        topRight: Radius.circular(20),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 8),
+                        // Only show channel selector when chat is visible
+                        if (_isChatVisible)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.black45,
                               borderRadius: BorderRadius.circular(24),
                               border: Border.all(color: Colors.white24),
                             ),
                             child: DropdownButtonHideUnderline(
-                              child: Theme(
-                                data: Theme.of(context).copyWith(
-                                  visualDensity: VisualDensity.compact,
+                              child: DropdownButton<String>(
+                                value: _activeChannel.toLowerCase() == 'global'
+                                    ? 'global'
+                                    : widget.roomCode,
+                                dropdownColor: const Color(0xFF2C2C2C),
+                                iconEnabledColor: Colors.white,
+                                iconSize: 18,
+                                isDense: true,
+                                style: TextStyle(
+                                  color: palette.primary,
+                                  fontFamily: FontFamily.PAPYRUS,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
                                 ),
-                                child: DropdownButton<String>(
-                                  value:
-                                      _activeChannel.toLowerCase() == 'global'
-                                      ? 'global'
-                                      : widget.roomCode,
-                                  dropdownColor: const Color(0xFF2C2C2C),
-                                  iconEnabledColor: Colors.white,
-                                  iconSize: 18,
-                                  isDense: true,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontFamily: FontFamily.PAPYRUS,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                  items:
-                                      <String>[
-                                        widget.roomCode, // waiting room
-                                        'global', // general
-                                      ].map((value) {
-                                        return DropdownMenuItem<String>(
-                                          value: value,
-                                          child: Text(
-                                            _channelDisplayLabel(value).tr(),
-                                          ),
-                                        );
-                                      }).toList(),
-                                  onChanged: (value) {
-                                    if (value != null) _onChannelChanged(value);
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: widget.compact ? 4 : 8),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: GestureDetector(
-                onTap: _dismissKeyboard,
-                behavior: HitTestBehavior.translucent,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: widget.compact ? 8 : 12,
-                    vertical: widget.compact ? 6 : 8,
-                  ),
-                  child: _error != null
-                      ? Center(
-                          child: Text(
-                            _error!,
-                            style: const TextStyle(color: Colors.redAccent),
-                          ),
-                        )
-                      : (_messages.isEmpty
-                            ? Center(
-                                child: _loading
-                                    ? const SizedBox(
-                                        width: 32,
-                                        height: 32,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Colors.white70,
-                                        ),
-                                      )
-                                    : Text(
-                                        'CHAT.NO_MSG'.tr(),
-                                        style: TextStyle(
-                                          color: Colors.white70,
-                                          fontFamily: FontFamily.PAPYRUS,
-                                        ),
-                                      ),
-                              )
-                            : ListView.builder(
-                                controller: _scrollController,
-                                reverse: true,
-                                itemCount: _messages.length,
-                                itemBuilder: (context, index) {
-                                  final reversedIndex =
-                                      _messages.length - 1 - index;
-                                  return ValueListenableBuilder<ThemePalette>(
-                                    valueListenable: ThemeConfig.palette,
-                                    builder: (context, palette, _) =>
-                                        _buildMessage(
-                                          _messages[reversedIndex],
-                                          palette,
-                                        ),
-                                  );
-                                },
-                              )),
-                ),
-              ),
-            ),
-            SafeArea(
-              top: false,
-              child: ValueListenableBuilder<ThemePalette>(
-                valueListenable: ThemeConfig.palette,
-                builder: (context, palette, _) => Container(
-                  decoration: const BoxDecoration(
-                    color: Color.fromARGB(255, 30, 30, 30),
-                  ),
-                  width: double.infinity,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: widget.compact ? 8 : 12,
-                  ),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 70),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        if (!widget.reactionsGrid)
-                          Wrap(
-                            spacing: 4,
-                            children: _reactions.map((r) {
-                              final selected = r == _selectedReaction;
-                              return GestureDetector(
-                                onTap: () =>
-                                    setState(() => _selectedReaction = r),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 150),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: selected
-                                        ? palette.primary.withValues(
-                                            alpha: 0.25,
-                                          )
-                                        : Colors.black45,
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(
-                                      color: selected
-                                          ? palette.primary
-                                          : Colors.white24,
-                                      width: selected ? 2 : 1,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    r,
-                                    style: const TextStyle(fontSize: 20),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          )
-                        else
-                          SizedBox(
-                            width: 80,
-                            height: 88,
-                            child: GridView.count(
-                              crossAxisCount: widget.reactionsGridColumns,
-                              mainAxisSpacing: 6,
-                              crossAxisSpacing: 6,
-                              physics: const NeverScrollableScrollPhysics(),
-                              padding: EdgeInsets.zero,
-                              children: _reactions.map((r) {
-                                final selected = r == _selectedReaction;
-                                return GestureDetector(
-                                  onTap: () =>
-                                      setState(() => _selectedReaction = r),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 150),
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: selected
-                                          ? palette.primary.withValues(
-                                              alpha: 0.25,
-                                            )
-                                          : Colors.black45,
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: selected
-                                            ? palette.primary
-                                            : Colors.white24,
-                                        width: selected ? 2 : 1,
-                                      ),
-                                    ),
+                                items: <String>[widget.roomCode, 'global'].map((
+                                  value,
+                                ) {
+                                  return DropdownMenuItem<String>(
+                                    value: value,
                                     child: Text(
-                                      r,
-                                      style: const TextStyle(fontSize: 20),
+                                      _channelDisplayLabel(value).tr(),
                                     ),
-                                  ),
-                                );
-                              }).toList(),
+                                  );
+                                }).toList(),
+                                onChanged: (value) {
+                                  if (value != null) _onChannelChanged(value);
+                                },
+                              ),
                             ),
                           ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            controller: _controller,
-                            focusNode: _inputFocusNode,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontFamily: FontFamily.PAPYRUS,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            autofocus: widget.autofocus,
-                            readOnly: widget.readOnly,
-                            enabled: !widget.readOnly,
-                            textInputAction: TextInputAction.send,
-                            maxLength: 200,
-                            decoration: InputDecoration(
-                              hintText: 'CHAT.TITLE'.tr(),
-                              hintStyle: TextStyle(
-                                color: palette.primary,
-                                fontFamily: FontFamily.PAPYRUS,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              filled: true,
-                              fillColor: Colors.black.withOpacity(0.25),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(50),
-                                borderSide: const BorderSide(
-                                  color: Colors.white24,
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(50),
-                                borderSide: const BorderSide(
-                                  color: Colors.white24,
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(50),
-                                borderSide: BorderSide(color: palette.primary),
-                              ),
-                              counterText: "",
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: widget.compact ? 10 : 12,
-                                vertical: widget.compact ? 8 : 10,
-                              ),
-                            ),
-                            onSubmitted: (_) => _send(),
-                            onEditingComplete: () {},
-                          ),
-                        ),
+                        const Spacer(),
+                        // Toggle button - always visible
+                        // InkWell(
+                        //   onTap: () {
+                        //     setState(() {
+                        //       _isChatVisible = !_isChatVisible;
+                        //       // Close emoji picker when hiding chat
+                        //       if (!_isChatVisible) {
+                        //         _showEmojiPicker = false;
+                        //       }
+                        //     });
+                        //   },
+                        //   child: Container(
+                        //     padding: const EdgeInsets.all(8),
+                        //     decoration: BoxDecoration(
+                        //       color: Colors.black45,
+                        //       borderRadius: BorderRadius.circular(20),
+                        //       border: Border.all(color: Colors.white24),
+                        //     ),
+                        //     child: Icon(
+                        //       _isChatVisible
+                        //           ? Icons.chevron_right
+                        //           : Icons.chevron_left,
+                        //       color: palette.primary,
+                        //       size: 20,
+                        //     ),
+                        //   ),
+                        // ),
                         const SizedBox(width: 8),
                       ],
                     ),
                   ),
                 ),
-              ),
-            ),
-          ],
+
+              // Messages area
+              if (_isChatVisible)
+                Expanded(
+                  child: GestureDetector(
+                    onTap: _dismissKeyboard,
+                    behavior: HitTestBehavior.translucent,
+                    child: Container(
+                      child: _error != null
+                          ? Center(
+                              child: Text(
+                                _error!,
+                                style: const TextStyle(color: Colors.redAccent),
+                              ),
+                            )
+                          : (_messages.isEmpty
+                                ? Center(
+                                    child: _loading
+                                        ? const SizedBox(
+                                            width: 32,
+                                            height: 32,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white70,
+                                            ),
+                                          )
+                                        : Text(
+                                            'CHAT.NO_MSG'.tr(),
+                                            style: TextStyle(
+                                              color: Colors.white70,
+                                              fontFamily: FontFamily.PAPYRUS,
+                                            ),
+                                          ),
+                                  )
+                                : ListView.builder(
+                                    controller: _scrollController,
+                                    reverse: true,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8,
+                                    ),
+                                    itemCount: _messages.length,
+                                    itemBuilder: (context, index) {
+                                      final reversedIndex =
+                                          _messages.length - 1 - index;
+                                      return _buildMessage(
+                                        _messages[reversedIndex],
+                                        palette,
+                                      );
+                                    },
+                                  )),
+                    ),
+                  ),
+                ),
+
+              // Emoji picker overlay
+              if (_showEmojiPicker && _isChatVisible)
+                _buildEmojiPicker(palette),
+
+              // Input area
+              if (_isChatVisible)
+                SafeArea(
+                  top: false,
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF1E1E1E),
+                      borderRadius: BorderRadius.vertical(
+                        bottom: Radius.circular(16),
+                      ),
+                    ),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: widget.compact ? 8 : 12,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // Selected emoji display
+                        InkWell(
+                          onTap: () {
+                            setState(
+                              () => _showEmojiPicker = !_showEmojiPicker,
+                            );
+                          },
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: palette.primary.withValues(alpha: 0.25),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: palette.primary,
+                                width: 2,
+                              ),
+                            ),
+                            child: Text(
+                              _selectedReaction,
+                              style: const TextStyle(fontSize: 24),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+
+                        // Text input
+                        Expanded(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.25),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: _inputFocusNode.hasFocus
+                                    ? palette.primary
+                                    : Colors.white24,
+                              ),
+                            ),
+                            child: TextField(
+                              controller: _controller,
+                              focusNode: _inputFocusNode,
+                              style: TextStyle(
+                                color: palette.primary,
+                                fontFamily: FontFamily.PAPYRUS,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
+                              autofocus: widget.autofocus,
+                              readOnly: widget.readOnly,
+                              enabled: !widget.readOnly,
+                              textInputAction: TextInputAction.send,
+                              maxLength: 200,
+                              decoration: InputDecoration(
+                                hintText: 'CHAT.TITLE'.tr(),
+                                hintStyle: TextStyle(
+                                  color: palette.primary.withOpacity(0.6),
+                                  fontFamily: FontFamily.PAPYRUS,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                border: InputBorder.none,
+                                counterText: "",
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                              ),
+                              onSubmitted: (_) => _send(),
+                              onEditingComplete: () {},
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
