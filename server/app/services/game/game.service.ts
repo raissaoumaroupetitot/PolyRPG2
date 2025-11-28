@@ -87,7 +87,7 @@ export class GameService {
   }
 
   handleCreatePlayer(room: Room, player: Player, socket: Socket) {
-    const isAdmin = this.roomService.isPlayerAdmin(socket);
+    const isAdmin = this.roomService.isPlayerAdmin(room.roomId, socket);
     const isBot = player.status === Status.Bot;
 
     this.initializePlayer(room, player, socket, isAdmin, isBot);
@@ -188,7 +188,7 @@ export class GameService {
 
   async leavePlayerFromGame(roomId: string, socket: Socket) {
     const room = this.getRoomById(roomId);
-    const isAdmin = this.roomService.isPlayerAdmin(socket);
+    const isAdmin = this.roomService.isPlayerAdmin(roomId, socket);
     const player = this.getPlayerById(room, socket);
     const isSpectator = this.isSpectator(socket);
 
