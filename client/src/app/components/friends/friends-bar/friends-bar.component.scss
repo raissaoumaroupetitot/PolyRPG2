@@ -90,7 +90,7 @@ body.both-open .friends-button {
     border-left: 1px solid var(--secondary-dark);
     padding: 1rem;
     color: var(--main-text-color);
-    overflow-y: auto;
+    //overflow-y: auto;
     transition: right 0.3s ease;
     z-index: 999;
 }
@@ -421,3 +421,23 @@ body.both-open .friends-button {
 .chat-container.open.with-friends {
     right: 20rem;
 }
+
+.friends-list-title {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+// ::-webkit-scrollbar {
+//     width: 8px;
+// }
+
+// ::-webkit-scrollbar-thumb {
+//     background-color: var(--primary-dark);
+//     border-radius: 4px;
+// }
+
+// ::-webkit-scrollbar-track {
+//     background: transparent;
+// }
