@@ -295,7 +295,8 @@
       "REQUEST_ALREADY_SENT": "Friend request already sent.",
       "USER_ALREADY_SENT_REQUEST": "This user has already sent you a friend request.",
       "CANNOT_SEND_REQUEST": "Unable to send friend request."
-    }
+    },
+    "LIST": "Friends List"
   },
   "USER": {
     "LOG_OUT": "Log Out",

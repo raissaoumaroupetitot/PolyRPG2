@@ -261,7 +261,8 @@
     "UNBLOCK": "Débloquer",
     "BLOCK_SUCCESS": "Utilisateur bloqué avec succès",
     "UNBLOCK_SUCCESS": "Utilisateur débloqué avec succès",
-    "BLOCKED_MESSAGE": "Un utilisateur vous a bloqué"
+    "BLOCKED_MESSAGE": "Un utilisateur vous a bloqué",
+    "LIST": "Liste d'amis"
   },
   "USER": {
     "LOG_OUT": "Déconnexion",

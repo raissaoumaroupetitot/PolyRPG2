@@ -397,7 +397,7 @@ class FriendsChannelState extends State<FriendsChannel> {
                 Padding(
                   padding: const EdgeInsets.only(top: 24, left: 24, right: 24),
                   child: Text(
-                    'FRIENDS.TITLE'.tr(),
+                    'FRIENDS.LIST'.tr(),
                     style: const TextStyle(
                       color: Colors.white70,
                       fontFamily: FontFamily.PAPYRUS,

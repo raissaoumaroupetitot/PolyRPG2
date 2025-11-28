@@ -295,7 +295,8 @@
       "REQUEST_ALREADY_SENT": "Demande d'ami déjà envoyée.",
       "USER_ALREADY_SENT_REQUEST": "Cet utilisateur vous a déjà envoyé une demande d'ami.",
       "CANNOT_SEND_REQUEST": "Impossible d'envoyer la demande d'ami."
-    }
+    },
+    "LIST": "Liste d'amis"
   },
   "USER": {
     "LOG_OUT": "Déconnexion",
