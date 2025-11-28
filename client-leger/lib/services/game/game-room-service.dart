@@ -208,8 +208,22 @@ class GameRoomService {
         _positionActivePlayerCtrl.add(position);
       });
 
-      socket.on("updateObjects", (itemPlacement) {
-        _itemsPlacementCtrl.add(itemPlacement);
+      // socket.on("updateObjects", (itemPlacement) {
+      //   _itemsPlacementCtrl.add(itemPlacement);
+      // });
+
+      socket.on("updateObjects", (rawItemPlacement) {
+        if (rawItemPlacement is List) {
+          final newGrid = rawItemPlacement
+              .map<List<int>>((row) => List<int>.from(row))
+              .toList();
+
+          _itemsPlacementCtrl.add(newGrid);
+
+          if (currentRoom != null && currentRoom!["gameMap"] != null) {
+            currentRoom!["gameMap"]["itemPlacement"] = newGrid;
+          }
+        }
       });
 
       socket.on("updateInventory", (playerToUpdate) {
