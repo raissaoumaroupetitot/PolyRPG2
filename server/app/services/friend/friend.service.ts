@@ -179,7 +179,7 @@ export class FriendService {
     }
   }
 
-    async getFriends(client: Socket): Promise<void> {
+    async getFriends(client: Socket, server: Server): Promise<void> {
         try {
             const userId = client.data.userId;
             const friends = await this.userService.getFriends(userId);
@@ -194,6 +194,12 @@ export class FriendService {
             }));
 
             client.emit(ServerToClientEvent.Friends, friendsWithStatus);
+            await this.notifyUser(
+              server,
+              userId,
+              ServerToClientEvent.Friends,
+              friends
+            );
         } catch (error) {
             this.emitError(
             client,
