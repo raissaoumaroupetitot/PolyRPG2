@@ -235,6 +235,13 @@ class FriendsChannelState extends State<FriendsChannel> {
       _friend.getFriends();
     });
 
+    _friend.socket.on('userBlocked', (_) {
+      _friend.getFriends();
+    });
+    _friend.socket.on('userUnblocked', (_) {
+      _friend.getFriends();
+    });
+
     _friend.socket.on('errorMessage', (msg) {
       if (!mounted) return;
       final text = msg?.toString() ?? '';
@@ -380,13 +387,6 @@ class FriendsChannelState extends State<FriendsChannel> {
     final confirmed = await _confirmRemoveFriend(username);
     if (!confirmed) return;
     if (!mounted) return;
-    setState(() {
-      if (index >= 0 && index < _friends.length) {
-        _friends.removeAt(index);
-      } else {
-        _friends.removeWhere((e) => (e['uid'] ?? '') == uid);
-      }
-    });
     _friend.removeFriend(uid);
   }
 
@@ -404,6 +404,8 @@ class FriendsChannelState extends State<FriendsChannel> {
     _friend.socket.off('friendsUpdated');
     _friend.socket.off('friendRemoved');
     _friend.socket.off('removedAsFriend');
+    _friend.socket.off('userBlocked');
+    _friend.socket.off('userUnblocked');
     _friend.socket.off('onlineFriends');
     _friend.socket.off('userConnected');
     _friend.socket.off('userDisconnected');
@@ -562,11 +564,6 @@ class FriendsChannelState extends State<FriendsChannel> {
                                   );
                                   if (!confirmed) return;
                                   if (!mounted) return;
-                                  setState(() {
-                                    _friends.removeWhere(
-                                      (e) => (e['uid'] ?? '') == uid,
-                                    );
-                                  });
                                   _friend.blockUser(uid);
                                 },
                               ),
