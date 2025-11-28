@@ -125,6 +125,7 @@ class FriendsChannelState extends State<FriendsChannel> {
         nFriendRequest = current > 0 ? current - 1 : 0;
       });
       _scheduleFriendRequestsRefresh();
+      _friend.getFriends();
     });
     _friend.socket.on('friendRequestAcceptedByUser', (_) {
       if (!mounted) return;
@@ -133,6 +134,7 @@ class FriendsChannelState extends State<FriendsChannel> {
         nFriendRequest = current > 0 ? current - 1 : 0;
       });
       _scheduleFriendRequestsRefresh();
+      _friend.getFriends();
     });
     _friend.socket.on('friendRequestRejected', (_) {
       if (!mounted) return;
