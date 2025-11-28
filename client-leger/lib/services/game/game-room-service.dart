@@ -247,39 +247,6 @@ class GameRoomService {
         }
       });
 
-      //       this.socketCommunicationService.on(
-      //   ServerToClientEvent.PlayerEliminated,
-      //   (eliminatedPlayer: Player) => {
-      //     this.gameCreationService.isModifiable = false;
-      //     this.navigationService.removePlayer(eliminatedPlayer);
-      //     this.navigationService.reachableTiles = [];
-      //   }
-      // );
-
-      //       this.socketCommunicationService.on(
-      //   ServerToClientEvent.PlayerEliminated,
-      //   (eliminatedPlayer: Player) => {
-      //     if (eliminatedPlayer.uid === this.gameService.getUserId()) {
-      //       this.combatService.isPlayerEliminated = true;
-      //     }
-      //   }
-      // );
-
-      //         this.socketCommunicationService.on<Player>(
-      //     ServerToClientEvent.PlayerEliminated,
-      //     (eliminatedPlayer: Player) => {
-      //       const isPlayer = eliminatedPlayer.uid === this.player.uid;
-      //       if (isPlayer) {
-      //         this.player = eliminatedPlayer;
-      //         this.actionPointsArray = Array(this.player.attributes.actionPoints);
-      //         this.movementPointsArray = Array(
-      //           this.player.attributes.movementPointsLeft
-      //         );
-      //       }
-      //     }
-      //   );
-      // }
-
       socket.on("openItemSwitchModal", (data) {
         final playerWithItemToSwitch = Map<String, dynamic>.from(data);
 
@@ -494,15 +461,6 @@ class GameRoomService {
           _itemsPlacementCtrl.add(newGrid);
         }
       });
-      //         this.socketCommunicationService.on(
-      //     ServerToClientEvent.UpdateObjectsAfterCombat,
-      //     (data: { newGrid: number[][]; position: Position }) => {
-      //       this.navigationService.updateObjects(data.newGrid);
-      //       this.objectsArray[data.position.x][data.position.y] =
-      //         data.newGrid[data.position.x][data.position.y];
-      //     }
-      //   );
-      // }
     });
   }
 
@@ -576,15 +534,6 @@ class GameRoomService {
     return false;
   }
 
-  // bool isActivePlayer(dynamic player) {
-  //   if (player is Map<String, dynamic>) {
-  //     return player["id"] == socket.id;
-  //   } else if (player is Player) {
-  //     return player.id == socket.id;
-  //   }
-  //   return false;
-  // }
-
   List<Player>? _parsePlayerList(dynamic data) {
     if (data is List) {
       return data.map((p) {
@@ -608,21 +557,6 @@ class GameRoomService {
     }
     return null;
   }
-
-  // void removePlayerFromGrid(Player p) {
-  //   final objects = _itemsPlacementCtrl.valueOrNull;
-  //   if (objects == null) return;
-
-  //   final x = p.position.x;
-  //   final y = p.position.y;
-
-  //   final currentObject = objects[x][y];
-  //   final isSpawn = currentObject == ItemType.Spawn;
-
-  //   objects[x][y] = isSpawn ? currentObject : 0;
-
-  //   _itemsPlacementCtrl.add(objects.map((row) => List<int>.from(row)).toList());
-  // }
 
   Player? getLocalPlayer() {
     final firebaseUid = FirebaseAuth.instance.currentUser?.uid;
