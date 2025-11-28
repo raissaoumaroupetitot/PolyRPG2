@@ -123,14 +123,30 @@ class _GameState extends State<Game> {
   }
 
   void _showEndGameDialog(Map<String, dynamic> endGameData) {
-    showEndGameWinnerDialog(
-      context,
-      endGameData: endGameData,
-      onClose: () => _navigateToPostGameLobby(endGameData),
-    );
+    int dialogsCount = widget.gameRoomService.activeDialogsCount;
+
+    if (dialogsCount >= 1) {
+      Future.delayed(Duration(milliseconds: 3400), () {
+        showEndGameWinnerDialog(
+          context,
+          endGameData: endGameData,
+          onClose: () => _navigateToPostGameLobby(endGameData),
+        );
+      });
+    } else {
+      showEndGameWinnerDialog(
+        context,
+        endGameData: endGameData,
+        onClose: () => _navigateToPostGameLobby(endGameData),
+      );
+    }
   }
 
   void _navigateToPostGameLobby(Map<String, dynamic> endGameData) {
+    if (!widget.gameRoomService.isDisposed) {
+      widget.gameRoomService.dispose();
+    }
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(

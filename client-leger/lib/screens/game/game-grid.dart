@@ -72,6 +72,8 @@ class _GameGridState extends State<GameGrid> {
   // bool _combatModalAlreadyOpened = false;
 
   bool _combatDialogOpen = false;
+  int _activeInfoDialogs = 0;
+
   late CombatService combatService;
 
   // Déplacer ces méthodes dans un service adaptée !
@@ -328,6 +330,8 @@ class _GameGridState extends State<GameGrid> {
     _combatUiEventsSub?.cancel();
     _combatUiEventsSub = combat.uiEvents.listen((event) async {
       if (event.title != null) {
+        _activeInfoDialogs++;
+        widget.gameRoomService.setActiveInfoDialogs(_activeInfoDialogs);
         AppDialogs.showInfo(
           context: context,
           title: event.title!,
@@ -335,11 +339,14 @@ class _GameGridState extends State<GameGrid> {
           durationMs: event.durationMs,
           showOkButton: event.showOkButton,
         );
+        Future.delayed(Duration(milliseconds: event.durationMs), () {
+          _activeInfoDialogs--;
+          widget.gameRoomService.setActiveInfoDialogs(_activeInfoDialogs);
+        });
       }
 
       if (event.closeModal == true) {
         await Future.delayed(Duration(milliseconds: event.durationMs));
-
         if (mounted && Navigator.of(context, rootNavigator: true).canPop()) {
           Navigator.of(context, rootNavigator: true).pop();
         }

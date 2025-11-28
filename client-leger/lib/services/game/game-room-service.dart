@@ -24,8 +24,11 @@ class GameRoomService {
   // bool turnAlreadyStarted = false;
   // bool isActionCombatSelected = false;
   bool isDoorAround = false;
+  bool isDisposed = false;
   bool isPlayerAround = false;
+  bool timerLocked = false;
   final bool isDropIn;
+  int _activeInfoDialogs = 0;
 
   GameRoomService({this.isDropIn = false});
   int dropInModalCount = 0;
@@ -177,12 +180,14 @@ class GameRoomService {
       });
 
       socket.on("beforeStartTurnTimer", (timeBeforeTurn) {
+        if (timerLocked) return;
         if (timeBeforeTurn is int) _timeBeforeTurnCtrl.add(timeBeforeTurn);
       });
 
       socket.on("startedTurnTimer", (timeRemaining) {
         // A voir si j'enlève ça pour le combat
         // isActionCombatSelected = false;
+        if (timerLocked) return;
         if (timeRemaining is int) _timeCtrl.add(timeRemaining);
       });
 
@@ -361,6 +366,7 @@ class GameRoomService {
       });
 
       socket.on('endGame', (data) {
+        timerLocked = true;
         _endGameController.add(data);
 
         if (data is Map && data["room"] != null) {
@@ -705,9 +711,17 @@ class GameRoomService {
         isPlayerOnTile(position, player);
   }
 
+  void setActiveInfoDialogs(int count) {
+    _activeInfoDialogs = count;
+  }
+
+  int get activeDialogsCount => _activeInfoDialogs;
+
   // COMBAT
 
   void dispose() {
+    if (isDisposed) return;
+
     socket.off("mapInformation");
     socket.off("NewPlayerDroppedIn");
     socket.off("updateAllPlayers");
@@ -760,5 +774,6 @@ class GameRoomService {
     _doorsTargetCtrl.close();
     _attackAroundCtrl.close();
     _combatInProgressCtrl.close();
+    isDisposed = true;
   }
 }
