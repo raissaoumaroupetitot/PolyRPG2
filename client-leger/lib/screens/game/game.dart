@@ -126,7 +126,7 @@ class _GameState extends State<Game> {
     int dialogsCount = widget.gameRoomService.activeDialogsCount;
 
     if (dialogsCount >= 1) {
-      Future.delayed(Duration(milliseconds: 3400), () {
+      Future.delayed(Duration(milliseconds: 3200), () {
         showEndGameWinnerDialog(
           context,
           endGameData: endGameData,
