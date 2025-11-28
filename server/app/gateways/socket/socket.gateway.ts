@@ -570,7 +570,7 @@ export class SocketGateway
   @SubscribeMessage(ClientToServerEvent.GetAllUsers)
   handleGetAllUsers(client: Socket) {
     const uid = this.getUserId(client);
-    this.friendService.getAllUsers(client, uid);
+    this.friendService.getAllUsers(client, this.server,uid);
   }
 
   @SubscribeMessage(ClientToServerEvent.GetEveryUser)
@@ -610,12 +610,12 @@ export class SocketGateway
 
   @SubscribeMessage(ClientToServerEvent.GetFriendRequests)
   handleGetFriendRequests(client: Socket) {
-    this.friendService.getFriendRequests(client);
+    this.friendService.getFriendRequests(client, this.server);
   }
 
   @SubscribeMessage(ClientToServerEvent.GetFriends)
   handleGetFriends(client: Socket) {
-    this.friendService.getFriends(client);
+    this.friendService.getFriends(client, this.server);
   }
 
   @SubscribeMessage(ClientToServerEvent.RemoveFriend)
@@ -625,7 +625,7 @@ export class SocketGateway
 
   @SubscribeMessage(ClientToServerEvent.SearchUsers)
   handleSearchUsers(client: Socket, {username}: {username: string}) {
-    this.friendService.searchUsers(client, username);
+    this.friendService.searchUsers(client, this.server, username);
   }
 
   @SubscribeMessage(ClientToServerEvent.GetAdminFriends)
@@ -651,7 +651,7 @@ export class SocketGateway
 
   @SubscribeMessage(ClientToServerEvent.GetBlockedUsers)
   handleGetBlockedUsers(@ConnectedSocket() client: Socket) {
-    this.friendService.getBlockedUsers(client);
+    this.friendService.getBlockedUsers(client,this.server);
   }
 
   @SubscribeMessage(ClientToServerEvent.GetUserStatistics)
