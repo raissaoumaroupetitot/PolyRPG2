@@ -1,5 +1,5 @@
 <div class="page-element" #pageElement>
-    @if (isCombatStarted()){
+    @if (shouldDisplayCombatModal()){
         <app-combat-modal [isInCombat]="isCombatStarted()"></app-combat-modal>
     }
     <div class="header">
@@ -68,7 +68,7 @@
             }
         </div>
 
-        @if (isTurnStartShowed) {
+        @if (isTurnStartShowed && !combatInProgress) {
             <div class="turn-start" [class.channels-open]="isChannelsBarOpen">
                 <p>{{ 'GAME.TURN_START_WARNING' | translate }}</p>
                 <app-timer
@@ -80,7 +80,7 @@
             </div>
         }
 
-        @if (activePlayerName && !isTurnStartShowed){
+        @if (activePlayerName && !isTurnStartShowed && !combatInProgress){
             <div class="turn-start" [class.channels-open]="isChannelsBarOpen">
                 <p>{{ 'GAME.TURN_OF' | translate }}</p>
                 <p class="player-name-modal">{{ activePlayerName }}</p>
