@@ -53,6 +53,7 @@ class _CharacterFormsState extends State<CharacterForms> {
   String _userName = 'Player';
   int _entryFee = 0; // Slider-selected entry fee (creation only)
   int _balance = 0; // User currency balance
+  bool _quickElimination = false;
 
   @override
   void initState() {
@@ -194,6 +195,7 @@ class _CharacterFormsState extends State<CharacterForms> {
       'stats': stats,
       if (widget.showAvailability) 'availability': _availability,
       if (widget.showAvailability) 'entryFee': _entryFee,
+      'quickElimination': _quickElimination,
     });
   }
 
@@ -275,12 +277,12 @@ class _CharacterFormsState extends State<CharacterForms> {
                         Expanded(
                           flex: 4,
                           child: Padding(
-                            padding: const EdgeInsets.only(top: 7),
+                            padding: const EdgeInsets.only(top: 0),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 20),
+                                  padding: const EdgeInsets.only(top: 5),
                                   child: Text(
                                     _userName,
                                     textAlign: TextAlign.center,
@@ -365,7 +367,8 @@ class _CharacterFormsState extends State<CharacterForms> {
                                         width: 200,
                                         height: 32,
                                         child: StatActionButton(
-                                          buttonText: 'GAME_CREATION.EVERYONE'.tr(),
+                                          buttonText: 'GAME_CREATION.EVERYONE'
+                                              .tr(),
                                           minHeight: 32,
                                           selected: _availability == 'public',
                                           onPressed: () => setState(
@@ -379,7 +382,8 @@ class _CharacterFormsState extends State<CharacterForms> {
                                         width: 200,
                                         height: 32,
                                         child: StatActionButton(
-                                          buttonText: 'GAME_CREATION.FRIENDS_ONLY'.tr(),
+                                          buttonText:
+                                              'GAME_CREATION.FRIENDS_ONLY'.tr(),
                                           minHeight: 32,
                                           selected: _availability == 'friends',
                                           onPressed: () => setState(
@@ -474,9 +478,12 @@ class _CharacterFormsState extends State<CharacterForms> {
                                       ),
                                       if (_entryFee > _balance)
                                         Padding(
-                                          padding: const EdgeInsets.only(top: 4),
+                                          padding: const EdgeInsets.only(
+                                            top: 4,
+                                          ),
                                           child: Text(
-                                            'GAME_CREATION.INSUFFICIENT_FUNDS'.tr(),
+                                            'GAME_CREATION.INSUFFICIENT_FUNDS'
+                                                .tr(),
                                             textAlign: TextAlign.center,
                                             style: const TextStyle(
                                               color: Colors.red,
@@ -486,6 +493,30 @@ class _CharacterFormsState extends State<CharacterForms> {
                                             ),
                                           ),
                                         ),
+
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            "GAME_CREATION.QUICK_ELIMINATION"
+                                                .tr(),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 16,
+                                              fontFamily: 'Papyrus',
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Switch(
+                                            value: _quickElimination,
+                                            onChanged: (v) => setState(
+                                              () => _quickElimination = v,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ],
                                   ),
                                 ],

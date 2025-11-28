@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class CircularTimerTurn extends StatelessWidget {
   final int timeRemaining;
@@ -32,57 +33,6 @@ class CircularTimerTurn extends StatelessWidget {
     return _buildRegularTimer();
   }
 
-  // Widget _buildDropInModal() {
-  //   return Container(
-  //     padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-  //     decoration: BoxDecoration(
-  //       borderRadius: BorderRadius.circular(30),
-  //       gradient: const LinearGradient(
-  //         colors: [Color(0xFF3A3733), Color(0xFF171414)],
-  //         begin: Alignment.topCenter,
-  //         end: Alignment.bottomCenter,
-  //       ),
-  //     ),
-  //     child: Column(
-  //       mainAxisSize: MainAxisSize.min,
-  //       children: [
-  //         const Text(
-  //           "Le tour de",
-  //           style: TextStyle(
-  //             fontSize: 22,
-  //             color: Colors.white,
-  //             fontFamily: 'Papyrus',
-  //             fontWeight: FontWeight.bold,
-  //           ),
-  //           textAlign: TextAlign.center,
-  //         ),
-  //         const SizedBox(height: 12),
-  //         Text(
-  //           activePlayerName ?? "???",
-  //           style: const TextStyle(
-  //             fontSize: 26,
-  //             color: Colors.yellow,
-  //             fontFamily: 'Papyrus',
-  //             fontWeight: FontWeight.bold,
-  //           ),
-  //           textAlign: TextAlign.center,
-  //         ),
-  //         const SizedBox(height: 12),
-  //         const Text(
-  //           "va commencer",
-  //           style: TextStyle(
-  //             fontSize: 22,
-  //             color: Colors.white,
-  //             fontFamily: 'Papyrus',
-  //             fontWeight: FontWeight.bold,
-  //           ),
-  //           textAlign: TextAlign.center,
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
   Widget _buildRegularTimer() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
@@ -98,8 +48,8 @@ class CircularTimerTurn extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (isCurrentPlayer) ...[
-            const Text(
-              "Votre tour commence dans",
+            Text(
+              "GAME.TURN_START_WARNING".tr(),
               style: TextStyle(
                 fontSize: 22,
                 color: Colors.white,
@@ -130,8 +80,8 @@ class CircularTimerTurn extends StatelessWidget {
               ),
             ),
           ] else ...[
-            const Text(
-              "Le tour de",
+            Text(
+              "GAME.TURN_OF".tr(),
               style: TextStyle(
                 fontSize: 22,
                 color: Colors.white,
@@ -152,8 +102,8 @@ class CircularTimerTurn extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
-            const Text(
-              "va commencer",
+            Text(
+              "GAME.TURN_WILL_START".tr(),
               style: TextStyle(
                 fontSize: 22,
                 color: Colors.white,

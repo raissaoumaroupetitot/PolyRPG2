@@ -63,6 +63,7 @@ export enum ClientToServerEvent {
   ChangeDropInEnabled = "ChangeDropInEnabled",
   RejoinGame = "RejoinGame",
   GetSpectatorStatus = "getSpectatorStatus",
+  GetRoomInfo = "GetRoomInfo",
 }
 
 export enum ServerToClientEvent {

@@ -168,6 +168,7 @@ export class UserService {
         avatarURL: avatarURL ?? null,
         createdAt: createdAt as any,
         balance: 30,
+        lifetimeEarnings: 0,
         selectedLanguage: "fr",
         ownedBackgrounds: ["./assets/images/backgrounds/title_page_bgd16.jpg"],
         selectedBackground: "./assets/images/backgrounds/title_page_bgd16.jpg",
@@ -188,28 +189,14 @@ export class UserService {
           numOfPartiesWon: 0,
           numOfCTFPartiesPlayed: 0,
           numOfClassicPartiesPlayed: 0,
+          challengesCompleted: 0,
           gameDurationsForPlayer: [],
         });
       const token = await this.firebaseAdmin
         .auth()
         .createCustomToken(firebaseUser.uid);
       return {
-        user: {
-          username,
-          email: firebaseUser.email ?? email,
-          password,
-          avatarURL: avatarURL ?? null,
-          balance: 30,
-          lifetimeEarnings: 0,
-          ownedBackgrounds: [
-            "./assets/images/backgrounds/title_page_bgd16.jpg",
-          ],
-          selectedBackground:
-            "./assets/images/backgrounds/title_page_bgd16.jpg",
-          ownedThemes: [Theme.Gold, Theme.Blue],
-          selectedTheme: Theme.Gold,
-          selectedLanguage: "fr",
-        },
+        user: userDocument,
         token,
       };
     } catch (error) {
@@ -842,7 +829,6 @@ export class UserService {
       });
   }
 
-  // TODO: Remove this unused method or implement language selection
   async getSelectedLanguage(uid: string): Promise<string> {
     const userData = await this.getUserData(uid);
     return userData?.selectedLanguage || "en";
@@ -857,7 +843,6 @@ export class UserService {
 
     this.logger.log(`User ${uid} language set to ${language}`);
   }
-  // TODO: PLS, I NEED TO REFACTOR, THIS IS DIGUSTING
 
   async blockUser(blockerUid: string, blockedUid: string): Promise<void> {
     if (blockerUid === blockedUid) {

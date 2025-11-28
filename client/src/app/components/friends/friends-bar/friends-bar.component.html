@@ -64,6 +64,7 @@
     <div class="block-user" (click)="openBlockedUsersDialog()">
             <div>Usagers bloques</div>
     </div>
+    <div class="friends-list-title">{{'FRIENDS.LIST' | translate }}</div>
     <app-user-list [users]="friends" [userListType]="UserListType.Friends"/>   
   }    
   @if (activeTab === 'chatRooms') {   

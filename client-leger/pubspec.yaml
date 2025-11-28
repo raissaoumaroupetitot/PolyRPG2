@@ -50,6 +50,7 @@ dependencies:
   audioplayers: ^5.2.1
   flutter_local_notifications: ^17.0.0
   easy_localization: ^3.0.0
+  lucide_icons: ^0.257.0
 
 dev_dependencies:
   flutter_test:
@@ -130,6 +131,8 @@ flutter:
     - assets/images/characters/Aphrodite.webp
     - assets/images/characters/Hades.webp
     - assets/sounds/
+    - assets/images/icones/flag.png
+
     - .env
   uses-material-design: true
 

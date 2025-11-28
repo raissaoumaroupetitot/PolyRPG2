@@ -7,12 +7,14 @@ import 'package:client_leger/interfaces/position.dart';
 import 'package:client_leger/screens/game/combat-modal.dart';
 import 'package:client_leger/services/combat/combat.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/utils/constants/item-info/item-info.dart'
     show gameItems;
 import 'package:client_leger/utils/constants/tile-info/tile-info.dart'
     show gameTiles;
 import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 import 'package:client_leger/widgets/dialogs/app_swap_item_dialog.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class GameGrid extends StatefulWidget {
@@ -416,6 +418,17 @@ class _GameGridState extends State<GameGrid> {
     final tiles = widget.room!["gameMap"]["tiles"] as List<dynamic>;
     final items = widget.room!["gameMap"]["itemPlacement"] as List<dynamic>;
 
+    final String mapName = widget.room!["gameMap"]["name"] ?? "Unknown";
+    final int rows = (widget.room!["gameMap"]["tiles"] as List).length;
+    final int cols = (widget.room!["gameMap"]["tiles"][0] as List).length;
+    final String mapSize = "${rows}x${cols}";
+
+    final int playerCount =
+        (allPlayers?.length) ?? (widget.room?["listPlayers"]?.length ?? 0);
+
+    final bool dropIn = widget.room!["dropInEnabled"] == true;
+    final bool quickElim = widget.room!["quickEliminationEnabled"] == true;
+
     if (tiles.isEmpty) {
       return const Center(child: Text("No tiles"));
     }
@@ -432,106 +445,183 @@ class _GameGridState extends State<GameGrid> {
         .map<List<int>>((row) => List<int>.from(row as List))
         .toList();
 
-    return GridView.builder(
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: grid[0].length,
-      ),
-      itemCount: grid.length * grid[0].length,
-      itemBuilder: (context, index) {
-        final row = index ~/ grid[0].length;
-        final col = index % grid[0].length;
-        final tileNumber = grid[row][col];
-        final objectNumber = objects[row][col];
-        final tileImage = gameTiles.firstWhere((t) => t.id == tileNumber).image;
-        final tappedTile = Position(x: row, y: col);
-
-        String? objectImage;
-        if (objectNumber != 0) {
-          objectImage = gameItems.firstWhere((i) => i.id == objectNumber).image;
-        }
-
-        final playersHere = (allPlayers ?? []).where((p) {
-          final pos = p.position;
-          return pos.x == row && pos.y == col;
-        }).toList();
-
-        return GestureDetector(
-          onTap: () {
-            final bool shouldContinue = handleTileClick(row, col, tiles);
-            if (shouldContinue) return;
-            if (isReachableTile(reachableTiles, row, col) &&
-                timeRemaining == 0) {
-              if (lastTappedTile != null &&
-                  lastTappedTile!.x == tappedTile.x &&
-                  lastTappedTile!.y == tappedTile.y) {
-                sendNavigation();
-                lastTappedTile = null;
-              } else {
-                widget.gameRoomService.emitFindPath(row, col);
-                lastTappedTile = tappedTile;
-              }
-            } else {
-              setState(() {
-                path = null;
-                lastTappedTile = null;
-              });
-            }
-          },
-
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Image.asset(
-                tileImage,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const Icon(Icons.block),
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Text(
+              mapSize,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontFamily: FontFamily.PAPYRUS,
+                fontWeight: FontWeight.bold,
               ),
-              if (isReachableTile(reachableTiles, row, col) &&
-                  isActivePlayer &&
-                  !(isActionDoorSelected || isActionAttackSelected) &&
-                  timeRemaining == 0)
-                Positioned.fill(
-                  child: Container(color: Color.fromRGBO(88, 255, 166, 0.2)),
+            ),
+            Text(
+              mapName,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontFamily: FontFamily.PAPYRUS,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              "$playerCount " + "GAME.PLAYERS".tr(),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontFamily: FontFamily.PAPYRUS,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            if (quickElim)
+              Text(
+                "GAME_CREATION.QUICK_ELIMINATION".tr(),
+                style: TextStyle(
+                  color: quickElim ? Colors.red : Colors.white,
+                  fontSize: 16,
+                  fontFamily: FontFamily.PAPYRUS,
+                  fontWeight: FontWeight.bold,
                 ),
-              if ((isActionDoorSelected || isActionAttackSelected) &&
-                  isTarget(row, col) &&
-                  isActivePlayer &&
-                  timeRemaining == 0)
-                Positioned.fill(
-                  child: Container(color: Color.fromRGBO(88, 255, 166, 0.2)),
+              ),
+            if (dropIn)
+              Text(
+                "DropIn/DropOut",
+                style: TextStyle(
+                  color: dropIn ? Colors.red : Colors.white,
+                  fontSize: 16,
+                  fontFamily: FontFamily.PAPYRUS,
+                  fontWeight: FontWeight.bold,
                 ),
+              ),
+          ],
+        ),
+        Flexible(
+          flex: 8,
+          child: Transform.translate(
+            offset: Offset(0, -15),
+            child: GridView.builder(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: grid[0].length,
+              ),
+              itemCount: grid.length * grid[0].length,
+              itemBuilder: (context, index) {
+                final row = index ~/ grid[0].length;
+                final col = index % grid[0].length;
+                final tileNumber = grid[row][col];
+                final objectNumber = objects[row][col];
+                final tileImage = gameTiles
+                    .firstWhere((t) => t.id == tileNumber)
+                    .image;
+                final tappedTile = Position(x: row, y: col);
 
-              if (objectImage != null)
-                ClipOval(
-                  child: Image.asset(
-                    objectImage,
-                    fit: BoxFit.contain,
-                    width: 50,
-                    height: 50,
+                String? objectImage;
+                if (objectNumber != 0 &&
+                    (objectNumber <= 8 || objectNumber == 21)) {
+                  objectImage = gameItems
+                      .firstWhere((i) => i.id == objectNumber)
+                      .image;
+                }
+                final playersHere = (allPlayers ?? []).where((p) {
+                  if (p.status == "disconnected") return false;
+                  final pos = p.position;
+                  return pos.x == row && pos.y == col;
+                }).toList();
+
+                return GestureDetector(
+                  onTap: () {
+                    final bool shouldContinue = handleTileClick(
+                      row,
+                      col,
+                      tiles,
+                    );
+                    if (shouldContinue) return;
+                    if (isReachableTile(reachableTiles, row, col) &&
+                        timeRemaining == 0) {
+                      if (lastTappedTile != null &&
+                          lastTappedTile!.x == tappedTile.x &&
+                          lastTappedTile!.y == tappedTile.y) {
+                        sendNavigation();
+                        lastTappedTile = null;
+                      } else {
+                        widget.gameRoomService.emitFindPath(row, col);
+                        lastTappedTile = tappedTile;
+                      }
+                    } else {
+                      setState(() {
+                        path = null;
+                        lastTappedTile = null;
+                      });
+                    }
+                  },
+
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Image.asset(
+                        tileImage,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const Icon(Icons.block),
+                      ),
+                      if (isReachableTile(reachableTiles, row, col) &&
+                          isActivePlayer &&
+                          !(isActionDoorSelected || isActionAttackSelected) &&
+                          timeRemaining == 0)
+                        Positioned.fill(
+                          child: Container(
+                            color: Color.fromRGBO(88, 255, 166, 0.2),
+                          ),
+                        ),
+                      if ((isActionDoorSelected || isActionAttackSelected) &&
+                          isTarget(row, col) &&
+                          isActivePlayer &&
+                          timeRemaining == 0)
+                        Positioned.fill(
+                          child: Container(
+                            color: Color.fromRGBO(88, 255, 166, 0.2),
+                          ),
+                        ),
+
+                      if (objectImage != null)
+                        ClipOval(
+                          child: Image.asset(
+                            objectImage,
+                            fit: BoxFit.contain,
+                            width: 50,
+                            height: 50,
+                          ),
+                        ),
+                      for (var player in playersHere)
+                        ClipOval(
+                          child: Image.asset(
+                            player.avatar["src"],
+                            fit: BoxFit.contain,
+                            width: 50,
+                            height: 50,
+                          ),
+                        ),
+                      if (isInPath(row, col) &&
+                          isActivePlayer &&
+                          timeRemaining == 0)
+                        Container(
+                          width: 16,
+                          height: 16,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.grey[800],
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-              for (var player in playersHere)
-                ClipOval(
-                  child: Image.asset(
-                    player.avatar["src"],
-                    fit: BoxFit.contain,
-                    width: 50,
-                    height: 50,
-                  ),
-                ),
-              if (isInPath(row, col) && isActivePlayer && timeRemaining == 0)
-                Container(
-                  width: 16,
-                  height: 16,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.grey[800],
-                  ),
-                ),
-            ],
+                );
+              },
+            ),
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 }

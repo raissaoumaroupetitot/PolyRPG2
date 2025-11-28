@@ -64,9 +64,7 @@ class AppHeader extends StatelessWidget {
                       child: const Icon(Icons.arrow_back, color: Colors.white),
                     ),
                   ),
-                )
-              else
-                const SizedBox(width: 40),
+                ),
               const SizedBox(width: 12),
               const UserProfileSummary(compact: true, nameMaxWidth: 160),
               const SizedBox(width: 36),

@@ -55,7 +55,8 @@
       "QUIT_MESSAGE_LOST_CHANGES": "Toutes modifications non enregistrés seront perdues, êtes-vous certain de vouloir quitter?",
       "WINNER_ANNOUNCED": "Le gagnant de la partie est {winner}",
       "CANCELED_MATCH": "La partie a été annulée. Vous serez redirigés vers le menu principal.",
-      "UNBLOCK_USER": "Voulez-vous débloquer {username}?"
+      "UNBLOCK_USER": "Voulez-vous débloquer {username}?",
+      "CHOOSE_ITEM_TO_EXCHANGE": "Choisissez l’objet à échanger"
     }
   },
   "GAME_CREATION": {
@@ -65,7 +66,8 @@
     "ENTRY_FEE": "Prix d'entrée",
     "SELECT_BEFORE_CREATING_GAME": "Veuillez sélectionner un jeu avant de créer la partie",
     "HIDDEN_GAME": "Le jeu sélectionné n'existe pas ou a été caché",
-    "INSUFFICIENT_FUNDS" : "Vous n'avez pas assez de fonds pour créer une partie avec ce prix d'entrée"
+    "INSUFFICIENT_FUNDS" : "Vous n'avez pas assez de fonds pour créer une partie avec ce prix d'entrée",
+    "QUICK_ELIMINATION": "Élimination rapide"
   },
   "ATTRIBUTES": {
     "HEALTH": "Vie",
@@ -184,7 +186,7 @@
     "TURN_START_WARNING": "Votre tour commence dans",
     "TURN_OF": "Le tour de",
     "TURN_WILL_START": "va commencer",
-    "IN_COMBAT": "Combat en cours",
+    "IN_COMBAT": "Combat\nen cours",
     "DEBUG_MODE": "Mode débogage",
     "GRID_SIZE": "Taille de la grille",
     "MODE": {
@@ -216,10 +218,11 @@
       "ATTACK": "Attaquer",
       "EVADE": "Évader",
       "YOUR_TURN_START": "C'est votre tour",
-      "OPPONENT_TURN_START": "C'est le tour de votre adversaire"
+      "OPPONENT_TURN_START": "C'est le tour de votre adversaire",
+      "VIEWER_TURN_START_MESSAGE": "C'est au tour de {attackerName}"
     },
     "VICTORIES": "Victoire(s)",
-    "DISCONNECTED": "Déconnecté",
+    "DISCONNECTED": "Éliminé",
     "LOGS": {
       "DEBUG_START": "Début du mode débogage.",
       "DEBUG_END": "Fin du mode débogage.",
@@ -233,7 +236,7 @@
       "NO_WINNER_COMBAT": "Combat terminé sans gagnant entre {playerName} et {defenderName}.",
       "START_COMBAT": "{playerName} et {defenderName} sont entrés en combat.",
       "ATTACK_FAIL": "{playerName} a échoué son attaque.",
-      "ATTACK_SUCCESS": "{playerName} a réussi son attaque.",
+      "ATTACK_SUCCESS": "{playerName} a réussi son attaque avec {damage} de dommage.",
       "END_GAME": "Fin de partie : {playerNames}",
       "ITEM_PICKED_UP": "{playerName} a ramassé {itemKey}",
       "COMBAT_RESULT": "Résultat de l'attaque : {attack} + {attackDice} (dé) = {attackTotal}\nRésultat de la défense : {defense} + {defenseDice} (dé) = {defenseTotal}",
@@ -292,7 +295,8 @@
       "REQUEST_ALREADY_SENT": "Demande d'ami déjà envoyée.",
       "USER_ALREADY_SENT_REQUEST": "Cet utilisateur vous a déjà envoyé une demande d'ami.",
       "CANNOT_SEND_REQUEST": "Impossible d'envoyer la demande d'ami."
-    }
+    },
+    "LIST": "Liste d'amis"
   },
   "USER": {
     "LOG_OUT": "Déconnexion",

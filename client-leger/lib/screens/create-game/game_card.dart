@@ -18,17 +18,15 @@ class GameCard extends StatelessWidget {
   static const double cardSize = 250;
   final GameItem game;
   final String fontFamily;
-  
-  String get gameState =>
-      game.state == "GAME.STATE.SHARED" 
-          ? 'GAME.STATE.SHARED'.tr() 
-          : 'GAME.STATE.PUBLIC'.tr();
-          
-  String get gameMode => 
-      game.mode == "GAME.MODE.CLASSIC" 
-          ? 'GAME.MODE.CLASSIC'.tr() 
-          : 'GAME.MODE.CTF'.tr();
-          
+
+  String get gameState => game.state == "GAME.STATE.SHARED"
+      ? 'GAME.STATE.SHARED'.tr()
+      : 'GAME.STATE.PUBLIC'.tr();
+
+  String get gameMode => game.mode == "GAME.MODE.CLASSIC"
+      ? 'GAME.MODE.CLASSIC'.tr()
+      : 'GAME.MODE.CTF'.tr();
+
   const GameCard({required this.game, required this.fontFamily, super.key});
 
   @override
@@ -81,6 +79,7 @@ class GameCard extends StatelessWidget {
             game.raw,
             gameAvailability: serverAvailability,
             entryFee: entryFee,
+            quickEliminationEnabled: confirmed['quickElimination'] ?? false,
           );
           final joinService = JoinGameService();
           joinService.connect();
@@ -129,7 +128,7 @@ class GameCard extends StatelessWidget {
                   isBot: false,
                   status: 'admin',
                   behavior: 'sentient',
-                  assignedChallenge: ChallengesConstants().fakeChallenge
+                  assignedChallenge: ChallengesConstants().fakeChallenge,
                 );
                 Navigator.push(
                   context,
@@ -142,6 +141,8 @@ class GameCard extends StatelessWidget {
                       initialMode: game.mode,
                       initialAvailability: serverAvailability,
                       initialEntryFee: entryFee,
+                      initialQuickElimination:
+                          confirmed['quickElimination'] ?? false,
                     ),
                   ),
                 );
@@ -151,9 +152,7 @@ class GameCard extends StatelessWidget {
         } catch (e) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('${'ERROR.CREATE_GAME_FAILED'.tr()}: $e'),
-              ),
+              SnackBar(content: Text('${'ERROR.CREATE_GAME_FAILED'.tr()}: $e')),
             );
           }
         }

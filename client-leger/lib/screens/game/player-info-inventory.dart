@@ -4,7 +4,10 @@ import 'package:client_leger/interfaces/attributes.dart';
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/interfaces/position.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:client_leger/utils/constants/item-info/item-info.dart';
+import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class PlayerInfoInventory extends StatefulWidget {
   const PlayerInfoInventory({
@@ -69,6 +72,13 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
       localPlayer = getLocalPlayer(listAllPlayersStatic);
       movementPoints = localPlayer?.attributes.speed;
     }
+    maxHealth =
+        localPlayer?.attributes.totalHp ??
+        listAllPlayersStatic
+            ?.firstWhere((p) => p.id == localPlayer?.id)
+            .attributes
+            .totalHp ??
+        0;
     _bindToGameRoomService();
   }
 
@@ -111,7 +121,12 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
   @override
   Widget build(BuildContext context) {
     double healthPercentage = 1;
-    int actionPoints = localPlayer?.attributes.actionPoints ?? 0;
+    int actionPoints = (localPlayer?.attributes.actionPoints ?? 0).clamp(
+      0,
+      999,
+    );
+    final bool isEliminated = localPlayer?.status == 'disconnected';
+
     return Container(
       margin: const EdgeInsets.all(10),
       child: Column(
@@ -135,11 +150,58 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: Image.asset(
-                    localPlayer!.avatar["src"],
-                    width: 100,
-                    height: 100,
-                    fit: BoxFit.cover,
+                  child: ColorFiltered(
+                    colorFilter: isEliminated
+                        ? const ColorFilter.matrix([
+                            0.2126,
+                            0.7152,
+                            0.0722,
+                            0,
+                            0,
+                            0.2126,
+                            0.7152,
+                            0.0722,
+                            0,
+                            0,
+                            0.2126,
+                            0.7152,
+                            0.0722,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                          ])
+                        : const ColorFilter.matrix([
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                          ]),
+                    child: Image.asset(
+                      localPlayer!.avatar["src"],
+                      width: 100,
+                      height: 100,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
               ),
@@ -198,7 +260,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                           const SizedBox(width: 8),
 
                           Text(
-                            "${maxHealth ?? 0}/${maxHealth ?? 0}",
+                            "${(maxHealth ?? 0).clamp(0, 999)}/${(maxHealth ?? 0).clamp(0, 999)}",
                             style: const TextStyle(
                               color: Color.fromRGBO(255, 245, 194, 1.0),
                               fontSize: 16,
@@ -219,7 +281,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                     Container(
                       margin: const EdgeInsets.only(left: 16),
                       child: Text(
-                        "Rap: ${localPlayer?.attributes.speed}",
+                        "GAME.SPD".tr() + ": ${localPlayer?.attributes.speed}",
                         style: TextStyle(
                           color: Color.fromRGBO(255, 245, 194, 1.0),
                           fontSize: 16,
@@ -235,7 +297,8 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                         Container(
                           margin: const EdgeInsets.only(left: 16),
                           child: Text(
-                            "Att: ${localPlayer?.attributes.attack}",
+                            "GAME.ATK".tr() +
+                                ": ${localPlayer?.attributes.attack}",
                             style: TextStyle(
                               color: Color.fromRGBO(255, 245, 194, 1.0),
                               fontSize: 16,
@@ -260,7 +323,8 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                         Container(
                           margin: const EdgeInsets.only(left: 16),
                           child: Text(
-                            "Def: ${localPlayer?.attributes.defense}",
+                            "GAME.DEF".tr() +
+                                ": ${localPlayer?.attributes.defense}",
                             style: TextStyle(
                               color: Color.fromRGBO(255, 245, 194, 1.0),
                               fontSize: 16,
@@ -288,7 +352,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
           Row(
             children: [
               Text(
-                "Mouvements:",
+                "GAME.MOVEMENTS".tr() + ":",
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -297,23 +361,24 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                 ),
               ),
               SizedBox(width: 16),
-              ...List.generate(
-                movementPoints ?? 0,
-                (index) => Container(
-                  margin: EdgeInsets.only(right: 7),
+              ...List.generate((movementPoints ?? 0).clamp(0, 999), (index) {
+                final bool shrink = (movementPoints ?? 0) > 8;
+
+                return Container(
+                  margin: EdgeInsets.only(right: shrink ? 4 : 7),
                   child: CircleAvatar(
-                    radius: 8,
+                    radius: shrink ? 5 : 8,
                     backgroundColor: Color.fromRGBO(219, 203, 116, 1),
                   ),
-                ),
-              ),
+                );
+              }),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             children: [
               Text(
-                "Action:",
+                "GAME.ACTION_POINTS".tr() + ":",
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -355,7 +420,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
             child: Column(
               children: [
                 Text(
-                  "Inventaire",
+                  "GAME.INVENTORY".tr(),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 18,
@@ -372,15 +437,20 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                         if (index < localPlayer!.inventory.length) {
                           final item = localPlayer!.inventory[index];
                           final imagePath = item["image"] ?? "";
-                          return Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 10),
-                            width: 75,
-                            height: 75,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              image: DecorationImage(
-                                image: AssetImage(imagePath),
-                                fit: BoxFit.cover,
+                          return GestureDetector(
+                            onTap: () => _showItemPopup(context, item),
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              width: 75,
+                              height: 75,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(16),
+                                image: DecorationImage(
+                                  image: AssetImage(imagePath),
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                             ),
                           );
@@ -409,4 +479,17 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
       ),
     );
   }
+}
+
+void _showItemPopup(BuildContext context, Map<String, dynamic> item) {
+  final itemId = item["id"];
+  final gameItem = gameItems.firstWhere((g) => g.id == itemId);
+
+  AppDialogs.showInfo(
+    context: context,
+    title: gameItem.name,
+    message: gameItem.description,
+    showOkButton: true,
+    okLabel: "DIALOG.CLOSE",
+  );
 }

@@ -1,14 +1,16 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/utils/constants/fonts/fonts-family.dart';
 import 'package:client_leger/widgets/theme/app_primary_button.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class AppSwapItemDialog {
   static Future<List<String>?> show({
     required BuildContext context,
     required String bigItemImage,
     required List<String> inventoryImages,
-    String title = "Échanger un objet",
+    String title = "DIALOG.TITLE.ITEM_EXCHANGE",
     bool barrierDismissible = false,
   }) {
     assert(inventoryImages.length == 2);
@@ -27,7 +29,7 @@ class AppSwapItemDialog {
               backgroundColor: Colors.transparent,
               child: _buildSwapPanel(
                 ctx: ctx,
-                title: title,
+                title: title.tr(),
                 bigImage: displayedBigImage,
                 inventoryImages: tempInventory,
                 onSwap: (index) {
@@ -95,7 +97,7 @@ class AppSwapItemDialog {
                     padding: const EdgeInsets.all(14),
                     child: Center(
                       child: Text(
-                        title,
+                        title.tr(),
                         style: TextStyle(
                           color: palette.invertedTextColor,
                           fontSize: 20,
@@ -121,7 +123,7 @@ class AppSwapItemDialog {
                   const SizedBox(height: 22),
 
                   Text(
-                    "Choisissez l’objet à échanger",
+                    "DIALOG.MESSAGE.CHOOSE_ITEM_TO_EXCHANGE".tr(),
                     style: TextStyle(
                       color: palette.mainTextColor,
                       fontFamily: FontFamily.PAPYRUS,
@@ -160,7 +162,7 @@ class AppSwapItemDialog {
                     padding: const EdgeInsets.only(bottom: 16),
                     child: AppPrimaryButton(
                       height: 48,
-                      label: "Fermer",
+                      label: "DIALOG.CLOSE".tr(),
                       fontSize: 20,
                       onPressed: onClose,
                     ),

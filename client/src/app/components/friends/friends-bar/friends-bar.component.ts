@@ -91,12 +91,12 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         const selfId = this.userAccountService.accountDetails().uid;
 
         let filteredUsers = this.cachedUsers.filter(
-            (user) =>
-                !friendIds.includes(user.uid) 
-            && !requestIds.includes(user.uid)
-            && !blockedIds.includes(user.uid) 
-            && !selfId.includes(user.uid)
-            && !this.sentFriendRequests.has(user.uid)
+          (user) =>
+            !friendIds.includes(user.uid) &&
+            !requestIds.includes(user.uid) &&
+            !blockedIds.includes(user.uid) &&
+            !user.uid !== selfId &&
+            !this.sentFriendRequests.has(user.uid)
         );
 
         if (this.currentSearchTerm.trim()) {
@@ -229,9 +229,17 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         );
 
         this.subscriptions.push(
-            this.userAccountService.friendRequestRejected$.subscribe((data: { requesterUid: string }) => {
+            this.userAccountService.friendRequestRejected$.subscribe((data: { requesterUid: string, result: any }) => {
                 this.sentFriendRequests.delete(data.requesterUid);
             })
+        );
+
+        this.subscriptions.push(
+          this.userAccountService.friendRequestRejectedByUser$.subscribe(
+            (data: {rejecterUid: string}) => {
+              this.sentFriendRequests.delete(data.rejecterUid);
+            }
+          )
         );
 
         this.subscriptions.push(

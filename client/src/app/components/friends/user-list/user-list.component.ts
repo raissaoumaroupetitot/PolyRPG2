@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from "@angular/core";
+import { Component, Input, OnDestroy, OnInit } from "@angular/core";
 import { UserListType } from "../friends-bar/friends-bar.component";
 import {
     LucideAngularModule,
@@ -21,7 +21,7 @@ import { TranslateModule, TranslateService } from "@ngx-translate/core";
     templateUrl: "./user-list.component.html",
     styleUrl: "./user-list.component.scss",
 })
-export class UserListComponent implements OnInit {
+export class UserListComponent implements OnInit, OnDestroy {
     @Input() users: UserAccount[] = [];
     @Input() userListType: UserListType;
 
@@ -38,8 +38,12 @@ export class UserListComponent implements OnInit {
     readonly X = X;
 
     ngOnInit() {
-        this.userAccountService.initSocketListeners();
+        // this.userAccountService.initSocketListeners();
         this.userAccountService.loadInitialData();
+    }
+
+    ngOnDestroy() {
+        // this.userAccountService.removeSocketListeners();
     }
 
     unfriendPlayer(user: UserAccount) {
