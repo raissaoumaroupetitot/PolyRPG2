@@ -78,13 +78,13 @@ class FriendsChannelState extends State<FriendsChannel> {
       ); // Allow socket to fully initialize
       _friend.getFriendRequests();
       _friend.getFriends();
-      _friend.getOnlineFriends();
+      // getOnlineFriends() will be called automatically after friends list is received
     });
 
     _friend.socket.on('connect', (_) {
       _friend.getFriendRequests();
       _friend.getFriends();
-      _friend.getOnlineFriends();
+      // getOnlineFriends() will be called automatically after friends list is received
     });
   }
 
@@ -170,6 +170,7 @@ class FriendsChannelState extends State<FriendsChannel> {
           _applyOnlineStatusMap(FriendService.onlineStatuses);
         }
         _prefetchFriendAvatars(list);
+        _friend.getOnlineFriends();
       } catch (_) {
         setState(() {
           _friends = [];
@@ -191,6 +192,7 @@ class FriendsChannelState extends State<FriendsChannel> {
         });
         _applyOnlineStatusMap(_friendStatuses);
         _prefetchFriendAvatars(list);
+        _friend.getOnlineFriends();
       } catch (_) {
         setState(() {
           _friends = [];

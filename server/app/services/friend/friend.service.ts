@@ -184,6 +184,23 @@ export class FriendService {
         }
     }
 
+    async getOnlineFriends(client: Socket): Promise<void> {
+        try {
+            const userId = client.data.userId;
+            const friends = await this.userService.getFriends(userId);
+            const onlineMap = this.userService.getOnlineStatus(
+                friends.map(f => f.uid)
+            );
+            
+            client.emit(ServerToClientEvent.OnlineFriends, onlineMap);
+        } catch (error) {
+            this.emitError(
+                client,
+                `Erreur lors de la récupération des amis en ligne: ${error.message}`
+            );
+        }
+    }
+
     async removeFriend(
         client: Socket,
         server: Server,

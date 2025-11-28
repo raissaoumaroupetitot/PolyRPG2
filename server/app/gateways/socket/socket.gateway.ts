@@ -634,6 +634,11 @@ export class SocketGateway
     this.friendService.getFriends(client);
   }
 
+  @SubscribeMessage(ClientToServerEvent.GetOnlineFriends)
+  handleGetOnlineFriends(client: Socket) {
+    this.friendService.getOnlineFriends(client);
+  }
+
   @SubscribeMessage(ClientToServerEvent.RemoveFriend)
   handleRemoveFriend(client: Socket, { friendUid }: { friendUid: string }) {
     this.friendService.removeFriend(client, this.server, friendUid);
