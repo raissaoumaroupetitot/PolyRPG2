@@ -101,14 +101,6 @@ export class StorePageComponent implements OnInit {
         }
     }
 
-    addFunds() {
-        this.userAccountService.adjustBalance(100);
-    }
-
-    deductFunds() {
-        this.userAccountService.adjustBalance(-100);
-    }
-
     setActiveTab(tab: "avatars" | "backgrounds" | "themes") {
         this.activeTab = tab;
     }
