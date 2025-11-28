@@ -31,6 +31,7 @@ class FriendsChannelState extends State<FriendsChannel> {
   List<Map<String, dynamic>> _friends = [];
   bool _friendsLoading = true;
   Timer? _friendRequestsRefreshTimer;
+  final Map<String, bool> _friendStatuses = {};
 
   // When we check if any requests are received, add a debounce so we don't get in race conditions.
   void _scheduleFriendRequestsRefresh({
@@ -68,18 +69,22 @@ class FriendsChannelState extends State<FriendsChannel> {
   void initState() {
     super.initState();
 
+    if (!_listenersBound) _bindSocketListeners();
+    _friend.bindPresenceListeners();
+
     _friend.socket.connect().then((_) async {
-      if (!_listenersBound) _bindSocketListeners();
       await Future.delayed(
         const Duration(milliseconds: 100),
-      ); // I'm not sure why the socket is not immedialtely ready, but we need to wait a bit, if not the socket is not correctly initialized.
+      ); // Allow socket to fully initialize
       _friend.getFriendRequests();
       _friend.getFriends();
+      _friend.getOnlineFriends();
     });
 
     _friend.socket.on('connect', (_) {
       _friend.getFriendRequests();
       _friend.getFriends();
+      _friend.getOnlineFriends();
     });
   }
 
@@ -161,6 +166,9 @@ class FriendsChannelState extends State<FriendsChannel> {
           _friends = list;
           _friendsLoading = false;
         });
+        if (FriendService.onlineStatuses.isNotEmpty) {
+          _applyOnlineStatusMap(FriendService.onlineStatuses);
+        }
         _prefetchFriendAvatars(list);
       } catch (_) {
         setState(() {
@@ -181,12 +189,39 @@ class FriendsChannelState extends State<FriendsChannel> {
           _friends = list;
           _friendsLoading = false;
         });
+        _applyOnlineStatusMap(_friendStatuses);
         _prefetchFriendAvatars(list);
       } catch (_) {
         setState(() {
           _friends = [];
           _friendsLoading = false;
         });
+      }
+    });
+
+    _friend.socket.on('onlineFriends', (data) {
+      if (!mounted) return;
+      try {
+        final map = Map<String, dynamic>.from(data as Map);
+        _applyOnlineStatusMap(map);
+        map.forEach((k, v) => FriendService.onlineStatuses[k] = v == true);
+      } catch (_) {}
+    });
+
+    _friend.socket.on('userConnected', (data) {
+      if (!mounted) return;
+      final String? uid = _extractUid(data);
+      if (uid != null && uid.isNotEmpty) {
+        _updateFriendOnlineStatus(uid, true);
+        FriendService.onlineStatuses[uid] = true;
+      }
+    });
+    _friend.socket.on('userDisconnected', (data) {
+      if (!mounted) return;
+      final String? uid = _extractUid(data);
+      if (uid != null && uid.isNotEmpty) {
+        _updateFriendOnlineStatus(uid, false);
+        FriendService.onlineStatuses[uid] = false;
       }
     });
 
@@ -254,6 +289,59 @@ class FriendsChannelState extends State<FriendsChannel> {
       );
   }
 
+  String? _extractUid(dynamic data) {
+    try {
+      if (data is Map) {
+        final m = Map<String, dynamic>.from(data);
+        final v = m['uid'];
+        if (v is String) return v;
+      }
+      if (data is String) return data;
+    } catch (_) {}
+    return null;
+  }
+
+  void _applyOnlineStatusMap(Map<String, dynamic> map) {
+    if (!mounted) return;
+    setState(() {
+      map.forEach((key, value) {
+        final bool isOnline = value == true;
+        _friendStatuses[key] = isOnline;
+        FriendService.onlineStatuses[key] = isOnline;
+      });
+      // update current list
+      _friends = _friends
+          .map((f) {
+            final uid = (f['uid'] ?? '').toString();
+            if (uid.isEmpty) return f;
+            final online = _friendStatuses[uid];
+            if (online == null) return f;
+            final updated = Map<String, dynamic>.from(f);
+            updated['isConnected'] = online;
+            return updated;
+          })
+          .toList(growable: false);
+    });
+  }
+
+  // Helper: update a single friend's online status
+  void _updateFriendOnlineStatus(String uid, bool isOnline) {
+    if (!mounted) return;
+    setState(() {
+      _friendStatuses[uid] = isOnline;
+      FriendService.onlineStatuses[uid] = isOnline;
+      for (var i = 0; i < _friends.length; i++) {
+        final f = _friends[i];
+        if ((f['uid'] ?? '').toString() == uid) {
+          final updated = Map<String, dynamic>.from(f);
+          updated['isConnected'] = isOnline;
+          _friends[i] = updated;
+          break;
+        }
+      }
+    });
+  }
+
   void _openFriendRequests() {
     Navigator.of(
       context,
@@ -314,6 +402,9 @@ class FriendsChannelState extends State<FriendsChannel> {
     _friend.socket.off('friendsUpdated');
     _friend.socket.off('friendRemoved');
     _friend.socket.off('removedAsFriend');
+    _friend.socket.off('onlineFriends');
+    _friend.socket.off('userConnected');
+    _friend.socket.off('userDisconnected');
     _friend.socket.off('connect');
     _friendRequestsRefreshTimer?.cancel();
     super.dispose();

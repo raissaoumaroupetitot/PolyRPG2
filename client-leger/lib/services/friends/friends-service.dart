@@ -4,6 +4,8 @@ import 'package:client_leger/services/socket/socket_service.dart';
 
 class FriendService {
   final socket = SocketService.I;
+  static final Map<String, bool> onlineStatuses = {};
+  static bool _presenceListenersBound = false;
 
   final StreamController<Map<String, dynamic>>
   _friendRequestReceivedController = StreamController.broadcast();
@@ -45,6 +47,10 @@ class FriendService {
     socket.emit("getFriends");
   }
 
+  void getOnlineFriends() {
+    socket.emit("getOnlineFriends");
+  }
+
   void removeFriend(String friendUid) {
     socket.emit("removeFriend", {"friendUid": friendUid});
   }
@@ -59,5 +65,45 @@ class FriendService {
 
   void getBlockedUsers() {
     socket.emit("getBlockedUsers");
+  }
+
+  void bindPresenceListeners() {
+    if (_presenceListenersBound) return;
+    _presenceListenersBound = true;
+
+    socket.on('onlineFriends', (data) {
+      try {
+        final map = Map<String, dynamic>.from(data as Map);
+        map.forEach((k, v) => onlineStatuses[k] = v == true);
+      } catch (_) {
+        // ignore
+      }
+    });
+
+    socket.on('userConnected', (data) {
+      final uid = _extractUid(data);
+      if (uid != null && uid.isNotEmpty) {
+        onlineStatuses[uid] = true;
+      }
+    });
+
+    socket.on('userDisconnected', (data) {
+      final uid = _extractUid(data);
+      if (uid != null && uid.isNotEmpty) {
+        onlineStatuses[uid] = false;
+      }
+    });
+  }
+
+  String? _extractUid(dynamic data) {
+    try {
+      if (data is Map) {
+        final m = Map<String, dynamic>.from(data);
+        final v = m['uid'];
+        if (v is String) return v;
+      }
+      if (data is String) return data;
+    } catch (_) {}
+    return null;
   }
 }
