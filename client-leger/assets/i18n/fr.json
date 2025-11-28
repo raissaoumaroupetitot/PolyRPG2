@@ -218,10 +218,11 @@
       "ATTACK": "Attaquer",
       "EVADE": "Évader",
       "YOUR_TURN_START": "C'est votre tour",
-      "OPPONENT_TURN_START": "C'est le tour de votre adversaire"
+      "OPPONENT_TURN_START": "C'est le tour de votre adversaire",
+      "VIEWER_TURN_START_MESSAGE": "C'est au tour de {attackerName}"
     },
     "VICTORIES": "Victoire(s)",
-    "DISCONNECTED": "Déconnecté",
+    "DISCONNECTED": "Éliminé",
     "LOGS": {
       "DEBUG_START": "Début du mode débogage.",
       "DEBUG_END": "Fin du mode débogage.",

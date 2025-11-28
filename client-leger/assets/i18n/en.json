@@ -218,10 +218,11 @@
       "ATTACK": "Attack",
       "EVADE": "Flee",
       "YOUR_TURN_START": "It's your turn",
-      "OPPONENT_TURN_START": "It's your opponent's turn"
+      "OPPONENT_TURN_START": "It's your opponent's turn",
+      "VIEWER_TURN_START_MESSAGE": "It's {attackerName}'s turn"
     },
     "VICTORIES": "Win(s)",
-    "DISCONNECTED": "Disconnected",
+    "DISCONNECTED": "Eliminated",
     "LOGS": {
       "DEBUG_START": "Debug mode started.",
       "DEBUG_END": "Debug mode ended.",
