@@ -14,6 +14,7 @@ class CombatService {
   Player activePlayer;
   Player opponent;
   Player? attacker;
+  final bool isLocalPlayerEliminated;
   Player? defender;
   String? turnMessage;
   String combatStatus = "";
@@ -68,6 +69,7 @@ class CombatService {
     required this.activePlayer,
     required this.opponent,
     required this.gameRoomService,
+    required this.isLocalPlayerEliminated,
   });
 
   void initSocketListeners() {
@@ -271,10 +273,12 @@ class CombatService {
   }
 
   bool canAttack() {
+    if (isLocalPlayerEliminated) return false;
     return isCurrentTurn() && _canAttackOrEvadeCtrl.value;
   }
 
   bool canEvade() {
+    if (isLocalPlayerEliminated) return false;
     return isCurrentTurn() && evasionLeft() && _canAttackOrEvadeCtrl.value;
   }
 
@@ -409,6 +413,14 @@ class CombatService {
   }
 
   setTurnMessage() {
+    if (isLocalPlayerEliminated) {
+      turnMessage = "GAME.COMBAT.VIEWER_TURN_START_MESSAGE".tr(
+        namedArgs: {"attackerName": attacker?.name ?? ""},
+      );
+      _turnMessageCtrl.add(turnMessage!);
+      return;
+    }
+
     turnMessage = isCurrentTurn()
         ? "GAME.COMBAT.YOUR_TURN_START".tr()
         : "GAME.COMBAT.OPPONENT_TURN_START".tr();

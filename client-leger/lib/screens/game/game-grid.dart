@@ -423,7 +423,8 @@ class _GameGridState extends State<GameGrid> {
     final int cols = (widget.room!["gameMap"]["tiles"][0] as List).length;
     final String mapSize = "${rows}x${cols}";
 
-    final int playerCount = widget.room!["listPlayers"].length;
+    final int playerCount =
+        (allPlayers?.length) ?? (widget.room?["listPlayers"]?.length ?? 0);
 
     final bool dropIn = widget.room!["dropInEnabled"] == true;
     final bool quickElim = widget.room!["quickEliminationEnabled"] == true;
@@ -476,24 +477,26 @@ class _GameGridState extends State<GameGrid> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            Text(
-              dropIn ? "DropIn/DropOut" : "",
-              style: TextStyle(
-                color: dropIn ? Colors.red : Colors.white,
-                fontSize: 16,
-                fontFamily: FontFamily.PAPYRUS,
-                fontWeight: FontWeight.bold,
+            if (quickElim)
+              Text(
+                "GAME_CREATION.QUICK_ELIMINATION".tr(),
+                style: TextStyle(
+                  color: quickElim ? Colors.red : Colors.white,
+                  fontSize: 16,
+                  fontFamily: FontFamily.PAPYRUS,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            Text(
-              quickElim ? "GAME_CREATION.QUICK_ELIMINATION".tr() : "",
-              style: TextStyle(
-                color: quickElim ? Colors.red : Colors.white,
-                fontSize: 16,
-                fontFamily: FontFamily.PAPYRUS,
-                fontWeight: FontWeight.bold,
+            if (dropIn)
+              Text(
+                "DropIn/DropOut",
+                style: TextStyle(
+                  color: dropIn ? Colors.red : Colors.white,
+                  fontSize: 16,
+                  fontFamily: FontFamily.PAPYRUS,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
           ],
         ),
         Flexible(
@@ -516,13 +519,14 @@ class _GameGridState extends State<GameGrid> {
                 final tappedTile = Position(x: row, y: col);
 
                 String? objectImage;
-                if (objectNumber != 0) {
+                if (objectNumber != 0 &&
+                    (objectNumber <= 8 || objectNumber == 21)) {
                   objectImage = gameItems
                       .firstWhere((i) => i.id == objectNumber)
                       .image;
                 }
-
                 final playersHere = (allPlayers ?? []).where((p) {
+                  if (p.status == "disconnected") return false;
                   final pos = p.position;
                   return pos.x == row && pos.y == col;
                 }).toList();

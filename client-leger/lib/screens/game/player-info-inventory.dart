@@ -72,6 +72,13 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
       localPlayer = getLocalPlayer(listAllPlayersStatic);
       movementPoints = localPlayer?.attributes.speed;
     }
+    maxHealth =
+        localPlayer?.attributes.totalHp ??
+        listAllPlayersStatic
+            ?.firstWhere((p) => p.id == localPlayer?.id)
+            .attributes
+            .totalHp ??
+        0;
     _bindToGameRoomService();
   }
 
@@ -114,7 +121,12 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
   @override
   Widget build(BuildContext context) {
     double healthPercentage = 1;
-    int actionPoints = localPlayer?.attributes.actionPoints ?? 0;
+    int actionPoints = (localPlayer?.attributes.actionPoints ?? 0).clamp(
+      0,
+      999,
+    );
+    final bool isEliminated = localPlayer?.status == 'disconnected';
+
     return Container(
       margin: const EdgeInsets.all(10),
       child: Column(
@@ -138,11 +150,58 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: Image.asset(
-                    localPlayer!.avatar["src"],
-                    width: 100,
-                    height: 100,
-                    fit: BoxFit.cover,
+                  child: ColorFiltered(
+                    colorFilter: isEliminated
+                        ? const ColorFilter.matrix([
+                            0.2126,
+                            0.7152,
+                            0.0722,
+                            0,
+                            0,
+                            0.2126,
+                            0.7152,
+                            0.0722,
+                            0,
+                            0,
+                            0.2126,
+                            0.7152,
+                            0.0722,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                          ])
+                        : const ColorFilter.matrix([
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                          ]),
+                    child: Image.asset(
+                      localPlayer!.avatar["src"],
+                      width: 100,
+                      height: 100,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
               ),
@@ -201,7 +260,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                           const SizedBox(width: 8),
 
                           Text(
-                            "${maxHealth ?? 0}/${maxHealth ?? 0}",
+                            "${(maxHealth ?? 0).clamp(0, 999)}/${(maxHealth ?? 0).clamp(0, 999)}",
                             style: const TextStyle(
                               color: Color.fromRGBO(255, 245, 194, 1.0),
                               fontSize: 16,
@@ -302,7 +361,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                 ),
               ),
               SizedBox(width: 16),
-              ...List.generate(movementPoints ?? 0, (index) {
+              ...List.generate((movementPoints ?? 0).clamp(0, 999), (index) {
                 final bool shrink = (movementPoints ?? 0) > 8;
 
                 return Container(

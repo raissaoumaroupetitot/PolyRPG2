@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:client_leger/screens/settings/settings.dart';
 import 'package:client_leger/screens/shop/shop.dart';
 import 'package:client_leger/screens/menu/menu.dart';
+import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/services/socket/socket_service.dart';
 import 'package:client_leger/services/user-account/user-account.dart';
 import 'package:client_leger/services/post-game/post_game_service.dart';
 import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/header/app_header.dart';
 import 'package:client_leger/services/authentification/logout_flow.dart';
+import 'package:client_leger/widgets/waiting/waiting_chat.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/models/global_stat.dart';
@@ -59,16 +62,25 @@ class _PostGameLobbyState extends State<PostGameLobby> {
 
   int? _cachedBalanceVariation;
   bool _balanceAdjusted = false;
+  String _username = '';
 
   @override
   void initState() {
     super.initState();
+    _initializeUsername();
     socket = SocketService.I;
     socket?.connect();
     currentPlayerId = socket?.id ?? "";
     _userAccountService = ServiceLocator.userAccount;
     _postGameService = PostGameService.I;
     _bindToGameRoomService();
+  }
+
+  Future<void> _initializeUsername() async {
+    final profile = await AuthService().getCurrentUserProfile();
+    final user = FirebaseAuth.instance.currentUser;
+    final name = profile?.username ?? user?.email ?? 'Player';
+    if (mounted) setState(() => _username = name);
   }
 
   @override
@@ -207,7 +219,23 @@ class _PostGameLobbyState extends State<PostGameLobby> {
                             _buildBalanceVariation(palette),
                             SizedBox(height: 20),
                             _buildGlobalStats(palette),
-                            Spacer(),
+                            // Spacer(),
+                            SizedBox(height: 30),
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: WaitingChat(
+                                    roomCode: currentRoom!["roomId"] ?? "",
+                                    username: _username,
+                                    compact: true,
+                                    reactionsGrid: true,
+                                    reactionsGridColumns: 2,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),

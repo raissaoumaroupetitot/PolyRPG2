@@ -5,6 +5,7 @@ import 'package:client_leger/models/post_game_attribute.dart';
 import 'package:client_leger/screens/game/turn-actions.dart';
 import 'package:client_leger/screens/menu/menu.dart';
 import 'package:client_leger/screens/post-game-lobby/post-game-lobby.dart';
+import 'package:client_leger/services/authentification/auth.dart';
 import 'package:client_leger/services/challenge/challenge_service.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:client_leger/utils/constants/challenges/challenges-list.dart';
@@ -13,6 +14,8 @@ import 'package:client_leger/widgets/combat/combat-in-progress.dart';
 import 'package:client_leger/widgets/dialogs/generic-two-buttons-dialog.dart';
 import 'package:client_leger/widgets/post-game/end_game_winner_dialog.dart';
 import 'package:client_leger/widgets/time-turn-dialog/circular_timer_turn.dart';
+import 'package:client_leger/widgets/waiting/waiting_chat.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/screens/game/game-grid.dart';
 import 'package:client_leger/screens/game/timer.dart';
@@ -46,11 +49,20 @@ class _GameState extends State<Game> {
   bool isActivePlayer = false;
   int? timeRemaining;
   String? otherPlayerTurnName;
+  String _username = '';
   @override
   void initState() {
     super.initState();
+    _initializeUsername();
     _bindToGameRoomService();
     _handleEndGame();
+  }
+
+  Future<void> _initializeUsername() async {
+    final profile = await AuthService().getCurrentUserProfile();
+    final user = FirebaseAuth.instance.currentUser;
+    final name = profile?.username ?? user?.email ?? 'Player';
+    if (mounted) setState(() => _username = name);
   }
 
   void _bindToGameRoomService() {
@@ -148,120 +160,130 @@ class _GameState extends State<Game> {
           children: [
             Expanded(
               flex: 25,
-              child: Container(
-                width: double.infinity,
-                child: Column(
-                  children: [
-                    const SizedBox(height: 20),
-                    PlayerInfoInventory(
-                      gameRoomService: widget.gameRoomService,
-                      room: widget.room,
-                    ),
+              child: Column(
+                children: [
+                  const SizedBox(height: 20),
+                  PlayerInfoInventory(
+                    gameRoomService: widget.gameRoomService,
+                    room: widget.room,
+                  ),
 
-                    Container(
-                      height: 250,
-                      width: 300,
-                      margin: EdgeInsets.only(top: 30),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.white, width: 1),
-                      ),
-                    ),
-                    Container(
-                      height: 30,
-                      width: 300,
+                  Flexible(
+                    fit: FlexFit.loose,
+                    child: Container(
                       margin: const EdgeInsets.only(
-                        top: 30,
+                        top: 20,
                         left: 10,
                         right: 10,
                       ),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Color.fromRGBO(120, 30, 30, 1),
-                            Color.fromRGBO(80, 20, 20, 1),
-                            Color.fromRGBO(60, 15, 15, 1),
-                          ],
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            return SizedBox(
+                              height: constraints.maxHeight,
+                              child: WaitingChat(
+                                roomCode: widget.room!["roomId"] ?? "",
+                                username: _username,
+                                compact: true,
+                                reactionsGrid: true,
+                                reactionsGridColumns: 2,
+                              ),
+                            );
+                          },
                         ),
-                        border: Border.all(
-                          color: Color.fromRGBO(225, 89, 89, 1),
-                          width: 2,
-                        ),
-                        borderRadius: BorderRadius.circular(25),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.fromRGBO(200, 180, 120, 0.3),
-                            blurRadius: 8,
-                            offset: Offset(0, 0),
-                            spreadRadius: 1,
-                          ),
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.8),
-                            blurRadius: 4,
-                            offset: Offset(0, 4),
-                          ),
+                      ),
+                    ),
+                  ),
+
+                  Container(
+                    height: 30,
+                    width: 300,
+                    margin: const EdgeInsets.only(top: 30, left: 10, right: 10),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color.fromRGBO(120, 30, 30, 1),
+                          Color.fromRGBO(80, 20, 20, 1),
+                          Color.fromRGBO(60, 15, 15, 1),
                         ],
                       ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(25),
-                          // TODO : REFACTOR CE DIALOG !
-                          onTap: () async {
-                            // final players =
-                            //     widget.gameRoomService.lastKnownPlayers;
+                      border: Border.all(
+                        color: Color.fromRGBO(225, 89, 89, 1),
+                        width: 2,
+                      ),
+                      borderRadius: BorderRadius.circular(25),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color.fromRGBO(200, 180, 120, 0.3),
+                          blurRadius: 8,
+                          offset: Offset(0, 0),
+                          spreadRadius: 1,
+                        ),
+                        BoxShadow(
+                          color: Color.fromRGBO(0, 0, 0, 0.8),
+                          blurRadius: 4,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(25),
+                        onTap: () async {
+                          final result = await showGenericConfirmationDialog(
+                            context: context,
+                            title: 'DIALOG.TITLE.QUIT_GAME'.tr(),
+                            message: "DIALOG.MESSAGE.QUIT_GAME".tr(),
+                            confirmText: "DIALOG.QUIT".tr(),
+                            cancelText: "DIALOG.STAY".tr(),
+                          );
 
-                            final result = await showGenericConfirmationDialog(
-                              context: context,
-                              title: 'DIALOG.TITLE.QUIT_GAME'.tr(),
-                              message: "DIALOG.MESSAGE.QUIT_GAME".tr(),
-                              confirmText: "DIALOG.QUIT".tr(),
-                              cancelText: "DIALOG.STAY".tr(),
-                            );
+                          // TODO: RAJOUTER SI LE PLAYER EST ADMIN COMME LOURD
 
-                            // TODO: RAJOUTER SI LE PLAYER EST ADMIN COMME LOURD
-
-                            if (result == true) {
-                              widget.gameRoomService.socket.disconnect();
-                              Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(
-                                  builder: (context) => const MenuPage(),
-                                ),
-                                (route) => false,
-                              );
-                              // Déconnexion socket + navigation
-                            }
-                          },
-                          child: Container(
-                            alignment: Alignment.center,
-                            child: Text(
-                              "DIALOG.TITLE.QUIT_GAME".tr(),
-                              style: TextStyle(
-                                color: Color.fromRGBO(255, 245, 220, 1),
-                                fontSize: 18,
-                                fontFamily: 'Papyrus',
-                                fontWeight: FontWeight.bold,
-                                shadows: [
-                                  Shadow(
-                                    blurRadius: 3.0,
-                                    color: Color.fromRGBO(0, 0, 0, 0.8),
-                                    offset: Offset(1.0, 1.0),
-                                  ),
-                                  Shadow(
-                                    blurRadius: 8.0,
-                                    color: Color.fromRGBO(200, 180, 120, 0.5),
-                                    offset: Offset(0.0, 0.0),
-                                  ),
-                                ],
+                          if (result == true) {
+                            widget.gameRoomService.dispose();
+                            widget.gameRoomService.socket.disconnect();
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (context) => const MenuPage(),
                               ),
+                              (route) => false,
+                            );
+                            // Déconnexion socket + navigation
+                          }
+                        },
+                        child: Container(
+                          alignment: Alignment.center,
+                          child: Text(
+                            "DIALOG.TITLE.QUIT_GAME".tr(),
+                            style: TextStyle(
+                              color: Color.fromRGBO(255, 245, 220, 1),
+                              fontSize: 18,
+                              fontFamily: 'Papyrus',
+                              fontWeight: FontWeight.bold,
+                              shadows: [
+                                Shadow(
+                                  blurRadius: 3.0,
+                                  color: Color.fromRGBO(0, 0, 0, 0.8),
+                                  offset: Offset(1.0, 1.0),
+                                ),
+                                Shadow(
+                                  blurRadius: 8.0,
+                                  color: Color.fromRGBO(200, 180, 120, 0.5),
+                                  offset: Offset(0.0, 0.0),
+                                ),
+                              ],
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
 
@@ -282,6 +304,7 @@ class _GameState extends State<Game> {
                     isCurrentPlayer: isActivePlayer,
                     activePlayerName:
                         otherPlayerTurnName ??
+                        _fallbackActivePlayerName(widget.room) ??
                         widget.gameRoomService.otherPlayerName,
                     isDropIn: widget.gameRoomService.isDropIn,
                     dropInModalCount: widget.gameRoomService.dropInModalCount,
@@ -342,6 +365,7 @@ class _GameState extends State<Game> {
                       children: [
                         IngamePlayerSidebar(
                           gameRoomService: widget.gameRoomService,
+                          room: widget.room,
                         ),
                         TurnActions(
                           gameRoomService: widget.gameRoomService,
@@ -395,4 +419,18 @@ List<PostGameAttribute> getPlayerStatAttributes() {
       displayText: 'POST_GAME_LOBBY.STATS.PCT_TILES_VISITED',
     ),
   ];
+}
+
+String? _fallbackActivePlayerName(Map<String, dynamic>? room) {
+  if (room == null) return null;
+
+  final list = room["listPlayers"];
+  if (list is List) {
+    for (final p in list) {
+      if (p is Map<String, dynamic> && p["isActive"] == true) {
+        return p["name"] as String?;
+      }
+    }
+  }
+  return null;
 }

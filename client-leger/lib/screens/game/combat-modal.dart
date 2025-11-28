@@ -342,14 +342,15 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        _buildActionButton(
-          label: 'GAME.COMBAT.EVADE',
-          imagePath: 'assets/images/icones/evade.png',
-          onPressed: () {
-            _combatService.triggerEvade();
-          },
-          isEnabled: _combatService.canEvade(),
-        ),
+        if (!_combatService.isLocalPlayerEliminated)
+          _buildActionButton(
+            label: 'GAME.COMBAT.EVADE',
+            imagePath: 'assets/images/icones/evade.png',
+            onPressed: () {
+              _combatService.triggerEvade();
+            },
+            isEnabled: _combatService.canEvade(),
+          ),
         Container(
           width: MediaQuery.of(context).size.width * 0.38,
           height: MediaQuery.of(context).size.height * 0.12,
@@ -369,14 +370,15 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
             ),
           ),
         ),
-        _buildActionButton(
-          label: 'GAME.COMBAT.ATTACK',
-          imagePath: 'assets/images/icones/action.png',
-          onPressed: () {
-            _combatService.triggerAttack();
-          },
-          isEnabled: _combatService.canAttack(),
-        ),
+        if (!_combatService.isLocalPlayerEliminated)
+          _buildActionButton(
+            label: 'GAME.COMBAT.ATTACK',
+            imagePath: 'assets/images/icones/action.png',
+            onPressed: () {
+              _combatService.triggerAttack();
+            },
+            isEnabled: _combatService.canAttack(),
+          ),
       ],
     );
   }
