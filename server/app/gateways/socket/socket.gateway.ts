@@ -755,20 +755,19 @@ export class SocketGateway
     handleDisconnect(client: Socket) {
         const room = this.roomService.getRoom(client);
         if (
-      this.isAuthenticated(client) &&
-      this.getSocketsByUid(client.data.userId).length > 1
+      this.isAuthenticated(client) 
     ) {
             const userId = client.data.userId;
             const userSockets = this.getUserSockets(userId);
-            const remainingSockets = userSockets.filter(
-              (socket) => socket.id !== client.id && socket.connected
-            );
-            this.userService.removeActiveUser(client.data.userId);
-            this.friendService.notifyFriendsAboutStatus(
-                this.server,
-                client.data.userId,
-                ServerToClientEvent.UserDisconnected
-            );
+            const remainingSockets = userSockets.filter((socket) => socket.id !== client.id && socket.connected);
+            if (remainingSockets.length === 0){
+              this.userService.removeActiveUser(client.data.userId);
+              this.friendService.notifyFriendsAboutStatus(
+                  this.server,
+                  client.data.userId,
+                  ServerToClientEvent.UserDisconnected
+              );
+            } 
         }
         if (!room) {
             this.logger.log(

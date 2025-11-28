@@ -80,10 +80,6 @@ export class FriendService {
   ): Promise<void> {
     try {
       const accepterUid = client.data.userId;
-      const result = await this.userService.acceptFriendRequest(
-        accepterUid,
-        requesterUid
-      );
 
       await this.notifyUser(
         server,
@@ -91,7 +87,7 @@ export class FriendService {
         ServerToClientEvent.FriendRequestAccepted,
         {
           requesterUid,
-          result,
+          accepterUid,
         }
       );
 
@@ -104,6 +100,8 @@ export class FriendService {
           accepterInfo: await this.userService.getUserAccount(accepterUid),
         }
       );
+
+      await new Promise((resolve) => setTimeout(resolve, 50));
 
       await this.updateFriendsListForUser(server, accepterUid);
       await this.updateFriendsListForUser(server, requesterUid);
@@ -344,9 +342,17 @@ export class FriendService {
     const userSockets = sockets.filter(
       (socket) => socket.data.userId === userId
     );
-    const updatedFriends = await this.userService.getFriends(userId);
+     const friends = await this.userService.getFriends(userId);
+      const onlineMap = this.userService.getOnlineStatus(
+        friends.map(f => f.uid)
+      );
+
+      const friendsWithStatus = friends.map(f => ({
+        ...f,
+        isOnline: onlineMap[f.uid] || false
+      }));
     userSockets.forEach((userSocket) => {
-      userSocket.emit(ServerToClientEvent.FriendsUpdated, updatedFriends);
+      userSocket.emit(ServerToClientEvent.FriendsUpdated, friendsWithStatus);
     });
   }
 
