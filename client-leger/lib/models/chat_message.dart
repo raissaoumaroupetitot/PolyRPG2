@@ -5,6 +5,7 @@ class ChatMessage {
   final String message;
   final DateTime timestamp;
   final String type;
+  final String? avatarURL;
 
   const ChatMessage({
     required this.id,
@@ -13,6 +14,7 @@ class ChatMessage {
     required this.message,
     required this.type,
     required this.timestamp,
+    this.avatarURL,
   });
 
   factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
@@ -22,5 +24,6 @@ class ChatMessage {
     message: (j['message'] ?? '').toString(),
     type: (j['type'] ?? 'global').toString(),
     timestamp: DateTime.parse(j['timestamp'] ?? "-"),
+    avatarURL: j['avatarURL']?.toString(),
   );
 }

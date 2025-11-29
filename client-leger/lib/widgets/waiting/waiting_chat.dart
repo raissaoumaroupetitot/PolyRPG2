@@ -242,10 +242,11 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
     }
   }
 
-  Widget _buildAvatar(String username) {
+  Widget _buildAvatar(String? avatarURL) {
     const double avatarRadius = 17;
-    final url = _avatarsByUsername[username.toLowerCase()] ?? _selfAvatarUrl;
-    final safe = (url ?? '').trim();
+    var safe = (avatarURL ?? '').trim();
+    if (safe.startsWith('./')) safe = safe.substring(2);
+
     if (safe.isEmpty) {
       return CircleAvatar(
         radius: avatarRadius,
@@ -301,7 +302,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildAvatar(m.username),
+            _buildAvatar(m.avatarURL),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
