@@ -1117,7 +1117,10 @@ export class GameService {
     }
   }
 
-  private addActionPoints(player: Player) {
+  private addActionPoints(player?: Player) {
+    if (!player || !player.attributes) {
+      return;
+    }
     if (this.hasTridentObject(player)) {
       this.updateTridentEffect(player);
     } else {
@@ -1132,8 +1135,8 @@ export class GameService {
     );
   }
 
-  private hasTridentObject(player: Player) {
-    return player.inventory.find((items) => items.id === ObjectType.Trident);
+  private hasTridentObject(player?: Player) {
+    return player?.inventory?.find((items) => items.id === ObjectType.Trident);
   }
 
   private updateTridentEffect(player: Player) {
