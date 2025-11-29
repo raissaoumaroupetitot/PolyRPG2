@@ -1,22 +1,25 @@
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 
 class CircularTimerTurnCombat extends StatelessWidget {
   final int timeRemaining;
   final bool isCurrentPlayer;
   final String activePlayerName;
+  final ThemePalette palette;
 
   const CircularTimerTurnCombat({
     Key? key,
     required this.timeRemaining,
     required this.isCurrentPlayer,
     required this.activePlayerName,
+    required this.palette,
   }) : super(key: key);
 
   Color _getBorderColor() {
     if (timeRemaining <= 2) {
       return const Color(0xFFF95E4D);
     } else {
-      return const Color(0xFFFFF199);
+      return palette.primary;
     }
   }
 
