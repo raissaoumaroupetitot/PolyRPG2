@@ -295,6 +295,12 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
       return name;
     })();
 
+    final avatarToDisplay =
+        m.avatarURL ??
+        (m.username.toLowerCase() == widget.username.toLowerCase()
+            ? _selfAvatarUrl
+            : _avatarsByUsername[m.username.toLowerCase()]);
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
       child: Align(
@@ -302,7 +308,7 @@ class _WaitingChatState extends State<WaitingChat> with WidgetsBindingObserver {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildAvatar(m.avatarURL),
+            _buildAvatar(avatarToDisplay),
             const SizedBox(width: 8),
             Expanded(
               child: Column(

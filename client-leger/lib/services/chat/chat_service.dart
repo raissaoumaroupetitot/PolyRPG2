@@ -30,6 +30,7 @@ class ChatService {
             message: (m['message'] ?? '').toString(),
             type: (m['type'] ?? 'global').toString(),
             timestamp: DateTime.parse(m['timestamp'] ?? "-"),
+            avatarURL: m['avatarURL']?.toString(),
           );
 
           _controller.add(msg);
