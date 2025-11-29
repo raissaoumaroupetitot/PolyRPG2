@@ -25,7 +25,6 @@ import { PrivateRoom } from "@app/services/sockets/private-room/private-room.ser
 import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 import { PrivateChatBoxComponent } from "@app/components/private-chat-box/private-chat-box.component";
 import { ChatService } from "@app/services/sockets/chat/chat.service";
-import { RoomPresenceService } from "@app/services/sockets/room-presence/room-presence.service";
 
 export enum UserListType {
     Friends = "friends",
@@ -153,28 +152,12 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         private snackBar: MatSnackBar,
         private translate: TranslateService,
         private chatService: ChatService,
-        private roomPresenceService: RoomPresenceService,
     ) {}
 
     async ngOnInit() {
         this.setupNotificationListeners();
         this.setupDataUpdateListeners();
         this.userAccountService.refreshOnlineFriends();
-        this.subscriptions.push(
-        this.roomPresenceService.currentRoomId$.subscribe(roomId => {
-            console.log("[FriendsBar] RoomPresence update =", roomId);
-            if (roomId) {
-                    console.log("[FriendsBar] Calling activateWaitingRoomChannel()");
-                    this.activateWaitingRoomChannel(roomId);
-                } else {
-                    console.log("[FriendsBar] Calling removeWaitingRoomChannel()");
-                    this.removeWaitingRoomChannel();
-                }
-            })
-        );
-        this.roomPresenceService.currentRoomId$.subscribe(id => {
-            this.currentRoomId = id;
-        });
     }
 
     ngOnChanges() {
@@ -399,9 +382,6 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
         else channel.type = 'room';
 
         this.selectedChannel = channel;
-        this.roomPresenceService.isSpectator$.subscribe(isSpectator => {
-            this.isSpectator = isSpectator;
-        });
         this.updateContentMargin();
     }
 
@@ -465,49 +445,6 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     forceHighlightGeneral() {
         if (this.channelList) {
             this.channelList.selectChannelProgrammatically("general");
-        }
-    }
-
-    private activateWaitingRoomChannel(roomId: string) {
-        console.log("[FriendsBar] activateWaitingRoomChannel", roomId);
-
-        const newRoomChannel: PrivateRoom = {
-            roomId,
-            name: `Salle ${roomId}`,
-            ownerId: "system",
-            members: [],
-            isActive: true,
-            lastActivity: new Date(),
-            type: "room"
-        };
-
-        console.log("[FriendsBar] newRoomChannel =", newRoomChannel);
-
-        this.activeTab = "chatRooms"
-        if (this.isOpen) {
-            this.forceSelectChannel(newRoomChannel);
-
-            setTimeout(() => {
-                if (this.channelList?.selectChannelProgrammatically) {
-                    this.channelList.selectChannelProgrammatically(roomId);
-                }
-            }, 100);
-        }
-    }
-
-
-    private removeWaitingRoomChannel() {
-        console.log("[FriendsBar] removeWaitingRoomChannel()");
-
-        if (this.selectedChannel?.type === "room") {
-            console.log("[FriendsBar] clearing selected room channel");
-            this.selectedChannel = null;
-            this.updateContentMargin();
-        }
-
-        if (this.activeTab === "chatRooms") {
-            console.log("[FriendsBar] highlighting general channel");
-            this.forceHighlightGeneral();
         }
     }
 

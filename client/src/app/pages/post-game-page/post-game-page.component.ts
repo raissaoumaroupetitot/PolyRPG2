@@ -15,6 +15,7 @@ import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { Player } from "@common/interfaces/player";
 import { ChallengeKey } from "@common/interfaces/challenges";
 import { ClientToServerEvent, ServerToClientEvent } from "@common/socket.events";
+import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 
 @Component({
     selector: "app-post-game-page",
@@ -25,7 +26,8 @@ import { ClientToServerEvent, ServerToClientEvent } from "@common/socket.events"
         PostGameAttributeComponent,
         SingleGlobalStatComponent,
         HeaderComponent,
-        TranslateModule
+        TranslateModule,
+        ChatBoxComponent
     ],
     templateUrl: "./post-game-page.component.html",
     styleUrl: "./post-game-page.component.scss",

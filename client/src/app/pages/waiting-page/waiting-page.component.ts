@@ -19,11 +19,12 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { QRCodeModule } from 'angularx-qrcode';
 import { LucideAngularModule, QrCode } from 'lucide-angular';
 import { ChallengeCardComponent } from "@app/components/challenge-card/challenge-card.component";
+import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
 
 @Component({
     selector: 'app-waiting-page',
     standalone: true,
-    imports: [CommonModule, LobbyPlayerComponent, FormsModule, HeaderComponent, TranslateModule, QRCodeModule, LucideAngularModule, ChallengeCardComponent],
+    imports: [CommonModule, LobbyPlayerComponent, FormsModule, HeaderComponent, TranslateModule, QRCodeModule, LucideAngularModule, ChallengeCardComponent, ChatBoxComponent],
     templateUrl: './waiting-page.component.html',
     styleUrl: './waiting-page.component.scss',
 })

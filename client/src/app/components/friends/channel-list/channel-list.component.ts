@@ -14,7 +14,6 @@ import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dial
 import { ChannelSearchDialogComponent } from "../channel-search-dialog/channel-search-dialog.component";
 import { PrivateRoomService, PrivateRoom} from "@app/services/sockets/private-room/private-room.service"
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
-import { RoomPresenceService } from "@app/services/sockets/room-presence/room-presence.service";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 
 type Account = { id?: string; _id?: string; uid?: string; username?: string };
@@ -33,7 +32,6 @@ export class ChannelListComponent implements AfterViewChecked {
     constructor(private dialog: MatDialog,
         private privateRoomService: PrivateRoomService,
         private userAccountService: UserAccountService,
-        private roomPresenceService: RoomPresenceService,
         private translate: TranslateService,
     ) {console.log("[ChannelList] constructor initialized");}
     readonly Plus = Plus;
@@ -121,22 +119,7 @@ export class ChannelListComponent implements AfterViewChecked {
         this.privateRoomService.onRoomDeleted(this.roomDeletedHandler);
 
         this.channels = [
-            { roomId: 'general', name: 'General', ownerId: 'system' } as PrivateRoom,
-            { roomId: 'waiting-room', name:  this.translate.instant('CHANNEL_LIST.WAITING_ROOM_NAME'), ownerId: 'system'} as PrivateRoom,
-        ];
-
-        this.roomPresenceService.currentRoomId$.subscribe(roomId => {
-            this.isInRoom = !!roomId;
-            if (roomId) {
-            this.selectedChannelId = 'waiting-room';
-            this.currentRoomId = roomId;
-            this.channelSelected.emit({
-                roomId,
-                name: `${roomId}`,
-                type: 'room'
-            } as PrivateRoom);
-            }
-        });
+            { roomId: 'general', name: 'General', ownerId: 'system' } as PrivateRoom];
 
         
 

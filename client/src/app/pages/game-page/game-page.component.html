@@ -26,6 +26,9 @@
         }
 
         @if(!isChannelsBarOpen){
+            <div class="chat">
+                <app-chat-box [isToggleable]="false" [isSpectator]="isSpectator()"></app-chat-box>
+            </div>
         } @else {
             <div class="timer-container">
                 @if (combatInProgress){
