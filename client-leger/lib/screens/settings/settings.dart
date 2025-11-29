@@ -49,6 +49,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   AppHeader(
+                    key: ValueKey(context.locale),
                     title: 'SETTINGS_PAGE.TITLE'.tr(),
                     showSettings: false,
                     onBack: () => Navigator.of(context).maybePop(),
