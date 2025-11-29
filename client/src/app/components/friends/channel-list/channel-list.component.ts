@@ -15,7 +15,6 @@ import { ChannelSearchDialogComponent } from "../channel-search-dialog/channel-s
 import { PrivateRoomService, PrivateRoom} from "@app/services/sockets/private-room/private-room.service"
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
-
 type Account = { id?: string; _id?: string; uid?: string; username?: string };
 
 @Component({
@@ -33,7 +32,7 @@ export class ChannelListComponent implements AfterViewChecked {
         private privateRoomService: PrivateRoomService,
         private userAccountService: UserAccountService,
         private translate: TranslateService,
-    ) {console.log("[ChannelList] constructor initialized");}
+    ) {}
     readonly Plus = Plus;
     readonly Search = Search;
     readonly X = X;
@@ -46,8 +45,6 @@ export class ChannelListComponent implements AfterViewChecked {
     selectedChannelId: string | null = null;
     creatingChannel = false;
     newChannelName = "";
-    isInRoom = false;
-    currentRoomId: string | null = null;
     private shouldFocusInput = false;
     private currentUserId: string | null = null;
     private currentUsername: string | null = null;
@@ -105,7 +102,6 @@ export class ChannelListComponent implements AfterViewChecked {
     };
 
     ngOnInit() {
-        console.log("[ChannelList] ngOnInit()");
         const acc = this.userAccountService.accountDetails() as Account | null;
         if (acc) {
             this.currentUserId = acc.id ?? acc._id ?? acc.uid ?? null;
@@ -119,24 +115,21 @@ export class ChannelListComponent implements AfterViewChecked {
         this.privateRoomService.onRoomDeleted(this.roomDeletedHandler);
 
         this.channels = [
-            { roomId: 'general', name: 'General', ownerId: 'system' } as PrivateRoom];
-
-        
+            { roomId: 'general', name: 'General', ownerId: 'system' } as PrivateRoom,
+        ];
 
         if (this.currentUserId) {
             this.privateRoomService.getUserRooms(this.currentUserId).subscribe({
             next: (rooms: PrivateRoom[]) => {
-                console.log("[ChannelList] getUserRooms result =", rooms);
                 this.channels = [
-                    this.channels[0],
-                    this.channels[1],
-                    ...rooms.filter(r => r.roomId !== 'general')
+                this.channels[0],
+                ...rooms.filter((r) => r.roomId !== 'general'),
                 ];
             },
             error: (err: unknown) => console.error('Erreur de chargement des salles', err),
             });
         }
-    }
+        }
 
     onInputChange() { 
         this.errorMessage = null;
@@ -176,15 +169,6 @@ export class ChannelListComponent implements AfterViewChecked {
 
         if (this.newChannelName.length > MAX_NAME_LENGTH) {
             this.openErrorDialog(this.translate.instant('CHANNEL_LIST.NAME_TOO_LONG', { max: MAX_NAME_LENGTH }));
-            return;
-        }
-
-        const forbiddenPattern = /^(room|salle)[\s\-_]?\d+$/i;
-
-        if (forbiddenPattern.test(this.newChannelName.trim())) {
-            this.openErrorDialog(
-                this.translate.instant('CHANNEL_LIST.INVALID_NAME_ROOM_PATTERN')
-            );
             return;
         }
 

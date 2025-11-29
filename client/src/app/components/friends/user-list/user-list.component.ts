@@ -38,7 +38,7 @@ export class UserListComponent implements OnInit, OnDestroy {
     readonly X = X;
 
     ngOnInit() {
-        // this.userAccountService.initSocketListeners();
+        this.userAccountService.initSocketListeners();
         this.userAccountService.loadInitialData();
     }
 
