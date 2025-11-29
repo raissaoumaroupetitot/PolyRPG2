@@ -548,12 +548,6 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
       }
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('SETTINGS_PAGE.SECTIONS.LANGUAGE.CHANGED'.tr()),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
     } catch (e) {
       setState(() => _isLoadingLanguage = false);
       if (!mounted) return;
@@ -611,12 +605,6 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
       if (!mounted) return;
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('SETTINGS_PAGE.DIALOG.CHANGE_THEME_FAILED'.tr()),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
     }
   }
 
@@ -1028,20 +1016,8 @@ class _VisualAndLanguageTabState extends State<_VisualAndLanguageTab> {
     try {
       await widget.shop.selectBackgroundByFilename(filename);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('SETTINGS_PAGE.SECTIONS.THEME.CHANGED'.tr()),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('SETTINGS_PAGE.DIALOG.SELECT_BACKGROUND_FAILED'.tr()),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
     }
   }
 }
