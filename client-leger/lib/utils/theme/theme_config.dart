@@ -127,7 +127,7 @@ class ThemePalette {
     this.backgroundGradientEnd,
   });
 
-  factory ThemePalette.gold() => const ThemePalette(
+ factory ThemePalette.gold() => const ThemePalette(
     mainTextColor: Colors.white,
     invertedTextColor: Colors.black,
     primaryLight: Color.fromRGBO(255, 253, 212, 1),
@@ -149,6 +149,14 @@ class ThemePalette {
       Color.fromRGBO(154, 147, 62, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    backgroundGradientColors: [
+      Color.fromRGBO(19, 19, 18, 1),
+      Color.fromRGBO(54, 48, 48, 1),
+      Color.fromRGBO(81, 76, 62, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.amethyst() => const ThemePalette(
@@ -176,6 +184,14 @@ class ThemePalette {
       Color.fromRGBO(91, 33, 182, 1), // #5B21B6
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    backgroundGradientColors: [
+      Color.fromRGBO(33, 22, 51, 1),
+      Color.fromRGBO(45, 28, 70, 1),
+      Color.fromRGBO(81, 56, 124, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.blue() => const ThemePalette(
@@ -200,6 +216,14 @@ class ThemePalette {
       Color.fromRGBO(70, 130, 185, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    backgroundGradientColors: [
+      Color.fromRGBO(15, 20, 35, 1),
+      Color.fromRGBO(35, 45, 65, 1),
+      Color.fromRGBO(58, 79, 104, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.emerald() => const ThemePalette(
@@ -224,6 +248,14 @@ class ThemePalette {
       Color.fromRGBO(45, 110, 80, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    backgroundGradientColors: [
+      Color.fromRGBO(19, 37, 19, 1),
+      Color.fromRGBO(35, 55, 35, 1),
+      Color.fromRGBO(45, 81, 50, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.ruby() => const ThemePalette(
@@ -248,6 +280,14 @@ class ThemePalette {
       Color.fromRGBO(142, 36, 36, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    backgroundGradientColors: [
+      Color.fromRGBO(37, 18, 18, 1),
+      Color.fromRGBO(86, 29, 29, 1),
+      Color.fromRGBO(122, 27, 27, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.obsidian() => const ThemePalette(
@@ -272,6 +312,14 @@ class ThemePalette {
       Color.fromRGBO(91, 104, 122, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    backgroundGradientColors: [
+      Color.fromRGBO(8, 8, 10, 1),
+      Color.fromRGBO(30, 34, 40, 1),
+      Color.fromRGBO(50, 55, 65, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.copper() => const ThemePalette(
@@ -296,6 +344,14 @@ class ThemePalette {
       Color.fromRGBO(130, 75, 40, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    backgroundGradientColors: [
+      Color.fromRGBO(28, 18, 8, 1),
+      Color.fromRGBO(70, 45, 30, 1),
+      Color.fromRGBO(140, 95, 60, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.cyberpunk() => const ThemePalette(
@@ -320,6 +376,14 @@ class ThemePalette {
       Color.fromRGBO(255, 120, 240, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    backgroundGradientColors: [
+      Color.fromRGBO(5, 0, 18, 1),
+      Color.fromRGBO(30, 5, 45, 1),
+      Color.fromRGBO(18, 0, 40, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.aqua() => const ThemePalette(
@@ -344,6 +408,14 @@ class ThemePalette {
       Color.fromRGBO(50, 180, 150, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    backgroundGradientColors: [
+      Color.fromRGBO(15, 35, 37, 1),
+      Color.fromRGBO(32, 63, 55, 1),
+      Color.fromRGBO(63, 114, 101, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.mcdonalds() => const ThemePalette(
@@ -368,6 +440,14 @@ class ThemePalette {
       Color.fromRGBO(255, 210, 60, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    backgroundGradientColors: [
+      Color.fromRGBO(80, 0, 0, 1),
+      Color.fromRGBO(120, 0, 0, 1),
+      Color.fromRGBO(160, 30, 0, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.magenta() => const ThemePalette(
@@ -392,6 +472,14 @@ class ThemePalette {
       Color.fromRGBO(190, 60, 150, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    backgroundGradientColors: [
+      Color.fromRGBO(35, 20, 35, 1),
+      Color.fromRGBO(65, 30, 65, 1),
+      Color.fromRGBO(132, 40, 126, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   factory ThemePalette.sapphire() => const ThemePalette(
@@ -416,6 +504,14 @@ class ThemePalette {
       Color.fromRGBO(50, 65, 110, 1),
     ],
     primaryGradientStops: [0.0, 0.35, 0.65, 1.0],
+    backgroundGradientColors: [
+      Color.fromRGBO(10, 15, 35, 1),
+      Color.fromRGBO(25, 30, 60, 1),
+      Color.fromRGBO(50, 65, 110, 1),
+    ],
+    backgroundGradientStops: [0.0, 0.6, 1.0],
+    backgroundGradientBegin: Alignment.topCenter,
+    backgroundGradientEnd: Alignment.bottomCenter,
   );
 
   // =====================
