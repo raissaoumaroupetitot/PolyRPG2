@@ -603,8 +603,32 @@
     "ALL": "Tous les défis",
     "GOAL": "Objectif"
   },
+  "LOBBY": {
+    "KICK_PLAYER_TITLE": "Exclure un joueur",
+    "KICK_PLAYER_CONFIRM": "Êtes-vous certain de vouloir exclure le joueur?",
+    "KICK": "Exclure",
+    "CANCEL": "Annuler"
+  },
   "WAITING_ROOMS": {
-    "GAME_STARTED": "En cours..."
+    "GAME_STARTED": "En cours...",
+    "PAGE_TITLE": "Parties en attente",
+    "LOADING": "Chargement des parties...",
+    "NO_ROOMS": "Aucune partie en attente pour le moment",
+    "DROP_IN_ENABLED": "Drop-in activé",
+    "DROP_IN_DISABLED": "Drop-in désactivé",
+    "EVERYONE": "Tout le monde",
+    "FRIENDS_ONLY": "Amis seulement",
+    "PLAYERS": "joueurs",
+    "ENTRY_FEE": "Frais d'entrée",
+    "FULL": "Complet",
+    "JOIN": "Rejoindre",
+    "SPECTATE": "Observer",
+    "PUBLIC": "Public",
+    "PRIVATE": "Privé",
+    "UNKNOWN": "Inconnu",
+    "BACK": "Retour",
+    "JOIN_WITH_CODE": "Joindre avec un code",
+    "VIEW_WAITING_ROOMS": "Voir les parties en attente"
   },
   "CHAT_BOX": {
     "SOMEONE": "Quelqu’un",
@@ -630,7 +654,7 @@
 
     "CREATE_ERROR_TITLE": "Erreur de création de canal",
     "ALREADY_EXISTS": "Le canal \"{{name}}\" existe déjà.",
-    "NAME_TOO_LONG": "Le nom du canal ne peut pas dépasser {{max}} caractères.", 
+    "NAME_TOO_LONG": "Le nom du canal ne peut pas dépasser {{max}} caractères.",
     "PLACEHOLDER": "Nom du canal",
     "DELETED_BY_OWNER_TITLE": "Canal supprimé",
     "DELETED_BY_OWNER_MESSAGE": "Le canal \"{{name}}\" a été supprimé par son propriétaire.",

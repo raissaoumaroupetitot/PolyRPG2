@@ -7,7 +7,7 @@ import { JoinGameService } from '@app/services/sockets/join-game/join-game.servi
 import { ServerToClientEvent, ClientToServerEvent } from '@common/socket.events';
 import { GameAvailability, GameStatus, Room } from '@common/interfaces/room';
 import { Avatar, Player } from '@common/interfaces/player';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DoorClosed, DoorOpen, Globe, LucideAngularModule, Users, CircleDollarSign } from 'lucide-angular';
 import { AvatarsPurchaseService } from '@app/services/user-account/avatars-purchase/avatars-purchase.service';
 import { Game } from '@common/interfaces/game';
@@ -45,7 +45,8 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
   constructor(
     private socketCommunicationService: SocketCommunicationService,
     private joinGameService: JoinGameService,
-    private avatarsPurchaseService: AvatarsPurchaseService
+    private avatarsPurchaseService: AvatarsPurchaseService,
+    private translateService: TranslateService
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -122,13 +123,13 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
   getAvailabilityText(availability: string): string {
     switch (availability) {
       case GameAvailability.Public:
-        return "Public";
+        return this.translateService.instant("WAITING_ROOMS.PUBLIC");
       case GameAvailability.FriendsOnly:
-        return "Amis seulement";
+        return this.translateService.instant("WAITING_ROOMS.FRIENDS_ONLY");
       case "private":
-        return "Privé";
+        return this.translateService.instant("WAITING_ROOMS.PRIVATE");
       default:
-        return "Inconnu";
+        return this.translateService.instant("WAITING_ROOMS.UNKNOWN");
     }
   }
 
@@ -145,7 +146,7 @@ export class WaitingRoomsListComponent implements OnInit, OnDestroy {
     }
   }
 
-  joinLobby(event: { player: Player; availability: GameAvailability }) {
+  joinLobby(event: {player: Player; availability: GameAvailability}) {
     this.joinGameService.joinLobby(event.player);
   }
 

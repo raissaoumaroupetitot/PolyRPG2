@@ -6,6 +6,7 @@ import { Status } from '@app/interfaces/player-object';
 import { SocketCommunicationService } from '@app/services/sockets/socket-communication/socket-communication.service';
 import { Behavior, Player } from '@common/interfaces/player';
 import { ClientToServerEvent } from '@common/socket.events';
+import { TranslateService } from '@ngx-translate/core';
 @Component({
     selector: 'app-lobby-player',
     standalone: true,
@@ -21,17 +22,23 @@ export class LobbyPlayerComponent {
     constructor(
         private dialog: MatDialog,
         private socketCommunicationService: SocketCommunicationService,
+        private translateService: TranslateService
     ) {}
 
     kickOutPlayer() {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
-            disableClose: true,
-            data: {
-                title: 'Exclure un joueur',
-                messages: ['Êtes-vous certain de vouloir exclure le joueur?'],
-                options: ['Annuler', 'Exclure'],
-                confirm: true,
-            },
+          disableClose: true,
+          data: {
+            title: this.translateService.instant("LOBBY.KICK_PLAYER_TITLE"),
+            messages: [
+              this.translateService.instant("LOBBY.KICK_PLAYER_CONFIRM"),
+            ],
+            options: [
+              this.translateService.instant("LOBBY.CANCEL"),
+              this.translateService.instant("LOBBY.KICK"),
+            ],
+            confirm: true,
+          },
         });
         dialogRef.afterClosed().subscribe((result) => {
             if (result.action === 'right') {

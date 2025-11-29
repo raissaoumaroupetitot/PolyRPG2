@@ -66,7 +66,7 @@
     "ENTRY_FEE": "Entry Fee",
     "SELECT_BEFORE_CREATING_GAME": "Please select a map before creating a new game",
     "HIDDEN_GAME": "The selected map is hidden or doesn't exist",
-    "INSUFFICIENT_FUNDS" : "You do not have enough funds to create a game with this entry fee",
+    "INSUFFICIENT_FUNDS": "You do not have enough funds to create a game with this entry fee",
     "QUICK_ELIMINATION": "Quick Elimination"
   },
   "ATTRIBUTES": {
@@ -153,7 +153,7 @@
     "TITLE": "Chat",
     "UNFILTERED_JOURNAL": "Unfiltered Game Log",
     "FILTERED_JOURNAL": "Filtered Game Log",
-    "PLACEHOLDER":"Write a message..."
+    "PLACEHOLDER": "Write a message..."
   },
   "GAME": {
     "QUIT_GAME": "Quit Game",
@@ -604,8 +604,32 @@
     "ALL": "All Challenges",
     "GOAL": "Goal"
   },
+  "LOBBY": {
+    "KICK_PLAYER_TITLE": "Kick Player",
+    "KICK_PLAYER_CONFIRM": "Are you sure you want to kick this player?",
+    "KICK": "Kick",
+    "CANCEL": "Cancel"
+  },
   "WAITING_ROOMS": {
-    "GAME_STARTED": "onGoing..."
+    "GAME_STARTED": "onGoing...",
+    "LOADING": "Loading games...",
+    "NO_ROOMS": "No waiting rooms at the moment",
+    "DROP_IN_ENABLED": "Drop-in enabled",
+    "DROP_IN_DISABLED": "Drop-in disabled",
+    "EVERYONE": "Everyone",
+    "FRIENDS_ONLY": "Friends only",
+    "PLAYERS": "players",
+    "ENTRY_FEE": "Entry fee",
+    "FULL": "Full",
+    "JOIN": "Join",
+    "SPECTATE": "Spectate",
+    "PUBLIC": "Public",
+    "PRIVATE": "Private",
+    "UNKNOWN": "Unknown",
+    "BACK": "Back",
+    "JOIN_WITH_CODE": "Join with code",
+    "PAGE_TITLE": "Waiting Rooms",
+    "VIEW_WAITING_ROOMS": "View waiting rooms"
   },
   "CHAT_BOX": {
     "SOMEONE": "Someone",
@@ -638,5 +662,4 @@
     "WAITING_ROOM_NAME": "Room Channel",
     "INVALID_NAME_ROOM_PATTERN": "This name is reserved because it resembles a game room (e.g., Room 1234)."
   }
-
 }
