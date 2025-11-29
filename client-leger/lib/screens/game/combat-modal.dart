@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/models/combat_result.dart';
 import 'package:client_leger/services/combat/combat.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/combat/combat_stats_bar.dart';
 import 'package:client_leger/widgets/combat/circular_timer_turn.dart';
 import 'package:client_leger/widgets/combat/dice.dart';
+import 'package:client_leger/widgets/theme/themed_background.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 class CombatModalWidget extends StatefulWidget {
@@ -110,34 +112,24 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = ThemeConfig.palette.value;
     final size = MediaQuery.of(context).size;
 
-    return Container(
-      width: size.width,
-      height: size.height,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF121211), Color(0xFF282424), Color(0xFF514c3e)],
-          stops: [0.0, 0.5, 1.0],
-          begin: Alignment.bottomCenter,
-          end: Alignment.topCenter,
-        ),
-        //borderRadius: BorderRadius.circular(32),
-      ),
+    return ThemedBackground(
       child: Stack(
         children: [
           Column(
             children: [
               // Top Section (20%)
-              Expanded(flex: 20, child: _buildTopSection()),
+              Expanded(flex: 20, child: _buildTopSection(palette)),
               // Middle Section (50%)
-              Expanded(flex: 50, child: _buildMiddleSection()),
+              Expanded(flex: 50, child: _buildMiddleSection(palette)),
               // Bottom Section (30%)
-              Expanded(flex: 30, child: _buildBottomSection()),
+              Expanded(flex: 30, child: _buildBottomSection(palette)),
             ],
           ),
           // Turn Message Overlay
-          _buildTurnMessage(),
+          _buildTurnMessage(palette),
           // Close Button
           // Positioned(
           //   top: 10,
@@ -152,7 +144,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
     );
   }
 
-  Widget _buildTurnMessage() {
+  Widget _buildTurnMessage(ThemePalette palette) {
     return Positioned(
       top: MediaQuery.of(context).size.height * 0.155,
       left: 0,
@@ -165,8 +157,8 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
             gradient: LinearGradient(
               colors: [
                 Colors.transparent,
-                Color(0xE6FFF0A7),
-                Color(0xE6FFF0A7),
+                palette.primary.withOpacity(0.9),
+                palette.primary.withOpacity(0.9),
                 Colors.transparent,
               ],
               stops: [0.0, 0.25, 0.75, 1.0],
@@ -197,7 +189,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
     );
   }
 
-  Widget _buildTopSection() {
+  Widget _buildTopSection(ThemePalette palette) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -218,6 +210,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
                 _combatService.isAttacker(_combatService.activePlayer)
                 ? _combatService.activePlayer.name
                 : _combatService.opponent.name,
+            palette: palette,
           ),
         ),
         Expanded(
@@ -232,13 +225,14 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
     );
   }
 
-  Widget _buildMiddleSection() {
+  Widget _buildMiddleSection(ThemePalette palette) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         _buildPlayerSection(
           _combatService.activePlayer,
           _combatService.evasionsActivePlayer,
+          palette,
           isActive: _combatService.isAttacker(_combatService.activePlayer),
           isLeft: true,
         ),
@@ -247,6 +241,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
         _buildPlayerSection(
           _combatService.opponent,
           _combatService.evasionsOpponent,
+          palette,
           isActive: _combatService.isAttacker(_combatService.opponent),
           isLeft: false,
         ),
@@ -256,7 +251,8 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
 
   Widget _buildPlayerSection(
     Player player,
-    List<bool> evasions, {
+    List<bool> evasions,
+    ThemePalette palette, {
     required bool isActive,
     required bool isLeft,
   }) {
@@ -288,7 +284,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
                   height: 8,
                   margin: EdgeInsets.symmetric(horizontal: 2),
                   decoration: BoxDecoration(
-                    color: Color(0xFFFFF990),
+                    color: palette.primary,
                     borderRadius: BorderRadius.circular(48),
                   ),
                 ),
@@ -338,7 +334,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
     );
   }
 
-  Widget _buildBottomSection() {
+  Widget _buildBottomSection(ThemePalette palette) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
@@ -355,7 +351,7 @@ class _CombatModalWidgetState extends State<CombatModalWidget> {
           width: MediaQuery.of(context).size.width * 0.38,
           height: MediaQuery.of(context).size.height * 0.12,
           decoration: BoxDecoration(
-            border: Border.all(color: Color(0xFFFFF990), width: 1.6),
+            border: Border.all(color: palette.primary, width: 1.6),
             borderRadius: BorderRadius.circular(80),
           ),
           child: Center(
