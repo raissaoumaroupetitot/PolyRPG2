@@ -32,7 +32,7 @@ export class RoomService {
 
   rooms = new Map<string, Room>();
   private gameTimers = new Map<string, GameTimers>();
-  private adminList: string[] = [];
+  private adminList = new Map<string, string>(); 
   private io: Server;
 
   constructor(
@@ -82,7 +82,7 @@ export class RoomService {
     this.logger.log("Quick Elimination Enabled: " + quickEliminationEnabled);
     this.rooms.set(roomCode, room);
     this.setRoomTimers(roomCode);
-    this.adminList.push(socket.id);
+    this.adminList[roomCode]= socket.data.userId;
     socket.join(roomCode);
     socket.data.roomCode = roomCode;
 
@@ -95,8 +95,8 @@ export class RoomService {
     return this.rooms.has(roomId);
   }
 
-  isPlayerAdmin(socket: Socket) {
-    return this.adminList.includes(socket.id);
+  isPlayerAdmin(roomId:string, socket: Socket) {
+    return this.adminList[roomId] === socket.data.userId;
   }
 
   async checkRoomAccess(
@@ -246,17 +246,14 @@ export class RoomService {
   }
 
   removeAdmin(socket: Socket) {
-    const index = this.adminList.indexOf(socket.id);
-    if (index > -1) {
-      this.adminList.splice(index, 1);
-    }
+    this.adminList.delete(socket.data.userId);
   }
 
   deleteRoom(roomId: string, socket: Socket) {
     socket
       .to(roomId)
       .emit(ServerToClientEvent.RoomDeleted, "DIALOG.MESSAGE.CANCELED_MATCH");
-    if (this.isPlayerAdmin(socket)) {
+      if (this.isPlayerAdmin(roomId, socket)) {
       this.removeAdmin(socket);
     }
     this.cleanSocketsData(roomId);

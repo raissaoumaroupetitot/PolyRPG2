@@ -39,6 +39,7 @@ class WaitingRoomService {
   final _roomDeletedCtrl = StreamController<String?>.broadcast();
   final _entryFeeCtrl = StreamController<int>.broadcast();
   final dropInEnabledController = BehaviorSubject<bool>();
+  final BehaviorSubject<bool> quickElimination$ = BehaviorSubject.seeded(false);
 
   Stream<List<LobbyPlayer>> get players$ => _playersCtrl.stream;
   Stream<bool> get isAdmin$ => _isAdminCtrl.stream;
@@ -109,6 +110,10 @@ class WaitingRoomService {
     });
 
     SocketService.I.on(_evDropInEnabledUpdated, (value) {
+      if (value == null) {
+        dropInEnabledController.add(false);
+        return;
+      }
       dropInEnabledController.add(value);
     });
 
@@ -159,6 +164,14 @@ class WaitingRoomService {
     SocketService.I.off(_evObtainRoomInfo);
     SocketService.I.once(_evObtainRoomInfo, (data) {
       final room = Map<String, dynamic>.from(data as Map);
+      final q = room['quickEliminationEnabled'] == true;
+      quickElimination$.add(q);
+      if (room.containsKey('dropInEnabled')) {
+        final raw = room['dropInEnabled'];
+        final bool newValue = raw;
+        dropInEnabledController.add(newValue);
+      }
+
       _updateFromRoom(room);
     });
     // Server derives room from socket membership; no payload needed
@@ -259,6 +272,13 @@ class WaitingRoomService {
     _players = players;
     _playersCtrl.add(_players);
     _applyEffectiveLock();
+    final q = room['quickEliminationEnabled'] == true;
+    quickElimination$.add(q);
+    if (room.containsKey('dropInEnabled')) {
+      final raw = room['dropInEnabled'];
+      final bool newValue = raw;
+      dropInEnabledController.add(newValue);
+    }
     final isNowFull = _isLobbyFull();
     if (!_wasFull && isNowFull) {
       SocketService.I.emit('changeLockRoom', true);
