@@ -20,6 +20,7 @@ import { SocketCommunicationService } from "@app/services/sockets/socket-communi
 import { MessageType } from '@common/interfaces/message-type';
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { Subscription } from "rxjs";
+import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
 
 @Component({
     selector: "app-chat-box",
@@ -44,17 +45,24 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     newMessage: string = "";
     newLog: string = "";
     areLogsFiltered: boolean = false;
-    chatType: string = "Messagerie";
+    chatType: string = this.translate.instant("CHAT_BOX.DEFAULT_TITLE");
     toggleIconImage: string = "./assets/images/icones/chat-message.png";
     private routeSub: Subscription;
     private isAtBottom = true;
+    private typingUsers = new Set<string>();
+    currentTypingUser: string | null = null;
+    typingTimeout: any;
+
 
     constructor(
         private chatService: ChatService,
         private route: ActivatedRoute,
         private socketCommunicationService: SocketCommunicationService,
-        private translate: TranslateService
-    ) {}
+        private translate: TranslateService,
+        private userAccountService: UserAccountService,
+    ) {
+        this.chatService.initTypingListeners();
+    }
 
     get toggleIconClass() {
         return this.areLogsVisible ? "icon-logs" : "icon-chat";
@@ -88,33 +96,55 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
     }
 
     ngOnInit() {
-  this.chatType = this.translate.instant('CHAT.TITLE');
+        this.chatType = this.translate.instant('CHAT.TITLE');
 
-  if (this.roomCode) {
-    this.loadMessages();
-  } else {
-    this.routeSub = this.route.queryParams.subscribe((params) => {
-      this.roomCode = params["roomCode"];
-      this.loadMessages();
-    });
-  }
+        if (this.roomCode) {
+            this.loadMessages();
+        } else {
+            this.routeSub = this.route.queryParams.subscribe((params) => {
+            this.roomCode = params["roomCode"];
+            this.loadMessages();
+            });
+        }
 
-  this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
-    const expectedType = this.isSpectator ? MessageType.SPECTATOR : MessageType.ROOM;
-    if (type === expectedType && message.roomId === this.roomCode) {
-      this.messages.push(message);
+        this.chatService.onMessageReceived((message: ChatMessage, type: MessageType) => {
+            const expectedType = this.isSpectator ? MessageType.SPECTATOR : MessageType.ROOM;
+            if (type === expectedType && message.roomId === this.roomCode) {
+            this.messages.push(message);
+            }
+        });
+
+        this.chatService.onLogReceived((message: LogMessage) => {
+            const translatedMessage = this.translateLogMessage(message.message);
+            const translatedLog = { ...message, message: translatedMessage };
+            if (this.isPlayerInLog(message)) {
+            this.filteredLogs.push(translatedLog);
+            }
+            this.logs.push(translatedLog);
+        });
+
+        this.chatService.typingStatusChanged$.subscribe(payload => {
+            if (!payload) return;
+            if (payload.type !== MessageType.ROOM) return;
+            if (payload.roomId !== this.roomCode) return;
+
+            const uid = payload.uid;
+
+            const isFriend = this.userAccountService.friends.some(f => f.uid === uid);
+            if (!isFriend) return;
+
+            const isTyping = this.chatService.isUserTyping(uid);
+
+            if (isTyping) {
+                this.typingUsers.add(uid);
+            } else {
+                this.typingUsers.delete(uid);
+            }
+
+            this.updateTypingIndicator();
+        });
+
     }
-  });
-
-  this.chatService.onLogReceived((message: LogMessage) => {
-    const translatedMessage = this.translateLogMessage(message.message);
-    const translatedLog = { ...message, message: translatedMessage };
-    if (this.isPlayerInLog(message)) {
-      this.filteredLogs.push(translatedLog);
-    }
-    this.logs.push(translatedLog);
-  });
-}
 
     ngAfterViewChecked() {
         this.scrollToBottom();
@@ -197,6 +227,39 @@ export class ChatBoxComponent implements OnInit, AfterViewChecked, OnDestroy {
         if (container && this.isAtBottom) {
             container.nativeElement.scrollTop =
                 container.nativeElement.scrollHeight;
+        }
+    }
+
+    onInputChange() {
+        if (!this.roomCode || this.areLogsVisible) return;
+
+        this.chatService.sendTyping(this.roomCode, MessageType.ROOM);
+
+        clearTimeout(this.typingTimeout);
+
+        this.typingTimeout = setTimeout(() => {
+            this.chatService.sendStopTyping(this.roomCode ?? undefined, MessageType.ROOM);
+        }, 1000);
+    }
+
+    private updateTypingIndicator() {
+        const someone = this.translate.instant("CHAT_BOX.SOMEONE");
+        const andWord = this.translate.instant("CHAT_BOX.AND");
+        const othersWord = this.translate.instant("CHAT_BOX.OTHERS");
+        const users = Array.from(this.typingUsers)
+            .map(uid => this.userAccountService.getUserByUid(uid)?.username ?? someone);
+
+        if (users.length === 0) {
+            this.currentTypingUser = null;
+        }
+        else if (users.length === 1) {
+            this.currentTypingUser = `${users[0]} ...`;
+        }
+        else if (users.length === 2) {
+            this.currentTypingUser = `${users[0]} ${andWord} ${users[1]} ...`;
+        }
+        else {
+            this.currentTypingUser = `${users[0]}, ${users[1]} ${andWord} ${users.length - 2} ${othersWord} ...`;
         }
     }
 }

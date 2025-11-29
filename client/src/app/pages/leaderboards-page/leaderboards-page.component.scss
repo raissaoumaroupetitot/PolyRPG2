@@ -55,6 +55,11 @@
     background: var(--secondary-dark);
 }
 
+.leaderboard-table thead th {
+    height: 4.65rem;
+    vertical-align: middle;
+}
+
 .leaderboard-table th {
     padding: 0.5rem;
     text-align: left;
@@ -415,6 +420,21 @@
   padding-right: 4rem;
 }
 
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.status-dot.online {
+    background-color: #39c64a;
+}
+
+.status-dot.offline {
+    background-color: #ff0000;
+}
+
 ::-webkit-scrollbar {
     width: 8px;
 }
@@ -426,4 +446,28 @@
 
 ::-webkit-scrollbar-track {
     background: transparent;
+}
+
+.avatar-wrapper {
+    position: relative;
+    width: 2.5rem;
+    height: 2.5rem;
+
+    img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .status-dot {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        transform: translate(30%, 20%);
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 50%;
+        border: 0.125rem solid var(--primary-very-dark);
+    }
 }

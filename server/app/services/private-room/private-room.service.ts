@@ -278,13 +278,11 @@ export class PrivateRoomService {
         ]);
 
         if (!a || !b) {
-            console.warn('[isBlockedBetween] Missing user(s):', { aExists: !!a, bExists: !!b });
             return false;
         }
 
         const extractUids = (list: any[] | undefined, ownerUid: string): string[] => {
             if (!Array.isArray(list)) {
-                console.warn(`[isBlockedBetween] ${ownerUid} has no blockedUsers array`);
                 return [];
             }
             const uids = list.map((entry: any) => (typeof entry === 'string' ? entry : entry?.uid)).filter(Boolean);

@@ -38,7 +38,7 @@ export class UserListComponent implements OnInit, OnDestroy {
     readonly X = X;
 
     ngOnInit() {
-        // this.userAccountService.initSocketListeners();
+        this.userAccountService.initSocketListeners();
         this.userAccountService.loadInitialData();
     }
 
@@ -203,6 +203,6 @@ export class UserListComponent implements OnInit, OnDestroy {
     }
 
     isUserOnline(user: UserAccount): boolean {
-        return this.userAccountService.isUserOnline(user.uid);
+        return this.userAccountService.isUserOnline(user);
     }
 }

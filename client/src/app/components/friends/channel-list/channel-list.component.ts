@@ -14,9 +14,8 @@ import { SimpleDialogComponent } from "@app/components/simple-dialog/simple-dial
 import { ChannelSearchDialogComponent } from "../channel-search-dialog/channel-search-dialog.component";
 import { PrivateRoomService, PrivateRoom} from "@app/services/sockets/private-room/private-room.service"
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
-
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
 type Account = { id?: string; _id?: string; uid?: string; username?: string };
-import { TranslateModule } from "@ngx-translate/core";
 
 @Component({
     selector: "app-channel-list",
@@ -31,7 +30,8 @@ export class ChannelListComponent implements AfterViewChecked {
 
     constructor(private dialog: MatDialog,
         private privateRoomService: PrivateRoomService,
-        private userAccountService: UserAccountService
+        private userAccountService: UserAccountService,
+        private translate: TranslateService,
     ) {}
     readonly Plus = Plus;
     readonly Search = Search;
@@ -60,9 +60,11 @@ export class ChannelListComponent implements AfterViewChecked {
             this.dialog.open(SimpleDialogComponent, {
                 disableClose: true,
                 data: {
-                    title: 'Changement de propriétaire',
+                    title: this.translate.instant('CHANNEL_LIST.OWNER_CHANGE_TITLE'),
                     messages: [
-                        `Vous êtes désormais le propriétaire du canal "${data.roomName ?? data.roomId}".`,
+                        this.translate.instant('CHANNEL_LIST.OWNER_CHANGE_MESSAGE', {
+                            name: data.roomName ?? data.roomId
+                        }),
                     ],
                     options: ['OK'],
                     confirm: false,
@@ -87,9 +89,11 @@ export class ChannelListComponent implements AfterViewChecked {
         this.dialog.open(SimpleDialogComponent, {
         disableClose: true,
         data: {
-            title: 'Canal supprimé',
+            title: this.translate.instant('CHANNEL_LIST.DELETED_BY_OWNER_TITLE'),
             messages: [
-            `Le canal "${data.roomName ?? data.roomId}" a été supprimé par son propriétaire.`,
+            this.translate.instant('CHANNEL_LIST.DELETED_BY_OWNER_MESSAGE', {
+                name: data.roomName ?? data.roomId
+            }),
             ],
             options: ['OK'],
             confirm: false,
@@ -164,7 +168,7 @@ export class ChannelListComponent implements AfterViewChecked {
         const MAX_NAME_LENGTH = 20;
 
         if (this.newChannelName.length > MAX_NAME_LENGTH) {
-            this.openErrorDialog(`Le nom du canal ne peut pas dépasser ${MAX_NAME_LENGTH} caractères.`);
+            this.openErrorDialog(this.translate.instant('CHANNEL_LIST.NAME_TOO_LONG', { max: MAX_NAME_LENGTH }));
             return;
         }
 
@@ -176,7 +180,9 @@ export class ChannelListComponent implements AfterViewChecked {
         );
 
         if (exists) {
-            this.openErrorDialog(`Le canal "${this.newChannelName}" existe déjà.`);
+            this.openErrorDialog(this.translate.instant('CHANNEL_LIST.ALREADY_EXISTS', {
+                name: this.newChannelName
+            }));
             return;
         }
 
@@ -191,9 +197,13 @@ export class ChannelListComponent implements AfterViewChecked {
                     console.error("Erreur de création du canal", err);
 
                     if (err instanceof Error && err.message.includes("existe deja")) {
-                        this.openErrorDialog(`Le canal "${this.newChannelName}" existe déjà.`);
+                        this.openErrorDialog(this.translate.instant('CHANNEL_LIST.ALREADY_EXISTS', {
+                            name: this.newChannelName
+                        }));
                     } else {
-                        this.openErrorDialog(`Le canal "${this.newChannelName}" existe déjà.`);
+                        this.openErrorDialog(this.translate.instant('CHANNEL_LIST.ALREADY_EXISTS', {
+                            name: this.newChannelName
+                        }));
                     }
                 },
             });
@@ -211,9 +221,9 @@ export class ChannelListComponent implements AfterViewChecked {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
-                title: "Supprimer un canal",
-                messages: ["Voulez-vous supprimer le canal " + channelName + "?"],
-                options: ["Annuler", "Supprimer le canal"],
+                title: this.translate.instant('CHANNEL_LIST.DELETE_TITLE'),
+                messages: [this.translate.instant('CHANNEL_LIST.DELETE_MESSAGE', { name: channelName })],
+                options: [this.translate.instant('DIALOG.CANCEL'), this.translate.instant('CHANNEL_LIST.DELETE_TITLE')],
                 confirm: true,
             },
         });
@@ -246,9 +256,9 @@ export class ChannelListComponent implements AfterViewChecked {
         const dialogRef = this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
-                title: "Quitter un canal",
-                messages: ["Voulez-vous quitter le canal " + channelName + "?"],
-                options: ["Annuler", "Quitter le canal"],
+                title: this.translate.instant('CHANNEL_LIST.LEAVE_TITLE'),
+                messages: [this.translate.instant('CHANNEL_LIST.LEAVE_MESSAGE', { name: channelName })],
+                options: [this.translate.instant('DIALOG.CANCEL'), this.translate.instant('CHANNEL_LIST.LEAVE_TITLE')],
                 confirm: true,
             },
         });
@@ -311,9 +321,9 @@ export class ChannelListComponent implements AfterViewChecked {
         this.dialog.open(SimpleDialogComponent, {
             disableClose: true,
             data: {
-                title: "Erreur de création de canal",
+                title: this.translate.instant('CHANNEL_LIST.CREATE_ERROR_TITLE'),
                 messages: [message],
-                options: ["Fermer"],
+                options: [this.translate.instant('DIALOG.CLOSE')],
                 confirm: false,
             },
         });

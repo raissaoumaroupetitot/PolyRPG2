@@ -1,72 +1,40 @@
 <div class="chat-box">
-    @if(!areLogsVisible){
-    <div
-        [ngClass]="messagesContainerClass"
-        #messageContainer
-        (scroll)="onScroll()"
-    >
-        @for(message of messages; track message.id;){
-        <app-chat-message
-            [timestamp]="message.timestamp"
-            [username]="message.username"
-            [avatarUrl]="message.avatarURL"
-            [message]="message.message"
-        >
-        </app-chat-message>
+    <div class="past-messages" #messageContainer (scroll)="onScroll()">
+        @for (message of messages; track message.id;) {
+            <app-chat-message
+                [timestamp]="message.timestamp"
+                [username]="message.username"
+                [avatarUrl]="message.avatarURL"
+                [message]="message.message">
+            </app-chat-message>
         }
     </div>
-    } @else {
-    <div [ngClass]="messagesContainerClass" #logContainer (scroll)="onScroll()">
-        @if(!areLogsFiltered){ @for(log of logs; track log.id;){
-        <app-chat-message [timestamp]="log.timestamp" [message]="log.message">
-        </app-chat-message>
-        } } @else { @for(log of filteredLogs; track log.id;){
-        <app-chat-message [timestamp]="log.timestamp" [message]="log.message">
-        </app-chat-message>
-        } }
+    <div class="typing-indicator" *ngIf="currentTypingUser">
+        {{ currentTypingUser }} ...
     </div>
-    }
-    <div
-        class="input-container"
-        [ngClass]="{
-            'logs-active': areLogsVisible,
-            'chat-active': !areLogsVisible
-        }"
-    >
-        <span
-            class="toggle-icon"
-            id="toggleIcon"
-            [ngClass]="toggleIconClass"
-            (click)="toggleChatLogs()"
-        ></span>
+
+    <div class="input-container chat-active">
+        
+
         <label for="chatInput"></label>
         <input
             type="text"
             id="chat-input"
             [(ngModel)]="newMessage"
             (keyup.enter)="sendMessage()"
+            (input)="onInputChange()"
             name="chatInput"
-            placeholder="{{ chatType | translate }}"
+            [placeholder]="'CHAT.PLACEHOLDER' | translate"
             maxlength="200"
-            [disabled]="areLogsVisible"
             (focus)="onFocus()"
             (blur)="onBlur()"
         />
-        @if(areLogsVisible && areLogsFiltered){
+
         <img
-            class="filter-icon"
-            src="./assets/images/icones/filter.png"
-            alt="filter"
-            (click)="toggleLogsFilter()"
+            src="../../../assets/images/icones/send-horizontal.png"
+            class="send-icon"
+            alt="send"
+            (click)="sendMessage()"
         />
-        } @else if(areLogsVisible && !areLogsFiltered){
-        <img
-            class="filter-icon"
-            src="./assets/images/icones/unfiltered.png"
-            alt="filter"
-            (click)="toggleLogsFilter()"
-        />
-        }
     </div>
 </div>
-

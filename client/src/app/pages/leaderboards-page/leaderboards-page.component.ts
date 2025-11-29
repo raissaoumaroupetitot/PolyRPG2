@@ -10,6 +10,7 @@ import {
     ServerToClientEvent,
 } from "@common/socket.events";
 import { TranslateModule } from "@ngx-translate/core";
+import { CommonModule } from "@angular/common";
 
 interface LeaderboardUser extends UserAccount {
     statistics?: UserStatistics;
@@ -21,7 +22,7 @@ interface LeaderboardUser extends UserAccount {
 @Component({
     selector: "app-leaderboards-page",
     standalone: true,
-    imports: [HeaderComponent, TranslateModule, RouterLink],
+    imports: [HeaderComponent, TranslateModule, RouterLink, CommonModule],
     templateUrl: "./leaderboards-page.component.html",
     styleUrl: "./leaderboards-page.component.scss",
 })
@@ -32,7 +33,7 @@ export class LeaderboardsPageComponent {
     sortDirection: "asc" | "desc" = "desc";
 
     constructor(
-        private userService: UserAccountService,
+        public userService: UserAccountService,
         private socketService: SocketCommunicationService
     ) {}
 
@@ -58,7 +59,6 @@ export class LeaderboardsPageComponent {
         this.socketService.on<UserStatistics[] | UserStatistics>(
             ServerToClientEvent.AllUserStatistics,
             (response: UserStatistics[] | UserStatistics) => {
-                console.log("Received statistics response:", response);
 
                 let allStatistics: UserStatistics[] = [];
 
@@ -72,7 +72,6 @@ export class LeaderboardsPageComponent {
                     }
                 }
 
-                console.log("Processed statistics array:", allStatistics);
 
                 this.users = this.users.map((user) => {
                     const stats = allStatistics.find(
@@ -122,7 +121,6 @@ export class LeaderboardsPageComponent {
                 this.sortUsers();
 
                 this.isLoading = false;
-                console.log("Processed users with statistics:", this.users);
             }
         );
 
@@ -205,5 +203,10 @@ export class LeaderboardsPageComponent {
 
     ngOnDestroy() {
         this.socketService.off(ServerToClientEvent.UserStatistics);
+    }
+
+    isFriend(uid: string): boolean {
+        const result = this.userService.friends.some(f => f.uid === uid);
+        return result;
     }
 }

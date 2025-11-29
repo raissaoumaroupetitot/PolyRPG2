@@ -1,6 +1,5 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnDestroy, OnInit, ViewChild } from "@angular/core";
-import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 import { PlayerStatisticsComponent } from "@app/components/player-statistics/player-statistics.component";
 import { PostGameAttributeComponent } from "@app/components/post-game-attribute/post-game-attribute.component";
 import { SingleGlobalStatComponent } from "@app/components/single-global-stat/single-global-stat.component";
@@ -16,18 +15,19 @@ import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { Player } from "@common/interfaces/player";
 import { ChallengeKey } from "@common/interfaces/challenges";
 import { ClientToServerEvent, ServerToClientEvent } from "@common/socket.events";
+import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 
 @Component({
     selector: "app-post-game-page",
     standalone: true,
     imports: [
         PlayerStatisticsComponent,
-        ChatBoxComponent,
         CommonModule,
         PostGameAttributeComponent,
         SingleGlobalStatComponent,
         HeaderComponent,
-        TranslateModule
+        TranslateModule,
+        ChatBoxComponent
     ],
     templateUrl: "./post-game-page.component.html",
     styleUrl: "./post-game-page.component.scss",

@@ -67,6 +67,8 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
 
     isSearchDialogOpen = false;
     isBlockedDialogOpen = false;
+    isSpectator = false;
+    currentRoomId: string | null = null;
 
     selectedChannel: PrivateRoom | null = null;
     openDialogType: UserListType = UserListType.None;
@@ -155,6 +157,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
     async ngOnInit() {
         this.setupNotificationListeners();
         this.setupDataUpdateListeners();
+        this.userAccountService.refreshOnlineFriends();
     }
 
     ngOnChanges() {
@@ -418,7 +421,7 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
             document.body.classList.add('both-open');
         } else if (this.isOpen) {
             document.body.classList.add('friends-open');
-        } else if (this.selectedChannel) {
+        } else if (this.selectedChannel && this.isOpen) {
             document.body.classList.add('chat-open');
         }
     }
@@ -444,7 +447,6 @@ export class FriendsBarComponent implements OnInit, OnDestroy {
             this.channelList.selectChannelProgrammatically("general");
         }
     }
-
 
 }
 

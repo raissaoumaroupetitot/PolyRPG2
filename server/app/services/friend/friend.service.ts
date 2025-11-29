@@ -3,6 +3,7 @@ import {Server, Socket} from "socket.io";
 import {UserService} from "../user/user.service";
 import {RoomService} from "../room/room.service";
 import {ServerToClientEvent} from "@common/socket.events";
+import { MessageType } from '@common/interfaces/message-type';
 
 @Injectable()
 export class FriendService {
@@ -101,8 +102,11 @@ export class FriendService {
         {
           accepterUid,
           accepterInfo: await this.userService.getUserAccount(accepterUid),
+          result
         }
       );
+
+      await new Promise((resolve) => setTimeout(resolve, 50));
 
       await this.updateFriendsListForUser(server, accepterUid);
       await this.updateFriendsListForUser(server, requesterUid);
@@ -178,23 +182,51 @@ export class FriendService {
     }
   }
 
-  async getFriends(client: Socket, server: Server): Promise<void> {
-    try {
-      const userId = client.data.userId;
-      const friends = await this.userService.getFriends(userId);
-      await this.notifyUser(
-        server,
-        userId,
-        ServerToClientEvent.Friends,
-        friends
-      );
-    } catch (error) {
-      this.emitError(
-        client,
-        `Erreur lors de la récupération des amis: ${error.message}`
-      );
+    async getFriends(client: Socket, server: Server): Promise<void> {
+        try {
+            const userId = client.data.userId;
+            const friends = await this.userService.getFriends(userId);
+
+            const onlineMap = this.userService.getOnlineStatus(
+            friends.map(f => f.uid)
+            );
+
+            const friendsWithStatus = friends.map(f => ({
+            ...f,
+            isOnline: onlineMap[f.uid] || false
+            }));
+
+            client.emit(ServerToClientEvent.Friends, friendsWithStatus);
+            await this.notifyUser(
+              server,
+              userId,
+              ServerToClientEvent.Friends,
+              friends
+            );
+        } catch (error) {
+            this.emitError(
+            client,
+            `Erreur lors de la récupération des amis: ${error.message}`
+            );
+        }
     }
-  }
+
+    async getOnlineFriends(client: Socket): Promise<void> {
+        try {
+            const userId = client.data.userId;
+            const friends = await this.userService.getFriends(userId);
+            const onlineMap = this.userService.getOnlineStatus(
+                friends.map(f => f.uid)
+            );
+            
+            client.emit(ServerToClientEvent.OnlineFriends, onlineMap);
+        } catch (error) {
+            this.emitError(
+                client,
+                `Erreur lors de la récupération des amis en ligne: ${error.message}`
+            );
+        }
+    }
 
   async removeFriend(
     client: Socket,
@@ -315,9 +347,17 @@ export class FriendService {
     const userSockets = sockets.filter(
       (socket) => socket.data.userId === userId
     );
-    const updatedFriends = await this.userService.getFriends(userId);
+     const friends = await this.userService.getFriends(userId);
+      const onlineMap = this.userService.getOnlineStatus(
+        friends.map(f => f.uid)
+      );
+
+      const friendsWithStatus = friends.map(f => ({
+        ...f,
+        isOnline: onlineMap[f.uid] || false
+      }));
     userSockets.forEach((userSocket) => {
-      userSocket.emit(ServerToClientEvent.FriendsUpdated, updatedFriends);
+      userSocket.emit(ServerToClientEvent.FriendsUpdated, friendsWithStatus);
     });
   }
 
@@ -435,4 +475,107 @@ export class FriendService {
       userSocket.emit(ServerToClientEvent.AllUsers, users);
     });
   }
+
+    async notifyFriendsAboutStatus(
+        server: Server,
+        userId: string,
+        event: ServerToClientEvent
+        ) {
+        const friends = await this.userService.getFriends(userId);
+        const friendIds = friends.map(f => f.uid);
+
+        const sockets = await server.fetchSockets();
+
+        for (const socket of sockets) {
+            if (friendIds.includes(socket.data.userId)) {
+                socket.emit(event, { uid: userId });
+            }
+        }
+    }
+
+    async broadcastTyping(
+        server: Server,
+        senderUid: string,
+        roomId: string,
+        type: MessageType
+        ) {
+            const friends = await this.userService.getFriends(senderUid);
+            const friendIds = friends.map(f => f.uid);
+
+            const sockets = await server.fetchSockets();
+
+            if (type === MessageType.ROOM) {
+                const room = this.roomService.getRoomById(roomId);
+
+                if (!room) return;
+
+                const roomSocketIds = room.listPlayers.map(p => p.id);
+
+                const allowedRecipients = sockets.filter(s => {
+                    const isInRoom = roomSocketIds.includes(s.id);
+                    const isFriend = friendIds.includes(s.data.userId);
+                    return isInRoom && isFriend;
+                });
+
+                for (const socket of allowedRecipients) {
+                    socket.emit(ServerToClientEvent.UserTyping, {
+                        uid: senderUid,
+                        roomId,
+                        type
+                    });
+                }
+                return;
+            }
+
+            for (const socket of sockets) {
+                if (!friendIds.includes(socket.data.userId)) continue;
+                socket.emit(ServerToClientEvent.UserTyping, {
+                uid: senderUid,
+                roomId,
+                type
+                });
+            }
+    }
+
+    async broadcastStopTyping(
+        server: Server,
+        senderUid: string,
+        roomId: string,
+        type: MessageType
+        ) {
+        const friends = await this.userService.getFriends(senderUid);
+        const friendIds = friends.map(f => f.uid);
+        
+        const sockets = await server.fetchSockets();
+        
+        if (type === MessageType.ROOM) {
+            const room = this.roomService.getRoomById(roomId);
+            if (!room) return;
+            const roomSocketIds = room.listPlayers.map(p => p.id);
+            const allowedRecipients = sockets.filter(s => {
+                const isInRoom = roomSocketIds.includes(s.id);
+                const isFriend = friendIds.includes(s.data.userId);
+                return isInRoom && isFriend;
+            });
+
+            for (const socket of allowedRecipients) {
+                socket.emit(ServerToClientEvent.UserStopTyping, {
+                    uid: senderUid,
+                    roomId,
+                    type
+                });
+            }
+            return;
+        }
+
+        for (const socket of sockets) {
+            if (!friendIds.includes(socket.data.userId)) continue;
+            socket.emit(ServerToClientEvent.UserStopTyping, {
+            uid: senderUid,
+            roomId,
+            type
+            });
+        }
+    }
+
 }

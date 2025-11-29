@@ -11,7 +11,6 @@ import {
   ViewChildren,
 } from "@angular/core";
 import { ChallengeCardComponent } from "@app/components/challenge-card/challenge-card.component";
-import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 import { CombatModalComponent } from "@app/components/combat-modal/combat-modal.component";
 import { HeaderComponent } from "@app/components/header/header.component";
 import { IngamePlayersSidebarComponent } from "@app/components/ingame-players-sidebar/ingame-players-sidebar.component";
@@ -33,6 +32,7 @@ import {
   ServerToClientEvent,
 } from "@common/socket.events";
 import { TranslateModule } from "@ngx-translate/core";
+import { ChatBoxComponent } from "@app/components/chat-box/chat-box.component";
 
 @Component({
   selector: "app-game-page",
@@ -43,11 +43,11 @@ import { TranslateModule } from "@ngx-translate/core";
     IngamePlayersSidebarComponent,
     TimerComponent,
     CombatModalComponent,
-    ChatBoxComponent,
     CommonModule,
     TranslateModule,
     HeaderComponent,
     ChallengeCardComponent,
+    ChatBoxComponent
   ],
   templateUrl: "./game-page.component.html",
   styleUrl: "./game-page.component.scss",

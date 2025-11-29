@@ -58,6 +58,8 @@ export enum ClientToServerEvent {
   GetWaitingRooms = "getWaitingRooms",
 
   GetEveryUser = "getEveryUser",
+  Typing = "typing",
+  StopTyping = "stopTyping",
   ChangeDropInEnabled = "ChangeDropInEnabled",
   RejoinGame = "RejoinGame",
   GetSpectatorStatus = "getSpectatorStatus",
@@ -164,9 +166,16 @@ export enum ServerToClientEvent {
   MapsListUpdated = "MapsListUpdated",
 
   EveryUser = "everyUser",
+
+  UserConnected = "userConnected",
+  UserDisconnected = "userDisconnected",
+  UserTyping = "userTyping",
+  UserStopTyping = "userStopTyping",
   NewPlayerDroppedIn = "NewPlayerDroppedIn",
   DropInEnableUpdated = "DropInEnableUpdated",
   IsRoomDropInEnabled = "IsRoomDropInEnabled",
   PlayerEliminated = "PlayerEliminated",
   SpectatorStatus = "spectatorStatus",
+  EnterWaitingRoom = "EnterWaitingRoom", 
+  ExitWaitingRoom = "ExitWaitingRoom",
 }

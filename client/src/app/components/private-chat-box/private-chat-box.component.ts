@@ -20,11 +20,12 @@ import { Subscription } from "rxjs";
 import { OnChanges, SimpleChanges } from "@angular/core";
 import { MessageType } from '@common/interfaces/message-type';
 import { UserAccountService } from "@app/services/user-account/user-account/user-account.service";
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
 
 @Component({
     selector: "app-private-chat-box",
     standalone: true,
-    imports: [ChatMessageComponent, CommonModule, FormsModule],
+    imports: [ChatMessageComponent, CommonModule, FormsModule, TranslateModule],
     templateUrl: "./private-chat-box.component.html",
     styleUrl: "./private-chat-box.component.scss",
 })
@@ -42,12 +43,16 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
     roomPartnerUid?: string;
     private routeSub: Subscription;
     private isAtBottom = true;
+    private typingUsers = new Set<string>();
+    currentTypingUser: string | null = null;
+    typingTimeout: any;
 
     constructor(
         private chatService: ChatService,
         private route: ActivatedRoute,
         private socketCommunicationService: SocketCommunicationService,
         private userAccountService: UserAccountService,
+        private translate: TranslateService
     ) {}
 
     get toggleIconClass() {
@@ -125,7 +130,27 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
             }
         });
 
-    this.chatType = "Messagerie";
+        this.chatService.typingStatusChanged$.subscribe(payload => {
+            if (!payload) return;
+            if (payload.type !== MessageType.PRIVATE) return;
+            if (payload.roomId !== this.roomCode) return;
+
+            const isFriend = this.userAccountService.friends
+                .some(f => f.uid === payload.uid);
+            if (!isFriend) return;
+
+            const isTyping = this.chatService.isUserTyping(payload.uid);
+
+            if (isTyping) {
+                this.typingUsers.add(payload.uid);
+            } else {
+                this.typingUsers.delete(payload.uid);
+            }
+
+            this.updateTypingIndicator();
+        });
+
+        this.chatType = "Messagerie";
     }
 
     ngAfterViewChecked() {
@@ -185,6 +210,40 @@ export class PrivateChatBoxComponent implements OnInit, OnChanges, AfterViewChec
         if (container && this.isAtBottom) {
             container.nativeElement.scrollTop =
                 container.nativeElement.scrollHeight;
+        }
+    }
+
+    onInputChange() {
+        if (!this.roomCode) return;
+
+        this.chatService.sendTyping(this.roomCode, MessageType.PRIVATE);
+
+        clearTimeout(this.typingTimeout);
+
+        this.typingTimeout = setTimeout(() => {
+            this.chatService.sendStopTyping(this.roomCode ?? undefined, MessageType.PRIVATE);
+        }, 1000);
+    }
+
+    private updateTypingIndicator() {
+        const someone = this.translate.instant("CHAT_BOX.SOMEONE");
+        const andWord = this.translate.instant("CHAT_BOX.AND");
+        const othersWord = this.translate.instant("CHAT_BOX.OTHERS");
+        const users = Array.from(this.typingUsers).map(
+            uid => this.userAccountService.getUserByUid(uid)?.username ?? someone
+        );
+
+        if (users.length === 0) {
+            this.currentTypingUser = null;
+        } 
+        else if (users.length === 1) {
+            this.currentTypingUser = `${users[0]} ...`;
+        } 
+        else if (users.length === 2) {
+            this.currentTypingUser = `${users[0]} ${andWord} ${users[1]} ...`;
+        }
+        else {
+            this.currentTypingUser = `${users[0]}, ${users[1]} ${andWord} ${users.length - 2} ${othersWord} ...`;
         }
     }
 }

@@ -254,7 +254,9 @@ class _UserSearchPageState extends State<UserSearchPage> {
     return AppDialogs.showConfirm(
       context: context,
       title: 'FRIENDS.BLOCK_USER_TITLE'.tr(),
-      message: 'FRIENDS.BLOCK_USER_MESSAGE_OTHER'.tr(namedArgs: {'username': username}),
+      message: 'FRIENDS.BLOCK_USER_MESSAGE_OTHER'.tr(
+        namedArgs: {'username': username},
+      ),
     );
   }
 
@@ -424,10 +426,13 @@ class _UserSearchPageState extends State<UserSearchPage> {
                                   itemBuilder: (context, index) {
                                     final user = visibleUsers[index];
                                     return UserCard(
-                                      username: user["username"] ?? 'FRIENDS.NO_FRIENDS'.tr(),
+                                      username:
+                                          user["username"] ??
+                                          'FRIENDS.NO_FRIENDS'.tr(),
                                       avatarUrl:
                                           user["avatarURL"] ??
                                           AppAssets.characters[3],
+                                      showConnectionStatus: false,
                                       onAddFriend: () {
                                         friend.sendFriendRequest(user["uid"]);
                                       },
@@ -436,7 +441,8 @@ class _UserSearchPageState extends State<UserSearchPage> {
                                             .toString();
                                         if (uid.isEmpty) return;
                                         final username =
-                                            (user['username'] ?? 'FRIENDS.NO_FRIENDS'.tr())
+                                            (user['username'] ??
+                                                    'FRIENDS.NO_FRIENDS'.tr())
                                                 .toString();
                                         final confirmed = await _confirmBlock(
                                           username,
@@ -457,7 +463,9 @@ class _UserSearchPageState extends State<UserSearchPage> {
                                         });
                                         friend.blockUser(uid);
                                         _showSnackBarSuccess(
-                                          'FRIENDS.USER_BLOCKED_MESSAGE'.tr(namedArgs: {'username': username}),
+                                          'FRIENDS.USER_BLOCKED_MESSAGE'.tr(
+                                            namedArgs: {'username': username},
+                                          ),
                                         );
                                       },
                                     );

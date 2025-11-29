@@ -10,6 +10,10 @@
             </app-chat-message>
             }
         </div>
+        <div class="typing-indicator" *ngIf="currentTypingUser">
+            {{ currentTypingUser }} 
+        </div>
+
         <div class="input-container chat-active">
             <label for="chatInput"></label>
             <input
@@ -17,9 +21,19 @@
                 id="chat-input"
                 [(ngModel)]="newMessage"
                 (keyup.enter)="sendMessage()"
+                (input)="onInputChange()"
                 name="chatInput"
-                placeholder="{{ 'CHANNELS.PLACEHOLDER' | translate }}"
+                [placeholder]="'CHAT.PLACEHOLDER' | translate"
                 maxlength="200"
+                (focus)="onFocus()"
+                (blur)="onBlur()"
+            />
+
+            <img
+                src="../../../assets/images/icones/send-horizontal.png"
+                class="send-icon"
+                alt="send"
+                (click)="sendMessage()"
             />
         </div>
     </div>

@@ -231,6 +231,44 @@
     }
 }
 
+.friend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar-wrapper {
+    position: relative;
+    width: 2.5rem;
+    height: 2.5rem;
+
+    img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .status-dot {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 0.75rem;   
+        height: 0.75rem;    
+        border-radius: 50%;
+        border: 0.125rem solid var(--primary-very-dark); 
+    }
+
+    .online {
+        background-color: #39c64a;
+    }
+
+    .offline {
+        background-color: #ff0000;
+    }
+}
+
+
 ::-webkit-scrollbar {
     width: 8px;
 }

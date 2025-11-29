@@ -89,7 +89,9 @@
                 </thead>
                 <tbody>
                     @for(user of users; track user.uid; let i = $index){
-                    <tr class="user-row" [class.top-rank]="user.uid === getCurrentUid()" [class.blocked]="isUserBlocked(user.uid) || isUserBlockedByAnother(user.uid)">
+                    <tr class="user-row" 
+                        [class.top-rank]="user.uid === getCurrentUid()" 
+                        [class.blocked]="isUserBlocked(user.uid) || isUserBlockedByAnother(user.uid)">
                         <td class="rank-col">
                             <span
                             class="rank-badge"
@@ -102,24 +104,29 @@
                         </td>
                         <td class="username-col">
                             @if(isUserBlocked(user.uid)) {
-                                <div class="blocked-avatar-img">
-                                </div>
+                                <div class="blocked-avatar-img"></div>
                                 <span>{{ 'LEADERBOARDS_PAGE.BLOCKED_USER' | translate }}</span>
                             } 
                             @else if(isUserBlockedByAnother(user.uid)) {
-                                <div class="blocked-avatar-img">
-                                </div>
+                                <div class="blocked-avatar-img"></div>
                                 <span>{{ 'LEADERBOARDS_PAGE.BLOCKED_ME' | translate }}</span>
-                            }@else {
-                                <img
-                                    [src]="user.avatarURL"
-                                    alt="Avatar"
-                                    class="avatar-img"
-                                />
+                            }
+                            @else {
+                                <div class="avatar-wrapper">
+                                    <img
+                                        [src]="user.avatarURL"
+                                        alt="Avatar"
+                                    />
+
+                                    <div 
+                                        *ngIf="isFriend(user.uid)"
+                                        class="status-dot"
+                                        [ngClass]="userService.isUserOnline(user.uid) ? 'online' : 'offline'">
+                                    </div>
+                                </div>
+
                                 <div class="username-wrapper">
-                                    <span class="username">{{
-                                        user.username
-                                    }}</span>
+                                    <span class="username">{{ user.username }}</span>
                                 </div>
                             }
                         </td>

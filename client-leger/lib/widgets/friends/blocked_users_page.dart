@@ -112,7 +112,9 @@ class _BlockedUsersPageState extends State<BlockedUsersPage> {
     final confirmed = await AppDialogs.showConfirm(
       context: context,
       title: 'DIALOG.TITLE.UNBLOCK_USER'.tr(),
-      message: 'DIALOG.MESSAGE.UNBLOCK_USER'.tr(namedArgs: {'username': username}),
+      message: 'DIALOG.MESSAGE.UNBLOCK_USER'.tr(
+        namedArgs: {'username': username},
+      ),
     );
     if (!confirmed) return;
 
@@ -188,12 +190,14 @@ class _BlockedUsersPageState extends State<BlockedUsersPage> {
                         itemCount: _blockedUsers.length,
                         itemBuilder: (context, index) {
                           final u = _blockedUsers[index];
-                          final username = (u['username'] ?? 'FRIENDS.NO_FRIENDS'.tr())
-                              .toString();
+                          final username =
+                              (u['username'] ?? 'FRIENDS.NO_FRIENDS'.tr())
+                                  .toString();
                           final avatarUrl = (u['avatarURL'] ?? '').toString();
                           return UserCard(
                             username: username,
                             avatarUrl: avatarUrl,
+                            showConnectionStatus: false,
                             onUnblock: () => _onUnblock(u),
                           );
                         },
