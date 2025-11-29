@@ -1128,7 +1128,10 @@ export class GameService {
     }
   }
 
-  private playerInWall(room: Room, player: Player) {
+  private playerInWall(room: Room, player?: Player) {
+    if (!player || !player.position) {
+      return false;
+    }
     if (player.position === DISCONNECTED_POSITION) return false;
     return (
       room.gameMap.tiles[player.position.x][player.position.y] === TileType.Wall
@@ -1253,8 +1256,8 @@ export class GameService {
     }
   }
 
-  private hasKuneeItem(player: Player) {
-    return player.inventory.find((objects) => objects.id === ObjectType.Kunee);
+  private hasKuneeItem(player?: Player) {
+    return player?.inventory?.find((objects) => objects.id === ObjectType.Kunee);
   }
 
   private generateUniquePlayerName(playerName: string, socket: Socket): string {

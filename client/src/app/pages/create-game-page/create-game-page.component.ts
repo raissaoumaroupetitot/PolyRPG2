@@ -117,6 +117,7 @@ export class CreateGamePageComponent implements OnInit, OnDestroy {
   hideCharacterForm() {
     this.isCharacterFormVisible = false;
     this.socketCommunicationService.disconnect();
+    this.socketCommunicationService.connect();
   }
 
   createRoom() {

@@ -324,6 +324,7 @@ export class GameService {
     }).subscribe((result) => {
       if (result.action === DialogResult.Left) {
         this.socketCommunicationService.disconnect();
+        this.socketCommunicationService.connect();
         this.navigateToHome();
       }
     });

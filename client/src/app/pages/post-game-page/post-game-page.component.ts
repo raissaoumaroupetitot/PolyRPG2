@@ -186,5 +186,6 @@ export class PostGamePageComponent implements OnInit, OnDestroy {
     ngOnDestroy() {
         this.postGameService.globalStats = defaultGlobalStats;
         this.socketCommunicationService.disconnect();
+        this.socketCommunicationService.connect();
     }
 }
