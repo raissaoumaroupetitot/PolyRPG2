@@ -172,17 +172,6 @@ class _AvatarsTabState extends State<_AvatarsTab> {
         _owned = updatedOwned.toSet();
         _balance = newBalance;
       });
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('SHOP_PAGE.PURCHASE_SUCCESS'.tr())));
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('SHOP_PAGE.PURCHASE_FAILED'.tr())));
-      }
     } finally {
       if (mounted) setState(() => _purchasing.remove(filename));
     }
@@ -369,17 +358,7 @@ class _BackgroundsTabState extends State<_BackgroundsTab> {
         _owned = updatedOwned.toSet();
         _balance = newBalance;
       });
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('SHOP_PAGE.PURCHASE_SUCCESS'.tr())));
-      }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('SHOP_PAGE.PURCHASE_FAILED'.tr())));
-      }
     } finally {
       if (mounted) setState(() => _purchasing.remove(filename));
     }
@@ -596,17 +575,6 @@ class _ThemesTabState extends State<_ThemesTab> {
           return e;
         }).toList();
       });
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('SHOP_PAGE.PURCHASE_SUCCESS'.tr())));
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('SHOP_PAGE.PURCHASE_FAILED'.tr())));
-      }
     } finally {
       if (mounted) setState(() => _purchasing.remove(identifier));
     }
