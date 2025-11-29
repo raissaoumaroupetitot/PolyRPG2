@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:client_leger/interfaces/player.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 
 class CombatStatsBar extends StatefulWidget {
   final Player player;
@@ -83,70 +84,75 @@ class _CombatStatsBarState extends State<CombatStatsBar>
     final totalHp = _getTotalHp();
     final hpPercentage = totalHp > 0 ? currentHp / totalHp : 0.0;
 
-    return Container(
-      padding: EdgeInsets.all(16),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: widget.isOnRightSide
-            ? CrossAxisAlignment.end
-            : CrossAxisAlignment.start,
-        children: [
-          // Player Name
-          AnimatedDefaultTextStyle(
-            duration: Duration(milliseconds: 200),
-            style: TextStyle(
-              fontFamily: 'Papyrus',
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: widget.isDamaged ? Color(0xFFf95e4d) : Colors.white,
-            ),
-            child: Text(
-              widget.player.name,
-              textAlign: widget.isOnRightSide
-                  ? TextAlign.right
-                  : TextAlign.left,
-            ),
-          ),
-          SizedBox(height: 8),
-
-          // HP Bar Container
-          Row(
-            mainAxisAlignment: widget.isOnRightSide
-                ? MainAxisAlignment.end
-                : MainAxisAlignment.start,
-            children: widget.isOnRightSide
-                ? [
-                    _buildHpValue(currentHp, totalHp),
-                    SizedBox(width: 8),
-                    _buildHpBar(hpPercentage),
-                  ]
-                : [
-                    _buildHpBar(hpPercentage),
-                    SizedBox(width: 8),
-                    _buildHpValue(currentHp, totalHp),
-                  ],
-          ),
-          SizedBox(height: 4),
-
-          // Stats Row
-          Row(
-            mainAxisAlignment: widget.isOnRightSide
-                ? MainAxisAlignment.end
-                : MainAxisAlignment.start,
+    return ValueListenableBuilder<ThemePalette>(
+      valueListenable: ThemeConfig.palette,
+      builder: (context, palette, _) {
+        return Container(
+          padding: EdgeInsets.all(16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: widget.isOnRightSide
+                ? CrossAxisAlignment.end
+                : CrossAxisAlignment.start,
             children: [
-              _buildStatText('GAME.SPD'.tr() + ' : ${_getSpeed()}'),
-              SizedBox(width: 8),
-              _buildStatText('GAME.ATK'.tr() + ' : ${_getAttack()}'),
-              SizedBox(width: 4),
-              _buildDiceIcon(_getAtkDiceMax()),
-              SizedBox(width: 8),
-              _buildStatText('GAME.DEF'.tr() + ' : ${_getDefense()}'),
-              SizedBox(width: 4),
-              _buildDiceIcon(_getDefDiceMax()),
+              // Player Name
+              AnimatedDefaultTextStyle(
+                duration: Duration(milliseconds: 200),
+                style: TextStyle(
+                  fontFamily: 'Papyrus',
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: widget.isDamaged ? Color(0xFFf95e4d) : Colors.white,
+                ),
+                child: Text(
+                  widget.player.name,
+                  textAlign: widget.isOnRightSide
+                      ? TextAlign.right
+                      : TextAlign.left,
+                ),
+              ),
+              SizedBox(height: 8),
+
+              // HP Bar Container
+              Row(
+                mainAxisAlignment: widget.isOnRightSide
+                    ? MainAxisAlignment.end
+                    : MainAxisAlignment.start,
+                children: widget.isOnRightSide
+                    ? [
+                        _buildHpValue(currentHp, totalHp, palette),
+                        SizedBox(width: 8),
+                        _buildHpBar(hpPercentage),
+                      ]
+                    : [
+                        _buildHpBar(hpPercentage),
+                        SizedBox(width: 8),
+                        _buildHpValue(currentHp, totalHp, palette),
+                      ],
+              ),
+              SizedBox(height: 4),
+
+              // Stats Row
+              Row(
+                mainAxisAlignment: widget.isOnRightSide
+                    ? MainAxisAlignment.end
+                    : MainAxisAlignment.start,
+                children: [
+                  _buildStatText('GAME.SPD'.tr() + ' : ${_getSpeed()}', palette),
+                  SizedBox(width: 8),
+                  _buildStatText('GAME.ATK'.tr() + ' : ${_getAttack()}', palette),
+                  SizedBox(width: 4),
+                  _buildDiceIcon(_getAtkDiceMax()),
+                  SizedBox(width: 8),
+                  _buildStatText('GAME.DEF'.tr() + ' : ${_getDefense()}', palette),
+                  SizedBox(width: 4),
+                  _buildDiceIcon(_getDefDiceMax()),
+                ],
+              ),
             ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -196,14 +202,14 @@ class _CombatStatsBarState extends State<CombatStatsBar>
     );
   }
 
-  Widget _buildHpValue(int current, int total) {
+  Widget _buildHpValue(int current, int total, ThemePalette palette) {
     return AnimatedDefaultTextStyle(
       duration: Duration(milliseconds: 200),
       style: TextStyle(
         fontFamily: 'Papyrus',
         fontSize: 18,
         fontWeight: FontWeight.w900,
-        color: widget.isDamaged ? Color(0xFFf95e4d) : Color(0xFFFFF990),
+        color: widget.isDamaged ? Color(0xFFf95e4d) : palette.primaryLight,
       ),
       child: AnimatedBuilder(
         animation: _pulseAnimation,
@@ -217,14 +223,14 @@ class _CombatStatsBarState extends State<CombatStatsBar>
     );
   }
 
-  Widget _buildStatText(String text) {
+  Widget _buildStatText(String text, ThemePalette palette) {
     return Text(
       text,
       style: TextStyle(
         fontFamily: 'Papyrus',
         fontSize: 16,
         fontWeight: FontWeight.w900,
-        color: Color(0xFFFFF990),
+        color: palette.primaryLight,
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:client_leger/interfaces/player.dart';
 import 'package:client_leger/interfaces/position.dart';
 import 'package:client_leger/services/game/game-room-service.dart';
 import 'package:client_leger/utils/constants/item-info/item-info.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:client_leger/widgets/dialogs/app_dialogs.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -120,6 +121,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = ThemeConfig.palette.value;
     double healthPercentage = 1;
     int actionPoints = (localPlayer?.attributes.actionPoints ?? 0).clamp(
       0,
@@ -261,12 +263,12 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
 
                           Text(
                             "${(maxHealth ?? 0).clamp(0, 999)}/${(maxHealth ?? 0).clamp(0, 999)}",
-                            style: const TextStyle(
-                              color: Color.fromRGBO(255, 245, 194, 1.0),
+                            style: TextStyle(
+                              color: palette.primaryLight,
                               fontSize: 16,
                               fontFamily: 'Papyrus',
                               fontWeight: FontWeight.bold,
-                              shadows: [
+                              shadows: const [
                                 Shadow(
                                   blurRadius: 2.0,
                                   color: Colors.black,
@@ -283,7 +285,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                       child: Text(
                         "GAME.SPD".tr() + ": ${localPlayer?.attributes.speed}",
                         style: TextStyle(
-                          color: Color.fromRGBO(255, 245, 194, 1.0),
+                          color: palette.primaryLight,
                           fontSize: 16,
                           fontFamily: 'Papyrus',
                           fontWeight: FontWeight.bold,
@@ -300,7 +302,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                             "GAME.ATK".tr() +
                                 ": ${localPlayer?.attributes.attack}",
                             style: TextStyle(
-                              color: Color.fromRGBO(255, 245, 194, 1.0),
+                              color: palette.primaryLight,
                               fontSize: 16,
                               fontFamily: 'Papyrus',
                               fontWeight: FontWeight.bold,
@@ -326,7 +328,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                             "GAME.DEF".tr() +
                                 ": ${localPlayer?.attributes.defense}",
                             style: TextStyle(
-                              color: Color.fromRGBO(255, 245, 194, 1.0),
+                              color: palette.primaryLight,
                               fontSize: 16,
                               fontFamily: 'Papyrus',
                               fontWeight: FontWeight.bold,
@@ -368,7 +370,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                   margin: EdgeInsets.only(right: shrink ? 4 : 7),
                   child: CircleAvatar(
                     radius: shrink ? 5 : 8,
-                    backgroundColor: Color.fromRGBO(219, 203, 116, 1),
+                    backgroundColor: palette.primary,
                   ),
                 );
               }),
@@ -393,7 +395,7 @@ class _PlayerInfoInventoryState extends State<PlayerInfoInventory> {
                   margin: EdgeInsets.only(right: 8),
                   child: CircleAvatar(
                     radius: 8,
-                    backgroundColor: Color.fromRGBO(219, 203, 116, 1),
+                    backgroundColor: palette.primary,
                   ),
                 ),
               ),

@@ -417,7 +417,7 @@ export const THEMES_CATALOG: ThemeOption[] = [
     {
         id: 23,
         value: Theme.Pink,
-        label: "THEME.INDIGO_YELLOW",
+        label: "THEME.PINK",
         colorClass: "pink",
         price: 10,
         owned: false,

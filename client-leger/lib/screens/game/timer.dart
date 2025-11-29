@@ -1,4 +1,5 @@
 import 'package:client_leger/services/game/game-room-service.dart';
+import 'package:client_leger/utils/theme/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -112,6 +113,7 @@ class _TimerState extends State<CircularTimerWidget>
 
   @override
   Widget build(BuildContext context) {
+    final palette = ThemeConfig.palette.value;
     final bool isWarning = turnTime < widget.warningTimeInSeconds;
     double timerSize = 120;
 
@@ -138,6 +140,7 @@ class _TimerState extends State<CircularTimerWidget>
                       painter: CircularTimerPainter(
                         progress: computedProgress,
                         isWarning: isWarning,
+                        primaryColor: palette.primary,
                       ),
                     );
                   },
@@ -164,8 +167,13 @@ class _TimerState extends State<CircularTimerWidget>
 class CircularTimerPainter extends CustomPainter {
   final double progress;
   final bool isWarning;
+  final Color primaryColor;
 
-  CircularTimerPainter({required this.progress, required this.isWarning});
+  CircularTimerPainter({
+    required this.progress,
+    required this.isWarning,
+    required this.primaryColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -180,7 +188,7 @@ class CircularTimerPainter extends CustomPainter {
     canvas.drawCircle(center, radius, backgroundPaint);
 
     final foregroundPaint = Paint()
-      ..color = isWarning ? const Color(0xFFf95e4d) : const Color(0xFFfff199)
+      ..color = isWarning ? const Color(0xFFf95e4d) : primaryColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 8
       ..strokeCap = StrokeCap.round;
@@ -200,6 +208,7 @@ class CircularTimerPainter extends CustomPainter {
   @override
   bool shouldRepaint(CircularTimerPainter oldDelegate) {
     return oldDelegate.progress != progress ||
-        oldDelegate.isWarning != isWarning;
+        oldDelegate.isWarning != isWarning ||
+        oldDelegate.primaryColor != primaryColor;
   }
 }
