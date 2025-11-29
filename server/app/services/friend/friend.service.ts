@@ -80,6 +80,10 @@ export class FriendService {
   ): Promise<void> {
     try {
       const accepterUid = client.data.userId;
+      const result = await this.userService.acceptFriendRequest(
+        accepterUid,
+        requesterUid
+      );
 
       await this.notifyUser(
         server,
@@ -88,6 +92,7 @@ export class FriendService {
         {
           requesterUid,
           accepterUid,
+          result,
         }
       );
 
