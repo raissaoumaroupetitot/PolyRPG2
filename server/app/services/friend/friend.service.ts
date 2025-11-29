@@ -91,7 +91,6 @@ export class FriendService {
         ServerToClientEvent.FriendRequestAccepted,
         {
           requesterUid,
-          accepterUid,
           result,
         }
       );
@@ -103,6 +102,7 @@ export class FriendService {
         {
           accepterUid,
           accepterInfo: await this.userService.getUserAccount(accepterUid),
+          result
         }
       );
 
